@@ -39,7 +39,7 @@ Run `gh` probes only for GitHub remotes (`gh >= 2.30` for `pr checks --json`; fa
    - **Trivial docs/comments-only** (<= 20 lines, zero executable/config/CI/dependency impact): skip multi-subagent fan-out; run repo checks and verify the diff directly, noting the reduced review scope.
 3. **Adjudicate and re-verify.** Judge every finding against real code. Fix confirmed blocking/substantive defects in scope; record false positives with evidence. Any edit voids prior review for touched paths — re-run affected gates and re-review the final candidate. For sustained dev loop handoffs from `starting-dev`, record `evidence.md` in the temp workspace per [phase-finalize](references/phase-finalize.md).
 4. **Evidence and PR draft.**
-   - Run an evidence capture pass ([PR evidence](references/pr-evidence.md)) only when applicable (UI/UX, CLI output, or contract payload changes); skip for internal-only refactors and justify why in the PR body. In headless CLI sessions where GitHub `user-attachments` upload is unavailable, attach assets via an authorized store/release or keep local captures ready and flag the manual UI drag-and-drop step as a blocker before marking ready — never invent URLs or paste local disk paths.
+   - Run an evidence capture pass ([PR evidence](references/pr-evidence.md)) only when applicable (UI/UX, CLI output, or contract payload changes); skip for internal-only refactors and justify why in the PR body. Open every capture and confirm it shows this project's surface (unique hash, final URL returns 200); a missing, invented, or copied screenshot from another app is a blocker. In headless CLI sessions where GitHub `user-attachments` upload is unavailable, attach assets via an authorized store/release or keep local captures ready and flag the manual UI drag-and-drop step as a blocker before marking ready — never invent URLs or paste local disk paths.
    - Draft branch name, PR title, and body from the final diff per [PR title and branch standard](references/pr-title-and-branch-standard.md), starting from `.github/pull_request_template.md` when present. Every claim must trace to a diff line; exclude secrets and raw logs.
 5. **Publish within authorization.** Stage only reviewed files, verify `git diff --cached --check` and [git best practices](references/git-best-practices.md), commit, push, and open/update the PR (passing `--body-file`). Confirm the pushed SHA matches the reviewed candidate. Ask once for any missing publication authority after showing the ready artifacts.
 6. **Verify CI and report.** Inspect all PR checks per [phase-done](references/phase-done.md) unless the user explicitly declines (then mark CI unverified). Report PR URL, exact head SHA, check outcomes, and open comments. **Never auto-merge.**
@@ -85,6 +85,7 @@ Match draft vs ready status; call ready only when every check succeeds and block
 | CI is green, skip local checks | Pipeline coverage differs; scoped checks are separate proof |
 | Pushed means delivered | Publishing is not merge, deploy, or runtime proof |
 | Worktree removal refused, use `--force` | Uncommitted files exist only there; inspect status and ask |
+| Prints can come in a follow-up PR | The reviewer cannot see the change now; a missing applicable capture blocks readiness |
 | Push rejected, force-push fixes it | Remote moved; fetch and inspect; force only if explicitly asked |
 
 More in [TOPIC_MAP.md](references/TOPIC_MAP.md).
@@ -93,5 +94,6 @@ More in [TOPIC_MAP.md](references/TOPIC_MAP.md).
 - [ ] Full candidate and merge base verified; unrelated files untouched.
 - [ ] Risk-appropriate independent reviews and post-fix re-verification completed.
 - [ ] PR body traces every claim to the diff; applicable evidence attached (or manual upload blocker named).
+- [ ] Every applicable capture opened and verified: right surface, unique hash across the session, final URL returns 200.
 - [ ] Pushed SHA matches reviewed candidate; all checks inspected (or opt-out recorded); no auto-merge.
 - [ ] Active checkout returned to default branch (or exact blocker reported).
