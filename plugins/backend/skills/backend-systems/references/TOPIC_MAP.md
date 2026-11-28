@@ -14,11 +14,5 @@ Read only the files needed for the current task.
 | `nestjs-best-practices.md` | Structuring a NestJS module or hardening DTO validation against mass-assignment or overflow edge cases |
 | `python-operations.md` | Running Python quality gates (ruff, type checker, pytest coverage) or writing an async pytest-asyncio test |
 | `resilience-patterns.md` | Circuit breakers, bulkheads, and at-least-once delivery with idempotent-consumer dedup |
-| `testing.md` | Configuring pytest — coverage thresholds, markers, or testpaths for a Python project |
-| `ts-patterns.md` | Writing advanced TypeScript type-level logic — conditional/mapped/template-literal types, generics, or overloads |
-| `ts-quality.md` | Wiring TypeScript CI quality gates — Biome, tsc --noEmit, or SWC-based transpilation speedups |
-| `ts-safety.md` | Hardening tsconfig strictness or removing `any` — mandatory compiler flags and type-guard patterns |
-| `ts-testing.md` | Writing or reviewing Vitest tests for TypeScript logic — AAA structure and edge/error-path coverage |
-| `ts-troubleshooting.md` | Debugging slow tsc, a stalled strict-mode migration, or choosing a runtime-validation pattern (Zod, discriminated unions) |
 
-pnpm, uv, Ruff, prek, and Dependabot topics moved to `package-management`'s reference map.
+pnpm, uv, Ruff, prek, and Dependabot topics belong to `package-management`; general test suite configuration belongs to `test-engineering`.

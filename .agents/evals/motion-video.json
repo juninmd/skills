@@ -10,7 +10,8 @@
     "negative": [
       { "prompt": "Build an accessible React form with responsive Tailwind components", "owner": "frontend-engineering" },
       { "prompt": "Debug WebGPU shaders and raycasting in an interactive Three.js scene", "owner": "threejs" },
-      { "prompt": "Convert a VRoid avatar to VRM 1.0 and fix the MToon materials and blendshapes", "owner": "3d-models" }
+      { "prompt": "Convert a VRoid avatar to VRM 1.0 and fix the MToon materials and blendshapes", "owner": "3d-models" },
+      { "prompt": "Add an ease-out spring animation to this dropdown menu in our web app", "owner": "motion-design" }
     ]
   }
 }

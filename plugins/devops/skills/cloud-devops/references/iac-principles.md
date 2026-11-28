@@ -15,5 +15,5 @@ Core standards for building secure and reproducible infrastructure.
 ## 3. Automated Testing and Security
 - **Validation:** Use `terraform validate` and `tflint`.
 - **Unit Tests:** Utilize `terratest` (Go) for ephemeral resource validation.
-- **Security Scans:** Integrate `tfsec` or `checkov` into CI/CD pipelines to catch misconfigurations early.
+- **Security Scans:** Integrate `trivy config` or `checkov` into CI/CD pipelines to catch misconfigurations early.
 - **Immutability:** Recreate resources instead of modifying them in-place where possible.

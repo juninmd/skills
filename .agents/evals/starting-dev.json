@@ -39,7 +39,7 @@
         "top_k": 3
       },
       {
-        "prompt": "Decide whether this task warrants an isolated worktree before starting the dev loop",
+        "prompt": "Bootstrap AGENTS.md and map the main request flow in this repository",
         "top_k": 3
       },
       {
@@ -66,7 +66,7 @@
       },
       {
         "prompt": "Make working code simpler, collapse unnecessary abstractions, and delete dead code",
-        "owner": "code-review"
+        "owner": "refactoring"
       },
       {
         "prompt": "Clarify ambiguous requirements and interview stakeholder before planning",

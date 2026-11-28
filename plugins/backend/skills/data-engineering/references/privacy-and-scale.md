@@ -1,5 +1,7 @@
 # Privacy and Scale
 
+For LGPD/GDPR legal compliance, retention policies, and PII governance, hand off to `security-ops`. This reference covers operational dataset scrubbing and out-of-core loading during data analysis.
+
 ## Identifiers to remove before sharing
 
 Direct identifiers: government or tax ID, email, phone, full name, postal address, account or device ID.

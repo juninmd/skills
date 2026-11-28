@@ -25,7 +25,7 @@
     ],
     "negative": [
       {
-        "prompt": "Make working code simpler and delete dead functions",
+        "prompt": "Review this pull request diff for logic bugs, regressions, and contract violations",
         "owner": "code-review"
       },
       {

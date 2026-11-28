@@ -18,9 +18,9 @@ Why each default in the table holds, and the evidence that reverses it. Open the
 
 **TypeScript over JavaScript.** Types are the cheapest regression test for contracts that cross a module or a network boundary. `strict` from the first commit: enabling it later means fixing every file at once. Reversed by: a single-file script with no consumers.
 
-**Bun over Node.** One binary for runtime, test runner, bundler, and installer; faster cold start and install. Reversed by: a dependency with native bindings that Bun does not load, a host that only ships Node, or an ecosystem tool that assumes Node internals. Verify the dependency actually fails under Bun before falling back — a stale blog post is not evidence.
+**Bun vs Node LTS.** Bun gives one binary for runtime, bundler, and installer with fast cold starts — ideal for Hono, scripts, and greenfield TS. Node LTS remains the safer default for NestJS (`emitDecoratorMetadata`), native C++/N-API addons, and hosts that only ship Node. Verify native bindings under Bun before assuming parity.
 
-**pnpm over npm.** Content-addressable store and a strict node_modules that surfaces undeclared dependencies instead of hiding them behind hoisting. Reversed by: a Bun-only project using `bun install`. Never two lockfiles in one workspace.
+**pnpm or `bun install`.** Use pnpm on Node repos for its content-addressable store and strict `node_modules`. Use `bun install` on Bun-only repos. Never mix two lockfiles in one workspace.
 
 **uv over pip and poetry.** Resolves and installs in a fraction of the time, manages the interpreter, and locks reproducibly. Reversed by: an existing poetry repo where migrating is out of scope right now.
 
@@ -66,7 +66,7 @@ Why each default in the table holds, and the evidence that reverses it. Open the
 
 **PostgreSQL by default.** Constraints, transactions, JSONB, partial and expression indexes, and `pgvector` cover document and vector needs without a second datastore to operate. Reversed by: embedded or single-writer use (SQLite), or a genuinely measured scale need.
 
-**Sequelize as the ORM.** Mature migrations, a stable API, and broad dialect support. An ORM owns CRUD and relations; analytical, bulk, and hot-path queries are written as SQL and reviewed as SQL. Never build a query in string concatenation — bind parameters.
+**Drizzle ORM (TS) and SQLAlchemy 2 (Python).** Drizzle gives SQL-close, zero-codegen TypeScript queries with Drizzle Kit migrations and runs cleanly on Node, Bun, and edge runtimes. Reversed by: Prisma (schema-first teams), a typed SQL query builder, or an existing Sequelize codebase. On Python, default to SQLAlchemy 2 async with Alembic migrations (`SQLModel` for small FastAPI CRUD). Write analytical, bulk, and hot-path queries as parameterized SQL regardless of ORM.
 
 **Redis for cache, queue, and rate limiting.** Reversed by: an operation that does not want another service to run — a Postgres-backed queue is enough at low volume.
 
@@ -82,7 +82,7 @@ Why each default in the table holds, and the evidence that reverses it. Open the
 
 ## Clients
 
-**Tauri over Electron.** The system webview instead of a bundled Chromium: an order of magnitude smaller, less memory, and a capability model that is deny-by-default. Reversed by: a required native Chromium integration or a webview inconsistency across the target platforms that the product cannot absorb. Multi-process and IPC security still apply — see `software-architecture`.
+**Tauri over Electron.** The system webview instead of a bundled Chromium: an order of magnitude smaller, less memory, and a capability model that is deny-by-default. Reversed by: a required native Chromium integration or a webview inconsistency across the target platforms that the product cannot absorb. For Electron multi-process and IPC security, see `electron-desktop`.
 
 **React with Vite for web; Next.js when it is required.** SSR, ISR, and file routing are worth a server when the product needs them, and a whole class of hydration and caching bugs when it does not. Decide from the requirement, not from habit.
 
@@ -112,4 +112,4 @@ Why each default in the table holds, and the evidence that reverses it. Open the
 
 ## Recording the decision
 
-An accepted default needs one line; a deviation needs an ADR: the constraint, the option chosen, the option rejected, and the condition that would reverse it. Without the reversal condition, the next team inherits a rule with no expiry. See [decision records](decision-records.md) for the full ADR structure, dependency-maintenance and license checks, and the boring-technology tradeoff behind these defaults.
+An accepted default needs one line; a deviation needs an ADR: the constraint, the option chosen, the option rejected, and the condition that would reverse it. Without the reversal condition, the next team inherits a rule with no expiry. See [decision records](decision-records.md) for the full ADR structure and dependency-maintenance and license checks.

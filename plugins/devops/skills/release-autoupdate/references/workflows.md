@@ -56,7 +56,7 @@ jobs:
 
 1. `verify` (ubuntu): checkout `inputs.sha`, Tauri Linux deps, lint, tests, frontend build, `cargo clippy -- -D warnings`, `cargo test --locked`. Runs beside `prepare`; only `publish` waits for it, so installers never queue behind checks.
 2. `prepare` (ubuntu, `contents: write`): `node scripts/release.mjs notes "$TAG" "$SHA" "$PREV" release-notes.md`, then create the release as `--draft --target "$SHA"`, or resume an existing draft with `gh release edit` (fail if the existing release is not a draft). Output `release-id` and the notes.
-3. `installers` (matrix, needs `prepare`): `fail-fast: false`; `macos-latest` x `aarch64-apple-darwin` and `x86_64-apple-darwin`, `ubuntu-22.04`, `windows-latest`. Each runs checkout at the SHA, system deps, Rust + cache, package install, then writes the version without committing it:
+3. `installers` (matrix, needs `prepare`): `fail-fast: false`; `macos-latest` x `aarch64-apple-darwin` and `x86_64-apple-darwin`, `ubuntu-24.04`, `windows-latest`. Each runs checkout at the SHA, system deps, Rust + cache, package install, then writes the version without committing it:
 
 ```bash
 printf '{"version":"%s"}\n' "$RELEASE_VERSION" > src-tauri/tauri.release-version.conf.json
@@ -80,6 +80,6 @@ Optional macOS Developer ID: export `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASS
 ## Adapting
 
 - Replace the package manager steps (bun, pnpm, npm) with the repo's lockfile install; keep `--frozen-lockfile`.
-- Pin third-party actions to full SHAs. Reference `juninmd/base-actions` by `@main` as the repository contract requires.
+- Pin third-party actions to full commit SHAs; follow the repository's contract for internal shared actions.
 - Windows-only apps: keep one matrix entry and trim `PLATFORMS` in `scripts/release.mjs` to match, or `verify` fails.
-- Add a `workflows.test` that pins job order (`publish` needs `verify`), as canto-widget does.
+- Add a workflow contract test that pins job order (`publish` needs `verify` and `installers`).

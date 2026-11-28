@@ -25,8 +25,12 @@
     ],
     "negative": [
       {
-        "prompt": "Build Model Context Protocol MCP server with stdio or SSE transport",
+        "prompt": "Bound an agent loop with step limits, token caps, and prompt-injection guards",
         "owner": "agent-engineering"
+      },
+      {
+        "prompt": "Build Model Context Protocol MCP server with stdio or SSE transport",
+        "owner": "mcp-server"
       },
       {
         "prompt": "My skill never triggers, rewrite its description so the router picks it",

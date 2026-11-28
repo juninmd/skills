@@ -31,7 +31,7 @@ npx expo install expo-router react-native-safe-area-context react-native-screens
 | Lists | `FlashList` + `memo` items | `FlatList` |
 | Images | `expo-image` | RN `<Image>` |
 | Press | `Pressable` | `TouchableOpacity` |
-| Animations | `Reanimated 3` | RN `Animated` |
+| Animations | `Reanimated 4` (New Architecture) | RN `Animated` |
 | Gestures | `Gesture Handler` | `PanResponder` |
 
 ## 5. State Management Strategy
@@ -45,7 +45,7 @@ npx expo install expo-router react-native-safe-area-context react-native-screens
 - **Lists:** Use `FlashList` for lists with > 20 items. For `FlatList`, set `initialNumToRender={10}` and `windowSize={5}`.
 - **Imports:** Always import directly from source; avoid barrel files to prevent bundle bloat.
 - **Rendering:** Use `{count > 0 && <Text />}` to avoid rendering "0" unexpectedly. Memoize callbacks and expensive calculations (`React.memo`, `useMemo`, `useCallback`) especially in lists.
-- **Images:** Prefer `expo-image` (or `FastImage`) for aggressive caching and better performance over the default `<Image>`.
+- **Images:** Prefer `expo-image` for aggressive caching, blurhash, and memory-safe decoding over the default `<Image>`.
 
 ## 7. Platform Nuances & Resilience
 - **Platform Specifics:** Apply OS-specific adjustments with `Platform.select({ ios: ..., android: ... })` to respect each OS convention (e.g., hardware back button on Android, swipe back on iOS).

@@ -1,0 +1,37 @@
+{
+  "skill_name": "web-vitals",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Improve our mobile LCP from 3.8s to under 2.5s at p75 in CrUX and RUM",
+        "top_k": 3
+      },
+      {
+        "prompt": "Fix CLS layout shift caused by hero images and late webfont swaps on our landing page",
+        "top_k": 3
+      },
+      {
+        "prompt": "Reduce INP main-thread long tasks and audit render-blocking resources with Lighthouse",
+        "top_k": 3
+      },
+      {
+        "prompt": "Our Core Web Vitals pass on desktop but fail mobile p75 because TTFB is 900ms",
+        "top_k": 3
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Profile this Rust backend service for high CPU usage and memory allocations",
+        "owner": "performance-engineering"
+      },
+      {
+        "prompt": "Cut our AWS cloud bill and reduce LLM prompt token spend with caching",
+        "owner": "finops-cost"
+      },
+      {
+        "prompt": "Design a responsive Tailwind dashboard layout with accessible WCAG contrast",
+        "owner": "frontend-engineering"
+      }
+    ]
+  }
+}

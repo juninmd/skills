@@ -21,6 +21,10 @@
       {
         "prompt": "Build a WidgetKit Lock Screen widget that reloads its timeline from an App Group",
         "top_k": 3
+      },
+      {
+        "prompt": "Fix Swift 6 strict concurrency errors, configure xcodebuild CI tests, and audit PrivacyInfo.xcprivacy",
+        "top_k": 3
       }
     ],
     "negative": [

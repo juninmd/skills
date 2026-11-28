@@ -1,13 +1,12 @@
 ---
 name: data-engineering
 description: |
-  Design and diagnose databases, SQL queries, migrations, analytics, and vector storage. Use for PostgreSQL, MySQL, Redis, schema migrations, zero-downtime DDL, query plans, indexes, backups and point-in-time restore, pandas profiling, and aggregation. Trigger on 'this query is slow', 'add a migration', 'missing index', 'design the schema', 'test our backups'.
+  Design and diagnose databases, SQL, migrations, Redis, vector search, and analytics. Use for PostgreSQL, MySQL, zero-downtime DDL, query plans, indexes, PITR backups, and pandas profiling. Trigger on 'this query is slow', 'add a migration', 'missing index', 'test our backups'. Not stack-selection, backend-systems, cloud-devops, or security-ops.
 ---
-
 
 # Data Engineering
 
-**Not this skill:** choosing the database or ORM (`stack-selection`), or endpoint and service code around the query (`backend-systems`).
+**Not this skill:** choosing the database or ORM (`stack-selection`), endpoint and service code (`backend-systems`), infra provisioning and deployment (`cloud-devops`), or LGPD/GDPR compliance and PII governance (`security-ops`).
 
 ## Preflight
 Read-only, always, before forming an opinion.
@@ -19,16 +18,17 @@ SELECT now() - pg_last_xact_replay_timestamp() AS replica_lag;
 ```
 
 ```bash
-psql -c "\dt+"                 # sizes, before assuming anything scales
+psql -c "\dt+"                              # table sizes before assuming scale
+pg_restore --list backup.dump | head -20    # verify dump integrity before DDL/recovery
 ```
 
-And the question that decides whether you may act at all: **has a restore been tested?**
+And the question that decides whether you may act at all: **has a restore (or PITR target) been tested?**
 
 ## Workflow
-1. Establish the ground truth first: engine and version, workload shape, data size, latency target, availability requirement, and whether a tested restore exists.
-2. Collect read-only evidence before forming any opinion (see the intake commands).
-3. Form one hypothesis and test it on representative data — not on an empty table, where every plan looks fine.
-4. Apply the change through the repository's migration tool, then verify correctness, rollback, latency, resource use, and replication or consumer lag.
+1. Run read-only intake to confirm engine/version, table sizes, active locks, replication lag, and restore status.
+2. Test one hypothesis on representative data — never on an empty table, where every plan looks fine.
+3. Apply schema changes via the repo's versioned migration tool with `lock_timeout`/`statement_timeout` and `CREATE INDEX CONCURRENTLY` (or online DDL).
+4. Verify correctness, rollback, latency (`EXPLAIN (ANALYZE, BUFFERS)`), and replication lag after the change.
 
 ## Read-Only Intake
 
@@ -83,13 +83,16 @@ Check `pg_stat_activity` for long transactions first. MySQL has the same queue o
 ## Reference Routing
 - Practical data cases: [real-world-cases.md](references/real-world-cases.md)
 - Operational intake, DBA checks, connection hardening, and replica lag: [database-admin.md](references/database-admin.md)
+- Backups, RPO/RTO, PITR, and restore drills: [backup-and-recovery.md](references/backup-and-recovery.md)
+- Expand/migrate/contract migrations and batched backfills: [migration-engineering.md](references/migration-engineering.md)
+- MySQL online DDL (`ALGORITHM=INSTANT`/`INPLACE`) and gh-ost/pt-online-schema-change: [online-ddl-and-api-migration.md](references/online-ddl-and-api-migration.md)
+- Query plans (PostgreSQL, MySQL 8.0.18+), indexes, RLS performance, and `SKIP LOCKED` queues: [sql-authoring.md](references/sql-authoring.md)
+- Read-only schema listing across engines: [schema-introspection.md](references/schema-introspection.md)
 - Redis modeling, clients, cluster slots, ACLs, and RQE search: [redis-operations.md](references/redis-operations.md)
 - Vector collections, memory tiers, hybrid search, and fusion: [vector-databases.md](references/vector-databases.md)
-- Foreign-key indexes, RLS policy performance and grants, `SKIP LOCKED` job queues, and MySQL plan reading (`EXPLAIN ANALYZE`, 8.0.18+): [sql-authoring.md](references/sql-authoring.md)
-- Read-only schema listing (tables, columns, types) for PostgreSQL, MySQL, SQL Server, Oracle, and Firebird, for generators or docs: [schema-introspection.md](references/schema-introspection.md)
-- MySQL online DDL (`ALGORITHM=INSTANT`/`INPLACE`, metadata locks) and gh-ost or pt-online-schema-change: [online-ddl-and-api-migration.md](references/online-ddl-and-api-migration.md)
+- Dataset profiling (pandas, Polars, DuckDB), large-file streaming, and export scrubbing: [data-analysis.md](references/data-analysis.md), [privacy-and-scale.md](references/privacy-and-scale.md)
 
-See [Reference Map](references/TOPIC_MAP.md) for specialized references and sub-domain guides.
+See [Reference Map](references/TOPIC_MAP.md) for all reference descriptions.
 
 ## Stop
 - No tested restore exists. Say so before any change that could need one; a backup is a belief until it is restored.
@@ -97,19 +100,15 @@ See [Reference Map](references/TOPIC_MAP.md) for specialized references and sub-
 - `EXPLAIN ANALYZE` is about to run against a write. Wrap it in a transaction and roll back, or plan the `SELECT`.
 
 ## Rules
-- Hand off backend APIs to `backend-systems`, infrastructure deployment to `cloud-devops`, and telemetry metrics to `observability`.
-- Query and index design belong to [sql-authoring](references/sql-authoring.md); expand/migrate/contract phasing to [migration-engineering](references/migration-engineering.md). Keep plan-based diagnosis, operations, locks, backup, and restore here.
+- Hand off backend APIs to `backend-systems`, stack picks to `stack-selection`, infra deployment to `cloud-devops`, telemetry to `observability`, and LGPD/GDPR compliance to `security-ops`.
 - Never infer index value without a query plan and realistic selectivity. An index that helps a 100-row table may be ignored at a million rows.
 - Never run destructive SQL, production migrations, cache flushes, or failovers without approval. `FLUSHALL` on a shared Redis is an outage, not a cleanup.
 - Apply schema changes through the repository's versioned migration tool, never hand-run DDL — a hand-run statement is invisible to every other environment.
 - Separate the migration role (DDL) from the runtime application role (DML only).
-- Schedule manual `VACUUM`/`ANALYZE` outside peak hours when autovacuum cannot keep up; rising `n_dead_tup` with a stale `last_autovacuum` is the tell.
-- Never expose a database port publicly; reach it over a private path — VPC peering, bastion, or an IAM auth proxy.
 - For vector search, record embedding model and version, dimensions, metric, chunking, filters, and a recall evaluation. Changing the model silently invalidates every stored vector.
 
 ## Checklist
-- [ ] Engine, version, data size, and restore state known before any change.
-- [ ] Evidence collected read-only; `EXPLAIN ANALYZE` never run against a write.
-- [ ] Lock and statement timeouts set for any DDL on a live table.
-- [ ] Change applied through the migration tool, with a tested rollback.
-- [ ] Latency, correctness, and replication lag measured after the change.
+- [ ] Engine, version, table sizes, and restore/PITR verification confirmed read-only.
+- [ ] `EXPLAIN ANALYZE` never run directly against a write; lock/statement timeouts set before DDL.
+- [ ] Schema change applied via versioned migration tool with tested rollback.
+- [ ] Post-change latency, correctness, and replication lag measured.

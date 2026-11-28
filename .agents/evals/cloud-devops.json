@@ -11,15 +11,11 @@
         "top_k": 3
       },
       {
-        "prompt": "Push container image to GHCR manually and roll out the pod release",
+        "prompt": "Write a multi-stage Dockerfile with a non-root user and pinned base image digest",
         "top_k": 3
       },
       {
         "prompt": "Detect Kubernetes deployment sync drift between Git state and running cluster pods",
-        "top_k": 3
-      },
-      {
-        "prompt": "Write safe shell operations script with strict error handling in bash",
         "top_k": 3
       },
       {
@@ -39,6 +35,10 @@
       {
         "prompt": "Scan repository for leaked credentials and hardcoded secrets",
         "owner": "security-ops"
+      },
+      {
+        "prompt": "Write a safe bash automation script with strict error handling",
+        "owner": "tooling-dev"
       }
     ]
   }

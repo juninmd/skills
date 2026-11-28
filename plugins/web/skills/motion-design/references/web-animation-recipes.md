@@ -1,6 +1,6 @@
 # Web Animation Recipes
 
-Production-ready implementation patterns for CSS transitions, Framer Motion, and Web Animations API.
+Production-ready implementation patterns for CSS transitions, `motion/react`, and Web Animations API.
 
 ## Contents
 - CSS-Only Accordion and Height Reveal
@@ -12,7 +12,7 @@ Production-ready implementation patterns for CSS transitions, Framer Motion, and
 
 ## CSS-Only Accordion and Height Reveal
 
-Avoid animating `height: auto` directly with JavaScript. Use CSS Grid row interpolation:
+Avoid animating `height: auto` directly with JavaScript. Use CSS Grid row interpolation (Baseline Widely Available; prefer it over `interpolate-size: allow-keywords`, which is Chromium-only, and pair `@starting-style` + `transition-behavior: allow-discrete` only for Baseline Newly Available discrete entry transitions with graceful fallback):
 
 ```html
 <div class="accordion-item">
@@ -46,8 +46,8 @@ Avoid animating `height: auto` directly with JavaScript. Use CSS Grid row interp
 Subtle translation, scale, and opacity provide clean depth without visual clutter:
 
 ```tsx
-// Using Framer Motion
-import { motion, AnimatePresence } from "framer-motion";
+// Using motion/react
+import { motion, AnimatePresence } from "motion/react";
 
 export function Modal({ isOpen, onClose, children }) {
   return (
@@ -132,11 +132,11 @@ export function StaggeredList({ items }) {
 
 ## Shared Layout and Morphed Elements
 
-Use Framer Motion's `layoutId` or the browser View Transitions API for seamless morphing between views (e.g. active tab indicator):
+Use `motion/react`'s `layoutId` or the browser View Transitions API for seamless morphing between views (e.g. active tab indicator):
 
 ```tsx
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 
 const tabs = ["Overview", "Activity", "Settings"];
 
@@ -186,7 +186,7 @@ Buttons and interactive triggers should give immediate tactile feedback on press
 
 Always respect reduced motion preferences. When `prefers-reduced-motion` is active:
 1. Replace multi-property movement with instantaneous display or simple opacity fades.
-2. In Framer Motion, set duration to `0` or wrap components with `useReducedMotion()`.
+2. In `motion/react`, set duration to `0` or wrap components with `useReducedMotion()`.
 
 ```css
 @media (prefers-reduced-motion: reduce) {

@@ -1,67 +1,83 @@
 ---
 name: ios-engineering
 description: |
-  Build and review native Apple-platform apps against Apple's Human Interface Guidelines. Use for Swift optionals, concurrency and memory, SwiftUI views, UIKit and Auto Layout, Metal shaders, WidgetKit, iOS permissions and system integration, and App Store readiness. Trigger on 'SwiftUI view', 'retain cycle', 'force-unwrap crash', 'iOS widget', 'Metal shader'.
+  Build and review native Apple apps against Apple HIG. Use for Swift 6 concurrency, SwiftUI, UIKit, Metal, WidgetKit, VoiceOver, XCTest, URLSession, xcodebuild, and PrivacyInfo. Trigger on 'SwiftUI view', 'Swift 6 concurrency', 'xcodebuild', 'PrivacyInfo', 'retain cycle', 'Metal shader'. Not mobile-engineering, frontend-engineering, or threejs.
 ---
 
 # iOS Engineering
 
-**Not this skill:** cross-platform (React Native, Expo, Flutter) or native Android work (`mobile-engineering`), web UI in a browser (`frontend-engineering`), and non-Apple GPU shaders (`threejs`).
+**Not this skill:** cross-platform (React Native, Expo, Flutter) or native Android (`mobile-engineering`), web UI (`frontend-engineering`), or non-Apple GPU shaders (`threejs`).
 
 ## Preflight
+
 ```bash
-xcodebuild -version 2>/dev/null; swift --version   # Xcode/toolchain present at all?
-ls *.xcodeproj *.xcworkspace Package.swift 2>/dev/null   # project type
-rg -n 'IPHONEOS_DEPLOYMENT_TARGET|platforms:' project.pbxproj Package.swift 2>/dev/null | head   # minimum OS decides which APIs exist
+xcodebuild -version 2>/dev/null; swift --version
+ls -d *.xcodeproj *.xcworkspace Package.swift 2>/dev/null
+rg -n 'IPHONEOS_DEPLOYMENT_TARGET|SWIFT_VERSION|SWIFT_STRICT_CONCURRENCY|platforms:' --glob '*project.pbxproj' --glob 'Package.swift' 2>/dev/null | head -n 20
+ls -a .swiftlint.yml .swift-format 2>/dev/null; rg --files -g 'PrivacyInfo.xcprivacy' 2>/dev/null
 ```
 
-## Workflow
-1. Identify deployment target, UI framework (SwiftUI vs UIKit vs mixed), and concurrency model (async/await vs GCD/Combine legacy) before writing.
-2. Design permissions and system integration contextually — request access only when the feature needs it, never at launch.
-3. Write Swift with optional-safety, value types by default, and explicit ownership in closures (`weak`/`unowned`) to avoid retain cycles.
-4. Build the UI against Apple HIG: safe areas, Dynamic Type, Dark Mode, 44pt touch targets, and Liquid Glass on iOS 26+.
-5. For GPU work, default to `half` precision and function-constant specialization before reaching for a custom Metal pipeline.
-6. Run SwiftLint/format, unit tests, a **release** build, and a physical-device smoke — the simulator fakes camera, biometrics, GPS, push, and thermal behavior.
+## Stop
 
-## SwiftUI vs UIKit vs Metal
+- Force-unwrapping (`!`) any value that can be `nil` from network, disk, or user input (launch/runtime crash risk).
+- Shipping without a release build verified on a physical device — Simulator fakes camera, biometrics, GPS, push, thermal throttling, and stripped-binary behavior.
+- Retaining `self` strongly in an escaping closure, Combine sink, or delegate that outlives a screen.
+- Calling required-reason APIs (`UserDefaults`, file timestamps, disk space, system boot time, active keyboards) without declaring approved reasons in `PrivacyInfo.xcprivacy`.
+- Calling permission-gated APIs without the matching `Info.plist` usage-description string (instant silent crash on first call).
+
+## Workflow
+
+1. **Scope target and concurrency:** Confirm `IPHONEOS_DEPLOYMENT_TARGET`, UI framework (`SwiftUI` vs `UIKit`), state observation (`@Observable` on iOS 17+ vs `ObservableObject` for iOS 15–16), and Swift 6 strict concurrency (`Sendable`, `@MainActor` isolation).
+2. **Design system integration and privacy first:** Request permissions contextually (never at launch), declare `Info.plist` usage strings and `PrivacyInfo.xcprivacy` reasons, and use `BGTaskScheduler` for resumable background work.
+3. **Build Apple-native UI and accessibility:** Enforce Apple HIG — safe areas, Dynamic Type, Dark Mode, ≥44pt touch targets, VoiceOver (`accessibilityLabel`, `accessibilityTraits`, `accessibilityHint`), and Liquid Glass on iOS 26+.
+4. **Keep networking and I/O off the main actor:** Use `URLSession` with `async/await` and cooperative cancellation; run disk, JSON decode, image decode, and crypto off `@MainActor`.
+5. **GPU and widgets:** In Metal, default to `half` precision (reserve `float` for position/depth) and function-constant specialization; in WidgetKit, persist shared state in an App Group container and refresh via `WidgetCenter.reloadTimelines`.
+6. **Lint, test, and verify on hardware:** Run repo-configured lint/format, `swift test` or `xcodebuild test`, a release build, and a physical-device smoke.
+
+## Framework & State Decisions
 
 | Need | Use | Why |
 |---|---|---|
-| New screen, standard iOS 15+ target | SwiftUI | Less code, HIG defaults built in, previews |
-| Legacy codebase, complex UICollectionView layout, or fine-grained animation control | UIKit | Compositional Layout and precise control SwiftUI still lacks in places |
-| Custom GPU rendering, real-time visualization, particle/PBR effects | Metal (often hosted in an `MTKView` inside SwiftUI/UIKit) | Neither UI framework does custom rendering |
-| Home Screen / Lock Screen glanceable info | WidgetKit | Runs out-of-process on its own timeline, not the app's view hierarchy |
+| New screen (iOS 17+ target) | SwiftUI + `@Observable` | Per-property tracking, HIG defaults, previews |
+| New screen (iOS 15–16 target) | SwiftUI + `ObservableObject` | `@Observable` requires iOS 17+ |
+| Complex `UICollectionView` or legacy UIKit app | UIKit (Compositional Layout) | Fine-grained layout/animation control |
+| Custom GPU rendering / compute | Metal (`MTKView` host) | Direct Apple TBDR GPU control |
+| Home / Lock Screen glanceable UI | WidgetKit | Out-of-process timeline extension |
+| Unit & async tests | Swift Testing (`@Test`) or `XCTest` | Native runner; prefer Swift Testing on Swift 6+ |
 
-## Gotchas
-- **Force unwrap `!` is a landing-page crash risk** — every optional is a `guard`/`if let`/nil-coalesce decision, not a `!`.
-- **A missing `Info.plist` usage-description string is an instant, silent launch crash** on the first permission-gated API call — verify entitlements before debugging init order.
-- **Retain cycles in closures**: any closure capturing `self` in a stored property (completion handler, delegate, Combine sink) needs `[weak self]` or it leaks the whole screen and its timers/observers.
-- **`half` vs `float` in Metal**: TBDR GPUs are bandwidth-bound; defaulting to `float` everywhere silently doubles register pressure and kills tile occupancy. Reserve `float` for position/depth math.
-- **WidgetKit runs on a timeline, not a live process** — state must be persisted (App Group container, `WidgetCenter.reloadTimelines`), not held in memory between refreshes.
-- **Simulator lies about hardware behavior**: camera, biometrics, GPS, push delivery, thermal/battery throttling, and release-build (stripped/minified) behavior are only proven on a physical device.
-- **SwiftUI previews and Simulator both mask release-only bugs** — minification, dead-code stripping, and Metal shader compilation differences only surface in a release build on hardware.
+## Verification Commands
+
+```bash
+# SwiftPM package tests
+swift test
+
+# Xcode project/workspace tests (CI headless: disable code signing)
+xcodebuild -scheme "$SCHEME" -destination 'platform=iOS Simulator,name=iPhone 16' CODE_SIGNING_ALLOWED=NO test
+
+# Lint / format (match repo config: .swiftlint.yml or .swift-format)
+[ -f .swiftlint.yml ] && swiftlint lint --strict
+[ -f .swift-format ] && swift format lint --strict --recursive Sources
+
+# Audit required-reason API usage against PrivacyInfo.xcprivacy
+rg -n 'UserDefaults|systemUptime|fileModificationDate|volumeAvailableCapacity|activeInputModes' --glob '*.swift' | head -n 30
+```
 
 ## Reference Routing
-- The [topic map](references/TOPIC_MAP.md) is the entry point for this directory: pick the concern, read only the file it names.
-- Cross-platform iOS concerns shared with Android/RN/Flutter (accessibility, state, navigation, offline/networking, testing, privacy) live in `mobile-engineering`'s references — this skill links out rather than duplicating them.
 
-## Stop
-- About to ship with a force-unwrap on data that can come back nil from the network, disk, or user input.
-- Only a debug build or Simulator run was verified. Build release and run it on a device before shipping.
-- A closure captures `self` without `weak`/`unowned` and outlives a short-lived screen.
+Use [TOPIC_MAP.md](references/TOPIC_MAP.md) to open only the reference needed for the task (Swift idioms, coding standards, SwiftUI HIG, UIKit, Auto Layout, system integration, or Metal). All Apple-platform concerns — including VoiceOver, `XCTest`/Swift Testing, `URLSession`, and `PrivacyInfo.xcprivacy` — are handled in this skill.
 
 ## Rules
-- Hand off React Native/Expo, Flutter, and native Android work to `mobile-engineering`; shared mobile concerns (navigation, state, offline, accessibility, localization, privacy, performance, testing) also live there — read the file, don't fork it here.
-- Hand off web UI to `frontend-engineering` and non-Apple GPU/WebGL shaders to `threejs`.
-- Nothing blocking the main thread: disk, JSON, image decode, and crypto move to a background task/actor.
-- Code signing, provisioning, and entitlements live in CI with secrets out of the repository.
-- Background execution is metered and killed by the OS — use `BGTaskScheduler`, assume the process dies mid-task, make work resumable.
+
+- Hand off React Native/Expo, Flutter, and native Android to `mobile-engineering`, web UI to `frontend-engineering`, and WebGL/WebGPU shaders to `threejs`.
+- Never block `@MainActor` with synchronous disk, JSON, image decode, or crypto work.
+- Prefer `swift-idioms.md` (Swift 6 strict concurrency, `@MainActor`, `Sendable`, `TaskGroup`) over legacy GCD/Combine for new code.
+- Keep signing certificates, provisioning profiles, and entitlements in CI secrets — never in the repository.
+- Pass `CODE_SIGNING_ALLOWED=NO` for headless CI simulator builds/tests without provisioning profiles.
 
 ## Checklist
-- [ ] Deployment target, UI framework, and concurrency model identified before writing.
-- [ ] No force-unwraps on values that can be nil from network/disk/user input.
-- [ ] Every closure capturing `self` uses `weak`/`unowned` where lifetime isn't guaranteed.
-- [ ] Permission usage-description strings declared for every requested capability.
-- [ ] The app's PrivacyInfo manifest declares an approved reason for each required-reason API it calls (file timestamp, system boot time, disk space, active keyboard, user defaults).
-- [ ] Touch targets ≥44pt, Dynamic Type and Dark Mode verified.
-- [ ] Release build run on a physical device before shipping.
+
+- [ ] Deployment target, UI framework, `@Observable` vs `ObservableObject`, and Swift 6 concurrency mode confirmed.
+- [ ] Zero force-unwraps on fallible external data; escaping closures capturing `self` use `[weak self]`.
+- [ ] `Info.plist` usage descriptions and `PrivacyInfo.xcprivacy` required-reason API entries verified.
+- [ ] VoiceOver labels/traits, ≥44pt touch targets, Dynamic Type, and Dark Mode verified.
+- [ ] Repo linter (`swiftlint` or `swift format`), `swift test` / `xcodebuild test`, and release hardware smoke pass.

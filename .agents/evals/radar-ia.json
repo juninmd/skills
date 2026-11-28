@@ -25,8 +25,12 @@
         "owner": "web-research"
       },
       {
-        "prompt": "Design the agent loop, MCP tools and context pruning for a headless subagent pipeline",
-        "owner": "agent-engineering"
+        "prompt": "Compare this repository against the best open-source peers with a feature matrix and benchmarks",
+        "owner": "peer-benchmark"
+      },
+      {
+        "prompt": "Read the latest public posts from https://x.com/AkitaOnRails without login",
+        "owner": "x-post-reading"
       }
     ]
   }

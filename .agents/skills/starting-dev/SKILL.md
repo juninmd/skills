@@ -1,84 +1,73 @@
 ---
 name: starting-dev
 description: |
-  Start development. Use for authoring AGENTS.md or CLAUDE.md project instructions, onboarding by charting a codebase and dependency map, the dev loop (research, throwaway prototype variants, plan), handoff notes with state and next actions. Trigger on 'write the AGENTS.md', 'where do I start'. Not PRDs (requirements-planning) or PR delivery (finishing-dev).
+  Start development in a repo. Use for authoring AGENTS.md/CLAUDE.md project instructions, onboarding codebase dependency maps, autonomous dev loop (research, throwaway prototype variants, plan), pending-work checklists, and session handoffs. Trigger on 'write the AGENTS.md', 'onboard this repo', 'resume the dev loop'. Not requirements-planning.
 ---
 
 # Starting Development
 
 ## Loading Constraints
-
-Clarification needs a live user. In CI, a scheduled run, `/loop`, or any headless session,
-do not interview: write the assumption you would have tested, mark it as a blocker, and
-carry on with everything that does not depend on the answer.
-
-**Not this skill:** a request that still needs to be turned into acceptance criteria, a PRD/spec, backlog issues, an agent brief, or issue triage (`requirements-planning`); a request already specific enough to act on (its domain skill); or delivering finished work (`finishing-dev`).
+Clarification needs a live user. In CI, scheduled runs, `/loop`, or headless sessions, do not interview: record the assumption as a blocker and continue with independent work.
 
 ## Preflight
-Establish the request, current instructions, worktree ownership, stack, and existing delivery state before writing. Run from the repository root:
+Establish the request, repo instructions, branch state, stack, and any existing loop workspace from the repository root.
 
 ```bash
 git status --short
 git branch --show-current
 git worktree list --porcelain
 rg --files --hidden -g AGENTS.md -g CLAUDE.md -g README.md -g '.github/workflows/*' -g '!.git' -g '!node_modules' -g '!target'
-ls package.json Cargo.toml pyproject.toml go.mod pom.xml 2>/dev/null   # detected stack: read only the manifests that exist
-ls "${TMPDIR:-${TEMP:-/tmp}}/starting-dev" 2>/dev/null   # loop workspaces of earlier sessions
+rg --files --max-depth 2 -g 'package.json' -g 'Cargo.toml' -g 'pyproject.toml' -g 'go.mod' -g 'pom.xml'
+ls -d "${TMPDIR:-/tmp}/starting-dev"/* 2>/dev/null || true
 ```
-The last probe lists delivery workspaces (see [state contract](references/loop-state.md)); it is empty on a first run. Execute [Git preflight](references/git-preflight.md): resolve the actual default branch, inspect modifications in every available worktree, and identify work potentially awaiting a PR. If the current checkout is not on the default branch (including detached HEAD), ask whether to switch or continue here; honor an answer already given in this session. Continue read-only discovery while waiting, but defer branch-dependent edits. Read detected manifests, lockfiles, CI, and instructions; derive commands from actual scripts. Never clean or stash unrelated work.
+
+On Windows PowerShell, resolve the temp workspace with `$env:TEMP`:
+
+```powershell
+Get-ChildItem -ErrorAction SilentlyContinue (Join-Path $env:TEMP 'starting-dev')
+```
+
+Run [Git preflight](references/git-preflight.md): resolve the default branch, inspect dirty worktrees, and note work awaiting a PR. If off the default branch or detached, ask whether to switch or stay before branch-dependent edits; continue read-only discovery while waiting. Read detected manifests, lockfiles, CI, and instructions; derive commands from real scripts. Never clean or stash unrelated work. For worktree creation or cleanup, hand off to `git-workflow`.
 
 ## Workflow
-1. Establish goal, constraints, non-goals, and measurable acceptance criteria. Open with one sentence of what you believe is wanted and an honest confidence number; under 70%, name what is missing on the same line. This skill only closes gaps in a request that is mostly specified; a request with no acceptance criteria belongs to `requirements-planning`:
+1. Confirm goal, constraints, non-goals, and observable acceptance criteria. If requirements, acceptance criteria, a PRD/spec, or structured clarification interviews are still missing, hand off to `requirements-planning` before entering the dev loop.
+2. Map one real flow from entry to response with `file:line` evidence via [codebase mapping](references/codebase-mapping.md). Record owning modules, dependency edges, config sources, and verified setup/test/build commands. Note when runtime evidence is unavailable.
+3. Call `web-research` for new projects or choices involving libraries, APIs, or compatibility; cite primary sources and dates. Route new runtime, package-manager, or library choices to `stack-selection`; preserve an existing repo's runtime and lockfile unless migration is requested.
+4. Author or update `AGENTS.md` (or `CLAUDE.md`) via [agent instructions](references/agents-md.md) when bootstrapping or requested; use `readme-standard` for `README.md`. Derive commands from verified scripts and never claim untested setup works.
+5. Choose the stage gate below. Skip stages that do not apply and record why in the temp workspace. Route module-boundary or contract design to `software-architecture`.
+6. Execute the active stage procedure, write its artifact to the temp workspace, and update [loop state](references/loop-state.md) only for sustained multi-stage delivery.
+7. Delegate implementation to the owning domain skill and regression gates to `test-engineering`. Hand completed work to `finishing-dev` for independent review and PR delivery.
 
-   ```
-   HYPOTHESIS: they want to answer "how are we doing?" in standup; "dashboard" was the convention
-   CONFIDENCE: ~30% - missing: who reads it, which metric, what success looks like
-   ```
+## Stage Gates
 
-   Then resolve material missing decisions via [grill-me](references/grill-me.md): frontier rounds of at most seven questions, each carrying your recommended answer so a "yes" is enough to proceed; look facts up instead of asking, and continue independent inspection while waiting. Stop interrogating at the point where you can predict the answer, not at the point where you have enough to start. Hand a request still needing acceptance criteria, a PRD/spec, or issue triage to `requirements-planning`.
-2. Map one real flow from entry to response with `file:line` evidence using [codebase mapping](references/codebase-mapping.md). Record owning modules, dependency edges, configuration sources, and actual setup/test/build commands. State when runtime evidence is unavailable.
-3. Invoke `web-research` for a new project or a choice involving libraries, APIs, compatibility, or current best practices. Record primary sources and dates. Hand runtime, package-manager, and library choices for new work to `stack-selection`; preserve an existing repository's runtime and lockfile unless migration is requested.
-4. Generate or adapt **AGENTS.md and README.md** when bootstrapping or explicitly requested. Follow [agent instructions](references/agents-md.md); use `readme-standard` for the README. Derive commands from verified scripts. AGENTS records ownership, authority, checks, and gotchas; README explains purpose, quickstart, configuration, usage, and limits. Preserve project facts and attribution; never claim untested installation works.
-5. Plan the smallest vertical slices: each step names target files, verification command, expected result, and dependencies. Use `requirements-planning`'s incremental delivery procedure when the slicing itself is undecided. Ask `software-architecture` to resolve boundaries and contracts before implementation. Create or mutate tracking issues only within explicit authorization.
-6. For an ongoing delivery loop, execute the local stage procedure below, then record its artifact and state. For a scoped planning or onboarding request, return the requested artifact without starting an implementation loop.
-7. Delegate implementation to the relevant installed domain skill; use `test-engineering` for meaningful regression gates. Update progress and acceptance evidence after each slice. Send completed implementation to `finishing-dev` for independent reviews and PR delivery.
+| Need or condition | Stage / Handoff | Skip when |
+|---|---|---|
+| Missing acceptance criteria, PRD, or open product interview | Hand off to `requirements-planning` | Goal and observable criteria are already settled |
+| Unfamiliar APIs, constraints, or repo internals | [Research](references/phase-research.md) | Codebase and APIs are already verified with evidence |
+| Two or more unresolved product/UI directions | [Prototype](references/phase-prototype.md) on a throwaway branch | Single clear direction exists; record skip reason |
+| Multi-file or multi-slice implementation | [Plan](references/phase-plan.md) with files, checks, and acceptance | Single-file trivial change ready for domain skill |
+| Approved plan ready for code | [Implement](references/phase-implement.md) via owning domain skill | Request was onboarding, mapping, or planning only |
+| Implementation and scoped tests complete | Hand off to `finishing-dev` | Never skip for PR delivery |
+| Work pauses or changes hands | [Session handoff](references/session-handoff.md) | Task completes in one session |
 
-## Local delivery stages
-These are procedures owned here, **not separate skills**. Read only the current stage.
-
-| State / need | Procedure and transition |
-|---|---|
-| Research | [Research](references/phase-research.md): source-backed constraints → prototype or plan |
-| Unresolved product direction | [Prototype](references/phase-prototype.md): LOGIC or UI variants on a throwaway branch → record selected direction |
-| Plan | [Plan](references/phase-plan.md): files, checks, acceptance → implement |
-| Implement | [Implementation](references/phase-implement.md): domain work, scoped gates, evidence → finalize |
-| Finalize / done | Hand off to `finishing-dev`; PR readiness does not imply merge or deployment |
-| Resume / handoff | Read [state contract](references/loop-state.md) and [session handoff](references/session-handoff.md); continue from actual artifacts |
-
-Keep loop state only for sustained delivery or when a workspace already tracks the task. Record skipped stages with a reason; update state only after the stage output exists. Routine reversible work already authorized needs no extra approval.
-
-## Reference routing
-[Reference map](references/TOPIC_MAP.md) selects detailed planning, human setup, worktree, and session procedures. References are local procedures executed by this skill; sibling handoffs name installed skills. Worktrees are strictly opt-in and optional: suggest only when warranted, and never create without explicit user acceptance.
+## Reference Routing
+Use [TOPIC_MAP.md](references/TOPIC_MAP.md) for detailed onboarding, proof-design, human-setup, and session-learning procedures. Worktree lifecycle belongs to `git-workflow`; structured clarification interviews belong to `requirements-planning`.
 
 ## Stop
-- A material product, authority, or compatibility decision cannot be inferred; request that decision while continuing independent work.
-- Loop state is corrupt or multiple workspaces match; preserve evidence and resolve identity before advancing.
-- A gate fails or a stage stalls; diagnose the cause, keep its state, and report the blocker if it cannot be fixed within scope.
-- A proposed step needs credentials or unapproved external writes; complete safe preparation first.
+- A material product, authority, or compatibility decision cannot be inferred; ask while continuing independent discovery.
+- Loop state is corrupt or multiple workspaces match; preserve evidence and disambiguate before advancing.
+- A gate fails or stalls; diagnose, preserve state, and report the blocker if out of scope.
+- A step requires credentials or unapproved external writes; finish safe preparation first.
 
 ## Rules
-- A plan step without an observable check is incomplete.
-- Do not force all projects through prototype stages; record why a stage is unnecessary.
-- Unrequested publishing, merging, deployment, or external messages are outside starting development.
-- Task list, loop state, and stage artifacts (`tasks.md`, `loop-state.json`, `research.md`, `plan.md`, `handoff.md`) live in `<tmpdir>/starting-dev/<session-id>/`, never in the repository. No `TASKS.md`, no `.workflow/`.
-- Session memory outside the workspace requires an explicit user request; see [session learnings](references/session-learnings.md).
+- Every plan step must name an observable verification command and expected outcome.
+- Preserve existing repo runtime and lockfile constraints; delegate new stack choices to `stack-selection`.
+- Store loop artifacts (`tasks.md`, `loop-state.json`, `research.md`, `plan.md`, `handoff.md`) only in `<tmpdir>/starting-dev/<session-id>/` (`$TMPDIR` on Unix, `$env:TEMP` on Windows), never inside the repository.
+- Never publish, merge, deploy, create worktrees, or persist external session memory ([session learnings](references/session-learnings.md)) without explicit user request.
 
 ## Checklist
-- [ ] Default and current branches verified; a non-default/detached checkout prompted a switch-or-stay decision before edits.
-- [ ] Worktrees, local modifications, and possible pending PRs reported with ownership and remote-evidence limits.
-- [ ] Goal, non-goals, acceptance criteria, and uncertain decisions recorded in the workspace `research.md` or `plan.md`.
-- [ ] Real flow cited with at least one `file:line`; each setup, test, and build command listed was run, with its exit code noted.
-- [ ] Runtime choice preserves existing constraints; new choices follow the stated priority.
-- [ ] Requested AGENTS.md and README match actual behavior and commands.
-- [ ] Each planned slice has files, a check, and expected results, and each completed stage met its exit criterion.
-- [ ] Task list and state sit in the temp workspace, not the repo, and reflect artifacts; completed work hands off to `finishing-dev`.
+- [ ] Branch, default branch, and dirty worktrees verified; switch-or-stay asked if off-default.
+- [ ] Unspecified requirements routed to `requirements-planning`; skipped stages recorded with reasons.
+- [ ] Codebase flow cited with `file:line`; listed commands executed with exit codes noted.
+- [ ] New stack choices routed to `stack-selection`; existing repo constraints preserved.
+- [ ] Artifacts live in the cross-platform temp workspace, not the repo; completed work routed to `finishing-dev`.

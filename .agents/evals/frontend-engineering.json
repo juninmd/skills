@@ -55,6 +55,10 @@
       {
         "prompt": "Add an ease-out enter animation to this dropdown and fix the janky transition",
         "owner": "motion-design"
+      },
+      {
+        "prompt": "Improve our Core Web Vitals LCP and INP at p75 from real-user RUM data",
+        "owner": "web-vitals"
       }
     ]
   }

@@ -7,15 +7,11 @@
         "top_k": 3
       },
       {
-        "prompt": "Build Model Context Protocol MCP server with stdio or SSE transport",
-        "top_k": 3
-      },
-      {
         "prompt": "Manage context window token budgets with pruning and sliding memory",
         "top_k": 3
       },
       {
-        "prompt": "Our agent's system prompt has rules that contradict the tool descriptions, trim it for Claude 5",
+        "prompt": "Our agent's system prompt has rules that contradict the tool descriptions, trim it for Claude 4.x",
         "top_k": 3
       },
       {
@@ -24,6 +20,10 @@
       }
     ],
     "negative": [
+      {
+        "prompt": "Build Model Context Protocol MCP server with stdio or SSE transport",
+        "owner": "mcp-server"
+      },
       {
         "prompt": "Scan repository for leaked credentials and hardcoded secrets with Gitleaks",
         "owner": "security-ops"

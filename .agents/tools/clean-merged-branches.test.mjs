@@ -5,7 +5,9 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 
-const scripts = new URL("../skills/git-branch-cleanup/scripts", import.meta.url).pathname;
+import { fileURLToPath } from "node:url";
+
+const scripts = fileURLToPath(new URL("../skills/git-workflow/scripts", import.meta.url));
 const hasPython = spawnSync("python3", ["--version"]).status === 0;
 
 const git = (cwd, ...args) => spawnSync("git", args, { cwd, encoding: "utf8" });

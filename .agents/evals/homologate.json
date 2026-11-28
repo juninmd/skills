@@ -2,13 +2,36 @@
   "skill_name": "homologate",
   "trigger": {
     "positive": [
-      { "prompt": "Homologue essa mudança no cluster e me mostre a evidência de que funciona de verdade", "top_k": 3 },
-      { "prompt": "Prove it works for real on the deployed service, force the cron and confirm the Telegram message actually arrived", "top_k": 3 },
-      { "prompt": "Valide no ambiente real que a nova versão está rodando e que o fluxo ponta a ponta funciona", "top_k": 3 }
+      {
+        "prompt": "Homologue essa mudança no cluster e me mostre a evidência de que funciona de verdade",
+        "top_k": 3
+      },
+      {
+        "prompt": "Prove it works for real on the deployed service, force the cron and confirm the Telegram message actually arrived",
+        "top_k": 3
+      },
+      {
+        "prompt": "Valide no ambiente real que a nova versão está rodando e que o fluxo ponta a ponta funciona",
+        "top_k": 3
+      },
+      {
+        "prompt": "Verify in staging that the deployed image matches HEAD and the webhook lands in the destination table",
+        "top_k": 3
+      }
     ],
     "negative": [
-      { "prompt": "Write a failing unit test first and raise coverage for this parser", "owner": "test-engineering" },
-      { "prompt": "Open the pull request with screenshots and check that CI is green", "owner": "finishing-dev" }
+      {
+        "prompt": "Write a failing unit test first and raise coverage for this parser",
+        "owner": "test-engineering"
+      },
+      {
+        "prompt": "Open the pull request with screenshots and check that CI is green",
+        "owner": "finishing-dev"
+      },
+      {
+        "prompt": "Watch the production pod logs in a loop and patch timeout errors as they appear",
+        "owner": "observability"
+      }
     ]
   }
 }

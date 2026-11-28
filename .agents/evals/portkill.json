@@ -23,6 +23,10 @@
       {
         "prompt": "Write a GitHub Actions workflow that publishes the container to GHCR",
         "owner": "cloud-devops"
+      },
+      {
+        "prompt": "Debug why our FastAPI service throws a validation error on startup",
+        "owner": "backend-systems"
       }
     ]
   }

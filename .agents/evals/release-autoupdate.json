@@ -35,6 +35,10 @@
       {
         "prompt": "Write a GitHub Actions CI workflow to build and deploy containers to Kubernetes",
         "owner": "cloud-devops"
+      },
+      {
+        "prompt": "Run final code review and open a pull request with acceptance evidence",
+        "owner": "finishing-dev"
       }
     ]
   }

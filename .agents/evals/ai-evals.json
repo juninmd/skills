@@ -1,0 +1,15 @@
+{
+  "skill_name": "ai-evals",
+  "trigger": {
+    "positive": [
+      { "prompt": "Build an LLM eval dataset with LLM-as-a-judge rubrics and a CI regression gate for our RAG pipeline", "top_k": 1 },
+      { "prompt": "Run an LLM gateway conformance sweep to test tool_calls support across all catalog models", "top_k": 1 },
+      { "prompt": "Run an LLM eval suite with scoring rubrics, LLM-as-a-judge, and regression gates for our prompts", "top_k": 1 }
+    ],
+    "negative": [
+      { "prompt": "Write a failing Vitest unit test first and add a Playwright E2E test for checkout", "owner": "test-engineering" },
+      { "prompt": "Design the agent loop step bounds and prompt-injection guards for our tool runner", "owner": "agent-engineering" },
+      { "prompt": "Cut our monthly OpenAI token spend with prompt caching and per-tenant cost attribution", "owner": "finops-cost" }
+    ]
+  }
+}

@@ -129,7 +129,7 @@ To avoid endless rounds, count **net-new** constraints per round; an answer that
 - Ask "why" one level beyond the request; a named feature often hides a simpler fix.
 - When two stakeholders conflict, surface it and make them decide. An average satisfies neither and nobody owns it.
 - If nothing important is unclear, say so and start. Clarifying also costs something.
-- Turning agreed criteria into an executable plan belongs to `starting-dev`'s [phase-plan procedure](../../starting-dev/references/phase-plan.md), or to `starting-dev` outside the loop.
+- Turning agreed criteria into an executable dev loop plan belongs to `starting-dev` (its plan stage).
 
 ## Checklist
 - [ ] Request restated with user, trigger, and success outcome.

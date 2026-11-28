@@ -11,7 +11,14 @@ Use this first when the task is a practical UI build, bug, or review.
 ## React State Bug
 - Check whether state should be controlled, local, URL-backed, server-backed, or reset by `key`.
 - Avoid copying props into state unless the UI intentionally forks editable draft state.
-- Prefer derived values during render; use effects only for external synchronization.
+- Prefer derived values during render; use effects only for external synchronization. An effect for derived state produces one extra render and a window where the two disagree.
+
+| Instinct | Do instead |
+|---|---|
+| `useEffect` to derive B from A | compute during render |
+| `useEffect` to sync props into state | read the prop; key the component to reset |
+| `useState` for server data | the framework's data layer or a query cache |
+| `useEffect` to fetch on mount | server component, loader, or query library |
 
 ## Next.js Data Boundary
 - Default to Server Components for data and secret access.
@@ -29,3 +36,13 @@ Use this first when the task is a practical UI build, bug, or review.
 - Inspect bundle ownership before adding memoization or dynamic imports.
 - Fix hydration mismatches by making server and client initial render deterministic.
 - Prove improvement with before/after build output, profiler trace, or browser measurement.
+
+| Hydration mismatch cause | Fix |
+|---|---|
+| `Date`, `Math.random`, `crypto` during render | compute in an effect, or pass a server-generated value down |
+| `window`, `document`, `localStorage` during render | `useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)` or render after mount |
+| Locale/timezone formatting | format on one side only, or pin the locale explicitly |
+| Invalid nesting (`<div>` in `<p>`, `<p>` in `<p>`) | fix the markup — the browser silently rewrites the tree |
+| Extension-injected markup | reproduce in a clean profile before chasing it |
+
+`suppressHydrationWarning` is allowed only on the leaf element of a known, unavoidable mismatch (such as a client-local timestamp); never put it on a parent.

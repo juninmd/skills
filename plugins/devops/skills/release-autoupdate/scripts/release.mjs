@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Semantic release planner for Tauri 2 desktop apps. Node >= 20, no dependencies.
 // Usage: node scripts/release.mjs plan | notes TAG SHA PREV OUT | manifest REL SIGDIR NOTES OUT TAG VER | verify MANIFEST REL TAG VER
-// Pattern from juninmd/canto-widget (scripts/release*.ts). Prune PLATFORMS to the targets the app ships.
+// Prune PLATFORMS to the targets the app ships.
 import { execFileSync } from "node:child_process";
 import { appendFileSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";

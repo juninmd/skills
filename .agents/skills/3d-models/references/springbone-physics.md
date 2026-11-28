@@ -1,166 +1,67 @@
-# VRM SpringBone Physics
+# VRM SpringBone Asset Checks
 
-Open when hair, accessories, or clothing spring physics explode, stick out horizontally, or lock stiffly in `@pixiv/three-vrm`.
+Open when hair, accessories, or clothing spring physics stick out horizontally, stay rigid, or collapse due to exported VRM collider or bone-hierarchy defects.
+
+**Boundary:** Browser/JS runtime fixes (`@pixiv/three-vrm` `vrm.update(delta)` clamping, dynamic scene scaling, `springBoneManager.reset()`) belong to `threejs`. Fix the exported asset here before patching around it in runtime code.
 
 ## Contents
 
-- Common Failure Symptoms
-- Delta Time Clamping (Exploding Physics)
-- SpringBone Collider Radius Mismatch
-- Runtime Scene Scaling
-- Model Hierarchy and Bone Issues
-- Robust Initialization Pattern
-- SpringBone API Reference
+- Asset Failure Symptoms
+- Inspect SpringBone JSON in a VRM File
+- Oversized Collider Radii
+- Missing Terminal Bones and Gravity Direction
+- Joint Parameter Ranges
 
-## Common Failure Symptoms
+## Asset Failure Symptoms
 
-| Symptom | Primary Cause | Immediate Check |
+| Symptom | Asset-Side Cause | Authoring Check |
 |---|---|---|
-| Hair flies upward or explodes on scene load | Delta time passed in milliseconds instead of seconds, or unhandled frame spikes | Clamp delta to `0.05` max seconds; confirm `clock.getDelta()` |
-| Hair sticks out horizontally in mid-air | Spherical colliders on head/body are oversized relative to bone scale | Inspect head collider radius; scale down radius by 50% |
-| Hair remains rigid and unmoving | Joint stiffness/drag set to 1, or missing child bone in hierarchy | Verify bone has child node with non-zero length |
-| Physics operates from offset initial position | Physics updated before model reached rest pose or initial transform | Call `springBoneManager.setInitState()` after transform setup |
+| Hair sticks out horizontally in mid-air | Spherical/capsule colliders on head/body exported larger than visual mesh due to non-uniform bone scale | Inspect collider `radius` in VRM JSON or Blender/UniVRM gizmos; apply scale before export |
+| Hair stays rigid and unmoving | Missing terminal (leaf) child bone at chain tip (`length == 0`), or `stiffness` / `dragForce` pinned to `1.0` | Add a leaf bone at each chain tip; verify joint parameters |
+| Hair pulls sideways or upward at rest | Wrong `gravityDir` vector or inverted VRM 0.x/1.0 axis conversion | Confirm `gravityDir` is `[0, -1, 0]` |
+| Hair clips straight through head/torso | Collider group not assigned to the spring chain, or collider attached to wrong humanoid bone | Verify `colliderGroups` references on each spring chain |
 
-## Delta Time Clamping (Exploding Physics)
+## Inspect SpringBone JSON in a VRM File
 
-`vrm.update(delta)` expects `delta` expressed in **seconds** (typically `~0.016` for 60 FPS). Passing milliseconds (e.g., `16.6`) will cause numerical instability and blow apart spring joints. Frame drops or background tab resumption can also supply large delta values.
+Read the embedded glTF JSON chunk directly without opening Blender:
 
-```javascript
-const clock = new THREE.Clock();
-
-function animate() {
-  requestAnimationFrame(animate);
-
-  // Clamp delta to prevent explosion after tab blur or frame lag
-  const rawDelta = clock.getDelta();
-  const clampedDelta = Math.min(rawDelta, 0.05);
-
-  if (vrm) {
-    vrm.update(clampedDelta);
-  }
-
-  renderer.render(scene, camera);
-}
+```bash
+python -c "
+import json, struct, sys
+d = open(sys.argv[1], 'rb').read()
+n = struct.unpack_from('<I', d, 12)[0]
+g = json.loads(d[20:20+n])
+ext = g.get('extensions', {})
+if 'VRMC_springBone' in ext:
+    sb = ext['VRMC_springBone']
+    print('VRM 1.0 springs:', len(sb.get('springs', [])), 'colliders:', len(sb.get('colliders', [])))
+    for c in sb.get('colliders', [])[:10]:
+        print(' ', c.get('node'), c.get('shape'))
+elif 'VRM' in ext:
+    sa = ext['VRM'].get('secondaryAnimation', {})
+    print('VRM 0.x boneGroups:', len(sa.get('boneGroups', [])), 'colliderGroups:', len(sa.get('colliderGroups', [])))
+" model.vrm
 ```
 
-## SpringBone Collider Radius Mismatch
+## Oversized Collider Radii
 
-VRM models embed spherical colliders to prevent hair from clipping through the skull, torso, or shoulders. When exported from authoring tools with non-uniform bone scaling, collider radii often export larger than the visual mesh, pushing hair outward into permanent horizontal projection.
+VRM models embed sphere (and in VRM 1.0, capsule) colliders on the head, neck, torso, and arms. Non-uniform armature scaling during export often inflates collider radii beyond the skull or shoulder mesh, pushing hair chains outward at rest.
 
-### Diagnosis
+1. Apply armature and mesh transforms in Blender (`Object -> Apply -> Scale`) before authoring or exporting colliders.
+2. Visualize collider gizmos in the VRM Add-on for Blender or UniVRM; shrink any head/face collider that protrudes past the hair root.
+3. Verify the exported VRM in a reference viewer before assuming a runtime bug.
 
-Disable colliders temporarily to isolate the source:
+## Missing Terminal Bones and Gravity Direction
 
-```javascript
-const colliders = Array.from(vrm.springBoneManager?.colliders || []);
-colliders.forEach((collider) => {
-  if (collider.shape) collider.shape.radius = 0;
-});
-```
+1. **Terminal leaf node:** Every SpringBone chain needs a child leaf bone at the tip so the exporter and runtime can compute segment length and direction. Without it, the tip segment has zero length and will not simulate.
+2. **Gravity vector:** Confirm `gravityDir` is `[0, -1, 0]` (downward along `-Y`).
+3. **Reference check:** Test the `.vrm` in an independent VRM viewer; if physics fails there too, the defect is in the exported asset, not the app's loader.
 
-If the hair falls naturally upon collider neutralization, the colliders are oversized.
+## Joint Parameter Ranges
 
-### Remedies
-
-#### Option A: 50% Radius Scale Factor (Standard Fix)
-
-Scales down collider radii uniformly while preserving collision protection:
-
-```javascript
-const SCALE_FACTOR = 0.5;
-const colliders = Array.from(vrm.springBoneManager?.colliders || []);
-
-colliders.forEach((collider) => {
-  if (collider.shape?.radius > 0) {
-    if (collider._originalRadius === undefined) {
-      collider._originalRadius = collider.shape.radius;
-    }
-    collider.shape.radius = collider._originalRadius * SCALE_FACTOR;
-  }
-});
-```
-
-#### Option B: Target Head and Face Colliders Only
-
-```javascript
-colliders.forEach((collider) => {
-  const boneName = collider.bone?.name?.toLowerCase() || '';
-  if (boneName.includes('head') || boneName.includes('face')) {
-    collider.shape.radius = 0;
-  }
-});
-```
-
-## Runtime Scene Scaling
-
-When scaling `vrm.scene` dynamically for viewport adaptation, bone coordinates scale while collider sphere radii remain in local units unless explicitly synchronized:
-
-```javascript
-function setVRMScale(vrm, scaleFactor) {
-  vrm.scene.scale.setScalar(scaleFactor);
-
-  const manager = vrm.springBoneManager;
-  if (!manager) return;
-
-  const colliders = Array.from(manager.colliders || []);
-  colliders.forEach((collider) => {
-    if (collider.shape?.radius !== undefined) {
-      if (collider._originalRadius === undefined) {
-        collider._originalRadius = collider.shape.radius;
-      }
-      collider.shape.radius = collider._originalRadius * scaleFactor;
-    }
-  });
-}
-```
-
-## Model Hierarchy and Bone Issues
-
-If physics bones report zero length (`_worldSpaceBoneLength: 0`) or fail to respond:
-
-1. **Missing terminal node:** SpringBone chains require a leaf/child bone at the tip to establish chain direction and segment length. Without a terminal node, segment length evaluates to zero.
-2. **Missing gravity direction:** Verify `gravityDir` points downward along negative Y `(0, -1, 0)`.
-3. **Rig verification:** Test the model in an independent reference VRM viewer. If physics fails there, the issue resides in the exported file structure rather than the runtime loader.
-
-## Robust Initialization Pattern
-
-```javascript
-export function setupVRMPhysics(vrm) {
-  const manager = vrm.springBoneManager;
-  if (!manager) return;
-
-  // Compensate for oversized authoring collider exports
-  const COLLIDER_FACTOR = 0.5;
-  const colliders = Array.from(manager.colliders || []);
-
-  colliders.forEach((collider) => {
-    if (collider.shape?.radius > 0) {
-      collider._originalRadius = collider.shape.radius;
-      collider.shape.radius *= COLLIDER_FACTOR;
-    }
-  });
-
-  // Reset initial simulation state to avoid initial velocity jerk
-  manager.reset();
-  manager.setInitState();
-}
-```
-
-## SpringBone API Reference
-
-| Method / Property | Description |
-|---|---|
-| `manager.reset()` | Re-centers bones to their rest transforms |
-| `manager.setInitState()` | Snapshots current bone transform as simulation baseline |
-| `manager.joints` | Active set of simulation spring joints |
-| `manager.colliders` | Active set of collision volumes |
-| `vrm.update(delta)` | Advances both humanoid pose and spring simulation |
-
-### Joint Settings Properties
-
-| Property | Typical Value | Purpose |
+| Property | Typical Range | Purpose |
 |---|---|---|
-| `stiffness` | `0.1` - `0.8` | Spring restoring force back toward baseline rest angle |
-| `gravityPower` | `0.0` - `1.0` | Magnitude of gravitational acceleration |
-| `gravityDir` | `(0, -1, 0)` | Direction vector for gravitational influence |
-| `dragForce` | `0.2` - `0.6` | Velocity damping to prevent endless oscillation |
+| `stiffness` | `0.1` – `0.8` | Restoring force back toward rest pose |
+| `gravityPower` | `0.0` – `1.0` | Strength of gravitational pull |
+| `gravityDir` | `[0, -1, 0]` | Gravity direction vector |
+| `dragForce` | `0.2` – `0.6` | Velocity damping to stop endless oscillation |

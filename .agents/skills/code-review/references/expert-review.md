@@ -115,7 +115,7 @@ Use it **only** on a plan or design with an open decision, or when asked. Ask on
 
 ## Reference Routing
 - Worked review cases: [real-world-cases.md](real-world-cases.md)
-- PRDs, specs, ADRs, plans, and similar structured documents: [doc-formats.md](doc-formats.md)
+- PRDs, specs, ADRs, plans, and similar structured documents: route to `requirements-planning` or `documentation`.
 
 ## Stop
 - A finding has no concrete failure scenario. Move it to observations as a question.

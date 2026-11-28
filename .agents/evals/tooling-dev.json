@@ -13,6 +13,10 @@
       {
         "prompt": "Package internal developer CLI tool with configuration discovery",
         "top_k": 3
+      },
+      {
+        "prompt": "Harden this bash automation script with strict error handling, dry-run guards, and clean exit codes",
+        "top_k": 3
       }
     ],
     "negative": [
@@ -23,6 +27,14 @@
       {
         "prompt": "Write a GitHub Actions CI/CD workflow to build and deploy containers",
         "owner": "cloud-devops"
+      },
+      {
+        "prompt": "Add a REST API endpoint with DTO validation and Redis caching in NestJS",
+        "owner": "backend-systems"
+      },
+      {
+        "prompt": "Recover a dropped commit from git reflog and resolve a rebase conflict",
+        "owner": "git-workflow"
       }
     ]
   }

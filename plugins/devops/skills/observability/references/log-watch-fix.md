@@ -1,6 +1,6 @@
 # Log watch and fix
 
-A closed loop for a live system: observe the logs, turn each new error into one tracked signature, fix its root cause, redeploy, and observe again. It ends on evidence (a clean window) or a budget, never on a hunch. Proving one change on its target is the `homologate` reference of `finishing-dev`; surviving auth and quota expiry in a headless run is `agent-orchestration`.
+A closed loop for a live system: observe the logs, turn each new error into one tracked signature, fix its root cause, redeploy, and observe again. It ends on evidence (a clean window) or a budget, never on a hunch. Proving one change on its target belongs to `homologate`; surviving auth and quota expiry in a headless run belongs to `agent-orchestration`.
 
 ## Contents
 - Preflight
@@ -40,8 +40,8 @@ Pick the log source and its health check in [log-sources.md](log-sources.md). Cr
 ## Invocations
 ```bash
 # last 10 minutes, errors grouped, new ones first
-kubectl -n NS logs deploy/NAME --since=10m | node .agents/skills/observability/scripts/signatures.mjs --ledger "$LEDGER"
-node --test .agents/tools/log-signatures.test.mjs   # the helper's own tests
+kubectl -n NS logs deploy/NAME --since=10m | node scripts/signatures.mjs --ledger "$LEDGER"
+node scripts/signatures.mjs --help
 ```
 
 ## Gotchas

@@ -103,12 +103,9 @@ Skip rows for frameworks the project does not use.
 
 These apply to every repository, whatever the language:
 
-- Shell and Make: unquoted expansions, `eval`, `curl | sh`, unguarded `rm -rf` paths —
-  [strict-shell.md](../../cloud-devops/references/strict-shell.md).
+- Shell and Make: unquoted expansions, `eval`, `curl | sh`, unguarded `rm -rf` paths (see `tooling-dev`).
 - Containers: base image pinned by digest, non-root user, no Docker socket mount, secrets out of
-  build args — [dockerfile-standards.md](../../cloud-devops/references/dockerfile-standards.md).
-- CI: permissions, `pull_request_target`, event data in `run:` —
-  [untrusted-contribution.md](../../code-review/references/untrusted-contribution.md).
-- Infrastructure as code: RBAC, privileged pods, public exposure, secrets in state —
-  [iac-principles.md](../../cloud-devops/references/iac-principles.md).
+  build args (see `cloud-devops`).
+- CI: permissions, `pull_request_target`, event data in `run:` (see `code-review`).
+- Infrastructure as code: RBAC, privileged pods, public exposure, secrets in state (see `cloud-devops`).
 - Supply chain and SBOM for everything above: [supply-chain.md](supply-chain.md).

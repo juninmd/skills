@@ -2,12 +2,13 @@
   "skill_name": "threejs",
   "trigger": {
     "positive": [
-      { "prompt": "Build a Three.js GLTF model viewer with orbit camera controls and lighting", "top_k": 1 },
-      { "prompt": "Debug WebGPU rendering and shaders in an interactive Three.js scene", "top_k": 1 },
-      { "prompt": "Fix Three.js GPU resource leaks when replacing GLB models and disposing textures", "top_k": 1 },
+      { "prompt": "Build a Three.js GLTFLoader model viewer with Draco and KTX2 decoders and orbit controls", "top_k": 1 },
+      { "prompt": "Migrate a Three.js scene to WebGPURenderer with TSL shaders and await renderer.init()", "top_k": 1 },
+      { "prompt": "Fix React Three Fiber R3F StrictMode texture memory leaks when unmounting GLB models", "top_k": 1 },
       { "prompt": "Add raycasting and animation to a WebGL canvas 3D scene", "top_k": 1 }
     ],
     "negative": [
+      { "prompt": "Convert this VRoid VRM 0.x avatar to VRM 1.0 in Blender and transfer ARKit blendshapes", "owner": "3d-models" },
       { "prompt": "Build an accessible React form with responsive Tailwind components", "owner": "frontend-engineering" },
       { "prompt": "Profile endpoint latency and benchmark p95 CPU and memory under load", "owner": "performance-engineering" }
     ]

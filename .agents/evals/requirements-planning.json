@@ -47,6 +47,10 @@
       {
         "prompt": "Polish the wording and structure of an existing README",
         "owner": "readme-standard"
+      },
+      {
+        "prompt": "Write an incident runbook and Mermaid architecture diagram for the payments service",
+        "owner": "documentation"
       }
     ]
   }

@@ -1,0 +1,15 @@
+{
+  "skill_name": "auth-and-identity",
+  "trigger": {
+    "positive": [
+      { "prompt": "Design OAuth 2.1 with PKCE and OIDC login using HttpOnly opaque sessions vs JWTs", "top_k": 1 },
+      { "prompt": "Implement Passkeys WebAuthn authentication and refresh token rotation with reuse detection", "top_k": 1 },
+      { "prompt": "Enforce RBAC and multi-tenant isolation so users cannot access another tenant's records", "top_k": 1 }
+    ],
+    "negative": [
+      { "prompt": "Run a CVE dependency audit and scan the repo for leaked API keys", "owner": "security-ops" },
+      { "prompt": "Add a paginated NestJS REST endpoint with DTO validation and Redis caching", "owner": "backend-systems" },
+      { "prompt": "Write a zero-downtime PostgreSQL migration to add a composite index", "owner": "data-engineering" }
+    ]
+  }
+}

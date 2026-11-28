@@ -36,7 +36,7 @@ Use this first for agent loops, tool calling, memory, context, and evaluation fa
 - Split capability evals, which should start at a low pass rate, from regression evals, which should have a nearly 100% pass rate.
 
 ### Worked Rubric: One Concrete Task
-Task: given a support request naming an order ("where's my order 8842-B?"), call `get_order` with the correct id and answer using only the fields it returns — the tool pair from [mcp-integration.md](mcp-integration.md).
+Task: given a support request naming an order ("where's my order 8842-B?"), call `get_order` with the correct id and answer using only the fields it returns — the read/write tool-pair pattern (for server implementation, see `mcp-server`).
 
 | Criterion | Pass | Fail |
 |---|---|---|

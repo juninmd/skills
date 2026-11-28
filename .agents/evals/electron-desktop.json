@@ -1,0 +1,15 @@
+{
+  "skill_name": "electron-desktop",
+  "trigger": {
+    "positive": [
+      { "prompt": "Harden our Electron BrowserWindow with contextIsolation, sandbox, and a safe preload contextBridge", "top_k": 1 },
+      { "prompt": "Design typed Electron IPC channels between ipcMain and the renderer with payload validation", "top_k": 1 },
+      { "prompt": "Move blocking filesystem work off the Electron main process and batch high-frequency IPC events", "top_k": 1 }
+    ],
+    "negative": [
+      { "prompt": "Which package manager, linter, and ORM should we pick before starting a new TypeScript project?", "owner": "stack-selection" },
+      { "prompt": "Set up signed installers and latest.json auto-update releases for our desktop app", "owner": "release-autoupdate" },
+      { "prompt": "Draw module boundaries and break a circular dependency in our backend domain layer", "owner": "software-architecture" }
+    ]
+  }
+}
