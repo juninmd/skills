@@ -2,7 +2,7 @@
 
 Goal: every skill carries a stated purpose, a specific context, a verifiable gate per step, and a challenge that pulls the strongest work out of the model. This plan defines the standard, measures the gap, and sets the rollout. It does not rewrite the skills yet.
 
-Baseline (`pnpm run skills:maturity`, 2026-11-29): **0 of 50** skills meet the standard. Every skill lacks `## Purpose` and `## Challenge`; 32 have fewer checklist items than workflow steps.
+Baseline (`pnpm run skills:maturity`, 2026-11-29): **0 of 50** skills met the standard. Every skill lacked `## Purpose` and `## Challenge`; 32 had fewer checklist items than workflow steps. Status: phases 1 to 3 and 5 are applied (50 of 50, enforced by `validate`); phase 4, the behavioral trial, is open.
 
 ## 1. The standard
 
@@ -44,7 +44,7 @@ Pass: <evidence a reviewer can check without trusting the model>.
 
 ## 3. Tooling
 
-`.agents/tools/skill-maturity.mjs` (`pnpm run skills:maturity`) prints per skill: has purpose, has challenge, workflow steps, checklist items, gated. It is report-only and outside `validate` so the rollout does not turn CI red. When all 50 pass, add `--check` to `validate` as the ratchet, with unit tests already in `skill-maturity.test.mjs`.
+`.agents/tools/skill-maturity.mjs` (`pnpm run skills:maturity`) prints per skill: has purpose, has challenge, workflow steps, checklist items, gated. `pnpm run skills:maturity:check` runs inside `validate`, so a new skill without the sections fails CI. Unit tests are in `skill-maturity.test.mjs`.
 
 ## 4. Rollout
 

@@ -6,6 +6,10 @@ description: |
 
 # Code Review
 
+## Purpose
+
+Findings a maintainer can act on without rereading the diff. Done means: every finding cites a code path or reproduction and a severity.
+
 ## Contract: Strictly Read-Only
 This skill audits diffs and PRs without modifying repository files. Blind review subagents invoked by `finishing-dev` never edit code or trigger cleanup workflows. Route simplification, dead-code deletion, and legacy characterization to `refactoring`; route bug fixes to the owning domain skill; route PR delivery to `finishing-dev`.
 
@@ -90,6 +94,12 @@ Use [TOPIC_MAP.md](references/TOPIC_MAP.md) for regression signals ([regression-
 | The last commit looked fine | Inspect the full candidate against its real merge base |
 | Two reviewers agree | Validate the trigger and consequence directly in code |
 | Looks like harmless cleanup | Verify behavior preservation, callers, and public contracts |
+
+## Challenge
+
+Task: A refactor PR that quietly changes a public default.
+Traps: Style nits instead of the contract break; findings with no reproduction.
+Pass: Each Blocker or Major names file:line and a failing case; sibling defects swept.
 
 ## Checklist
 - [ ] Read-only boundary respected; full candidate, merge base, and callers inspected.

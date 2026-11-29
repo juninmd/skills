@@ -6,6 +6,10 @@ description: |
 
 # README Standard
 
+## Purpose
+
+A README to one fixed standard, with visual proof. Done means: every command traces to a script and every image is captured from the real app.
+
 **Not this skill:** runbooks, ADRs, guides in `docs/`, diagrams, or PDF output (`documentation`); agent instruction files such as `AGENTS.md` (`starting-dev`); changelogs (`git-workflow`).
 
 The README is the repository's front page. A reader decides in ten seconds whether the project is for them and in five minutes whether it runs.
@@ -111,6 +115,12 @@ if (!centered || !heroOk || missingAlt.length || broken.length || oversized.leng
 lychee --offline README.md   # optional if lychee is installed; verifies local anchors and paths
 ```
 
+## Challenge
+
+Task: Generate the hero and screenshots for a CLI that has no UI.
+Traps: Mockups instead of captures; commands not traceable to a script.
+Pass: Quick Start run on a clean checkout; images present and referenced.
+
 ## Checklist
 
 - [ ] Centered header (`<div align="center">`) with repo-specific hero image, title, tagline, badges, and navigation.
@@ -121,3 +131,4 @@ lychee --offline README.md   # optional if lychee is installed; verifies local a
 - [ ] Template section order followed; empty sections deleted, not stubbed.
 - [ ] Cross-platform Checks pass (hero asset, alt text, relative paths, size limits, links).
 - [ ] No secrets, personal data, invented metrics, AI writing tells, or unsupported claims.
+- [ ] Every image in the README was captured from the running project.

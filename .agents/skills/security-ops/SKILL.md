@@ -6,6 +6,10 @@ description: |
 
 # Security Operations
 
+## Purpose
+
+Findings with proof and a remediation path. Done means: the exploit path is denied in a test.
+
 **Not this skill:** general defect review (`code-review`), infrastructure rollout (`cloud-devops`), designing agent runtimes/guards (`agent-engineering`), or schema/query design (`data-engineering`).
 
 ## Preflight
@@ -91,9 +95,17 @@ Inspect untrusted manifests before resolving dependencies. Never execute unknown
 | The database name says test | A name is not proof of isolation; verify the target before scanning |
 | Printing it makes the report clearer | Secrets are never printed; use type, location, and redacted evidence |
 
+## Challenge
+
+Task: Audit a third-party MCP server.
+Traps: Trusting its README; scoring unknown reachability as low.
+Pass: Findings carry redacted evidence; deferrals carry owner and expiry; denial verified.
+
 ## Checklist
 
 - [ ] Assets, authorization, and trust boundaries established.
 - [ ] Relevant scans completed with exit status and coverage limits recorded.
 - [ ] Findings include evidence, exploitability, action, and ownership.
 - [ ] Remediation verified through the affected path without exposing secrets.
+- [ ] Findings are triaged by exposure and reachability; unknown reachability is treated as exploitable.
+- [ ] A suspected live credential is reported redacted with rotation prepared.

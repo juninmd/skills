@@ -6,6 +6,10 @@ description: |
 
 # 3D Models
 
+## Purpose
+
+A clean, importable avatar. Done means: the output reopens in the target and counts match the baseline.
+
 **Not this skill:** browser rendering, loaders, GPU cleanup, or `@pixiv/three-vrm` JS runtime code (`threejs`), or GoldSrc map geometry (`goldsrc-modding`).
 
 ## Preflight
@@ -55,9 +59,17 @@ Identify the asset format and spec version (`VRM` = 0.x, `VRMC_vrm` = 1.0), auth
 - Keep format conversion, Blender cleanup, and runtime tuning as separate verified steps.
 - Hand off browser rendering, loaders, `@pixiv/three-vrm` JS runtime code, and GPU disposal to `threejs`; measured frame-time work to `performance-engineering`.
 
+## Challenge
+
+Task: Convert VRM 0.x to 1.0 while keeping expressions.
+Traps: Dropping shape keys; applying without a dry-run.
+Pass: Dry-run approved; counts compared with the baseline after reopening.
+
 ## Checklist
 
 - [ ] Format, spec version, Blender/MCP availability, and asset license confirmed.
 - [ ] Original snapshot and baseline counts (bones, meshes, materials, shape keys, springs, colliders) recorded.
 - [ ] Destructive steps dry-run and approved; phase order respected; Blender 4+/5+ `temp_override` used in scripts.
 - [ ] Output written to a new path, reopened in the consuming tool, and counts/visuals match the plan.
+- [ ] The original is copied and baseline counts recorded before any edit.
+- [ ] A dry-run lists dropped or approximated fields and is approved before applying.

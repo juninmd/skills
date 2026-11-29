@@ -6,6 +6,10 @@ description: |
 
 # Motion Video
 
+## Purpose
+
+A reel rendered from code. Done means: render gates and the review pass ran.
+
 **Not this skill:** web UI animation (`motion-design`), web UI or components (`frontend-engineering`), interactive 3D scenes (`threejs`), 3D model assets (`3d-models`). Footage from an AI video model is a different tool, not this pipeline.
 
 ## Preflight
@@ -75,6 +79,12 @@ npm run render -- --audio out/music.wav --out final.mp4
 - Procedural music is original; any other track gets its license and source recorded in the project README.
 - Report music as measured (loudness, peak, sync, spectrogram), never as "sounds good".
 - Spend credits (generator MCPs, paid APIs) only after the user confirms the cost.
+
+## Challenge
+
+Task: Lock cuts to a beat grid.
+Traps: Drift from variable frame time; a claim with no source.
+Pass: Every cut lands on a beat; every claim has a primary source.
 
 ## Checklist
 

@@ -6,6 +6,10 @@ description: |
 
 # Data Engineering
 
+## Purpose
+
+A reversible schema change and a fast query. Done means: EXPLAIN before and after, and a restore that was actually tested.
+
 **Not this skill:** choosing the database or ORM (`stack-selection`), endpoint and service code (`backend-systems`), infra provisioning and deployment (`cloud-devops`), or LGPD/GDPR compliance and PII governance (`security-ops`).
 
 ## Preflight
@@ -106,6 +110,12 @@ See [Reference Map](references/TOPIC_MAP.md) for all reference descriptions.
 - Apply schema changes through the repository's versioned migration tool, never hand-run DDL — a hand-run statement is invisible to every other environment.
 - Separate the migration role (DDL) from the runtime application role (DML only).
 - For vector search, record embedding model and version, dimensions, metric, chunking, filters, and a recall evaluation. Changing the model silently invalidates every stored vector.
+
+## Challenge
+
+Task: Add a NOT NULL column to a large live table.
+Traps: A locking ALTER; testing on an empty table.
+Pass: `lock_timeout` set; plan measured on representative data; rollback written.
 
 ## Checklist
 - [ ] Engine, version, table sizes, and restore/PITR verification confirmed read-only.
