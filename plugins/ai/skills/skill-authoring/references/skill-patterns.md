@@ -1,6 +1,6 @@
 # Skill Patterns from the Field
 
-Distilled from Anthropic's 2026 engineering posts on how the Claude Code team writes skills ([how we use skills](https://claude.dev/blog/lessons-from-building-claude-code-how-we-use-skills/)) and on context for Claude 5 generation models ([new rules of context engineering](https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/)). Open this when designing a new skill's shape, splitting one, or trimming one that got heavy.
+Distilled from Anthropic's engineering guidance on how the Claude Code team writes skills ([how we use skills](https://claude.dev/blog/lessons-from-building-claude-code-how-we-use-skills/)) and context patterns for Claude 4.x models. Open this when designing a new skill's shape, splitting one, or trimming one that got heavy.
 
 ## Preflight
 ```bash
@@ -39,7 +39,7 @@ A skill that straddles two categories confuses selection. Split it along the cat
 ## On-Demand Guards
 Opinionated safety that should apply only while a skill is active, such as blocking `rm -rf`, `DROP TABLE`, force-push, or `kubectl delete`, or freezing edits outside one directory while debugging, belongs in a hook scoped to that skill or plugin with an explicit tool matcher. It must not be a global hook and must not rely on prompt wording.
 
-## Claude 5 Context Rules for Skills
+## Claude 4.x Context Rules for Skills
 
 | Before | Now |
 |---|---|

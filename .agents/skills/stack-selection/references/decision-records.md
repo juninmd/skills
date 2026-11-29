@@ -1,4 +1,4 @@
-# Decision Records, Dependency Vetting, and Boring Technology
+# Decision Records and Dependency Vetting
 
 ## Contents
 
@@ -6,7 +6,6 @@
 - Evaluating Maintenance Signal
 - License Compatibility Check
 - Cost of Migration vs. Cost of Staying
-- Boring Technology
 - Justifying a Deviation from Repo Defaults
 
 Open this before adopting a dependency, replacing an incumbent, or writing
@@ -90,20 +89,6 @@ Migrate when the staying-cost slope crosses the migration's one-time cost
 within a bounded horizon the team can defend (commonly 12–24 months) — not
 on the strength of a preference for the newer option. State the horizon and
 the crossing estimate in the ADR; "it feels slower" is not a horizon.
-
-## Boring Technology
-
-Dan McKinley's essay "Choose Boring Technology" frames engineering choice as
-a budget: a team has a small number of "innovation tokens" to spend on
-technology that is genuinely new to them, and every token spent on
-infrastructure (the database, the queue, the language runtime) is a token
-not available for the part of the product that actually differentiates it.
-Boring does not mean bad — it means well understood, with known failure
-modes and an available on-call runbook. Spend the team's innovation tokens
-on the problem the business is actually betting on; default to the boring,
-well-understood option everywhere else, which is why the Defaults table in
-`SKILL.md` favors PostgreSQL, Redis, and mature ORMs over newer alternatives
-with a thinner operational track record.
 
 ## Justifying a Deviation from Repo Defaults
 

@@ -23,13 +23,13 @@ Guidelines for designing resilient and scalable distributed systems.
 
 ## 5. Deployment and Scalability
 - **Scaling:** Service and messaging cluster scaling policies.
-- **Service Discovery:** Consul/Eureka/Istio.
+- **Service Discovery:** Platform DNS / Kubernetes Services; adopt a service mesh only when mTLS or traffic shaping justifies the operational cost.
 
-## 🧱 Recommended Stack 2026
-- **Messaging:** Kafka + Schema Registry; RabbitMQ for advanced routing.
-- **Contracts:** gRPC (internal), REST (public edge).
-- **Consistency:** Transactional Outbox + CDC (Debezium).
-- **Resilience:** Resilience4j or language-specific equivalents.
+## Recommended Stack
+- **Messaging:** Kafka + Schema Registry for high-throughput replayable streams; RabbitMQ for complex routing.
+- **Contracts:** gRPC or Protobuf for internal RPC; OpenAPI/REST at the public edge.
+- **Consistency:** Transactional Outbox + CDC (Debezium) or polled outbox relay.
+- **Resilience & Observability:** OpenTelemetry for traces/metrics/logs; implement circuit breakers, retries, and idempotency in the service runtime (`backend-systems` / `compiled-backends`).
 
 ## References
 - [Microservices Patterns](https://microservices.io/patterns/)

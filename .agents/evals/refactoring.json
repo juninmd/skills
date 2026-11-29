@@ -1,0 +1,37 @@
+{
+  "skill_name": "refactoring",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Refactor this legacy undocumented module safely by adding characterization tests and seams first",
+        "top_k": 3
+      },
+      {
+        "prompt": "Simplify this deeply nested working code with guard clauses without changing behavior",
+        "top_k": 3
+      },
+      {
+        "prompt": "Is it safe to delete this dead legacy code path after our strangler migration?",
+        "top_k": 3
+      },
+      {
+        "prompt": "Audit this merged refactor range for leftover duplicate helpers and weakened test assertions",
+        "top_k": 3
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Perform an adversarial code review on this pull request diff to find hidden bugs",
+        "owner": "code-review"
+      },
+      {
+        "prompt": "Write failing unit tests first with Vitest to reproduce this new bug before fixing",
+        "owner": "test-engineering"
+      },
+      {
+        "prompt": "Design clean module boundaries and break circular imports across services",
+        "owner": "software-architecture"
+      }
+    ]
+  }
+}

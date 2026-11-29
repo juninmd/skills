@@ -11,7 +11,11 @@
         "top_k": 3
       },
       {
-        "prompt": "Prepare semantic release version bump and tag on main branch",
+        "prompt": "Prune and delete all merged and squash-merged local and remote Git branches safely",
+        "top_k": 3
+      },
+      {
+        "prompt": "Prepare a manual SemVer tag and changelog from commits on main",
         "top_k": 3
       }
     ],
@@ -27,6 +31,10 @@
       {
         "prompt": "Run review subagents and prepare the pull request after verification",
         "owner": "finishing-dev"
+      },
+      {
+        "prompt": "Set up an automated Tauri 2 release workflow with minisign signing and latest.json auto-updater",
+        "owner": "release-autoupdate"
       }
     ]
   }

@@ -39,7 +39,7 @@ one semantic unit. Do not add one per field reflexively.
 - **OS page cache** — vectors read from disk. Filling all free RAM here is normal and healthy; the
   kernel releases it under pressure.
 
-Qdrant 1.19+ sets this per component with `memory: pinned | cached | cold`. On 1.18 and older the
+Qdrant 1.19+ sets this per component with `memory: pinned | cached | cold` (verify the running Qdrant server version via `GET /` before applying). On 1.18 and older the
 equivalents are `always_ram: true` and the `on_disk` booleans on vectors, `hnsw_config`, the sparse
 index, and payload indexes.
 

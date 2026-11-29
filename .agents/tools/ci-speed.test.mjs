@@ -83,10 +83,10 @@ test("tests fails on a test that stopped running or newly fails, and passes when
     assert.match(kept.stdout, /verdict: tests kept/);
     const failing = cli("tests", "--before", path.join(tmp, "b"), "--after", path.join(tmp, "bad"));
     assert.equal(failing.status, 1);
-    assert.match(failing.stdout, /new failure: shard-#\/r::a::m\.A::t2/);
+    assert.match(failing.stdout, /new failure: shard-#[/\\]r::a::m\.A::t2/);
     const lost = cli("tests", "--before", path.join(tmp, "b"), "--after", path.join(tmp, "gone"));
     assert.equal(lost.status, 1);
-    assert.match(lost.stdout, /stopped running: shard-#\/r::a::m\.A::t2/);
+    assert.match(lost.stdout, /stopped running: shard-#[/\\]r::a::m\.A::t2/);
     assert.equal(cli("tests", "--before", path.join(tmp, "b"), "--after", path.join(tmp, "missing")).status, 2);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });

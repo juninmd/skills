@@ -63,6 +63,17 @@ Real failure shapes and the evidence that resolved them.
 - Fix: case-fold each name once with the same per-char rule, sort with `natord::compare`; sort ~5x faster, `open()` 194-231 ms → 106-115 ms.
 - Lesson: synthetic sequential names (`img00001`) hide comparator cost; bench with shuffled, realistic names.
 
+## Case: Rust engine discarded work (instruction-count gate)
+- Symptom: palette variants re-ran hurt/hit box fitting even though `sprite_of` dropped those boxes.
+- Evidence: Callgrind on one character showed 12.1% of instructions in unused box fitting; wall time moved -3.8% (inside σ).
+- Fix: render variants image-only, pixels pinned by an equivalence test: 1.994G → 1.752G instructions (-12.1%).
+- Lesson: gate noisy wall-clock wins on instruction counts when wall time sits inside σ.
+
+## Case: Bun server repeated archive decode and TS check speedup
+- Symptom: Bun chapter endpoint took 581 ms; `--checkJs` on 47 TS files took 2.90 s with `tsc 5.9`.
+- Evidence: `bun --cpu-prof` ranked natural sort and ZIP central-directory decode on every request; `tsgo` (TypeScript 7) ran the same 47 files in 0.52 s (5.6x, half the memory).
+- Fix: cache sort + directory by path + mtime + size (581 → 330 ms, non-overlapping distributions); check installed TS version before adopting `tsgo`.
+
 ## Cases: claude.ai made 3x faster
 Source: [how we made claude.ai 3x faster](https://claude.dev/blog/how-we-made-claude-ai-faster/). The lever was building new measurements; once a number existed, an agent could drive it down.
 

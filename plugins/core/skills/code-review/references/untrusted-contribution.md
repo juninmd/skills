@@ -134,5 +134,5 @@ This pass inspects the tree that will ship, not the summaries of the individual 
 3. Compare the final lockfile with the last release's, instead of reading each change's lockfile
    diff.
 4. The changelog, docs, and upgrade notes account for every change in the range.
-5. Hand the result to [release-management.md](../../git-workflow/references/release-management.md);
+5. Hand the result to `git-workflow` for release management;
    this pass never cuts the release itself.

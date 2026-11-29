@@ -1,17 +1,18 @@
 ---
 name: motion-video
 description: |
-  Make motion-graphics videos as code: HTML/CSS scenes rendered frame by frame with Chrome and ffmpeg, cut to a beat-locked soundtrack. Use for reels, shorts, product-news and kinetic-typography videos, 'a video like this reel', adding music to a render. Trigger on 'vídeo animado em código', 'render quadro a quadro', 'adiciona uma música', 'motion graphics reel'.
+  Make motion-graphics videos as code: HTML/CSS rendered frame by frame with Chrome and ffmpeg to beat-locked music. Use for reels, shorts, kinetic typography, adding music to renders. Trigger on 'vídeo animado em código', 'render quadro a quadro', 'adiciona uma música', 'motion graphics reel'. Not motion-design, frontend-engineering, threejs, 3d-models.
 ---
 
 # Motion Video
 
-**Not this skill:** web UI or components (`frontend-engineering`), interactive 3D scenes (`threejs`), 3D model assets (`3d-models`). Footage from an AI video model is a different tool, not this pipeline.
+**Not this skill:** web UI animation (`motion-design`), web UI or components (`frontend-engineering`), interactive 3D scenes (`threejs`), 3D model assets (`3d-models`). Footage from an AI video model is a different tool, not this pipeline.
 
 ## Preflight
 
 ```bash
-node -v && ffmpeg -version | head -n 1 && uv --version     # Node 20+, ffmpeg, uv (runs scripts/music.py)
+node -v && ffmpeg -version | head -n 1 && uv --version     # Node 24 LTS, ffmpeg, uv (runs scripts/music.py)
+command -v google-chrome chrome || ls "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" "C:/Program Files/Google/Chrome/Application/chrome.exe" 2>/dev/null
 ls src/engine scripts/render.mjs 2>/dev/null               # a project exists? edit it, do not re-scaffold
 ```
 
@@ -19,13 +20,15 @@ Chrome stable must be installed (`playwright-core` drives it with `channel: 'chr
 
 ## Workflow
 
-1. **Gate zero.** Confirm topic, platform (default vertical 1080x1920, 30 fps, 30-45 s), language, audience, and where the claims come from. For a reference reel, read caption and comments in a real browser (a plain fetch hits the login wall), look at one frame, and say you never saw it move.
+1. **Gate zero.** Confirm topic, platform (default vertical 1080x1920, 30 fps, 30-45 s), language, audience, and where the claims come from. For a reference reel, read caption and comments in a real browser (a plain fetch hits the login wall), look at one frame, and say you never saw it move; if no browser tool is mounted, ask the user for the caption, key frames, or a short summary instead of guessing.
 2. **Content before pixels.** Collect claims from a primary source and verify each yourself; a subagent's list is a lead, not evidence. Keep exact names and versions, drop dates you cannot confirm, label invented sample data on screen.
-3. **Scaffold.** `node <skill>/scripts/scaffold.mjs <dir> --with <patterns>`, then `npm install`. Pick patterns in [scene-patterns.md](references/scene-patterns.md).
+3. **Scaffold.** Resolve `SKILL_DIR` to the directory containing this `SKILL.md`, then run `node "$SKILL_DIR/scripts/scaffold.mjs" <dir> --with <patterns>` and `npm install`. Pick patterns in [scene-patterns.md](references/scene-patterns.md).
 4. **Style first.** Fill `STYLE.md`: closed palette, type scale, grid, BPM, named easings ([style-system.md](references/style-system.md)). Asking for "a cool motion" yields a 2009 slide deck; constraints make it look designed.
 5. **One scene per claim**, each with a different pattern. Build one, render a still at its late moment (local 3.3 s), open the PNG, fix overflow and overlap before the next.
 6. **Music.** Choose the source from the table; the default is the generator locked to the cuts ([music.md](references/music.md)). A reel asked to have music never ships silent.
-7. **Build, gate, review.** `npm run build`, then every gate in [qa-gates.md](references/qa-gates.md), ending with the review pass: craft measures, a phone-width contact sheet, and P0/P1/P2 notes. Fix every P0, then put the MP4 in front of the user and state what was measured but not seen or heard.
+7. **Build, gate, review.** Run `npm run build`, then execute every gate and the manual/agent review pass in [qa-gates.md](references/qa-gates.md) (not an npm script): craft measures, a 360 px phone-width contact sheet, and P0/P1/P2 notes in `out/review.md`. Fix every P0, then deliver the MP4 and state what was measured but not seen or heard.
+
+See [Reference Map](references/TOPIC_MAP.md) for all reference files.
 
 ## Decisions
 
@@ -41,7 +44,8 @@ Chrome stable must be installed (`playwright-core` drives it with `channel: 'chr
 ## Commands
 
 ```bash
-node <skill>/scripts/scaffold.mjs ./video --with counter-bar,terminal-bars,flow-gate && cd video && npm install
+# Resolve SKILL_DIR to the folder containing this SKILL.md
+node "$SKILL_DIR/scripts/scaffold.mjs" ./video --with counter-bar,terminal-bars,flow-gate && cd video && npm install
 npm run still -- 1.5,6.3                     # PNGs in out/ at those seconds
 npm run build                                # out/meta.json -> out/music.wav -> out/video.mp4 (~0.15 s/frame)
 uv run scripts/music.py --meta out/meta.json --out out/music.wav --low-db -2 --seed 11   # retune the music only
@@ -77,7 +81,7 @@ npm run render -- --audio out/music.wav --out final.mp4
 - [ ] Every claim traced to a primary source; sample data labeled; placeholders gone (`rg` gate).
 - [ ] Late-moment still of every scene opened; no overflow, overlap or empty boxes.
 - [ ] Mid-transition frames show replacement, not overlay.
-- [ ] Review pass run: no 3 s freeze or blank first frame unexplained, 360 px contact sheet opened, no P0 open in `out/review.md`.
+- [ ] Manual/agent review pass (`qa-gates.md`) completed: no 3 s freeze or blank first frame unexplained, 360 px contact sheet opened, no P0 open in `out/review.md`.
 - [ ] `ffprobe`: 1080x1920, 30 fps, `bt709`, frame count matches duration; audio and video both start at 0.
 - [ ] Loudness -14 +/- 1 LUFS, decoded peak below -1 dBFS, spectrogram shows intro, drop, final impact.
 - [ ] MP4 delivered to the user with the knobs to retune the music.

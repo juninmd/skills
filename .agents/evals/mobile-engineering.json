@@ -17,6 +17,10 @@
       {
         "prompt": "Build a drag-to-dismiss sheet with Reanimated, Gesture Handler, and haptics in our Expo app",
         "top_k": 3
+      },
+      {
+        "prompt": "Fix Android ANR crashes, Jetpack Compose edge-to-edge insets, and EAS build failures",
+        "top_k": 3
       }
     ],
     "negative": [

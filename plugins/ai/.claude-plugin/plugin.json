@@ -1,7 +1,7 @@
 {
   "name": "juninmd-ai",
   "displayName": "JuninMD AI & Agents",
-  "description": "AI agent architecture, MCP servers, subagent orchestration, skill authoring, local voice dubbing, automated image loops, and daily AI ecosystem radar.",
+  "description": "AI agent architecture, MCP servers, AI evals, subagent orchestration, skill authoring, research, media identification, local dubbing, and AI radar.",
   "version": "1.29.1",
   "author": {
     "name": "Antonio Junior",
@@ -14,6 +14,7 @@
     "ai",
     "agents",
     "mcp",
+    "evals",
     "subagents",
     "skills",
     "radar",

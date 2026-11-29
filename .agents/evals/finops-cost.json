@@ -1,0 +1,37 @@
+{
+  "skill_name": "finops-cost",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Our AWS cloud bill is too high; sweep idle resources and attribute spend per tenant",
+        "top_k": 3
+      },
+      {
+        "prompt": "Cut our LLM token spend using prompt caching, output caps, and batch APIs",
+        "top_k": 3
+      },
+      {
+        "prompt": "Run a Kubernetes rightsizing analysis with krr and diagnose CPU throttling limits",
+        "top_k": 3
+      },
+      {
+        "prompt": "Do a FinOps audit to replace billing alerts with hard spend guardrails and quotas",
+        "top_k": 3
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Improve our mobile LCP and CLS Core Web Vitals at p75",
+        "owner": "web-vitals"
+      },
+      {
+        "prompt": "Write a Terraform module and Helm chart to deploy this service to Kubernetes",
+        "owner": "cloud-devops"
+      },
+      {
+        "prompt": "Profile this Node.js API for CPU bottlenecks and memory leaks",
+        "owner": "performance-engineering"
+      }
+    ]
+  }
+}

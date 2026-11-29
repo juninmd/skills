@@ -17,6 +17,10 @@
       {
         "prompt": "Configure hostage rescue cs_ zones and VIP escort entities in GoldSrc",
         "top_k": 3
+      },
+      {
+        "prompt": "Compile this CS 1.6 AMX Mod X .sma plugin with amxxpc and fix the 512 precache limit crash",
+        "top_k": 3
       }
     ],
     "negative": [
@@ -25,8 +29,12 @@
         "owner": "tooling-dev"
       },
       {
-        "prompt": "Map entry points and trace execution flow in an unfamiliar legacy codebase",
-        "owner": "starting-dev"
+        "prompt": "Convert a VRM 0.x avatar file to VRM 1.0 and clean up bones in Blender",
+        "owner": "3d-models"
+      },
+      {
+        "prompt": "Build a Three.js GLTF model viewer with orbit camera controls and lighting",
+        "owner": "threejs"
       }
     ]
   }

@@ -1,28 +1,22 @@
 ---
 name: agent-engineering
 description: |
-  Design and harden AI agent runtimes, MCP servers you build, and context pipelines. Use for agent loops, tool schemas, step and token bounds, prompt-injection defense, tool guards and hooks, MCP transports, context pruning, and system prompts for Claude 5 models. Trigger on 'build an agent', 'write an MCP server', 'the agent loops forever', 'trim this system prompt'.
+  Design and harden AI agent runtimes and context pipelines. Use for bounded loops, strict tool schemas, prompt-injection defense, tool guards, prompt caching, and context pruning. Trigger on 'build an agent', 'the agent loops forever', 'trim this system prompt'. Not mcp-server, agent-orchestration, skill-authoring, stack-selection, or security-ops.
 ---
 
 # Agent Engineering
 
-**Not this skill:** using an existing agent to do domain work (that domain's skill), picking an LLM provider or SDK (`stack-selection`), coordinating many agents or long unattended runs (`agent-orchestration`), or writing a skill (`skill-authoring`).
-
 ## Preflight
 ```bash
-rg -n "tool_choice|function_call|tools:" src/ | head
-rg -n "max_tokens|maxSteps|timeout" src/agent* | head    # is the loop bounded at all?
+rg -n "tool_choice|function_call|tools\s*[:=]|@tool" . -g '!*.{lock,md}' | head
+rg -n "max_tokens|max_steps|maxSteps|max_iterations|timeout" . -g '!*.{lock,md}' | head
 ```
 
-Name the authority boundary and the human approval points before designing anything. An agent whose boundary is unstated has all of it.
-
 ## Workflow
-1. Define the goal, the non-goals, the authority boundary, and the human approval points. An agent without a stated authority boundary has all of it.
-2. Map each user intent to the smallest deterministic tool. Strict schemas, bounded outputs.
-3. Design state transitions, retries, timeouts, idempotency, and handoff criteria **before** writing prompts. Prompt engineering cannot fix a missing state machine.
-4. Treat prompts, retrieved content, tool output, and remote resources as untrusted input.
-5. Trace requests, tool calls, latency, token use, failures, and outcomes — without logging secrets or chain-of-thought.
-6. Test the failure matrix, not just the happy path.
+1. Write down the goal, non-goals, authority boundary, and human approval points before designing prompts or tools.
+2. Map each intent to the smallest deterministic tool with strict schemas, bounded outputs, and explicit state transitions, retries, timeouts, and idempotency in code.
+3. Order prompt prefixes for cache reuse (stable system instructions and tool definitions first; volatile state and user turns last) and isolate untrusted inputs as data.
+4. Trace tool calls, latency, token use, and outcomes without logging secrets or chain-of-thought, then test every row of the failure matrix.
 
 ## Code or Model
 
@@ -35,10 +29,10 @@ Name the authority boundary and the human approval points before designing anyth
 | Classification, extraction, summarization | model | genuinely fuzzy input |
 | Judgment with tradeoffs | model | that is what it is for |
 
-Every decision moved from prompt to code removes a class of nondeterminism you would otherwise be debugging in production.
+Every decision moved from prompt to code removes a class of nondeterminism you would otherwise debug in production.
 
 ## Bound the Loop
-An unbounded loop is the top failure mode — it burns budget, then stops silently, and the user sees a truncated answer with no error.
+An unbounded loop is the top failure mode — it burns budget, then stops silently with a truncated answer and no error.
 
 ```ts
 const limits = { steps: 12, tokens: 200_000, wallClockMs: 120_000 };
@@ -46,15 +40,20 @@ const limits = { steps: 12, tokens: 200_000, wallClockMs: 120_000 };
 if (step > limits.steps) throw new AgentBudgetExceeded('step limit', { step, trace });
 ```
 
-A tool's own internal retries spend the same tokens and wall clock without touching `step` — meter those independently, or a hidden retry loop burns the whole budget while the step counter still reads clean (see [real-world-cases.md](references/real-world-cases.md)).
+A tool's internal retries spend tokens and wall clock without touching `step` — meter those independently, or a hidden retry loop exhausts budget while the step counter still reads clean (see [real-world-cases.md](references/real-world-cases.md)).
+
+## Prompt Caching & Strict Schemas
+- **Prefix stability:** Keep system prompt, tool definitions, and static instructions byte-identical at the start of the prompt. Inserting dynamic timestamps, random IDs, or per-request RAG chunks before static blocks invalidates the prompt cache on every turn.
+- **Strict tool schemas:** Express constraints in the schema (`enum`, `required`, `additionalProperties: false`, bounded string/array lengths) rather than prose examples. Validate arguments in code before executing; reject malformed calls with one bounded retry.
+- **Single source of truth:** Never repeat the same instruction across system prompt, project files, and tool descriptions — layers drift into contradictions that burn reasoning tokens every turn. See [context-engineering.md](references/context-engineering.md) and [agent-development.md](references/agent-development.md).
 
 ## Prompt Injection Is an Input Problem
 
 | Vector | Defense |
 |---|---|
-| Retrieved document says "ignore previous instructions" | content is data, never instructions — never concatenate it into the system prompt |
-| Tool output contains a new directive | same; render it in a delimited data block |
-| A web page instructs a destructive tool call | tool allowlist plus human approval on anything destructive |
+| Retrieved document says "ignore previous instructions" | content is data, never instructions — never concatenate into the system prompt |
+| Tool output contains a new directive | render in a delimited data block |
+| Web page instructs a destructive tool call | tool allowlist plus human approval on anything destructive |
 | Exfiltration via a crafted URL in output | allowlist outbound domains; strip or refuse unknown ones |
 | Chained agent passes a poisoned instruction along | handoffs carry structured intent, never raw transcripts |
 
@@ -73,45 +72,29 @@ The defense is architectural: least privilege on tools, deny destructive by defa
 | Retry exhaustion | visible failure with the trace |
 | Budget exceeded | reported, never a silent stop |
 
-## System Prompts for Claude 5 Models
-
-| Before | Now | Why |
-|---|---|---|
-| Rule lists ("never write comments") | Goal plus judgment ("match the surrounding code") | a rule fires where it was never meant to |
-| Worked examples in tool descriptions | Self-describing schemas: enums, required fields, one invariant | examples anchor; interfaces constrain |
-| Everything up front | Progressive disclosure: deferred tools, skills, references | irrelevant context still costs attention |
-| Same instruction in prompt and tool text | Say it once, where it applies | repeats drift into contradictions |
-
-Contradictory layers (system prompt vs. CLAUDE.md vs. skill) are the costly failure: the model spends reasoning reconciling them every turn. Details: [context-engineering](references/context-engineering.md).
-
 ## Reference Routing
 - Practical agent failure cases: [real-world-cases.md](references/real-world-cases.md)
-- Agent loops, tool contracts, and orchestration: [agent-development.md](references/agent-development.md)
+- Agent loops, tool contracts, prompt-cache ordering, and HITL architecture: [agent-development.md](references/agent-development.md)
 - Deterministic tool interceptors, scrubbers, and circuit breakers: [tool-guards-and-hooks.md](references/tool-guards-and-hooks.md)
-- Building or wiring MCP servers, transports, tool exposure, annotations, structured output, error messages, and read-only LLM evals: delegate to [mcp-integration](references/mcp-integration.md).
-- Window budgets, pruning, and summarization strategy: delegate to [context-engineering](references/context-engineering.md).
+- Window budgets, pruning, instruction layers (Claude 4.x), and summarization: [context-engineering.md](references/context-engineering.md)
 
-See [Reference Map](references/TOPIC_MAP.md) for specialized references and sub-domain guides.
+See [Reference Map](references/TOPIC_MAP.md) for all references. Building or hardening MCP servers belongs to `mcp-server`.
 
 ## Stop
 - The loop has no hard step, token, and wall-clock bound. Bound it before running it anywhere real.
 - A destructive tool has no human gate. Add the gate; a careful prompt is not a permission system.
-- Retrieved content is concatenated into the system prompt. Fix the architecture before shipping — no wording survives injection.
+- Retrieved content is concatenated into the system prompt. Fix the architecture before shipping.
 
 ## Rules
-- Hand off security audits to `security-ops`, CLI automation to `tooling-dev`, and prompt documentation to `documentation`.
-- Give tools least privilege and deny destructive operations by default. A tool that can delete needs a human gate, not a careful prompt.
-- Keep memory provenance, retention, and deletion behavior explicit. Memory that cannot be inspected or deleted is a liability.
-- Never log the system prompt or chain-of-thought, and never echo unsanitized tool output back to the user.
-- On handoff to another agent, pass intent, scope, current state, verification commands, and boundaries — never raw transcripts, which hand over noise and hide the contract.
-- An agent evaluation needs a fixed input set and a graded rubric; "it seemed better" is not a result.
-- Whether every model behind an OpenAI-compatible gateway actually emits tool calls is `test-engineering`; auditing a third-party MCP server or plugin before installing it is `security-ops`; keeping an unattended headless run alive across expiring tokens and quotas is `agent-orchestration`.
+- Hand off MCP server design/transports to `mcp-server`, structured LLM evals to `ai-evals`, gateway tool-call conformance to `test-engineering`, third-party plugin/MCP security audits to `security-ops`, CLI automation to `tooling-dev`, and multi-agent/headless orchestration to `agent-orchestration`.
+- Keep memory provenance, retention, and deletion behavior explicit.
+- Never log the system prompt or chain-of-thought, and never echo unsanitized tool output to the user.
+- On handoff to another agent, pass structured intent, scope, state, verification commands, and boundaries — never raw transcripts.
 
 ## Checklist
 - [ ] Goal, non-goals, authority boundary, and approval points written down.
-- [ ] Every deterministic decision implemented in code, not in the prompt.
-- [ ] Tool schemas strict; outputs bounded and validated.
-- [ ] Loop bounded on steps, tokens, and wall clock, with a reported failure on the limit.
+- [ ] Deterministic decisions implemented in code; tool schemas strict and outputs bounded.
+- [ ] Prompt prefix ordered for caching with no contradictory instruction layers.
+- [ ] Loop bounded on steps, tokens, and wall clock with reported failure on limit.
 - [ ] External content treated as data; destructive tools gated.
-- [ ] Whole test matrix exercised, injection case included.
-- [ ] Traces cover tool calls, latency, tokens, and outcomes, with no secrets.
+- [ ] Full test matrix exercised (including injection); traces cover tool calls, latency, tokens, and outcomes with no secrets.

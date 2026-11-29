@@ -52,7 +52,7 @@ Springs calculate motion from velocity, stiffness, and damping. Use springs when
 - Elements should settle naturally without arbitrary millisecond duration timers.
 
 ```typescript
-// Typical Framer Motion spring configurations
+// Typical motion/react spring configurations
 const snappySpring = { type: "spring", stiffness: 400, damping: 30 }; // High responsiveness, zero bounce
 const gentleSpring = { type: "spring", stiffness: 200, damping: 24 }; // Natural floating reveal
 const bouncySpring = { type: "spring", stiffness: 350, damping: 18 }; // Playful accents only (badges, hearts)

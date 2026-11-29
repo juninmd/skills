@@ -4,7 +4,7 @@ Decide how you will prove the change works **before** writing it. [phase-plan.md
 requires "exact verification commands with expected results"; this file helps pick them when the
 right command is not obvious. It is the planning side of the QA rule that every change needs a check
 that fails before it and passes after it. Comparing an existing suite against its baseline is
-covered by [regression-gate.md](../../test-engineering/references/regression-gate.md).
+covered by `test-engineering`'s regression gate procedure.
 
 ## Preflight
 ```bash

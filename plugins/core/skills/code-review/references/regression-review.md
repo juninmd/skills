@@ -107,7 +107,7 @@ Deep analysis belongs to `performance-engineering`; the review only has to notic
 | Test deleted, skipped, or marked flaky inside a feature diff | a removed test is a behavior change; it needs its own justification |
 | Snapshot churn accepted wholesale | nobody read what changed |
 | Coverage cited as the justification | coverage finds untested code, never badly tested code; a mutation score on the changed files is the evidence that assertions can fail ([PIT](https://pitest.org/)) |
-| Refactor of untested legacy code with no characterization test committed first | there is no baseline to compare against — see [legacy-refactoring.md](legacy-refactoring.md) |
+| Refactor of untested legacy code with no characterization test committed first | there is no baseline to compare against — hand off characterization to `refactoring` |
 
 ## Stop
 

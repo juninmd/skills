@@ -39,6 +39,10 @@
       {
         "prompt": "Fix the goroutine leak and data race in this Go service",
         "owner": "compiled-backends"
+      },
+      {
+        "prompt": "Should we choose Drizzle ORM or Prisma and Node or Bun for a greenfield project?",
+        "owner": "stack-selection"
       }
     ]
   }

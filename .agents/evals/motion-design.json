@@ -31,6 +31,10 @@
       {
         "prompt": "Render a kinetic typography reel frame by frame with Chrome and ffmpeg",
         "owner": "motion-video"
+      },
+      {
+        "prompt": "Measure and reduce Core Web Vitals CLS and INP from real-user RUM data",
+        "owner": "web-vitals"
       }
     ]
   }

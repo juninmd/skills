@@ -118,7 +118,7 @@ just wastes the same resources this section is about not wasting.
 - Real Python service cases: [backend-python-real-world-cases.md](backend-python-real-world-cases.md)
 - Environment, pyproject, uv, Ruff, and PEP 723 scripts: `package-management`
 - FastAPI: [fastapi-best-practices.md](fastapi-best-practices.md)
-- Quality gates: [python-operations.md](python-operations.md), [testing.md](testing.md)
+- Quality gates: [python-operations.md](python-operations.md); general test suites belong to `test-engineering`
 
 ## Stop
 - A blocking call is inside an `async def`. Fix it or make the endpoint `def`; it stalls every concurrent request.

@@ -1,7 +1,7 @@
 {
   "name": "juninmd-backend",
   "displayName": "JuninMD Backend & Data",
-  "description": "Backend services, APIs, databases, architecture, package management, tooling, and modding.",
+  "description": "Backend services, APIs, auth, databases, architecture, package management, tooling, and modding.",
   "version": "1.29.1",
   "author": {
     "name": "Antonio Junior",
@@ -13,6 +13,7 @@
   "keywords": [
     "backend",
     "api",
+    "auth",
     "database",
     "sql",
     "architecture",

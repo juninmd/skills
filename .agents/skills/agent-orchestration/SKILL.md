@@ -1,21 +1,18 @@
 ---
 name: agent-orchestration
 description: |
-  Coordinate multi-agent work and long unattended runs. Use for fan-out subagents in isolated workspaces, dynamic workflows, adversarial verification, tournaments, model councils, stop rules with a task file, and headless runs through auth expiry and quotas. Trigger on 'use subagents', 'use a workflow', 'verify each claim', 'run this overnight', 'keep the headless run alive'.
+  Coordinate multi-agent work and unattended runs. Use for fan-out subagents, isolated workspaces, dynamic workflows, adversarial verification, model councils, and headless runs through auth/quota expiry. Trigger on 'use subagents', 'use a workflow', 'verify each claim', 'run this overnight', 'keep the headless run alive'. Not agent-engineering or observability.
 ---
 
 # Agent Orchestration
 
-**Not this skill:** building the agent runtime, its tool schemas, guards, or MCP servers (`agent-engineering`), writing a skill (`skill-authoring`), or a single-threaded bug hunt (`observability`).
-
 ## Preflight
 
-Establish worktree cleanliness, isolation, and any active session state across Linux/macOS (bash) or Windows (PowerShell):
+Check worktree cleanliness, active worktrees, and any optional `starting-dev` session folder (holds `state.md` / task checklist if a prior session created one; safe to ignore when absent):
 
 ```bash
 git status --porcelain
 git worktree list
-# Linux / macOS: check active session task directory
 ls "${TMPDIR:-${TEMP:-/tmp}}"/starting-dev 2>/dev/null || true
 ```
 
@@ -23,20 +20,19 @@ ls "${TMPDIR:-${TEMP:-/tmp}}"/starting-dev 2>/dev/null || true
 # Windows (PowerShell)
 git status --porcelain
 git worktree list
-# Windows: check active session task directory
 Get-ChildItem -Path (Join-Path ([System.IO.Path]::GetTempPath()) "starting-dev") -ErrorAction SilentlyContinue
 ```
 
 Name the units of work and their owned files before spawning anything. A unit you cannot name is not ready to hand to a worker.
 
 ## Workflow
-1. Ask whether the task needs more compute at all. Most coding tasks do not need a panel of reviewers; orchestration earns its token cost only on breadth, isolation, or independent judgment.
-2. Pick the pattern from the table below, then cut the work into units with disjoint file ownership.
-3. Write one brief per worker: goal, owned files, forbidden files, done command, report shape, what to do when blocked.
-4. Give every writing worker its own worktree; read-only workers share the tree.
-5. Set the ceiling before launch: worker count, token budget, wall clock, and the stop condition.
+1. Ask whether the task needs more compute at all. Orchestration earns its token cost only on breadth, isolation, or independent judgment.
+2. Pick the pattern and primitive from the tables below, then cut the work into units with disjoint file ownership.
+3. Write one brief per worker: goal, owned files, forbidden files, done command, report shape, and what to do when blocked.
+4. Give every writing worker an isolated workspace (`Workspace: branch` or `share` in harness tools, or a dedicated `git worktree` when running raw CLI); read-only workers share the tree (`inherit`).
+5. Set the ceiling before launch: worker count, token budget, wall clock, and stop condition.
 6. Verify each report against the tree or an independent verifier before accepting it; a report is a claim.
-7. Integrate serially, run the full suite once, and end with one table: unit, result, evidence.
+7. Integrate serially, run the full suite once, prune finished worktrees, and end with one table: unit, result, evidence.
 
 ## Pick the Pattern
 
@@ -50,15 +46,18 @@ Name the units of work and their owned files before spawning anything. A unit yo
 | Many turns, likely compaction | goal plus task file, fresh subagent per unit | goal drift across long runs |
 | Untrusted inputs driving privileged actions | quarantine: read-only classifiers, separate actor | prompt injection reaching a privileged tool |
 
+| Harness primitive | Use when |
+|---|---|
+| `invoke_subagent` | Single delegated unit or a few ad-hoc parallel tasks |
+| `run_workflow` | Code-driven fan-out, staged pipelines, or aggregation over many units |
+| `swarm` | Explicit multi-agent board requested by the user (`/swarm`) |
+
 Details, runtime primitives, and verbatim prompt shapes: [dynamic-workflows.md](references/dynamic-workflows.md).
 
-## Brief Shape
-```text
-Audit every service in services/ for <bug>. One subagent per service.
-When a subagent reports back, check its evidence before accepting it.
-Finish with one table: service | affected yes/no | evidence.
-Done means: every service has a row backed by a file:line or a command result.
-```
+## Gotchas
+- **Orphaned worktrees:** Crashed or killed workers leave stale worktrees and branches behind; run `git worktree list` and `git worktree prune` (or remove the worktree directory) before re-spawning on the same branch.
+- **Dirty-tree merge conflicts:** Never merge a worker branch into a dirty integration tree. Commit or stash verified changes between serial merges so conflicts isolate to one unit.
+- **Shell mismatch:** Format worker briefs, paths, and done commands for the host OS/shell (Linux/macOS bash vs Windows PowerShell); never pass bash-only pipelines to a PowerShell worker.
 
 ## Stop
 - Two units write the same file. Serialize them.
@@ -70,18 +69,13 @@ Done means: every service has a row backed by a file:line or a command result.
 ## Rules
 - A worker sees none of the others' context; every fact it needs is in its brief or reachable from the repo.
 - The verifier is never the author: use a fresh agent, and a different model when self-preference is the risk.
-- Keep the task list in a file that is updated as units land; it survives compaction and shows progress at a glance.
-- Long runs follow written stop/continue rules: continue when a step needs no input, stop only when blocked or before anything destructive. See [long-run-steering.md](references/long-run-steering.md).
-- Keep permission prompts on for destructive commands, even in long unattended runs.
+- Keep the task list in a file updated as units land; it survives compaction and shows progress at a glance.
+- Long runs follow written stop/continue rules with permission prompts kept on for destructive commands; see [long-run-steering.md](references/long-run-steering.md).
 - Depth beats width: three well-briefed workers land more than ten vague ones, at a fraction of the cost.
-- Format worker briefs, paths, and done commands for the host shell and OS (Linux/macOS bash or Windows PowerShell); avoid passing bash-only pipelines to a PowerShell subagent.
 - Deeper references: [parallel-subagents.md](references/parallel-subagents.md) for slicing and staged delivery, [multi-model-council.md](references/multi-model-council.md) for consensus on irreversible decisions, [headless-agent-supervision.md](references/headless-agent-supervision.md) for runs with no human attached. Map: [TOPIC_MAP.md](references/TOPIC_MAP.md).
 
 ## Checklist
-- [ ] The task justified orchestration; the pattern is named.
-- [ ] Units disjoint by file; writing workers isolated in worktrees, removed after merge.
-- [ ] Each brief has goal, owned and forbidden files, done command, report shape.
-- [ ] Worker briefs, paths, and commands formatted for the host shell and OS.
-- [ ] Worker count, token budget, and stop condition set before launch.
-- [ ] Every accepted claim verified against the tree or by an independent verifier.
+- [ ] Units are disjoint by file; writing workers isolated and cleaned up (`git worktree prune`) after serial merge.
+- [ ] Every accepted claim verified against the tree or by an independent verifier with command evidence.
+- [ ] Integration tree was clean before each merge and the full suite passed once after all units landed.
 - [ ] Task file current; final table lists unit, result, and evidence.

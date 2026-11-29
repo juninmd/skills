@@ -1,14 +1,12 @@
 ---
 name: release-autoupdate
 description: |
-  Automate releases and in-app updates for desktop and CLI tools, including Tauri 2 apps: automatic tag and release from Conventional Commits, signed installers, verified latest.json. Trigger on 'set up auto-update', 'release pipeline', 'tauri updater', 'semantic commit release'.
+  Automate Tauri 2 desktop releases and in-app auto-updates: Conventional Commit version planning, matrix builds, minisign signing, and verified latest.json manifests. Trigger on 'set up auto-update', 'release pipeline', 'tauri updater', 'semantic commit release'. Not git-workflow (manual tags), cloud-devops (infra CI), or finishing-dev (PRs).
 ---
 
 # Release and Auto-Update Pipelines
 
-**Not this skill:** general branch merges and Git rebase recovery (`git-workflow`), generic cloud/Kubernetes deployments (`cloud-devops`), or pull request review and merge preparation (`finishing-dev`).
-
-Tauri 2 apps follow one house standard (reference app: `canto-widget`): copy [scripts/release.mjs](scripts/release.mjs), add the two workflows and the updater wiring from the references, and never commit version bumps. Open [TOPIC_MAP.md](references/TOPIC_MAP.md) to pick the file for the subtask.
+Standard Tauri 2 release pipeline: copy [scripts/release.mjs](scripts/release.mjs) (`<skill-dir>/scripts/release.mjs`), add the trigger/per-commit workflows and updater wiring from [TOPIC_MAP.md](references/TOPIC_MAP.md), and derive versions from tags rather than committing version bumps.
 
 ## Preflight
 
@@ -20,74 +18,47 @@ test -f src-tauri/tauri.conf.json && grep -A 10 "updater" src-tauri/tauri.conf.j
 ls -la .github/workflows/release* 2>/dev/null || true
 ```
 
-Audit release triggers, signing key availability, and current distribution endpoints. Do not execute a release job without verifying existing tags and target artifacts.
+Confirm a published baseline SemVer tag (e.g. `v0.1.0`), signing secret availability, and target platforms before wiring or running release jobs.
 
 ## Workflow
 
-1. **Establish Release Trigger and Target Strategy**: Determine whether releases trigger on push to the trunk branch, manual dispatch, or schedule. Distinguish full installers (NSIS, DMG, AppImage/DEB) from differential update packages.
-2. **Autonomous Release Planning**: Inspect linear git commit history since the latest SemVer tag. Compute version bump via conventional commit prefixes (`feat` -> minor, `fix` -> patch, breaking change indicator `!` or footer -> major). Skip non-functional commits (`chore`, `docs`, `ci`) unless bundled with functional changes.
-3. **Multi-Platform Matrix Build**: Build artifacts across required operating systems (Windows, macOS, Linux). Compile in release mode with locked dependencies. Keep verification checks running in parallel to prevent installer queues from blocking validation gates.
-4. **Cryptographic Signing and Manifest Generation**: Sign installer bundles with minisign or OS-native certificates. Generate the `latest.json` updater manifest linking release download URLs, platform targets, and corresponding base64 signature digests. Upload draft artifacts, verify manifest consistency against published assets, and undraft atomically.
-5. **Tauri Standard**: baseline `v0.1.0` published once by hand; `scripts/release.mjs plan` picks the next commit that asks for a bump; CI writes the version to `tauri.release-version.conf.json`; draft, build, `manifest`, `verify`, undraft. Dry-run `node scripts/release.mjs plan` before merging.
-6. **In-App Updater and Safety Barrier**: Implement updater clients that verify signatures before disk execution. Ensure updates terminate pending worker processes gracefully before invoking system installers, and provide transparent download progress.
+1. **Plan from history**: Run `node scripts/release.mjs plan` (dry-run before merging) to walk `git rev-list --first-parent` since the latest published tag and compute the next SemVer bump (`feat` minor, `fix`/`perf` patch, `!` or `BREAKING CHANGE:` major; `chore`/`docs`/`ci` fold into the next release).
+2. **Draft & parallel verify**: Create or resume a draft GitHub Release for the target SHA while running lint, tests, frontend build, `cargo clippy -- -D warnings`, and `cargo test --locked` in parallel.
+3. **Matrix build & sign**: Build on target OS runners (`windows-latest`, `macos-latest`, `ubuntu-24.04`), inject the tag version into gitignored `src-tauri/tauri.release-version.conf.json`, and run `tauri-apps/tauri-action` with `createUpdaterArtifacts: true` (Tauri 2 native installers + `.sig` files) and `TAURI_SIGNING_PRIVATE_KEY`.
+4. **Manifest, verify, undraft**: Download `*.sig` files, generate `latest.json` via `scripts/release.mjs manifest`, upload it, run `scripts/release.mjs verify` to validate URLs, signatures, and version numbers against the draft assets, then undraft atomically.
+5. **In-app updater**: Wire `tauri-plugin-updater` v2 and `tauri-plugin-process`, flush persistent stores and stop worker processes cleanly before applying passive installers, and surface download progress.
 
 ## Operation Decisions
 
 | Scenario | Recommended Strategy | Verification |
 |---|---|---|
-| Tauri 2 desktop app releases | GitHub Actions matrix (`windows-latest`, `macos-latest`, `ubuntu-latest`) using `tauri-action` with updater artifacts enabled | `latest.json` contains valid platform keys and signatures matching `.sig` files |
-| Conventional commit planning | Dedicated planner script (`scripts/release.mjs`) inspecting `git rev-list --first-parent` | Correct SemVer bump calculated; tags point to exact commit SHAs |
-| Installer signing | Minisign key pair (`TAURI_SIGNING_PRIVATE_KEY` stored in repository secrets; public key in config) | Updater verifies signature and rejects tampered installer binaries |
-| In-app update flow | Background check with user opt-in or passive install on exit | Download chunk progress reports cleanly without UI thread freeze |
-| Commit on main | `feat` minor; `fix`/`perf` patch; `type!:` or `BREAKING CHANGE:` major; `chore`/`docs`/`ci` fold into the next release | `plan` output names the expected tag and no extra ones |
-| Staged / draft release | Create release in draft mode, upload installers and `.sig` assets, verify manifest, publish draft | No broken intermediary download state exposed to existing clients |
+| Tauri 2 updater bundle format | Set `bundle.createUpdaterArtifacts: true` (emits `_x64-setup.exe`, `_aarch64.app.tar.gz`, `_amd64.AppImage` + `.sig` matching `scripts/release.mjs`); use `"v1Compatible"` only when migrating legacy Tauri v1 clients (`.nsis.zip`) | `scripts/release.mjs verify` matches every asset in `PLATFORMS` and its `.sig` |
+| Conventional commit planning | Run `node scripts/release.mjs plan` on `main` pushes and a retry schedule | Planned tag matches expected SemVer bump and exact commit SHA |
+| Installer signing | Minisign keypair (`TAURI_SIGNING_PRIVATE_KEY` in GitHub Secrets; `.pub` in `tauri.conf.json`) | Updater verifies signature before writing to disk |
+| Staged / draft release | Draft first, upload matrix installers + `.sig`, verify `latest.json`, then `--draft=false` | No partial assets or 404s exposed to clients |
+| Non-Tauri CLI binary releases | Use `cargo-dist` (Rust), `goreleaser` (Go), or npm trusted publishing (OIDC) instead of `scripts/release.mjs` | Signed checksums/provenance attached to release |
 
-## Manifest Structure
-
-```json
-{
-  "version": "1.2.0",
-  "notes": "Feature additions and fixes",
-  "pub_date": "2026-10-13T20:00:00Z",
-  "platforms": {
-    "windows-x86_64": {
-      "signature": "base64-signature",
-      "url": "https://github.com/example/repo/releases/download/v1.2.0/app-setup.nsis.zip"
-    }
-  }
-}
-```
-
-Verify signatures against the embedded minisign public key before invoking OS installers.
+See [Reference Map](references/TOPIC_MAP.md) for [workflows.md](references/workflows.md) (CI YAML) and [app-updater.md](references/app-updater.md) (keys, `latest.json` schema, plugin config, frontend flow).
 
 ## Stop
 
 - No published SemVer baseline release exists and publishing `v0.1.0` is not approved.
-- Private signing keys (`TAURI_SIGNING_PRIVATE_KEY` or certificates) are exposed in repository files, command line arguments, or workflow logs.
-- The updater manifest references missing release assets or invalid SHA/signature digests.
-- The release script attempts to overwrite a published, non-draft SemVer tag with a different commit SHA.
+- Private signing keys (`TAURI_SIGNING_PRIVATE_KEY` or certificates) appear in repository files, CLI args, or workflow logs.
+- `scripts/release.mjs verify` fails (missing asset, mismatched version, or invalid signature).
+- A release job would overwrite an already-published, non-draft SemVer tag with a different commit SHA.
 
 ## Rules
 
-- Private keys belong exclusively in GitHub Secrets or secure hardware modules; public keys reside in client configurations.
-- Update manifests must be verified end-to-end (`verify` step checking download URLs, signatures, and version numbers) before undrafting a release.
-- In-app updaters must never execute unsigned binaries or fall back to plain HTTP endpoints.
-- Release workflows must be idempotent: rerun against an interrupted commit must resume draft uploads rather than corrupting existing releases.
-- Windows NSIS installers running in passive or silent mode must ensure the application terminates cleanly and flushes persistent stores before updater execution.
-
-## Excuses
-
-| Excuse | Why it is false |
-|---|---|
-| Signature verification is optional for testing | Unsigned update paths expose users to MITM binary substitution; always sign artifacts. |
-| Hardcoding latest version in git is sufficient | Manual version bumps produce merge conflicts and drift; derive version from tag history and conventional commits. |
-| We can publish the release before uploading installers | Clients checking updates immediately will download 404s or corrupt partial files; draft first, publish last. |
-| Auto-update can just restart immediately without warning | Abrupt restart loses unsaved user state; notify or defer install until application exit. |
+- **Boundaries:** Manual Git tags/changelogs/history belong to `git-workflow`; generic infra/K8s CI to `cloud-devops`; PR review and merge prep to `finishing-dev`.
+- Keep release workflows idempotent: rerunning on an interrupted commit must resume the draft release rather than failing or corrupting published tags.
+- Never execute unsigned binaries or plain HTTP updater endpoints.
+- On Windows passive/silent NSIS installs, flush stores and terminate background worker processes before invoking `relaunch()`.
+- Prune `PLATFORMS` in `scripts/release.mjs` to match the OS matrix actually built, or `verify` will fail.
 
 ## Checklist
 
-- [ ] Repository secrets configured for artifact signing (`TAURI_SIGNING_PRIVATE_KEY`).
-- [ ] Conventional commit parsing maps `fix:` to patch, `feat:` to minor, and breaking changes to major.
-- [ ] Build matrix compiles release binaries across target operating systems.
-- [ ] `latest.json` manifest verified against uploaded assets prior to public release.
-- [ ] In-app updater validates signature and handles network failures gracefully.
+- [ ] `TAURI_SIGNING_PRIVATE_KEY` configured in GitHub Secrets; only public key committed in `tauri.conf.json`.
+- [ ] `createUpdaterArtifacts` (`true` vs `"v1Compatible"`) matches `PLATFORMS` regexes in `scripts/release.mjs`.
+- [ ] Dry-run `node scripts/release.mjs plan` produces the expected tag and commit SHA.
+- [ ] `latest.json` verified against uploaded draft assets and `.sig` files before undrafting.
+- [ ] In-app updater checks signatures, reports progress, handles offline errors, and flushes state before restart.

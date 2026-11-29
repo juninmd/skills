@@ -3,8 +3,8 @@
   "trigger": {
     "positive": [
       { "prompt": "Clone the actor voice locally so I can compare the Portuguese dubbing with the original", "top_k": 1 },
-      { "prompt": "Generate a Qwen3-TTS voice sample from this reference and transcript without changing my Unsloth environment", "top_k": 1 },
-      { "prompt": "Dub all dialogue with a different consistent voice per character", "top_k": 1 },
+      { "prompt": "Generate a Qwen3-TTS voice sample from this reference and transcript in an isolated environment", "top_k": 1 },
+      { "prompt": "Plan a local dubbing batch manifest with a consistent voice per character using Qwen3-TTS", "top_k": 1 },
       { "prompt": "Crie uma dublagem local em português com uma voz para cada personagem", "top_k": 1 },
       { "prompt": "Copie a voz do ator para comparar com uma amostra de dublagem", "top_k": 1 }
     ],

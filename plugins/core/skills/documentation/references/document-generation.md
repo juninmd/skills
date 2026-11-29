@@ -38,7 +38,7 @@ Filling an existing template preserves styles, headers, and numbering. Generatin
 | Word | `docx` | `python-docx` |
 | Excel | `exceljs` | `openpyxl` |
 | PowerPoint | `pptxgenjs` | `python-pptx` |
-| PDF (generate) | render HTML → `puppeteer` | `weasyprint`, or convert a docx |
+| PDF (generate) | render HTML → `playwright` | `weasyprint`, or convert a docx |
 | PDF (extract) | `pdf-parse` | `pdfplumber` |
 
 ## Template Over Scratch

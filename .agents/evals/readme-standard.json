@@ -27,6 +27,10 @@
       {
         "prompt": "Write AGENTS.md project instructions and onboard me to this codebase",
         "owner": "starting-dev"
+      },
+      {
+        "prompt": "Resolve this git rebase conflict and recover a lost commit from the reflog",
+        "owner": "git-workflow"
       }
     ]
   }

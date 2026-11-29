@@ -2,13 +2,32 @@
   "skill_name": "rea",
   "trigger": {
     "positive": [
-      { "prompt": "Use REA to reverse engineer an Electron ASAR and trace its clipboard IPC", "top_k": 1 },
-      { "prompt": "Configure rea-agents MCP for Codex and diagnose REA provider readiness", "top_k": 1 },
-      { "prompt": "Decompile a native binary with REA Ghidra and show function xrefs", "top_k": 1 }
+      {
+        "prompt": "Use REA to reverse engineer an Electron ASAR and trace its clipboard IPC",
+        "top_k": 1
+      },
+      {
+        "prompt": "Configure rea-agents MCP for Codex and diagnose REA provider readiness",
+        "top_k": 1
+      },
+      {
+        "prompt": "Decompile a native binary with REA Ghidra and show function xrefs",
+        "top_k": 1
+      }
     ],
     "negative": [
-      { "prompt": "Build an MCP server with tool schemas, transport, and prompt injection guards", "owner": "agent-engineering" },
-      { "prompt": "Run a security vulnerability audit with CVE scans and Gitleaks secrets detection", "owner": "security-ops" }
+      {
+        "prompt": "Build an MCP server with stdio transport, structured output schemas, and pagination",
+        "owner": "mcp-server"
+      },
+      {
+        "prompt": "Design an agent loop with step bounds, tool guards, and prompt-injection defense",
+        "owner": "agent-engineering"
+      },
+      {
+        "prompt": "Run a security vulnerability audit with CVE scans and Gitleaks secrets detection",
+        "owner": "security-ops"
+      }
     ]
   }
 }

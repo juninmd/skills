@@ -1,0 +1,37 @@
+{
+  "skill_name": "mcp-server",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Build an MCP server with Streamable HTTP transport, OAuth 2.1 auth, and Origin validation",
+        "top_k": 3
+      },
+      {
+        "prompt": "Design task-shaped MCP tool schemas with annotations, outputSchema, and cursor pagination",
+        "top_k": 3
+      },
+      {
+        "prompt": "Test our stdio MCP server with the MCP Inspector and a read-only LLM eval suite",
+        "top_k": 3
+      },
+      {
+        "prompt": "Harden our local MCP HTTP server against DNS rebinding and token passthrough",
+        "top_k": 3
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Design an autonomous agent loop with context pruning and prompt-injection defense",
+        "owner": "agent-engineering"
+      },
+      {
+        "prompt": "Audit this third-party MCP server plugin for data exfiltration and unpinned npx risks",
+        "owner": "security-ops"
+      },
+      {
+        "prompt": "Build a FastAPI REST service with Pydantic DTO validation and Redis caching",
+        "owner": "backend-systems"
+      }
+    ]
+  }
+}

@@ -54,11 +54,11 @@
       },
       {
         "prompt": "Optimize Core Web Vitals LCP, INP, and CLS on slow web page",
-        "owner": "vitals-and-cost"
+        "owner": "web-vitals"
       },
       {
         "prompt": "Reduce cloud spend and LLM token budget by rightsizing resources",
-        "owner": "vitals-and-cost"
+        "owner": "finops-cost"
       }
     ]
   }

@@ -100,8 +100,7 @@ the request keeps consuming a connection and CPU time for a caller that already 
 - Real service/API cases: [backend-node-real-world-cases.md](backend-node-real-world-cases.md)
 - Node/npm/pnpm environment, runtime, and toolchain setup: `package-management`
 - NestJS structure: [nestjs-best-practices.md](nestjs-best-practices.md)
-- TypeScript safety: [ts-safety.md](ts-safety.md), [ts-patterns.md](ts-patterns.md)
-- Tests and troubleshooting: [ts-testing.md](ts-testing.md), [ts-troubleshooting.md](ts-troubleshooting.md)
+- Test suites and Vitest strategy: `test-engineering`
 
 ## Stop
 - The build red on `strict`, or a new `any` at a boundary. Narrow `unknown` instead; one `any` erases every type downstream.
@@ -112,7 +111,7 @@ the request keeps consuming a connection and CPU time for a caller that already 
 - Keep `strict` on. Narrow `unknown` instead of reaching for `any`; one `any` at a boundary erases the types of everything downstream of it.
 - Use frozen lockfiles in CI (`pnpm install --frozen-lockfile`, `npm ci`) and never rewrite a lockfile without a dependency change.
 - In NestJS, keep controllers thin, validate DTOs before the service runs, and register a global validation pipe that whitelists DTO fields and rejects unknown ones — without `forbidNonWhitelisted`, extra fields pass through silently.
-- Generate OpenAPI from the implemented contract, not by hand, and test breaking changes against it. Contract shape belongs to [api-design](api-design.md). Go, Rust, and .NET services belong to `backend-systems`.
+- Generate OpenAPI from the implemented contract, not by hand, and test breaking changes against it. Contract shape belongs to [api-design](api-design.md). Go, Rust, and .NET services belong to `compiled-backends`.
 - Migrating to a stricter package manager breaks imports that only worked through hoisting — phantom dependencies. Declare them explicitly before the migration, not after the build fails.
 - Never block the event loop: synchronous crypto, large `JSON.parse`, and `fs.readFileSync` on a request path stall every other request. Measure with `performance-engineering` before assuming which one it is.
 - Unhandled promise rejections terminate the process by default in modern Node. Attach a handler that logs and exits deliberately rather than letting the default kill a request mid-flight.

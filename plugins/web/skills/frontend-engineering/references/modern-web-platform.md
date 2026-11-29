@@ -17,7 +17,7 @@ Use when choosing between a library and native CSS/HTML, adopting a newer platfo
 |---|---|---|
 | [WCAG 2.2](https://www.w3.org/TR/WCAG22/) | W3C Recommendation; also ISO/IEC 40500:2025 | Audit and claim conformance against 2.2 AA. See [accessibility](accessibility.md). |
 | [WCAG 3.0](https://www.w3.org/TR/wcag3/) | Working Draft (March 2026 draft seen); does not replace WCAG 2 | Do not cite it as a requirement. Follow it only to watch where scoring is heading. |
-| Core Web Vitals | LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1, judged at the 75th percentile of real users; INP replaced FID in March 2024 | Budget against these. Source: [web.dev/articles/vitals](https://web.dev/articles/vitals). Measurement belongs to `performance-engineering`. |
+| Core Web Vitals | LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1, judged at the 75th percentile of real users; INP replaced FID in March 2024 | Budget against these. Source: [web.dev/articles/vitals](https://web.dev/articles/vitals). Field measurement belongs to `web-vitals`; bundle and runtime profiling belongs to `performance-engineering`. |
 | [Design Tokens Format 2025.10](https://www.designtokens.org/) | Stable Community Group report, not on the W3C Standards Track | Use `$value`/`$type` JSON for cross-tool tokens; say "DTCG 2025.10", not "W3C standard". |
 | Baseline | web-features data behind web.dev and MDN badges | Gate every newer feature with the policy below. |
 

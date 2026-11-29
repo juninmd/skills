@@ -1,14 +1,14 @@
 ---
 name: x-post-reading
 description: |
-  Read public posts, profiles, threads, and keyword hits on X without an account or API key. Use for a post URL or id, a profile's latest posts, engagement counts, quoted posts, long-form notes, and reply context. Trigger on 'read this tweet', 'ler os tweets desse perfil', 'scrape x.com without login', 'how many likes did that post get'.
+  Read public posts, profiles, threads, and keyword hits on X without login or API key. Use for post URLs/ids, recent profile posts, engagement counts, quoted posts, long-form notes, and replies. Trigger on 'read this tweet', 'ler os tweets desse perfil', 'scrape x.com without login', 'how many likes did that post get'. Not web-research or radar-ia.
 ---
 
 # X Post Reading
 
 **Not this skill:** multi-source research and citation discipline (`web-research`), the daily AI-ecosystem digest (`radar-ia`), or a licensed archive export — that is the paid API.
 
-Two surfaces carry every public read, and neither needs a login:
+Two surfaces carry every public read without login:
 
 | Surface | Gives | Missing |
 |---|---|---|
@@ -16,54 +16,50 @@ Two surfaces carry every public read, and neither needs a login:
 | `https://x.com/<handle>` and `https://x.com/<handle>/status/<id>` | crawler render: latest five posts, full long-form text, view count, top replies | machine fields, anything past five posts |
 
 ## Preflight
-Decide which of the three asks this is, because the surface differs: one post (an id), a profile's recent posts, or a keyword inside one account.
+Decide which ask this is: a single post/thread, a profile's recent posts, or a keyword inside one account.
 
 ```bash
-node --version   # 18+ for built-in fetch; the helper script has no dependencies
+node --version   # Node 22 or 24 LTS (built-in fetch; helper script has zero dependencies)
 ```
 
-Load the profile page once to confirm the account is public: a protected account returns a login wall, not content.
+For profile reads, load the profile page once to confirm the account is public: a protected account returns a login wall.
 
 ## Workflow
-1. Normalize the input to a post id. A status URL carries it in the last path segment; the handle in that URL is decoration, and the id alone resolves the post.
-2. Fetch the id through the syndication endpoint and read the structured fields before any prose: `created_at`, `favorite_count`, `conversation_count`, `lang`, `quoted_tweet`, `parent`, `in_reply_to_screen_name`, `photos`, `video`.
-3. If `text` ends in an ellipsis, or `note_tweet` appears, open `https://x.com/<handle>/status/<id>`: the page renders the full note text, the endpoint truncates.
-4. For a thread, walk `parent.id_str` upward until it is absent; that chain is the conversation, newest first.
-5. For replies, read the status page — the endpoint reports only `conversation_count`. Attribute each reply to its author.
-6. For more than five profile posts, query a search engine for `site:x.com/<handle>/status <term>`, collect distinct ids, and fetch each through the endpoint. Change the term to widen the sample.
-7. Report per post: id, UTC date, text, likes, replies, quoted author, media, and whether the text came from the page (long form) or the endpoint. Mark anything seen only in an index snippet as unverified.
+1. **Run the helper script first** from this skill's own directory (`<skill-dir>` = folder containing this `SKILL.md`, whether installed in `.agents/skills/x-post-reading` or a plugin cache):
+   ```bash
+   node "<skill-dir>/scripts/x-read.mjs" post 2110445577184133456
+   node "<skill-dir>/scripts/x-read.mjs" thread 2110445577184133456
+   node "<skill-dir>/scripts/x-read.mjs" batch 2118016906590666789 2108177695271948445 --json
+   ```
+   `x-read.mjs` accepts status URLs or raw ids, normalizes fields, walks `parent.id_str` upward for `thread`, and exits non-zero when a post is deleted, protected, or malformed.
+2. **Escalate to the crawler status page** (`https://x.com/<handle>/status/<id>`) only when:
+   - `text` ends in `…` or `note_tweet` lacks full text,
+   - you need view counts or top replies (attribute each reply to its author),
+   - the post is an X Article or video-only post where syndication returns only a card/media stub.
+3. **Widen beyond five profile posts**: query a search engine for `site:x.com/<handle>/status <term>`, collect distinct ids, and pass them to `x-read.mjs batch`. Vary the term to widen the sample.
+4. **Report per post**: id, UTC date, text, likes, replies, quoted author, media URLs, and whether text came from the endpoint or the status page. Mark anything seen only in a search snippet as unverified.
 
-```bash
-node .agents/skills/x-post-reading/scripts/x-read.mjs post 2110445577184133456
-node .agents/skills/x-post-reading/scripts/x-read.mjs thread 2110445577184133456
-node .agents/skills/x-post-reading/scripts/x-read.mjs batch 2118016906590666789 2108177695271948445 --json
-```
-
-The script prints one normalized record per post and exits non-zero when a post cannot be read — deleted, protected, or a malformed id — instead of printing an empty result.
-
-## Attribution and Counting
-
-A crawler-rendered profile interleaves the account's own post with the post it quotes, with no separator. Read the handle prefix that follows the quote to attribute it; report quoted text as the quoted author's words, never as the profile's.
-
-Page metrics arrive as unseparated digits — replies, reposts, likes, and views concatenated. Take counts from the endpoint; use the page only for views and long text.
+## Attribution, Counting, and Endpoint Drift
+- A crawler-rendered profile interleaves the account's post with the quoted post without a separator. Read the handle prefix following the quote and attribute quoted text to the quoted author.
+- Page metrics arrive as unseparated digits (replies, reposts, likes, views concatenated). Take counts from `x-read.mjs`; use the status page only for views and full long-form text.
+- **Syndication `token=a` drift:** `token=a` is undocumented and brittle. If `cdn.syndication.twimg.com` returns 400/403 across known-public ids, fall back to crawler status page fetches and report syndication breakage explicitly.
+- **X Articles & video-only posts:** syndication omits full Article bodies and video transcripts; fetch the status page for Article text or report video-only with media URLs.
 
 ## Stop
-- The ask needs the search UI, a protected account, follower-only posts, or DMs: report the wall and offer the index route or the paid API. Never use a session cookie — a personal `auth_token` is a credential and out of scope.
+- The ask needs the search UI, a protected account, follower-only posts, or DMs: report the wall and offer the index route or paid API. Never use a session cookie (`auth_token`).
 - Three consecutive 429 or 403 responses: stop and report which surface failed.
-- The ask is a full archive or a bulk mirror: state that the index samples and the API is the licensed route, then stop.
+- The ask is a full archive or bulk mirror: state that the index samples and the API is the licensed route, then stop.
 
 ## Rules
-- The engine index is a sample, not a timeline. Say "N posts found between these dates", never "the account's posts".
-- Nitter is retired: X Corp legal action took the instances and the repository down in 2026. Any instance still answering is stale, blocked, or a trap; do not spend budget there.
-- Public read only: no login-wall bypass, no protected content, no scraping behind a session.
-- Verify before quoting: a snippet on a result page is a claim about a post, not the post.
+- The search index is a sample, not a timeline: say "N posts found between these dates", never "all posts".
+- Nitter is retired (2026 takedown): do not spend budget on dead or mirror instances.
+- Public read only: no login-wall bypass, no protected content, no session cookies.
+- Verify before quoting: an index snippet is a claim about a post, not the post.
 - Deleted and protected posts return 404 from both surfaces; report that as the finding.
 - Field map, endpoint parameters, and failure modes: [references/field-reference.md](references/field-reference.md).
 
 ## Checklist
-- [ ] Post id resolved and fetched through the endpoint, not only quoted from a snippet.
-- [ ] Long text confirmed on the status page when the endpoint truncated it.
-- [ ] Quoted and parent posts attributed to their authors.
-- [ ] Counts taken from the endpoint; views marked as page-sourced.
-- [ ] Coverage stated as a sample with dates, not as the full history.
-- [ ] No credential, cookie, or protected content involved.
+- [ ] `<skill-dir>/scripts/x-read.mjs` used to verify post ids rather than quoting search snippets.
+- [ ] Truncated `note_tweet`, X Articles, views, or replies confirmed on the crawler status page.
+- [ ] Quoted and parent posts attributed to their authors; counts sourced from syndication, views from page.
+- [ ] Coverage stated as a dated sample; zero credentials or protected content accessed.

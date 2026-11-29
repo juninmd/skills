@@ -39,9 +39,10 @@ A validation pipe that only checks *shape* (right types, present fields) and nev
 - **Interceptors:** Use interceptors for consistent response transformation.
 - **Exception Filters:** Implement a global exception filter to standardize error responses.
 
-## 4. Testing
-- **Unit Testing:** Use Jest for testing services and controllers in isolation.
-- **E2E Testing:** Use `Supertest` to verify full request/response cycles through the HTTP layer.
+## 4. Testing and Data Layer
+- **Unit Testing:** Use Vitest (default per `stack-selection`, with `unplugin-swc` if decorator metadata is required) or Jest only where the repository is already standardized on it.
+- **E2E Testing:** Use `Supertest` to verify full request/response cycles through the HTTP layer against isolated dependencies.
+- **Data Layer:** Default to Drizzle ORM per `stack-selection` (or Prisma / a typed SQL builder where the repo already standardizes on them). Register the database pool as a singleton provider and close it in `onModuleDestroy` / `enableShutdownHooks()`.
 
 ## 5. Dependency Injection Scopes
 
@@ -62,4 +63,3 @@ Prefer extracting the shared contract into a third module both depend on over re
 
 ## References
 - [NestJS Official Documentation](https://docs.nestjs.com/)
-- [Prisma Documentation](https://www.prisma.io/docs)

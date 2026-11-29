@@ -15,7 +15,7 @@
         "top_k": 3
       },
       {
-        "prompt": "Architect secure Electron desktop application splitting main and renderer processes",
+        "prompt": "Write an ADR evaluating whether to split a billing module out of the monolith",
         "top_k": 3
       }
     ],
@@ -26,7 +26,15 @@
       },
       {
         "prompt": "Make working code simpler and delete dead functions",
-        "owner": "code-review"
+        "owner": "refactoring"
+      },
+      {
+        "prompt": "Architect secure Electron desktop application splitting main and renderer processes",
+        "owner": "electron-desktop"
+      },
+      {
+        "prompt": "Choose between Drizzle ORM and Prisma for a new TypeScript backend",
+        "owner": "stack-selection"
       }
     ]
   }

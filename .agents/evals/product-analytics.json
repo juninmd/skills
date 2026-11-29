@@ -1,0 +1,37 @@
+{
+  "skill_name": "product-analytics",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Build a product event tracking plan and funnel instrumentation for checkout conversion",
+        "top_k": 3
+      },
+      {
+        "prompt": "Set up an A/B experiment with power calculation, primary metric, guardrails, and SRM checks",
+        "top_k": 3
+      },
+      {
+        "prompt": "Design validated telemetry event schemas with anonymous-to-user identity merging at login",
+        "top_k": 3
+      },
+      {
+        "prompt": "Our A/B test shows a 52/48 sample ratio mismatch; audit exposure logging and assignment",
+        "top_k": 3
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Debug production 502 timeouts using distributed traces, structured logs, and SLO burn alerts",
+        "owner": "observability"
+      },
+      {
+        "prompt": "Optimize slow PostgreSQL aggregation queries and add composite indexes",
+        "owner": "data-engineering"
+      },
+      {
+        "prompt": "Audit our user data collection for LGPD and GDPR legal basis compliance",
+        "owner": "security-ops"
+      }
+    ]
+  }
+}

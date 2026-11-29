@@ -9,7 +9,7 @@
 - Volatility Routing
 - Subagent Isolation
 - Before an Overrun
-- Instruction Layers (Claude 5 Generation)
+- Instruction Layers (Claude 4.x)
 - Stop
 - Rules
 - Checklist
@@ -80,8 +80,8 @@ Write durable state to disk **while you still have room to write it well** — a
   open questions · next concrete step · what has been ruled out
 ```
 
-## Instruction Layers (Claude 5 Generation)
-Anthropic cut over 80% of Claude Code's system prompt for Claude 5 models with no measurable loss on coding evals ([new rules of context engineering](https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/)). What was removed was mostly rules, examples, and repetition.
+## Instruction Layers (Claude 4.x)
+Lean system prompts outperform bloated rule lists on Claude 4.x and current frontier coding models: removing redundant rules, worked examples, and repeated constraints frees attention without hurting coding evals.
 
 Assembled context stacks as: user prompt, references (@-mentioned files, specs, mockups), system prompt, CLAUDE.md files, skills and memory. Audit the stack as a whole:
 
@@ -94,7 +94,7 @@ Assembled context stacks as: user prompt, references (@-mentioned files, specs, 
 | Instruction file restates what the file tree shows | cut it; keep repo purpose and non-obvious gotchas |
 | Spec written as prose or a screenshot | point at code, tests, or an HTML mockup instead |
 
-Run `/doctor` in Claude Code to rightsize skills and CLAUDE.md files. These rules target Claude 5 generation models; an older or smaller model behind a custom harness may still need the explicit rules.
+Run `/doctor` in Claude Code to rightsize skills and CLAUDE.md files. These rules target Claude 4.x and current frontier models; an older or smaller model behind a custom harness may still need explicit rules.
 
 ## Stop
 - A read would exceed the remaining window. Delegate it to a subagent or summarize it first — never paste and hope.

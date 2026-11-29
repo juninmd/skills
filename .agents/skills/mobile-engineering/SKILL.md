@@ -1,90 +1,91 @@
 ---
 name: mobile-engineering
 description: |
-  Build and review cross-platform mobile apps; native iOS and Swift work belongs to ios-engineering. Use for React Native, Expo, Flutter, and native Android UI, lifecycle, navigation, permissions, offline behavior, accessibility, localization, device integration, tests, and builds. Trigger on 'React Native screen', 'Expo Router', 'Flutter layout', 'the Android build fails'.
+  Build and review cross-platform and Android mobile apps. Use for React Native, Expo, Flutter, Compose, Gradle, EAS builds, Reanimated, offline state, and ANR fixes. Trigger on 'React Native', 'Expo Router', 'Flutter layout', 'Compose', 'Gradle', 'EAS build', 'Reanimated', 'ANR'. Not ios-engineering, frontend-engineering, or backend-systems.
 ---
-
 
 # Mobile Engineering
 
-**Not this skill:** native Apple-platform work — Swift, SwiftUI, UIKit, Metal, WidgetKit (`ios-engineering`) — web UI in a browser (`frontend-engineering`), or the backend the app calls (`backend-systems`).
+**Not this skill:** native Apple-platform Swift/SwiftUI/UIKit/Metal/WidgetKit (`ios-engineering`), web UI (`frontend-engineering`), or backend APIs (`backend-systems`).
+
+## Stack Routing
+
+| Stack | Preflight / Doctor | Test & Release Verification |
+|---|---|---|
+| Expo / React Native | `npx expo-doctor` | `npx tsc --noEmit && npx jest && npx eas build --profile preview` |
+| Flutter (3.27+ / Impeller) | `flutter doctor` | `flutter analyze && flutter test && flutter build apk --release` |
+| Native Android (Kotlin / Compose) | `./gradlew --version` | `./gradlew testDebugUnitTest lint assembleRelease` |
 
 ## Preflight
+
 ```bash
-adb devices || xcrun simctl list devices booted     # is there real hardware attached?
-rg -n 'minSdk|IPHONEOS_DEPLOYMENT_TARGET' android/ ios/ | head
+adb devices                                                  # physical Android hardware attached?
+rg -n 'minSdk|targetSdk|compileSdk' android/ app/ 2>/dev/null | head -n 15
+ls app.json app.config.* pubspec.yaml build.gradle.kts 2>/dev/null
 ```
 
-Minimum OS decides which APIs exist at all. Read it before designing anything around one.
+Minimum and target SDK versions decide which APIs and OS behaviors apply (Android 15/16 enforces edge-to-edge and predictive back).
+
+## Stop
+
+- A capability the emulator fakes — camera, biometrics, GPS, push, thermal throttling, or R8/Hermes release minification — is untested on hardware.
+- Only a debug build was verified. Build release (`assembleRelease` / `flutter build --release` / EAS release profile) and smoke-test on a device before shipping.
+- Process death loses user input (`adb shell am kill <package>`). Fix state restoration before shipping.
+- Android `targetSdk >= 35` (Android 15/16) ships without edge-to-edge inset handling (`WindowInsets` / `SafeAreaView`) or predictive back support.
+- React Native ships on New Architecture with incompatible legacy Reanimated 3 / Fabric-broken native modules without verifying `npx expo-doctor`.
 
 ## Workflow
-1. Identify platform, framework and version, minimum OS, architecture, state and navigation approach, and build variants. Minimum OS decides which APIs exist at all.
-2. Define lifecycle, permissions, offline behavior, deep links, accessibility, and device constraints **before** the UI.
-3. Keep heavy work off the UI thread and make cancellation and retry explicit.
-4. Test the state matrix below, not just the happy path.
-5. Run formatter and analyzer, focused tests, a **release** build, and a physical-device smoke.
+
+1. **Identify stack and constraints:** Confirm framework/version (Expo SDK, RN New Architecture + Reanimated 4, Flutter Impeller, or Compose), `minSdk`/`targetSdk`, state/navigation, and build variants.
+2. **Design resilience before UI:** Define lifecycle, permissions (including permanent denial), offline queue/cache, cold-start deep links, TalkBack/accessibility, and edge-to-edge insets.
+3. **Keep the UI thread unblocked:** Offload disk, JSON, image decode, and crypto to background dispatchers/isolates/worklets; make cancellation and retry explicit to prevent ANRs.
+4. **Verify the state matrix:** Test offline, background/foreground, rotation/foldables, cold-start deep links, and Android process death.
+5. **Run analyzer, tests, release build, and hardware smoke:** Execute the Stack Routing commands above and verify on a physical device.
 
 ## The State Matrix
-Mobile has more states than web because the OS is an adversary: it kills, rotates, revokes, and disconnects.
+
+Mobile has states web does not because the OS kills, rotates, revokes, and disconnects:
 
 | State | Trigger | Must do |
 |---|---|---|
-| Loading / empty / error | normal | show, and be recoverable |
-| Permission denied **permanently** | user picked "Don't ask again" | the OS stops prompting — deep-link into system settings |
-| Offline | airplane mode, dead zone | queue or degrade, never spin forever |
-| Background → foreground | app switch, call | resume without losing input |
-| Process death | OS reclaims memory | restore from saved state, not from memory |
-| Rotation / resize | device turn, split screen, foldable | keep state, re-lay out |
-| Cold-start deep link | notification, link | restore the **full** back stack, not just the destination |
-
-Process death is the one that gets skipped, and it is the one that produces "the app lost my form".
+| Loading / empty / error | Normal | Show clear, recoverable UI |
+| Permission permanently denied | "Don't ask again" | Stop prompting; deep-link to system app settings |
+| Offline | Airplane mode, dead zone | Queue mutations or degrade gracefully; never spin forever |
+| Background to foreground | App switch, incoming call | Resume without losing form input |
+| Process death | OS reclaims memory | Restore from saved state (`SavedStateHandle`, persisted store) |
+| Rotation / foldable / split-screen | Device resize | Preserve state and adapt layout/insets |
+| Cold-start deep link | Notification or external URI | Restore the full back stack, not only the leaf screen |
 
 ```bash
-adb shell am kill <package>              # simulate process death (Android)
+# Simulate Android process death
+adb shell am kill <package>
 adb shell settings put global always_finish_activities 1
-xcrun simctl terminate booted <bundleid> # iOS
 ```
 
-## Simulator Lies About
+## Crash & ANR Triage Order
 
-| Capability | Why the simulator cannot tell you |
-|---|---|
-| Camera, biometrics, GPS | faked or absent |
-| Push notifications | different delivery path |
-| Thermal and battery throttling | desktop CPU, wall power |
-| Real network conditions | loopback latency |
-| Release-build behavior | minification, stripped symbols, optimizations |
-
-Anything touching those is proven on hardware or not proven at all.
-
-## Crash on Launch — Triage Order
-1. Read the crash report first. Guessing before reading the stack costs an hour every time.
-2. Reproduce on a **physical device**, not a simulator.
-3. Verify declared platform permissions and entitlements — a missing usage-description string is an instant, silent launch crash on iOS.
-4. Then check initialization order and native module linking.
+1. Inspect the stack trace / ANR `traces.txt` (main-thread lock, strict-mode disk/network hit, or native JNI crash).
+2. Check declared manifest permissions, ProGuard/R8 keep rules, and native module autolinking (especially under RN New Architecture).
+3. Verify initialization order and release-only stripping differences on a physical device.
 
 ## Reference Routing
-- The [topic map](references/TOPIC_MAP.md) is the single entry point for this directory: pick the platform and concern there, then read only the files it names. Skip platform material the task does not need.
 
-## Stop
-- A capability the simulator fakes — camera, biometrics, GPS, push, thermal — is untested on hardware. It is unproven.
-- Only a debug build was verified. Build release and run it on a device before shipping.
-- Process death loses user input. Fix restoration before shipping; it is the state everyone skips.
+Open [TOPIC_MAP.md](references/TOPIC_MAP.md) to pick the exact platform and concern reference. Skip files for stacks the task does not touch.
 
 ## Rules
-- Hand off web interfaces to `frontend-engineering`, API endpoints to `backend-systems`, and test engineering to `test-engineering`.
-- Nothing blocking on the main thread: disk, JSON, image decode, and crypto move off it, or the frame budget is gone and the UI stutters visibly.
-- Break retain cycles in every closure and delegate that captures self. A leaked screen keeps its timers, observers, and network callbacks running forever.
-- Background execution is metered and killed. Use the platform's scheduled-work API, assume the process dies mid-task, and make the work resumable.
-- Watch binary size per dependency — assets and duplicated native libraries dominate it, and app-store size limits are hard.
-- Code signing, provisioning, and entitlements live in CI with secrets out of the repository. A signing mismatch surfaces only at install time, usually the day of the release.
-- Release builds differ from debug in ways that break working code. Build release and run it on hardware before shipping.
-- Delegate profiling methodology to `performance-engineering`, accessibility auditing to [accessibility](references/accessibility.md), and screen-state design to `frontend-engineering`.
+
+- Hand off native Swift/SwiftUI/UIKit/Metal to `ios-engineering`, web UI to `frontend-engineering`, backend APIs to `backend-systems`, and deep profiling methodology to `performance-engineering`.
+- Never block the main/UI thread: move disk, JSON, image decode, and crypto off it to stay inside the 16ms frame budget and avoid Android ANRs.
+- Cancel subscriptions, listeners, timers, and coroutines/streams on screen teardown (`viewModelScope`, `useEffect` cleanup, `dispose()`) so screens do not leak.
+- Use platform scheduled-work APIs (`WorkManager`, Expo background tasks) for background jobs and make work resumable across process death.
+- Watch binary size per dependency (native `.so` ABIs, uncompressed assets, barrel imports); enable R8 shrinking on Android release builds.
+- Keep signing keystores, service accounts, and release secrets in CI — never in the repository.
 
 ## Checklist
-- [ ] Platform, minimum OS, and build variants identified before writing.
-- [ ] Every row of the state matrix handled, process death included.
-- [ ] Main thread free of blocking work; no retained screens.
-- [ ] Deep link restores the full navigation stack from cold start.
-- [ ] Binary size and permission declarations checked.
-- [ ] Tests, a **release** build, and a physical-device smoke all pass.
+
+- [ ] Stack, `minSdk`/`targetSdk`, and build variants confirmed; edge-to-edge and predictive back checked on Android 15/16.
+- [ ] Every row of the state matrix verified, including Android process death.
+- [ ] Main/UI thread free of blocking work; listeners/coroutines disposed on teardown.
+- [ ] Cold-start deep links restore the full navigation back stack.
+- [ ] Binary size, R8 rules, and permission/settings fallback verified.
+- [ ] Stack linter/analyzer, tests, release build, and physical-device smoke pass.

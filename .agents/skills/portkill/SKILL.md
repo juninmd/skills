@@ -1,62 +1,56 @@
 ---
 name: portkill
 description: |
-  Find and free TCP ports held by running processes, cross-platform. Use for EADDRINUSE errors, dev-server port conflicts, and killing the listener on a given port on Windows, macOS, or Linux. Trigger on 'port in use', 'address already in use', 'EADDRINUSE', 'kill process on port 3000', 'port is busy', 'what process listens on this port'.
+  Find and free TCP ports held by running processes on Windows, macOS, and Linux. Use for EADDRINUSE errors, dev-server port conflicts, and identifying/killing a port listener. Trigger on 'port in use', 'address already in use', 'EADDRINUSE', 'kill process on port 3000', 'what process listens on this port'. Not backend-systems, observability, or cloud-devops.
 ---
 
 # Port Kill
 
-**Not this skill:** debugging why a service did not start (`backend-systems`), or watching logs during an incident (`observability`).
-
 ## Preflight
-```powershell
-Get-NetTCPConnection -LocalPort 3000 -State Listen | Select-Object LocalAddress,OwningProcess
-```
+
+Inspect the listener and its process name **before** terminating anything:
+
 ```bash
-lsof -nP -iTCP:3000 -sTCP:LISTEN
+node <skill-dir>/scripts/portkill.mjs 3000 --list
 ```
 
-Confirm something actually listens on the port before killing anything — the PID is the evidence.
+If Node or `lsof` is unavailable (e.g. minimal Linux containers), use the OS table below (`ss` / `fuser` on Linux; `Get-NetTCPConnection` on Windows).
 
 ## Workflow
-1. Run the helper to list the PIDs listening on the port; verify they are the process you expect, not a system service or another dev's process.
-2. Show the process name for each PID (`ps`/`Get-Process`) before terminating. Killing an unknown PID is the failure mode this skill exists to prevent.
-3. Terminate with a graceful signal first: `--force` only when the port is still taken after a TERM, or on Windows where the toolchain offers no TERM.
-4. Re-check the port is free after the kill; exit 0 only when it was freed or already free.
-5. If the same PID returns after being killed, the owner is a process manager (Docker, launchd, Windows service, PM2): kill the owner, not the child — killing only the child races the restart loop.
 
-## Decision table
+1. **List first**: Run `node <skill-dir>/scripts/portkill.mjs <PORT> --list` (or the OS list command) to print each listening PID and process name. Confirm it is the expected dev/test process and not a system daemon or another user's service.
+2. **Terminate gracefully**: Only after verifying the process name, run `node <skill-dir>/scripts/portkill.mjs <PORT>` (sends `SIGTERM` on POSIX; `taskkill /F` on Windows where arbitrary PIDs have no `SIGTERM`).
+3. **Escalate only if needed**: Pass `--force` (`SIGKILL`) only when graceful termination leaves the port bound.
+4. **Verify free**: Confirm exit `0` (`port <PORT>: free` / `freed`) or re-run the list command.
+5. **Respawn loop**: If a new PID immediately rebinds the port, a supervisor (Docker, `launchd`, systemd, Windows Service, PM2) owns it — stop the supervisor/container instead of racing the child.
 
-| OS | List listener | Graceful kill | Force kill |
+## Commands by Platform
+
+| Platform | List listener (step 1) | Graceful kill (step 2) | Force kill (step 3) |
 |---|---|---|---|
-| Windows | `Get-NetTCPConnection -LocalPort P -State Listen` | n/a (no TERM for arbitrary PIDs) | `taskkill /PID P /F` |
-| macOS | `lsof -nP -iTCP:P -sTCP:LISTEN` | `kill P` (SIGTERM) | `kill -9 P` |
-| Linux | `ss -ltnp 'sport = :P'` or `lsof` | `kill P` (SIGTERM) | `kill -9 P` |
-| Any, scripted | `node scripts/portkill.mjs P --list` | `node scripts/portkill.mjs P` | `node scripts/portkill.mjs P --force` |
+| Scripted (any OS) | `node <skill-dir>/scripts/portkill.mjs P --list` | `node <skill-dir>/scripts/portkill.mjs P` | `node <skill-dir>/scripts/portkill.mjs P --force` |
+| Windows (PowerShell) | `Get-NetTCPConnection -LocalPort P -State Listen \| Select-Object LocalAddress,OwningProcess` | n/a (no TERM for arbitrary PIDs) | `taskkill /PID PID /F` |
+| macOS | `lsof -nP -iTCP:P -sTCP:LISTEN` | `kill PID` | `kill -9 PID` |
+| Linux (`lsof` or fallback) | `ss -ltnp 'sport = :P'` (or `lsof -nP -iTCP:P -sTCP:LISTEN`, or `fuser -n tcp P`) | `kill PID` | `kill -9 PID` |
 
-## Real command block
-
-```bash
-node scripts/portkill.mjs 3000 --list   # show PID(s), kill nothing
-node scripts/portkill.mjs 3000          # graceful terminate
-node scripts/portkill.mjs 3000 --force  # hard kill (taskkill /F on Windows)
-```
-
-Script behaviors that matter: only LISTEN-state sockets on the target port; ignores ESTABLISHED/UDP noise; skips its own PID (the script never kills the agent running it); exit 0 when the port is free, 1 when a kill failed or the port outlived the kill.
+Script guarantees (`<skill-dir>/scripts/portkill.mjs`): matches only `LISTEN`-state TCP sockets (ignores `ESTABLISHED`/UDP), excludes its own PID, waits up to 3s for socket release, and exits `0` only when free/freed (`1` if still bound). Note: on minimal Linux containers without `lsof`, `portkill.mjs` exits `1` — fall back to `ss -ltnp` or `fuser`; for IPv6-only listeners on Windows, `Get-NetTCPConnection` covers both IPv4 and IPv6.
 
 ## Stop
-- The PID is a system process (PID 4 on Windows, root-owed daemons) or a system service name you cannot identify. Escalate instead of force-killing.
-- The port belongs to a remote/mapped service (WSL port relay, Docker published port). Kill the container or the feature is relaunching in seconds.
-- You are inside a WSL/Docker Devcontainer session and the port shows on the host. Run the commands in the correct namespace first.
+
+- The PID is a system process (PID 4 on Windows, root-owned daemons) or an unrecognized service name — escalate instead of killing.
+- The port is owned by a container or port relay (Docker published port, WSL relay) — stop the container/service or the supervisor will respawn it immediately.
+- You are inside WSL or a Devcontainer while the listener runs on the host — run the inspection in the owning namespace first.
 
 ## Rules
-- Never kill a PID without printing its process name first.
-- `--force` needs a justification: the graceful kill failed, or the OS has no graceful path for that PID.
-- Never kill more than one port per command run as a batch "cleanup" without listing every owner first.
-- Debugging the app itself hands off to `backend-systems`; CI port conflicts hand off to `cloud-devops`.
+
+- **Boundaries:** Debugging why a service failed to boot belongs to `backend-systems`; incident log/metric triage to `observability`; CI runner port conflicts to `cloud-devops`.
+- Never run `portkill.mjs <PORT>` (without `--list`) before listing and verifying the process name.
+- Require justification for `--force`: graceful `SIGTERM` failed, or Windows has no graceful path.
+- Never batch-kill multiple ports without listing every owner first.
 
 ## Checklist
-- [ ] Listener listed before any kill, process name shown.
-- [ ] Graceful signal attempted before `--force` (or absence documented).
-- [ ] Port verified free after the kill.
-- [ ] Own PID and system-critical PIDs excluded.
+
+- [ ] Listener listed (`--list` or OS fallback) and process name verified before any kill.
+- [ ] Graceful signal attempted before `--force` (or OS limitation noted).
+- [ ] Port verified free after termination.
+- [ ] Own PID, system-critical PIDs, and container/service supervisors respected.

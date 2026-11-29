@@ -1,7 +1,7 @@
 ---
 name: bot-engineering
 description: |
-  Design and operate scheduled scraper, monitor, and notification bots. Use for dedupe/seen-state, rate-limit backoff, keyless endpoints, CronJob scheduling, Telegram/Discord/WhatsApp delivery, and optional LLM steps. Trigger on 'a bot that checks this and pings me', 'track prices, releases, or job listings', 'poll this RSS feed', 'duplicate alerts'.
+  Design and operate scheduled monitor and notification bots. Use for dedupe/seen-state, backoff, keyless endpoints, scheduling, Telegram/Discord/WhatsApp delivery, and LLM steps. Trigger on 'a bot that checks this and pings me', 'track prices, releases, or job listings', 'poll this RSS feed', 'duplicate alerts'. Not web-research, radar-ia, or cloud-devops.
 ---
 
 # Bot Engineering
@@ -9,42 +9,50 @@ description: |
 **Not this skill:** one-off research (`web-research`), the AI-ecosystem daily digest (`radar-ia`), or CronJob/K8s manifest mechanics (`cloud-devops`).
 
 ## Preflight
+Check whether scheduling is already wired externally and whether an in-process timer anti-pattern exists:
+
 ```bash
-crontab -l 2>/dev/null; kubectl get cronjob 2>/dev/null; ls .github/workflows/*.yml 2>/dev/null   # is scheduling already wired, and how?
-rg -n 'setInterval|node-cron|schedule\(' src/ 2>/dev/null | head   # a scheduler inside the long-running process is the anti-pattern
+crontab -l 2>/dev/null; kubectl get cronjob 2>/dev/null; ls .github/workflows/*.yml 2>/dev/null
+rg -n 'setInterval|node-cron|schedule\(' src/ 2>/dev/null | head -n 20
+```
+
+```powershell
+Get-ScheduledTask -ErrorAction SilentlyContinue | Where-Object TaskPath -eq '\' | Select-Object -First 10 TaskName, State
+Get-ChildItem .github/workflows/*.yml -ErrorAction SilentlyContinue
+rg -n 'setInterval|node-cron|schedule\(' src/ 2>$null | Select-Object -First 20
 ```
 
 ## Workflow
-1. Identify the source: keyed API, keyless API, RSS/Atom feed, or HTML page. Hand scraping/escalation mechanics (headless browser, embedded JSON, block detection) to `web-research`; this skill owns what wraps it.
-2. Design the dedupe/seen-state store before writing the poll loop: a stable key (item id, canonical URL, or content hash — never a timestamp or list position that shifts), persisted outside process memory (sqlite/redis/file) so a restart does not re-notify everything already seen.
-3. Move scheduling out of the long-running process into its own unit — a CronJob, systemd timer, or scheduled CI workflow — never `setInterval`/`node-cron` inside the bot's main loop. Hand manifest/YAML mechanics to `cloud-devops`.
-4. Add rate-limit backoff per source: exponential backoff with jitter, respect `Retry-After`, cache aggressively, and treat a keyless or undocumented endpoint as unstable rather than a hardcoded single point of failure.
-5. Deliver: confirm the bot is a member/admin of every target channel before relying on it — a silent no-op is the default failure mode — get chat-id vs. user-id right for the platform, and verify delivery via the channel API's own response, never from "no exception thrown".
-6. If an LLM step processes source content before delivery, add JSON-repair/schema validation for flaky model output and sanitize it for the channel's formatting syntax before send. See [LLM-backed bots](references/llm-backed-bots.md) when the model runs behind a self-hosted gateway.
+1. **Identify the source**: keyed API, keyless API, RSS/Atom feed, or HTML page. Hand scraping/escalation mechanics (headless browser, embedded JSON, block detection) to `web-research`; this skill owns the monitor, dedupe, and delivery wrapper.
+2. **Design persistent dedupe before writing the poll loop**: key by stable item id, canonical URL, or SHA-256 content hash (never a shifting timestamp or list index) persisted outside process memory:
+   - **SQLite**: `INSERT OR IGNORE INTO seen(key, first_seen_at) VALUES (?, ?)` — notify only when `changes() == 1`.
+   - **Redis**: `SET seen:<key> 1 NX EX <ttl>` (or `SADD`) — notify only when it returns truthy/1.
+3. **Externalize scheduling + add a dead-man's-switch**: run on a CronJob, systemd timer, Windows Task Scheduler, or scheduled CI workflow — never `setInterval`/`node-cron` inside a long-lived process. Ping a heartbeat endpoint (or write a timestamp checked by an external monitor) after each clean run so silent schedule death alerts the operator. Hand manifest YAML to `cloud-devops`.
+4. **Rate-limit backoff and circuit breaker per source**: exponential backoff + jitter with a hard cap; parse `Retry-After` whether it is delta-seconds (`120`) or an HTTP-date (`Wed, ... GMT`). For unstable keyless endpoints, trip a circuit breaker after N consecutive failures, emit one operator alert, and fall back or pause rather than hammering.
+5. **Deliver within channel limits**: confirm bot membership/admin status and id type (chat vs. user) before shipping, sanitize/split content per platform, and verify delivery from the channel API's HTTP/JSON response — never from "no exception thrown".
+6. **Optional LLM step**: repair near-JSON and validate against a schema before send, escape channel syntax, and treat schema failure as a skipped cycle. See [LLM-backed bots](references/llm-backed-bots.md) when calling a self-hosted gateway.
 
-## Failure modes
-| Symptom | Cause | Fix |
-|---|---|---|
-| Duplicate notifications after every restart | Seen-state lived only in process memory | Persist dedupe state (sqlite/redis/file) keyed by a stable id |
-| Scheduler drifts, doubles up, or dies silently with the process | `setInterval`/`node-cron` inside the main loop | Move scheduling to its own CronJob/systemd timer/CI schedule |
-| Source starts returning 429 or bans the IP | No backoff, or retrying immediately on failure | Exponential backoff + jitter, respect `Retry-After`, cache |
-| Bot "sends" nothing and reports no error | Not a member/admin of the channel, or chat-id/user-id swapped | Verify channel membership and id type before shipping |
-| Delivered content breaks formatting or leaks structure | Untrusted/LLM-generated content sent unescaped | Escape channel-specific formatting characters before send |
+## Channel Delivery Constraints
+
+| Channel | Hard constraints & traps |
+|---|---|
+| Telegram | Escape HTML (`&`, `<`, `>`) or MarkdownV2 reserved chars; 4096-char max; bot must be group/channel admin; supergroup/channel chat-ids are negative (`-100...`) |
+| Discord | 2000-char message max (split on paragraph/line boundaries); embeds 4096 description / 6000 total; honor `X-RateLimit-Reset-After` |
+| WhatsApp | Cloud API requires pre-approved templates outside the 24h service window; unofficial QR/session clients drop auth silently and need reconnect alerts |
 
 ## Stop
-- The source has no stable identifier for dedup (only a changing timestamp or list position) — design a content hash before writing the poll loop, not after duplicates ship.
-- About to send to a channel the bot's membership/admin status hasn't been confirmed for.
-- About to retry against a source that just returned 429/403 instead of backing off.
+- Source has no stable identifier for dedupe (only a mutable timestamp or list position): define a canonical content hash before coding the loop.
+- Bot membership/admin status or target chat-id type has not been verified on the target channel.
+- About to retry immediately against a source returning 429/403 instead of honoring `Retry-After` and backing off.
+- Keyless or undocumented endpoint has no circuit breaker or operator failure alert.
 
 ## Rules
-- Hand off scraping/escalation mechanics to `web-research`; this skill owns the scheduling, dedupe, and delivery wrapper around a fetch, not the fetch itself.
-- Hand off CronJob/systemd/CI manifest mechanics to `cloud-devops`; this skill owns the decision to use one, not the YAML.
-- The AI-ecosystem daily digest is `radar-ia`'s specific instance of this pattern; a different content domain (deals, releases, job listings, prices) is this skill, not a reason to fork `radar-ia`.
-- Never trust "no exception thrown" as delivery proof; verify via the channel API's own confirmation.
+- Hand off scraping/escalation mechanics to `web-research` and CronJob/systemd/CI manifest YAML to `cloud-devops`.
+- `radar-ia` owns the AI-ecosystem daily digest; other domains (prices, releases, job listings, restocks) belong to this skill.
+- Never treat "no exception thrown" as delivery proof; assert on the channel API's response payload/message id.
 
 ## Checklist
-- [ ] Dedupe/seen-state persists across restarts, keyed by a stable id, not a timestamp.
-- [ ] Scheduling runs as its own infra unit, not inside the bot's long-lived process.
-- [ ] Rate-limit backoff implemented per source; no hardcoded single point of failure on a keyless endpoint.
-- [ ] Bot's channel membership/admin status and id type (chat vs. user) confirmed before relying on delivery.
-- [ ] Delivery verified via the channel API's own response.
+- [ ] Persistent dedupe store (SQLite/Redis) verified across a simulated restart with zero duplicate alerts.
+- [ ] Scheduling runs externally with a dead-man's-switch/heartbeat check for silent failures.
+- [ ] `Retry-After` (seconds and HTTP-date), capped jittered backoff, and circuit breaker wired per source.
+- [ ] Target channel membership, id type, escaping, and message-length splitting verified via API response.

@@ -31,6 +31,10 @@
       {
         "prompt": "Create a FastAPI endpoint with Pydantic v2 validation",
         "owner": "backend-systems"
+      },
+      {
+        "prompt": "Profile this Rust binary with flamegraphs and benchmark its p99 latency",
+        "owner": "performance-engineering"
       }
     ]
   }

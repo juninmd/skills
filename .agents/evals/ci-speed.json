@@ -31,6 +31,10 @@
       {
         "prompt": "Profile the Bun server CPU and rank the slowest functions",
         "owner": "performance-engineering"
+      },
+      {
+        "prompt": "Write failing unit tests first with Vitest and reproduce the bug before fixing",
+        "owner": "test-engineering"
       }
     ]
   }

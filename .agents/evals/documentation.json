@@ -3,7 +3,7 @@
   "trigger": {
     "positive": [
       {
-        "prompt": "Write comprehensive README and API documentation from OpenAPI specifications",
+        "prompt": "Write an operational runbook, ADR, and generated API documentation from OpenAPI specifications",
         "top_k": 3
       },
       {
@@ -31,6 +31,10 @@
       {
         "prompt": "Conduct live web research to verify recent library release facts",
         "owner": "web-research"
+      },
+      {
+        "prompt": "Create a project README.md with a centered hero banner, badges, and UI screenshots",
+        "owner": "readme-standard"
       }
     ]
   }

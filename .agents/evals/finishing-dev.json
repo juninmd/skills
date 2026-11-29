@@ -39,6 +39,10 @@
       {
         "prompt": "Audit the repository for leaked secrets and hardcoded credentials",
         "owner": "security-ops"
+      },
+      {
+        "prompt": "Homologue essa mudança no cluster e prove que a mensagem chegou no canal real",
+        "owner": "homologate"
       }
     ]
   }

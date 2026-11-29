@@ -31,6 +31,10 @@
       {
         "prompt": "Deploy this Kubernetes service with Helm charts to our cloud cluster",
         "owner": "cloud-devops"
+      },
+      {
+        "prompt": "Audit our customer records for LGPD and GDPR compliance gaps",
+        "owner": "security-ops"
       }
     ]
   }

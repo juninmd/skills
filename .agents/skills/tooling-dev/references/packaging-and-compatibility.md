@@ -115,9 +115,8 @@ if (hasStdin && !argv.file) readFromStdin();
   from the flags that actually exist.
 - Record the tool's own release the same way any other release ships —
   conventional commits, a version bump, a tag on a green SHA, and a
-  changelog entry — see the `git-workflow` skill's
-  [release procedure](../../git-workflow/references/release-management.md)
-  for the full pre-tag gate.
+  changelog entry — hand off to the `git-workflow` skill for the full
+  pre-tag gate.
 
 ## Backward-Compatible Flag Deprecation
 
