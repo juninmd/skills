@@ -7,6 +7,7 @@
     "plugin:validate": "node .agents/tools/validate-plugin.mjs",
     "plugins:generate": "node .agents/tools/generate-plugins.mjs",
     "skills:validate": "node .agents/tools/validate-agents.mjs .agents",
+    "skills:maturity": "node .agents/tools/skill-maturity.mjs .agents",
     "catalog:generate": "node .agents/tools/generate-catalog.mjs",
     "catalog:check": "node .agents/tools/check-catalog.mjs",
     "domains:check": "node .agents/tools/check-domains.mjs",
