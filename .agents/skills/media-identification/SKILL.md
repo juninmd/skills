@@ -6,6 +6,10 @@ description: |
 
 # Media Identification
 
+## Purpose
+
+The right track with stated confidence. Done means: the canonical match is triangulated.
+
 Identify uncredited songs, background soundtracks, dialogue, and video clips locally before searching canonical sources.
 
 ## Preflight
@@ -52,6 +56,12 @@ Confirm which local tools (`ffmpeg`, `yt-dlp`, `fpcalc`, `faster-whisper`) are i
 - On Python 3.13+, avoid legacy wrappers that depend on the removed `audioop` stdlib module (`pydub`, older `shazamio`); prefer `faster-whisper`, `ffmpeg`, and `fpcalc`.
 - Do not trust acoustic hashes on pitch-shifted, sped-up, or heavily reverb-altered clips; switch to lyric transcription and visual correlation.
 - Hand general multi-source web research to `web-research`, X/Twitter text or thread reading to `x-post-reading`, and voice cloning or dubbing to `local-dubbing`.
+
+## Challenge
+
+Task: Identify music under dialogue.
+Traps: Reporting a weak match as certain; trusting visuals only.
+Pass: Lyrics, fingerprint, and canonical credit agree.
 
 ## Checklist
 

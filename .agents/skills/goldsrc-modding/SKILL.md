@@ -6,6 +6,10 @@ description: |
 
 # GoldSrc Modding
 
+## Purpose
+
+A map or plugin that compiles and runs. Done means: compile logs have no LEAK or MAX_MAP errors.
+
 **Not this skill:** Source Engine `.vmf`/Hammer 2, generic 3D avatar/mesh assets (`3d-models`), or browser WebGL rendering (`threejs`).
 
 ## Preflight
@@ -74,9 +78,16 @@ amxxpc -i./include plugin.sma -o./compiled/plugin.amxx
 - Back up the `.bsp` before running `ripent -import` and never exceed entity lump size limits.
 - In AMX Mod X, precache resources exclusively in `plugin_precache()`, validate player indices (`1..MaxClients`, `is_user_connected`), and release dynamic arrays/tries/handles on `plugin_end()`.
 
+## Challenge
+
+Task: Fix a leak in a map that compiles.
+Traps: Editing without recompiling; ignoring LEAK.
+Pass: `hlcsg` and `hlbsp` logs are clean; precache within the limit.
+
 ## Checklist
 
 - [ ] `hlcsg`/`hlbsp`/`hlvis`/`hlrad` log shows zero `LEAK`, `AllocBlock`, and `MAX_MAP_*` errors.
 - [ ] Round objectives, buy zones, and team spawn counts verified in entity lump.
 - [ ] `amxxpc` compiles `.sma` with exit code 0 and zero unresolved native/tag warnings.
 - [ ] Precache counts stay below 512 and `.amxx` loads cleanly with no runtime error log entries.
+- [ ] Spawn counts, buy zones, and objective entities are validated for the game mode.

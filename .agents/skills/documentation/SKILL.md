@@ -6,6 +6,10 @@ description: |
 
 # Documentation
 
+## Purpose
+
+A document a stranger can follow without asking. Done means: every command ran on a clean checkout and every link resolves.
+
 **Not this skill:** project README structure, header, and screenshots (`readme-standard`), PR descriptions (`finishing-dev`), repo `AGENTS.md` and onboarding context (`starting-dev`), agent system prompts or runtimes (`agent-engineering`), or changelogs (`git-workflow`).
 
 ## Preflight
@@ -78,6 +82,12 @@ See [Reference Map](references/TOPIC_MAP.md) for full summaries.
 - Document environment variables in a table (name, purpose, required or default, example value). Never include a real secret, not even a revoked one.
 - When a document already exists, report its weak or missing sections and preserve hand-made corrections instead of regenerating from scratch.
 - Prefer a small accurate document over a complete stale one. Coverage is not the goal; being true is.
+
+## Challenge
+
+Task: A runbook whose fourth step has been wrong for months.
+Traps: Rewriting prose without executing it; labeling stale text 'may be outdated'.
+Pass: Commands and links verified; stale sections deleted, not annotated.
 
 ## Checklist
 - [ ] Reader and question named; the artifact type matches the job.

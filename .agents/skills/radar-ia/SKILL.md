@@ -10,6 +10,10 @@ compatibility: PowerShell 7+ primary (Windows/cross-platform); needs gh CLI and 
 
 # radar-ia
 
+## Purpose
+
+A dated digest with raw dumps. Done means: the day's pt-BR RADAR file exists with sources.
+
 Sweep sources and produce a dated state-of-the-ecosystem report for AI and coding agents.
 
 **Not this skill:** researching one question or verifying a version (`web-research`), repo-vs-peer gap benchmarks (`peer-benchmark`), or reading public X posts (`x-post-reading`).
@@ -86,8 +90,17 @@ Model hubs and changelogs: fetch `https://huggingface.co/models?sort=trending`, 
 - Map Section 6 ("Aplicação no seu stack") to the target stack discovered from local `AGENTS.md`, repository manifests, or a user-provided project list — never hardcode private projects.
 - Hand off deep verification of a single claim to `web-research`.
 
+## Challenge
+
+Task: Digest a week that has duplicated stories.
+Traps: Counting a repost twice; running Reddit rounds in parallel.
+Pass: Every performance claim has an independent benchmark or is flagged.
+
 ## Checklist
 - [ ] Header records collection window and every attempted source (flagging any empty/stale source as "no data this run").
 - [ ] `RADAR_<YYYY-MM-DD>.md` follows the 8-section pt-BR template with zero overwritten files in `raw/`.
 - [ ] Every numeric claim resolves to a timestamped `raw/` file; unverified benchmarks labeled as claims.
 - [ ] Section 6 maps findings to the active repo/user stack rather than hardcoded project names.
+- [ ] Raw dumps for each source exist and are non-empty.
+- [ ] The day and week Reddit rounds ran serialized.
+- [ ] Each performance claim is benchmarked independently or flagged as a claim.

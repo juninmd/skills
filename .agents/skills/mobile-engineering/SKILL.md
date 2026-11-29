@@ -6,6 +6,10 @@ description: |
 
 # Mobile Engineering
 
+## Purpose
+
+A cross-platform app that works offline. Done means: a release build ran on hardware.
+
 **Not this skill:** native Apple-platform Swift/SwiftUI/UIKit/Metal/WidgetKit (`ios-engineering`), web UI (`frontend-engineering`), or backend APIs (`backend-systems`).
 
 ## Stack Routing
@@ -80,6 +84,12 @@ Open [TOPIC_MAP.md](references/TOPIC_MAP.md) to pick the exact platform and conc
 - Use platform scheduled-work APIs (`WorkManager`, Expo background tasks) for background jobs and make work resumable across process death.
 - Watch binary size per dependency (native `.so` ABIs, uncompressed assets, barrel imports); enable R8 shrinking on Android release builds.
 - Keep signing keystores, service accounts, and release secrets in CI — never in the repository.
+
+## Challenge
+
+Task: Fix an ANR on cold start.
+Traps: Moving work to a timer; checking only the emulator.
+Pass: Release build; offline, background, and process-death matrix.
 
 ## Checklist
 

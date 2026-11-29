@@ -6,6 +6,10 @@ description: |
 
 # Backend Systems
 
+## Purpose
+
+A correct API in Bun, Node, or Python. Done means: `/health`, SIGTERM drain, and tests are green.
+
 **Not this skill:** Go, Rust, and .NET services (`compiled-backends`), choosing the runtime, framework, or ORM (`stack-selection`), query plans and schema design (`data-engineering`), module boundaries (`software-architecture`), test suite design (`test-engineering`), or pnpm/uv/Ruff/Dependabot toolchain work (`package-management`).
 
 ## Preflight
@@ -55,9 +59,17 @@ Commands below are templates: use existing script names, environment, and packag
 - Public responses must not leak dependency errors or credentials; preserve error causes internally for diagnosis.
 - Avoid unbounded concurrency and per-request client pools. Bound work using measured capacity and the downstream limit.
 
+## Challenge
+
+Task: Paginate an endpoint that suffers an N+1.
+Traps: Caching over the slow query; pagination with no upper bound.
+Pass: Query count drops and is asserted; responses are paginated with a cap.
+
 ## Checklist
 
 - [ ] Runtime, package manager, and gates match manifests and deployment target.
 - [ ] Contract, auth, idempotency, and cache scoping verified on isolated dependencies.
 - [ ] `/health` smoke check and graceful `SIGTERM` drain verified.
 - [ ] Format, lint, typecheck, tests, and build pass with command output recorded.
+- [ ] Schemas, auth boundary, errors, pagination, and idempotency are defined before the slice is built.
+- [ ] Cache key scope, invalidation, and failure behavior are stated.

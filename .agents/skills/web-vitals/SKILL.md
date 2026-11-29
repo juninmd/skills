@@ -11,6 +11,10 @@ license: MIT
 
 # Web Vitals
 
+## Purpose
+
+A real improvement at field p75. Done means: the post-release delta is reported in milliseconds from RUM.
+
 Measure real-user Core Web Vitals at the 75th percentile on mobile, isolate one failing vital, and prove the fix in field data.
 
 **Not this skill:** server, database, or general CPU/memory profiling (`performance-engineering`); component architecture or design systems (`frontend-engineering`); UI animation easing and compositor choreography (`motion-design`); cloud or LLM spend (`finops-cost`).
@@ -56,6 +60,12 @@ Start from p75 field data segmented by device class, never a single local Lighth
 - Reserve layout boxes for every image, ad, and embed with explicit `width`/`height` or `aspect-ratio`.
 - Defer third-party scripts past interactive and re-audit them regularly; hydrate only interactive islands.
 - Route backend/query bottlenecks to `performance-engineering`, component refactors to `frontend-engineering`, and spend questions to `finops-cost`.
+
+## Challenge
+
+Task: Fix INP that the lab does not reproduce.
+Traps: Judging by local Lighthouse; changing two vitals at once.
+Pass: Field p75 before and after in ms; TTFB ruled out first.
 
 ## Checklist
 

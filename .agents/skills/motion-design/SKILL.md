@@ -6,6 +6,10 @@ description: |
 
 # Motion Design
 
+## Purpose
+
+Motion within budget. Done means: interruption and reduced-motion paths were tested.
+
 Motion explains a state change; it never decorates. Every animation needs a stated job, a duration budget, and a reduced-motion path.
 
 **Not this skill:** building the page or its states (`frontend-engineering`), rendering video files (`motion-video`), 3D scenes (`threejs`), native mobile motion (`mobile-engineering`, `ios-engineering`), Core Web Vitals (`web-vitals`).
@@ -57,9 +61,16 @@ See [Reference Map](references/TOPIC_MAP.md) for full summaries.
 - Do not add an animation library when CSS or the existing one does the job.
 - Verify on a throttled CPU, not only a fast laptop.
 
+## Challenge
+
+Task: Make a bottom sheet draggable at 60 fps.
+Traps: Animating layout properties; `transition: all`.
+Pass: Interrupted mid-flight, CPU throttled 4x, reduced-motion verified.
+
 ## Checklist
 - [ ] Each animation has a named job and a duration inside its budget.
 - [ ] Only compositor-friendly properties animate; no `transition: all`.
 - [ ] Interruptible mid-flight without a jump.
 - [ ] `prefers-reduced-motion: reduce` tested.
 - [ ] Checked at 4x CPU throttle.
+- [ ] Each animation names its job and stays inside the duration budget.

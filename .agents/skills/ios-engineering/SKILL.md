@@ -6,6 +6,10 @@ description: |
 
 # iOS Engineering
 
+## Purpose
+
+A clean Swift 6 app. Done means: it ran on a physical device with no force-unwrap on external data.
+
 **Not this skill:** cross-platform (React Native, Expo, Flutter) or native Android (`mobile-engineering`), web UI (`frontend-engineering`), or non-Apple GPU shaders (`threejs`).
 
 ## Preflight
@@ -74,6 +78,12 @@ Use [TOPIC_MAP.md](references/TOPIC_MAP.md) to open only the reference needed fo
 - Keep signing certificates, provisioning profiles, and entitlements in CI secrets — never in the repository.
 - Pass `CODE_SIGNING_ALLOWED=NO` for headless CI simulator builds/tests without provisioning profiles.
 
+## Challenge
+
+Task: Remove a retain cycle in a closure chain.
+Traps: `weak` everywhere; Simulator only.
+Pass: Instruments shows no leak; release build verified on a device.
+
 ## Checklist
 
 - [ ] Deployment target, UI framework, `@Observable` vs `ObservableObject`, and Swift 6 concurrency mode confirmed.
@@ -81,3 +91,4 @@ Use [TOPIC_MAP.md](references/TOPIC_MAP.md) to open only the reference needed fo
 - [ ] `Info.plist` usage descriptions and `PrivacyInfo.xcprivacy` required-reason API entries verified.
 - [ ] VoiceOver labels/traits, ≥44pt touch targets, Dynamic Type, and Dark Mode verified.
 - [ ] Repo linter (`swiftlint` or `swift format`), `swift test` / `xcodebuild test`, and release hardware smoke pass.
+- [ ] Permissions are requested contextually and declared in the privacy manifest.
