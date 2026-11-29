@@ -513,6 +513,8 @@ Inspect detailed reports with `pnpm run evals` and `pnpm run tokens:report`. Bud
 
 The October 2026 review of current primary sources, with the change list and open follow-ups, lives in [docs/practice-review-2026-10.md](docs/practice-review-2026-10.md).
 
+The plan to give every skill a purpose, a gate per step, and a challenge is in [docs/skill-maximization-plan.md](docs/skill-maximization-plan.md); `pnpm run skills:maturity` reports progress.
+
 ## Contributing
 
 1. Edit the owning domain under `.agents/skills/<name>/`.
