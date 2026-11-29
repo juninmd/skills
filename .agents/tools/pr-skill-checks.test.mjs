@@ -24,6 +24,25 @@ test("getChangedSkillFiles throws clear error on missing git base ref", () => {
   );
 });
 
+test("getChangedSkillFiles ignores deleted skills so retirements are not reported incomplete", () => {
+  const rootDir = fs.mkdtempSync(path.join(os.tmpdir(), "pr-check-git-delete-"));
+  execFileSync("git", ["init"], { cwd: rootDir });
+  execFileSync("git", ["config", "user.name", "Test"], { cwd: rootDir });
+  execFileSync("git", ["config", "user.email", "test@example.com"], { cwd: rootDir });
+
+  const retiredDir = path.join(rootDir, ".agents", "skills", "retired-skill");
+  fs.mkdirSync(retiredDir, { recursive: true });
+  fs.writeFileSync(path.join(retiredDir, "SKILL.md"), "# Retired Skill");
+  execFileSync("git", ["add", "."], { cwd: rootDir });
+  execFileSync("git", ["commit", "-m", "initial"], { cwd: rootDir });
+
+  fs.rmSync(retiredDir, { recursive: true, force: true });
+  execFileSync("git", ["add", "-A"], { cwd: rootDir });
+  execFileSync("git", ["commit", "-m", "retire skill"], { cwd: rootDir });
+
+  assert.deepEqual(getChangedSkillFiles("HEAD^", rootDir), []);
+});
+
 test("getTouchedSkills extracts unique skill names from file paths", () => {
   const files = [
     ".agents/skills/alpha-skill/SKILL.md",

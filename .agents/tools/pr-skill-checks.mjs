@@ -10,7 +10,7 @@ export function getChangedSkillFiles(baseRef, rootDir = process.cwd()) {
   try {
     const output = execFileSync(
       "git",
-      ["diff", "--name-only", `${base}...HEAD`, "--", ".agents/skills"],
+      ["diff", "--name-only", "--diff-filter=ACMR", `${base}...HEAD`, "--", ".agents/skills"],
       { encoding: "utf8", cwd: rootDir, stdio: ["ignore", "pipe", "pipe"] },
     );
     return output
