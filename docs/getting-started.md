@@ -23,7 +23,7 @@ Existing real files are renamed to `*.bak-<timestamp>` before linking. Links tha
 
 ## OpenCode plugin
 
-[`opencode/`](../opencode/README.md) is an OpenCode v2 plugin that registers every skill and the read-only review agent on load, so no symlinks are needed:
+An OpenCode v2 plugin in `opencode/` registers every skill and the read-only review agent on load, so no symlinks are needed:
 
 ```jsonc
 // ~/.config/opencode/opencode.json
