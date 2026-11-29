@@ -3,6 +3,10 @@
   "version": "1.29.1",
   "description": "Engineering skills for AI coding assistants",
   "packageManager": "pnpm@10.34.5",
+  "exports": {
+    ".": "./opencode/index.ts",
+    "./package.json": "./package.json"
+  },
   "scripts": {
     "plugin:validate": "node .agents/tools/validate-plugin.mjs",
     "plugins:generate": "node .agents/tools/generate-plugins.mjs",
@@ -18,15 +22,16 @@
     "evals:plugin": "claude plugin eval .agents --no-publish --max-cost-usd 5 --threshold 0.8",
     "pr:check": "node .agents/tools/pr-skill-checks.mjs",
     "pr:evidence": "node .agents/tools/check-pr-evidence.mjs",
+    "opencode:test": "node --test opencode/catalog.test.mjs",
     "test:validators": "node --test .agents/tools/*.test.mjs",
     "dependencies:age": "node .agents/tools/check-dependency-age.mjs",
     "dependencies:audit": "pnpm audit --ignore=GHSA-fc5q-39xc-vjpf",
     "dependencies:check": "pnpm run dependencies:age && pnpm run dependencies:audit",
-    "validate": "pnpm run plugin:validate && pnpm run skills:validate && pnpm run catalog:check && pnpm run domains:check && pnpm run tokens:check && pnpm run evals:check && pnpm run spell && pnpm run links && pnpm run test:validators",
+    "validate": "pnpm run plugin:validate && pnpm run skills:validate && pnpm run catalog:check && pnpm run domains:check && pnpm run tokens:check && pnpm run evals:check && pnpm run spell && pnpm run links && pnpm run opencode:test && pnpm run test:validators",
     "docs:dev": "npx vitepress dev docs",
     "docs:build": "npx vitepress build docs",
     "docs:preview": "npx vitepress preview docs",
-    "spell": "cspell --config cspell.json --no-progress README.md \"docs/**/*.md\" .agents/AGENTS.md \".agents/skills/**/*.md\"",
+    "spell": "cspell --config cspell.json --no-progress README.md \"docs/**/*.md\" .agents/AGENTS.md \".agents/skills/**/*.md\" \"opencode/**/*.md\"",
     "links": "node .agents/tools/check-links.mjs",
     "install:clients": "node .agents/tools/install.mjs"
   },

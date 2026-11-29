@@ -21,6 +21,25 @@ node .agents/tools/install.mjs all         # or: claude | codex | agy | opencode
 
 Existing real files are renamed to `*.bak-<timestamp>` before linking. Links that point at retired skills are pruned. `--no-config` links skills and instructions only. On Windows, skill directories become junctions (no privilege needed); file links need Developer Mode or an elevated shell. Without it, `CLAUDE.md` and `GEMINI.md` get a one-line `@path` import stub that tracks the repo the same way, and the config files are left untouched until you rerun elevated.
 
+## OpenCode plugin
+
+[`opencode/`](../opencode/README.md) is an OpenCode v2 plugin that registers every skill and the read-only review agent on load, so no symlinks are needed:
+
+```jsonc
+// ~/.config/opencode/opencode.json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugins": ["/absolute/path/to/skills"]
+}
+```
+
+```bash
+opencode plugin add github:juninmd/skills   # or install the repository as a package
+opencode debug agents                       # code-review is registered as a subagent
+```
+
+The plugin does not add operating instructions; run `node .agents/tools/install.mjs opencode` when you also want `~/.config/opencode/AGENTS.md`.
+
 ## Claude Code plugins
 
 Install either the full bundle or only the domains you need from the [`.claude-plugin/marketplace.json`](../.claude-plugin/marketplace.json) marketplace:

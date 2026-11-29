@@ -29,6 +29,7 @@ Use the host shell and bounded searches. Keep secrets and private logs out of ou
 | `.agents/evals/<name>.json` | Positive prompts and negative ownership cases |
 | `.agents/clients/` | Token-optimized Claude Code and Codex configs, symlinked by `.agents/tools/install.mjs` |
 | `.agents/tools/` | Validators, reports, and catalog generation |
+| `opencode/` | OpenCode v2 plugin entry, its catalog reader, and tests |
 | `README.md`, `docs/` | Installation, navigation, and user documentation |
 
 Keep client packaging derived from this source. Do not fork skill content per assistant.
