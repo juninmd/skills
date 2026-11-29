@@ -16,6 +16,7 @@ export const LINK_ROOTS = [
   "docs",
   ".agents/AGENTS.md",
   ".agents/skills",
+  "opencode",
 ];
 
 const SKIP_DIRECTORIES = new Set(["node_modules", "dist", ".vitepress"]);

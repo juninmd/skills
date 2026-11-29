@@ -93,6 +93,7 @@ Pick **one** install method per client.
 |---|---|---|---|
 | [Symlink install](#symlink-install) | Claude Code, Codex, Antigravity, opencode, Cursor, Copilot CLI | yes, live | instructions and configs (Cursor and Copilot CLI: skills only) |
 | [Claude Code plugin](#claude-code-plugin) | Claude Code | after `marketplace update` and reinstall | — |
+| [OpenCode plugin](#opencode-plugin) | opencode | yes, live (reads the checkout) | — |
 | [Skills CLI](#skills-cli) | any client the CLI supports | no, files are copied | no |
 
 ### Symlink install
@@ -162,6 +163,25 @@ claude plugin details juninmd@skills                    # inventory and always-o
 > Claude Code copies plugins into `~/.claude/plugins/cache`. To pick up repo edits, run `claude plugin marketplace update skills` and reinstall. Updates follow the default branch unpinned, so read the diff before updating.
 
 Claude Code uses one install method at a time. While `juninmd@skills` is installed, `install.mjs claude` removes the skill links that point into this repo and skips creating new ones, so no skill loads twice. To switch back, run `claude plugin uninstall juninmd@skills`, then `node .agents/tools/install.mjs claude`.
+
+### OpenCode plugin
+
+[`opencode/`](opencode/README.md) is an OpenCode v2 plugin. On load it registers every skill under `.agents/skills/` and the read-only review agent from `.agents/clients/opencode/agents/`, so OpenCode needs no symlinks and edits in the checkout apply on `/reload`.
+
+```jsonc
+// ~/.config/opencode/opencode.json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugins": ["/absolute/path/to/skills"]
+}
+```
+
+```bash
+opencode plugin add github:juninmd/skills   # or install the repository as a package
+opencode debug agents                       # code-review is registered as a subagent
+```
+
+The plugin cannot add operating instructions; run `node .agents/tools/install.mjs opencode` when you also want `~/.config/opencode/AGENTS.md`. When both methods register the same id, only one copy loads, so you can migrate without unpicking links.
 
 ### Skills CLI
 

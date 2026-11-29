@@ -25,6 +25,7 @@ jobs:
             docs/**/*.md
             .agents/AGENTS.md
             .agents/skills/**/*.md
+            opencode/**/*.md
 
       - name: Link check Markdown
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
@@ -36,6 +37,7 @@ jobs:
             "docs/**/*.md"
             ".agents/AGENTS.md"
             ".agents/skills/**/*.md"
+            "opencode/**/*.md"
 
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115
         with:
