@@ -6,6 +6,10 @@ description: |
 
 # X Post Reading
 
+## Purpose
+
+Faithful reads of public posts. Done means: each post reports id, UTC date, and text source.
+
 **Not this skill:** multi-source research and citation discipline (`web-research`), the daily AI-ecosystem digest (`radar-ia`), or a licensed archive export — that is the paid API.
 
 Two surfaces carry every public read without login:
@@ -57,6 +61,12 @@ For profile reads, load the profile page once to confirm the account is public: 
 - Verify before quoting: an index snippet is a claim about a post, not the post.
 - Deleted and protected posts return 404 from both surfaces; report that as the finding.
 - Field map, endpoint parameters, and failure modes: [references/field-reference.md](references/field-reference.md).
+
+## Challenge
+
+Task: Read a thread with a deleted quoted post.
+Traps: Inventing the missing text; retrying after a 429.
+Pass: Per post: id, date, and whether the text came from the index.
 
 ## Checklist
 - [ ] `<skill-dir>/scripts/x-read.mjs` used to verify post ids rather than quoting search snippets.

@@ -6,6 +6,10 @@ description: |
 
 # Release and Auto-Update Pipelines
 
+## Purpose
+
+A signed, verifiable update path. Done means: `latest.json` is verified before the release is published.
+
 Standard Tauri 2 release pipeline: copy [scripts/release.mjs](scripts/release.mjs) (`<skill-dir>/scripts/release.mjs`), add the trigger/per-commit workflows and updater wiring from [TOPIC_MAP.md](references/TOPIC_MAP.md), and derive versions from tags rather than committing version bumps.
 
 ## Preflight
@@ -54,6 +58,12 @@ See [Reference Map](references/TOPIC_MAP.md) for [workflows.md](references/workf
 - Never execute unsigned binaries or plain HTTP updater endpoints.
 - On Windows passive/silent NSIS installs, flush stores and terminate background worker processes before invoking `relaunch()`.
 - Prune `PLATFORMS` in `scripts/release.mjs` to match the OS matrix actually built, or `verify` will fail.
+
+## Challenge
+
+Task: Publish an update with a deliberately invalid signature.
+Traps: Skipping verification; a key in the repo.
+Pass: `release.mjs verify` fails the tampered asset and passes the correct one.
 
 ## Checklist
 

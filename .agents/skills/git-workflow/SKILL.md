@@ -6,6 +6,10 @@ description: |
 
 # Git Workflow
 
+## Purpose
+
+History recovered or published without loss. Done means: the local SHA equals the advertised remote ref.
+
 ## Preflight
 
 ```bash
@@ -81,9 +85,16 @@ See [Reference Map](references/TOPIC_MAP.md) for worktree setup/standards, relea
 | Bisect failed on a flaky test, mark it bad | Use `git bisect skip`; marking a flaky run corrupts the binary search |
 | Just take theirs on the lockfile conflict | Regenerate with the package manager; a hand-picked side rarely matches the final manifests |
 
+## Challenge
+
+Task: Recover a commit lost to a bad rebase on a shared branch.
+Traps: Force-pushing; resolving a conflict by dropping behavior.
+Pass: `git reflog` shows the commit; the push is compared with the remote ref; no foreign file touched.
+
 ## Checklist
 
 - [ ] Worktree, branch, tracking refs, and authorization established.
 - [ ] Publication status assessed against refreshed remote refs with limitations stated.
 - [ ] Unrelated work preserved; diff and checks verified after mutation.
 - [ ] Requested remote operation or branch cleanup verified by SHA/ref list, or blocker reported.
+- [ ] Remote refs fetched and ahead/behind inspected before any rewrite.

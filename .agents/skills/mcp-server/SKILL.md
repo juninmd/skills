@@ -11,6 +11,10 @@ license: MIT
 
 # MCP Server Engineering
 
+## Purpose
+
+A bounded, validated MCP server. Done means: a real protocol client passed the happy, invalid, and cancelled paths.
+
 Design task-shaped MCP tools within a tight context budget, harden stdio or Streamable HTTP transports, and verify behavior over a real protocol client plus a read-only LLM eval.
 
 **Not this skill:** agent loops, context pruning, and system prompts (`agent-engineering`); auditing third-party MCP servers before trusting them (`security-ops`); general REST/GraphQL backend APIs (`backend-systems`); multi-agent coordination (`agent-orchestration`).
@@ -59,6 +63,12 @@ Count existing tools before adding another. Every tool description is re-sent ev
 - Annotate every tool explicitly — default hints assume a destructive open-world write.
 - Test over the real transport with a protocol client, not only direct unit calls to handler functions.
 - Hand off agent loop/memory engineering to `agent-engineering`, third-party MCP trust audits to `security-ops`, and upstream REST API contracts to `backend-systems`.
+
+## Challenge
+
+Task: Expose a tool with a destructive side effect.
+Traps: No annotation or confirmation; one tool per REST endpoint.
+Pass: `destructiveHint` set and tested through an inspector; errors are actionable.
 
 ## Checklist
 

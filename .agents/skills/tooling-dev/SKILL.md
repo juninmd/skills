@@ -6,6 +6,10 @@ description: |
 
 # Tooling Development
 
+## Purpose
+
+A CLI with honest exit codes. Done means: the packaged artifact is smoke-tested in a clean directory.
+
 ## Preflight
 
 ```bash
@@ -82,6 +86,12 @@ Full routing table: [Reference Map](references/TOPIC_MAP.md).
 - Treat `--help` as primary documentation; every flag, exit code, and default must appear there.
 - Deprecate flags by keeping them working, warning on `stderr` with the replacement and removal version, and removing only after a documented window.
 - Name commands and flags for what they do, not how they are implemented.
+
+## Challenge
+
+Task: Make a script safe in a pipe and in CI.
+Traps: Prompting in a non-TTY; a partial file after SIGINT.
+Pass: Exit-code matrix tested; installed package smoke passes.
 
 ## Checklist
 

@@ -6,6 +6,10 @@ description: |
 
 # Agent Orchestration
 
+## Purpose
+
+Parallel work that integrates cleanly. Done means: each report is verified against the tree.
+
 ## Preflight
 
 Check worktree cleanliness, active worktrees, and any optional `starting-dev` session folder (holds `state.md` / task checklist if a prior session created one; safe to ignore when absent):
@@ -74,8 +78,17 @@ Details, runtime primitives, and verbatim prompt shapes: [dynamic-workflows.md](
 - Depth beats width: three well-briefed workers land more than ten vague ones, at a fraction of the cost.
 - Deeper references: [parallel-subagents.md](references/parallel-subagents.md) for slicing and staged delivery, [multi-model-council.md](references/multi-model-council.md) for consensus on irreversible decisions, [headless-agent-supervision.md](references/headless-agent-supervision.md) for runs with no human attached. Map: [TOPIC_MAP.md](references/TOPIC_MAP.md).
 
+## Challenge
+
+Task: Four workers that all touch one config.
+Traps: A shared file with no owner; accepting a report with no proof.
+Pass: Each unit has a verification command; integration is serial.
+
 ## Checklist
 - [ ] Units are disjoint by file; writing workers isolated and cleaned up (`git worktree prune`) after serial merge.
 - [ ] Every accepted claim verified against the tree or by an independent verifier with command evidence.
 - [ ] Integration tree was clean before each merge and the full suite passed once after all units landed.
 - [ ] Task file current; final table lists unit, result, and evidence.
+- [ ] Each brief names owned and forbidden files and a done command.
+- [ ] The worker, token, and wall-clock ceilings are set before launch.
+- [ ] Finished worktrees are pruned and one result table is reported.

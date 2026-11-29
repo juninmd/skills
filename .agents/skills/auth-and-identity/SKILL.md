@@ -6,6 +6,10 @@ description: |
 
 # Auth and Identity
 
+## Purpose
+
+An auth design with no confused deputy. Done means: the flow uses PKCE, rotation, and server-side checks.
+
 Architect and harden authentication, session lifecycle, authorization models, and tenant isolation without rolling fragile custom crypto or leaking cross-tenant data.
 
 ## Preflight
@@ -54,6 +58,12 @@ Identify the client types (browser SPA, SSR web app, mobile, service-to-service)
 - Separate authentication (who the principal is) from authorization (what they may do on this resource in this tenant); test cross-tenant IDOR on every endpoint.
 - Hand CVE scans, secret leaks, penetration tests, and LGPD/GDPR audits to `security-ops`, general REST/GraphQL endpoint design to `backend-systems`, and SQL RLS/schema migrations to `data-engineering`.
 
+## Challenge
+
+Task: Design refresh-token rotation with reuse detection.
+Traps: A long-lived JWT in localStorage; tenant taken from the client.
+Pass: Reusing a rotated token revokes the family; tenant comes only from verified claims.
+
 ## Checklist
 
 - [ ] Browser sessions use `HttpOnly; Secure; SameSite` cookies (no tokens in `localStorage`).
@@ -61,3 +71,4 @@ Identify the client types (browser SPA, SSR web app, mobile, service-to-service)
 - [ ] JWT validation pins allowed algorithms (`RS256`/`ES256`/`EdDSA`), `iss`, `aud`, and `exp`.
 - [ ] Refresh token rotation revokes the token family on reuse; logout invalidates server-side session/refresh state.
 - [ ] Every endpoint enforces server-side RBAC/ABAC and scopes queries by verified tenant ID (cross-tenant access tested).
+- [ ] Tenant context is derived only from verified token claims.

@@ -6,6 +6,10 @@ description: |
 
 # Performance Engineering
 
+## Purpose
+
+A measured before and after. Done means: the delta exceeds run-to-run variance and a regression guard exists.
+
 The central hub: pick a mode, route by language and symptom, profile first, and keep only what independent numbers prove.
 
 **Not this skill:** Core Web Vitals (`web-vitals`), cloud/LLM spend (`finops-cost`), CI runner speed (`ci-speed`), production alerting/incidents (`observability`), reverse-engineering binaries (`rea`), or correctness bugs (their domain skill).
@@ -111,6 +115,12 @@ you checked and found fine.
 - Route architectural bottlenecks to `software-architecture`, production alerts to `observability`, Core Web Vitals to `web-vitals`, cloud/token spend to `finops-cost`, CI runner speed to `ci-speed`, and general test suites to `test-engineering`.
 - Load tests never hit production without explicit approval; test with production-sized data.
 - Vet any new dependency (allocator, native addon) for CVEs, license, and maintenance.
+
+## Challenge
+
+Task: Speed up a hot path whose profile misleads on cold start.
+Traps: One run as proof; changing code with no profile.
+Pass: Same command in independent processes; a budget guard added.
 
 ## Checklist
 

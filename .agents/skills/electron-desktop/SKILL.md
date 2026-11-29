@@ -6,6 +6,10 @@ description: |
 
 # Electron Desktop
 
+## Purpose
+
+A hardened Electron app. Done means: IPC is validated on arrival and the preload surface is minimal.
+
 Architect, harden, and tune Electron multi-process desktop applications without leaking Node.js or OS privileges into the renderer.
 
 ## Preflight
@@ -59,6 +63,12 @@ Inspect `BrowserWindow` `webPreferences` first: any `nodeIntegration: true`, `co
 - Avoid synchronous `fs` or synchronous IPC calls on the main process; stream large payloads and batch high-frequency IPC updates.
 - Hand desktop framework selection (Tauri vs Electron) to `stack-selection`, signed installers and auto-update pipelines to `release-autoupdate`, general system boundaries to `software-architecture`, and web UI styling to `frontend-engineering`.
 
+## Challenge
+
+Task: Expose a native capability without widening IPC.
+Traps: `nodeIntegration`; `ipcRenderer` on window.
+Pass: Each channel has a schema; renderer strings never reach shell or paths.
+
 ## Checklist
 
 - [ ] `contextIsolation: true`, `sandbox: true`, and `nodeIntegration: false` verified on every `BrowserWindow`.
@@ -66,3 +76,4 @@ Inspect `BrowserWindow` `webPreferences` first: any `nodeIntegration: true`, `co
 - [ ] Every `ipcMain` handler validates payload types, bounds, and resolved path prefixes.
 - [ ] `will-navigate`, `setWindowOpenHandler`, and `shell.openExternal` are allowlisted.
 - [ ] Renderer IPC listeners clean up on unmount and native/CLI calls run asynchronously with timeouts.
+- [ ] `BrowserWindow` runs with contextIsolation and sandbox on and nodeIntegration off.

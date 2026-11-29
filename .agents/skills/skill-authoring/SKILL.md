@@ -6,6 +6,10 @@ description: |
 
 # Skill Authoring
 
+## Purpose
+
+A skill that triggers and changes behavior. Done means: a baseline without the skill failed.
+
 ## Preflight
 ```bash
 git status --short
@@ -67,6 +71,12 @@ Manual check when Node is unavailable: confirm valid YAML frontmatter with only 
 - Keep references lazy, grouped so one task needs one read, and one hop from `SKILL.md` or `references/TOPIC_MAP.md`; a reference over 100 lines opens with `## Contents`.
 - A split is done only when the new owner executes every advertised task and every caller, eval, and link points at it.
 - Restrict frontmatter to the six spec keys (`name`, `description`, `license`, `allowed-tools`, `metadata`, `compatibility`) unless the host repository explicitly extends the schema.
+
+## Challenge
+
+Task: Split a skill that straddles two routes.
+Traps: Tuning the evals until they pass.
+Pass: Baseline recorded; positive and negative evals each name an owner.
 
 ## Checklist
 - [ ] The wrong decision this skill prevents is named, with a failing baseline prompt.

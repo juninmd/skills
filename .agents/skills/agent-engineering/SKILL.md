@@ -6,6 +6,10 @@ description: |
 
 # Agent Engineering
 
+## Purpose
+
+An agent loop that terminates. Done means: step, token, and wall-clock limits are demonstrated.
+
 ## Preflight
 ```bash
 rg -n "tool_choice|function_call|tools\s*[:=]|@tool" . -g '!*.{lock,md}' | head
@@ -90,6 +94,12 @@ See [Reference Map](references/TOPIC_MAP.md) for all references. Building or har
 - Keep memory provenance, retention, and deletion behavior explicit.
 - Never log the system prompt or chain-of-thought, and never echo unsanitized tool output to the user.
 - On handoff to another agent, pass structured intent, scope, state, verification commands, and boundaries — never raw transcripts.
+
+## Challenge
+
+Task: Stop a loop caused by a tool that always errors.
+Traps: Raising the step cap; a gate that lives only in the prompt.
+Pass: A circuit breaker trips in the test; destructive tools require approval in code.
 
 ## Checklist
 - [ ] Goal, non-goals, authority boundary, and approval points written down.

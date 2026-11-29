@@ -6,6 +6,10 @@ description: |
 
 # Compiled Backends
 
+## Purpose
+
+A Go, Rust, or .NET service without leaks. Done means: gates ran with `-race` and a real request.
+
 Go, Rust, and .NET services share one failure shape: resources and concurrency that the compiler or runtime will not police for you. Gates first, then the language reference.
 
 **Not this skill:** Bun, Node.js, and Python services or API contracts (`backend-systems`), schema and query plans (`data-engineering`), module boundaries (`software-architecture`), choosing the language (`stack-selection`), CI/deployment (`cloud-devops`), JS/Python toolchains (`package-management`), or measured bottlenecks (`performance-engineering`).
@@ -47,8 +51,15 @@ Read manifests and CI before choosing commands. Preserve the existing language a
 - Never silence a lint, clippy, or analyzer warning to pass; fix it.
 - Run the race detector (`-race -count=1`) or equivalent concurrency check for any concurrency change.
 
+## Challenge
+
+Task: Fix a goroutine leak that only appears on cancellation.
+Traps: Adding a sleep; ignoring `-race`.
+Pass: `-race -count=1` is green; every task has a shutdown path.
+
 ## Checklist
 - [ ] Language, framework, and bounded gates match manifests and CI.
 - [ ] Every spawned task/goroutine has cancellation, deadlines, and a shutdown drain path.
 - [ ] Format, lint (`-D warnings` / `golangci-lint` / `-warnaserror`), build, and tests pass.
 - [ ] Failure path exercised with real command output recorded.
+- [ ] Every task, goroutine, or handle has a cancellation or shutdown path.

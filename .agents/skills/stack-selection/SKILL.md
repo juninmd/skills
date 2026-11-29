@@ -6,6 +6,10 @@ description: |
 
 # Stack Selection
 
+## Purpose
+
+One justified default. Done means: an ADR records the choice and a reversal trigger.
+
 **Not this skill:** an established stack with no migration authorized (follow it), implementing a pick already made (`backend-systems`, `compiled-backends`, `frontend-engineering`, `data-engineering`), or module boundaries and domain design (`software-architecture`).
 
 ## Preflight
@@ -70,8 +74,16 @@ Open [stack rationale](references/stack-rationale.md) for why each default holds
 - Verify current APIs against the target major's changelog before writing code.
 - `starting-dev` owns scaffolding; `backend-systems`, `compiled-backends`, `frontend-engineering`, and `data-engineering` own implementation once the pick is made.
 
+## Challenge
+
+Task: Choose between two tools that tie on features.
+Traps: Popularity as the reason; adopting from memory.
+Pass: Version and advisories checked live; closest rejected option named.
+
 ## Checklist
 - [ ] Existing manifests inspected; decision classified as greenfield, addition, or replacement.
 - [ ] Constraints stated; chosen option and closest rejected alternative named.
 - [ ] Live maintenance, license, CVE, and runtime compatibility verified.
 - [ ] Decision recorded with reversal trigger (and migration/rollback plan if replacing an incumbent).
+- [ ] The deciding constraint is named and the closest rejected option is recorded.
+- [ ] The decision and its reversal trigger are written in an ADR or AGENTS.md.

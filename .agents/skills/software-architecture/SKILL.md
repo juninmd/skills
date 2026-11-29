@@ -6,6 +6,10 @@ description: |
 
 # Software Architecture
 
+## Purpose
+
+Boundaries that survive change. Done means: dependency direction is verified after each move.
+
 **Not this skill:** choosing technologies or dependencies (`stack-selection`), Electron multi-process/IPC architecture (`electron-desktop`), implementing services (`backend-systems`, `compiled-backends`), or repository documentation (`documentation`).
 
 ## Preflight
@@ -88,8 +92,16 @@ Choose the broker by requirement, never by habit: log-structured (Kafka) for hig
 - Moving a boundary and changing behavior in one step makes the failure unattributable; sequence it with `starting-dev` and `data-engineering`.
 - The names the boundaries carry belong to [domain-modeling](references/domain-modeling.md); a module diagram that lives in the repo to `documentation`.
 
+## Challenge
+
+Task: Break a cycle among three modules.
+Traps: Moving the cycle behind an interface; changing behavior in the same step.
+Pass: Cycle present before and absent after; characterization tests green.
+
 ## Checklist
 - [ ] Current structure mapped with change-pain evidence and existing ADRs/glossary checked.
 - [ ] Split-or-keep and boundary moves justified by evidence and reversibility.
 - [ ] Dependency direction enforced by a runnable check (`dependency-cruiser`, `import-linter`, or `go-arch-lint`).
 - [ ] Distributed designs answer all six questions; migration moves one boundary at a time.
+- [ ] Behavior is pinned by characterization tests before a boundary moves.
+- [ ] Dependency direction is re-verified after each single boundary move.

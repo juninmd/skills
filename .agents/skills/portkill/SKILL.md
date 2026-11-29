@@ -6,6 +6,10 @@ description: |
 
 # Port Kill
 
+## Purpose
+
+The right listener freed safely. Done means: the port is verified free.
+
 ## Preflight
 
 Inspect the listener and its process name **before** terminating anything:
@@ -48,9 +52,16 @@ Script guarantees (`<skill-dir>/scripts/portkill.mjs`): matches only `LISTEN`-st
 - Require justification for `--force`: graceful `SIGTERM` failed, or Windows has no graceful path.
 - Never batch-kill multiple ports without listing every owner first.
 
+## Challenge
+
+Task: Free a port held by a container that restarts.
+Traps: Killing the child instead of the supervisor; `--force` first.
+Pass: Owner listed before any kill; free confirmed by exit 0.
+
 ## Checklist
 
 - [ ] Listener listed (`--list` or OS fallback) and process name verified before any kill.
 - [ ] Graceful signal attempted before `--force` (or OS limitation noted).
 - [ ] Port verified free after termination.
 - [ ] Own PID, system-critical PIDs, and container/service supervisors respected.
+- [ ] A supervisor that restarts the listener is identified and stopped instead of the child.
