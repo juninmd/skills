@@ -46,7 +46,7 @@
     "negative": [
       {
         "prompt": "Build the React Native navigation and permissions flow",
-        "owner": "mobile-engineering"
+        "owner": "react-native-expo"
       },
       {
         "prompt": "Implement the NestJS controller and database repository",

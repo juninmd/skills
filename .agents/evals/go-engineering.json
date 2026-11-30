@@ -1,0 +1,33 @@
+{
+  "skill_name": "go-engineering",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Find the goroutine leak and data race in our Go service and run go test -race",
+        "top_k": 1
+      },
+      {
+        "prompt": "Add graceful shutdown with signal.NotifyContext and http.Server timeouts in Go",
+        "top_k": 1
+      },
+      {
+        "prompt": "Fix go vet and golangci-lint findings in the Go module",
+        "top_k": 1
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Fix this Rust borrow checker error and run clippy",
+        "owner": "rust-engineering"
+      },
+      {
+        "prompt": "Review the ASP.NET service for missing CancellationToken",
+        "owner": "dotnet-engineering"
+      },
+      {
+        "prompt": "Create a FastAPI endpoint with Pydantic v2 validation",
+        "owner": "backend-systems"
+      }
+    ]
+  }
+}

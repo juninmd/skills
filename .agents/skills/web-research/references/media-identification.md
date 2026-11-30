@@ -1,4 +1,52 @@
-# Media and Soundtrack Identification
+# Identify a song, soundtrack, or clip
+
+## Contents
+
+- Preflight and workflow
+- Identification strategy
+- Stop and rules
+- Details
+
+Use for "what song is this" on a video or audio clip. Run the local tools first, then verify against canonical credits.
+
+## Preflight and workflow
+
+```bash
+ffmpeg -version | head -n 1
+command -v yt-dlp fpcalc curl || true
+python -c "import faster_whisper; print('faster_whisper ok')" 2>/dev/null || echo "faster_whisper missing"
+```
+
+Confirm which local tools (`ffmpeg`, `yt-dlp`, `fpcalc`, `faster-whisper`) are installed and verify the clip URL or local file path before downloading or transcribing.
+
+1. Acquire the raw media stream without API keys (direct download, `yt-dlp`, or X/Twitter JSON endpoint) with a bounded timeout instead of scraping rendered pages.
+2. Separate the audio track and sample key visual frames with `ffmpeg`; social clips often pair unrelated visuals with the target soundtrack.
+3. Choose the identification path from the clip's audio traits using the table below.
+4. Transcribe vocals with `faster-whisper` into a UTF-8 file (`encoding="utf-8"`) so non-ASCII lyrics never hit Windows console encoding errors.
+5. Triangulate extracted lyric fragments, acoustic fingerprints, and visual cues against canonical credits (official studio releases, streaming catalogs, OST databases).
+
+## Identification strategy
+
+| Signal in clip | Primary method | Fallback |
+|---|---|---|
+| Clean original music, normal tempo | Chromaprint (`fpcalc`) acoustic fingerprint | `faster-whisper` vocals + lyric search |
+| Nightcore, slowed+reverb, pitch-shifted | `faster-whisper` lyric transcription | Sample frames for character/title clues |
+| Instrumental / BGM with visual meme or anime scene | Extract frames (`ffmpeg -frames:v 1`) + theme correlation | Isolate non-vocal chorus segment and compare |
+| Spoken dialogue / dub clip | `faster-whisper` transcript + quoted phrase lookup | Visual frame + voice-actor credit match |
+
+## Stop and rules
+
+- The media URL requires authentication, paywall bypass, or anti-bot solving: report the block and ask the user for the local clip.
+- Neither acoustic fingerprinting nor lyric/visual cues produce a verifiable canonical match: state what was extracted and stop instead of guessing a song title.
+- Required local extractor (`ffmpeg` or transcription runtime) is missing and cannot be run in the current environment.
+
+- Always bound downloads with explicit timeouts (`--max-time 30`) and write temporary clips to the system temp directory.
+- Write `faster-whisper` output to UTF-8 files (`encoding="utf-8"`) or set `PYTHONIOENCODING=utf-8`; never print raw CJK/Cyrillic/accented text to a Windows `cp1252` console.
+- On Python 3.13+, avoid legacy wrappers that depend on the removed `audioop` stdlib module (`pydub`, older `shazamio`); prefer `faster-whisper`, `ffmpeg`, and `fpcalc`.
+- Do not trust acoustic hashes on pitch-shifted, sped-up, or heavily reverb-altered clips; switch to lyric transcription and visual correlation.
+- Hand general multi-source web research to `web-research`, X/Twitter text or thread reading to `x-post-reading`, and voice cloning or dubbing to `local-dubbing`.
+
+## Details
 
 Techniques for identifying soundtracks, background audio, music, and uncredited media from social video clips (X/Twitter, TikTok, YouTube Shorts, Reels) when no textual metadata is present.
 

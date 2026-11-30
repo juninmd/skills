@@ -1,0 +1,33 @@
+{
+  "skill_name": "flutter",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Reduce Flutter widget rebuilds with const constructors and Riverpod select",
+        "top_k": 1
+      },
+      {
+        "prompt": "Add a Dio interceptor that refreshes the auth token in our Flutter app",
+        "top_k": 1
+      },
+      {
+        "prompt": "Localize the Flutter app with ARB files and plurals",
+        "top_k": 1
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Wire Expo Router file-based navigation with Zustand",
+        "owner": "react-native-expo"
+      },
+      {
+        "prompt": "Fix Android ANR crashes and Play vitals thresholds in our Kotlin app",
+        "owner": "android-native"
+      },
+      {
+        "prompt": "Create a FastAPI endpoint with Pydantic v2 validation",
+        "owner": "backend-systems"
+      }
+    ]
+  }
+}

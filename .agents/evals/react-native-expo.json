@@ -1,0 +1,37 @@
+{
+  "skill_name": "react-native-expo",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Build the React Native navigation and permissions flow with Expo Router",
+        "top_k": 1
+      },
+      {
+        "prompt": "Build a drag-to-dismiss sheet with Reanimated, Gesture Handler, and haptics in our Expo app",
+        "top_k": 1
+      },
+      {
+        "prompt": "Our Expo EAS build fails and expo-doctor reports a mismatch",
+        "top_k": 1
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Configure a Flutter GoRouter with a Riverpod auth guard",
+        "owner": "flutter"
+      },
+      {
+        "prompt": "Fix the Jetpack Compose edge-to-edge insets and Gradle flavors in our Android app",
+        "owner": "android-native"
+      },
+      {
+        "prompt": "Review this SwiftUI view for optional-safety and weak self capture",
+        "owner": "ios-engineering"
+      },
+      {
+        "prompt": "Fix the React hydration mismatch in our Next.js app",
+        "owner": "frontend-engineering"
+      }
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "skill_name": "rust-engineering",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Fix this Rust borrow checker error and run clippy and cargo test on the service",
+        "top_k": 1
+      },
+      {
+        "prompt": "Tokio tasks leak on shutdown: add a CancellationToken and JoinSet drain",
+        "top_k": 1
+      },
+      {
+        "prompt": "Replace unwrap with thiserror error types in our Axum handlers",
+        "top_k": 1
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Add a Tauri command with capabilities and a CSP",
+        "owner": "tauri-desktop"
+      },
+      {
+        "prompt": "Find the goroutine leak and data race in our Go service",
+        "owner": "go-engineering"
+      },
+      {
+        "prompt": "Profile this Rust binary with flamegraphs and benchmark p99 latency",
+        "owner": "performance-engineering"
+      },
+      {
+        "prompt": "Add a NestJS endpoint with DTO validation and Redis caching",
+        "owner": "backend-systems"
+      }
+    ]
+  }
+}

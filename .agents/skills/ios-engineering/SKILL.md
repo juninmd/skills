@@ -1,7 +1,7 @@
 ---
 name: ios-engineering
 description: |
-  Build and review native Apple apps against Apple HIG. Use for Swift 6 concurrency, SwiftUI, UIKit, Metal, WidgetKit, VoiceOver, XCTest, URLSession, xcodebuild, and PrivacyInfo. Trigger on 'SwiftUI view', 'Swift 6 concurrency', 'xcodebuild', 'PrivacyInfo', 'retain cycle', 'Metal shader'. Not mobile-engineering, frontend-engineering, or threejs.
+  Build and review native Apple apps against Apple HIG. Use for Swift 6 concurrency, SwiftUI, UIKit, Metal, WidgetKit, VoiceOver, XCTest, URLSession, xcodebuild, and PrivacyInfo. Trigger on 'SwiftUI view', 'Swift 6 concurrency', 'xcodebuild', 'PrivacyInfo', 'retain cycle', 'Metal shader'. Not react-native-expo, frontend-engineering, or threejs.
 ---
 
 # iOS Engineering
@@ -10,7 +10,7 @@ description: |
 
 A clean Swift 6 app. Done means: it ran on a physical device with no force-unwrap on external data.
 
-**Not this skill:** cross-platform (React Native, Expo, Flutter) or native Android (`mobile-engineering`), web UI (`frontend-engineering`), or non-Apple GPU shaders (`threejs`).
+**Not this skill:** cross-platform (`react-native-expo`, `flutter`) or native Android (`android-native`), web UI (`frontend-engineering`), or non-Apple GPU shaders (`threejs`).
 
 ## Preflight
 
@@ -72,7 +72,7 @@ Use [TOPIC_MAP.md](references/TOPIC_MAP.md) to open only the reference needed fo
 
 ## Rules
 
-- Hand off React Native/Expo, Flutter, and native Android to `mobile-engineering`, web UI to `frontend-engineering`, and WebGL/WebGPU shaders to `threejs`.
+- Hand off React Native/Expo, Flutter, and native Android to `react-native-expo`, `flutter`, and `android-native`, web UI to `frontend-engineering`, and WebGL/WebGPU shaders to `threejs`.
 - Never block `@MainActor` with synchronous disk, JSON, image decode, or crypto work.
 - Prefer `swift-idioms.md` (Swift 6 strict concurrency, `@MainActor`, `Sendable`, `TaskGroup`) over legacy GCD/Combine for new code.
 - Keep signing certificates, provisioning profiles, and entitlements in CI secrets — never in the repository.

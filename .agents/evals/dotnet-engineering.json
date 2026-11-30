@@ -1,0 +1,33 @@
+{
+  "skill_name": "dotnet-engineering",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Review the ASP.NET service for missing CancellationToken and EF Core N+1 queries",
+        "top_k": 1
+      },
+      {
+        "prompt": "Structure a new .NET service with dependency injection and xUnit tests",
+        "top_k": 1
+      },
+      {
+        "prompt": "The .NET service deadlocks on .Result inside an async controller",
+        "top_k": 1
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Fix this Rust borrow checker error",
+        "owner": "rust-engineering"
+      },
+      {
+        "prompt": "Find the goroutine leak in our Go service",
+        "owner": "go-engineering"
+      },
+      {
+        "prompt": "Design the Postgres schema and index plan for orders",
+        "owner": "data-engineering"
+      }
+    ]
+  }
+}

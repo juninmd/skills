@@ -9,7 +9,7 @@
 [![Agent Skills Spec](https://img.shields.io/badge/spec-Agent_Skills-black.svg)](https://agentskills.io)
 [![MCP Standard](https://img.shields.io/badge/MCP-standard-10b981.svg)](https://modelcontextprotocol.io)
 
-**51 skills · enterprise operating instructions**
+**53 skills · enterprise operating instructions**
 
 *Production engineering workflows for AI coding assistants: discover intent, execute surgical changes, and prove with reproducible evidence.*
 
@@ -139,10 +139,10 @@ Install either the full bundle or only the domains you need from the [`.claude-p
 
 | Plugin | Context & Scope | Included Skills |
 |---|---|---|
-| `juninmd@skills` | **Complete Bundle** | All 44 skills |
+| `juninmd@skills` | **Complete Bundle** | All 53 skills |
 | `juninmd-core@skills` | **Core Lifecycle & Quality** | `starting-dev`, `finishing-dev`, `homologate`, `git-workflow`, `git-branch-cleanup`, `requirements-planning`, `code-review`, `test-engineering`, `documentation`, `readme-standard` |
-| `juninmd-web@skills` | **Frontend & Mobile** | `frontend-engineering`, `motion-design`, `mobile-engineering`, `ios-engineering`, `stack-selection`, `motion-video`, `threejs`, `3d-models` |
-| `juninmd-backend@skills` | **Backend, Data & Architecture** | `backend-systems`, `compiled-backends`, `data-engineering`, `software-architecture`, `package-management`, `tooling-dev`, `portkill`, `bot-engineering`, `goldsrc-modding` |
+| `juninmd-web@skills` | **Frontend & Mobile** | `frontend-engineering`, `motion-design`, `react-native-expo`, `flutter`, `android-native`, `ios-engineering`, `electron-desktop`, `tauri-desktop`, `stack-selection`, `motion-video`, `threejs`, `3d-models` |
+| `juninmd-backend@skills` | **Backend, Data & Architecture** | `backend-systems`, `rust-engineering`, `go-engineering`, `dotnet-engineering`, `data-engineering`, `software-architecture`, `package-management`, `tooling-dev`, `bot-engineering`, `goldsrc-modding` |
 | `juninmd-devops@skills` | **Cloud, DevOps & Security** | `cloud-devops`, `observability`, `performance-engineering`, `ci-speed`, `vitals-and-cost`, `security-ops`, `release-autoupdate` |
 | `juninmd-ai@skills` | **AI Agents & Ecosystem** | `agent-engineering`, `agent-orchestration`, `skill-authoring`, `web-research`, `rea`, `radar-ia`, `peer-benchmark`, `x-post-reading`, `agy-image-babysitter`, `local-dubbing` |
 
@@ -273,7 +273,9 @@ flowchart LR
 | **3 · Build** | Write a service, endpoint, or background job | [`backend-systems`](.agents/skills/backend-systems/SKILL.md) | Working code and its contract |
 | | Add, upgrade, or migrate packages, lockfiles, pnpm workspaces, or uv projects | [`package-management`](.agents/skills/package-management/SKILL.md) | A reproducible install and a clean lockfile |
 | | Write web UI, components, or layout | [`frontend-engineering`](.agents/skills/frontend-engineering/SKILL.md) | An accessible, state-complete interface |
-| | Write a mobile screen or device integration | [`mobile-engineering`](.agents/skills/mobile-engineering/SKILL.md) | A screen that survives lifecycle and permissions |
+| | Write a React Native or Expo screen | [`react-native-expo`](.agents/skills/react-native-expo/SKILL.md) | A screen that survives lifecycle and permissions |
+| | Write a Flutter screen or feature | [`flutter`](.agents/skills/flutter/SKILL.md) | Predictable rebuilds and a profiled release build |
+| | Write native Android in Kotlin and Compose | [`android-native`](.agents/skills/android-native/SKILL.md) | A release build that passes Play vitals |
 | | Write Swift, SwiftUI, UIKit, Metal, or WidgetKit code | [`ios-engineering`](.agents/skills/ios-engineering/SKILL.md) | Native code that follows the platform guidelines |
 | | Write queries, schema, or migrations | [`data-engineering`](.agents/skills/data-engineering/SKILL.md) | A reversible migration and a checked query plan |
 | | Build a CLI, generator, or internal automation | [`tooling-dev`](.agents/skills/tooling-dev/SKILL.md) | A non-interactive tool with honest exit codes |
@@ -332,41 +334,43 @@ domain that owns what comes next. You keep writing prose.
 | `agent-engineering` | bounded loops, strict tool schemas, prompt-injection defense, tool guards, prompt caching, and context pruning |
 | `agent-orchestration` | fan-out subagents, isolated workspaces, dynamic workflows, adversarial verification, model councils, and headless runs through auth/quota expiry |
 | `ai-evals` | golden eval sets, rubrics, LLM-as-a-judge calibration, RAG/agent regression gates, and tool-calling gateway probes |
+| `android-native` | Build and review native Android apps in Kotlin and Jetpack Compose: Gradle flavors, edge-to-edge, predictive back, Play vitals, ANR, runtime permission prompts, adaptive layouts, tests |
 | `auth-and-identity` | OAuth 2.1, OIDC, Passkeys/WebAuthn, JWT vs opaque sessions, token rotation, RBAC/ABAC, and multi-tenant isolation |
 | `backend-systems` | NestJS, FastAPI, DI, DTO validation, OpenAPI contracts, async concurrency, and Redis caching |
 | `bot-engineering` | dedupe/seen-state, backoff, keyless endpoints, scheduling, Telegram/Discord/WhatsApp delivery, and LLM steps |
 | `ci-speed` | slow CI waits, cold caches, flaky CI job reruns from CI history, and wasted push rounds |
 | `cloud-devops` | GitHub Actions workflow syntax and OIDC, Dockerfiles, Terraform, Helm, canary/feature-flag rollouts, and sync drift |
 | `code-review` | adversarial review, sibling bug variants, and review feedback |
-| `compiled-backends` | Rust ownership/clippy, Go goroutine leaks, data races, gofmt/go vet, ASP.NET, EF Core, CancellationToken, xUnit |
 | `data-engineering` | PostgreSQL, MySQL, zero-downtime DDL, query plans, indexes, PITR backups, and pandas profiling |
 | `documentation` | docs verification, runbooks, ADRs, guides, Mermaid, ASCII, code snippet images, PDF/DOCX, OpenAPI |
+| `dotnet-engineering` | Build and fix  |
 | `electron-desktop` | multi-process boundaries, contextIsolation, sandbox, preload contextBridge, IPC contracts, renderer services, and native performance |
 | `finishing-dev` | PR delivery, descriptions, evidence, and returning to the default branch |
 | `finops-cost` | cost attribution, idle-resource sweeps, rightsizing analysis, K8s CPU throttling, prompt caching, and hard spend guardrails |
+| `flutter` | Build and review Flutter apps: widget rebuild cost, Riverpod or Bloc state, GoRouter, Dio networking, ARB localization, Impeller jank |
 | `frontend-engineering` | React, Next.js, Vite, Tailwind, WCAG, i18n/RTL, anti-slop styling, UI states, masonry |
 | `git-workflow` | Operate Git safely: branches, worktrees, merged-branch cleanup, rebase conflicts, reflog recovery, bisect, commits, and manual release tags |
+| `go-engineering` | Build and fix Go services: goroutine leaks, data races, context cancellation, http |
 | `goldsrc-modding` | Valve 220 .map geometry, ZHLT/VHLT compiles, BSP30 lumps, CS 1.6 entities, and Pawn (.sma/.amxx) natives, forwards, precache, and crashes |
 | `homologate` | live or staging acceptance, deployed-version checks, real triggers, and Proven/Failed/Unproven verdicts |
 | `ios-engineering` | Swift 6 concurrency, SwiftUI, UIKit, Metal, WidgetKit, VoiceOver, XCTest, URLSession, xcodebuild, and PrivacyInfo |
 | `local-dubbing` | reference audio prep, dialogue translation, pronunciation checks, original-versus-synthetic comparison, and multi-character manifest planning |
 | `mcp-server` | task-shaped tool schemas, annotations, outputSchema, stdio and Streamable HTTP transports, OAuth 2.1 and Origin hardening, pagination, and protocol-client testing |
-| `media-identification` | stream extraction, ffmpeg audio/frame splitting, faster-whisper transcription, and acoustic fingerprinting |
-| `mobile-engineering` | React Native, Expo, Flutter, Compose, Gradle, EAS builds, Reanimated, offline state, and ANR fixes |
 | `motion-design` | easing/duration budgets, springs, enter/exit, gestures, reduced motion, compositor properties, audits |
 | `motion-video` | reels, shorts, kinetic typography, adding music to renders |
 | `observability` | root-cause debugging, OTel logs/traces, alerting, SLOs, error budgets, postmortems, network triage, log-watch-fix |
 | `package-management` | Operate and migrate pnpm (JS/TS) and uv (Python) toolchains: workspaces, catalogs, overrides, patches, pyproject |
 | `peer-benchmark` | gap reviews and prior-art sweeps |
 | `performance-engineering` | Rust flamegraph, Node/Bun/TS/WebAssembly profiling, k6 load test, N+1, memory leaks, idle CPU polling loops, benchmark noise, deep source sweeps |
-| `portkill` | EADDRINUSE errors, dev-server port conflicts, and identifying/killing a port listener |
 | `product-analytics` | tracking plans, server-side outcome events, identity merging, power calculations, sample ratio mismatch, and guardrails |
 | `radar-ia` | daily/weekly AI radar digests |
 | `rea` | rea-agents setup, MCP readiness, native decompilation/xrefs, JS/Electron ASAR/IPC analysis, .NET assemblies, and browser observations |
+| `react-native-expo` | Build and review React Native apps on Expo: Expo Router navigation, permissions, EAS builds, Reanimated 4, FlashList, expo-image, offline state |
 | `readme-standard` | Create or audit a project README |
 | `refactoring` | legacy discovery, characterization tests, seams, strangler migrations, and post-refactor follow-up |
 | `release-autoupdate` | Tauri 2 desktop releases and in-app auto-updates: audit a repo against the baseline, draft-first signed matrix builds, a verified latest |
 | `requirements-planning` | interviews, acceptance criteria, PRDs, specs, agent briefs, vertical slices, and triage |
+| `rust-engineering` | Build and fix Rust services and libraries: ownership and borrow errors, Result and thiserror, Tokio fan-out, timeouts, graceful shutdown, clippy and cargo gates, Axum or Tonic handlers |
 | `security-ops` | CVE scans, end-to-end vulnerability audits, provenance, pen tests, least privilege, LGPD/GDPR, vetting third-party MCP servers/plugins (prompt injection, data exfiltration, unpinned npx) |
 | `skill-authoring` | SKILL.md authoring, gotchas sections, progressive-disclosure references, scripts/assets, splitting straddling skills, and deciding if a task deserves a skill |
 | `software-architecture` | module boundaries, ubiquitous language, CONTEXT.md glossaries, repo layout, ADRs, and import cycles |
@@ -394,11 +398,15 @@ Skills in this repository are organized into six engineering pillars, each desig
 
 #### 2. Fullstack & Systems Engineering
 - [`backend-systems`](.agents/skills/backend-systems/SKILL.md): Designs robust APIs, NestJS modules, FastAPI routes, OpenAPI contracts, and cache invalidation strategies without N+1 queries.
-- [`compiled-backends`](.agents/skills/compiled-backends/SKILL.md): Maintains Go, Rust, and .NET services: gofmt, clippy and analyzer gates, race detection, cancellation, and resource lifetimes.
+- [`rust-engineering`](.agents/skills/rust-engineering/SKILL.md): Builds and fixes Rust services: ownership, typed errors, Tokio limits and shutdown, clippy and cargo gates.
+- [`go-engineering`](.agents/skills/go-engineering/SKILL.md): Builds and fixes Go services: goroutine lifecycle, race detection, timeouts, graceful shutdown.
+- [`dotnet-engineering`](.agents/skills/dotnet-engineering/SKILL.md): Builds and fixes .NET services: cancellation, DI lifetimes, EF Core queries, xUnit.
 - [`frontend-engineering`](.agents/skills/frontend-engineering/SKILL.md): Crafts modern web user interfaces in React, Next.js, and Tailwind with complete state handling (loading, empty, error) and strict WCAG accessibility.
 - [`motion-design`](.agents/skills/motion-design/SKILL.md): Designs, audits, and tunes web UI motion: duration budgets, springs, gestures, compositor-only animation, and reduced-motion paths.
 - [`data-engineering`](.agents/skills/data-engineering/SKILL.md): Manages PostgreSQL and MySQL schemas, zero-downtime DDL, reversible migrations, query optimization, and point-in-time recovery.
-- [`mobile-engineering`](.agents/skills/mobile-engineering/SKILL.md): Builds cross-platform applications in React Native, Expo, and Flutter with deep lifecycle and offline support.
+- [`react-native-expo`](.agents/skills/react-native-expo/SKILL.md): Builds React Native apps on Expo with Expo Router, EAS, and state-matrix checks on hardware.
+- [`flutter`](.agents/skills/flutter/SKILL.md): Builds Flutter apps with cheap rebuilds, Riverpod or Bloc, GoRouter, and profile-mode checks.
+- [`android-native`](.agents/skills/android-native/SKILL.md): Builds native Android apps in Kotlin and Compose with edge-to-edge, ANR, and Play vitals checks.
 - [`ios-engineering`](.agents/skills/ios-engineering/SKILL.md): Implements native Swift, SwiftUI, UIKit, Metal, and WidgetKit apps matching Apple's Human Interface Guidelines.
 - [`tooling-dev`](.agents/skills/tooling-dev/SKILL.md): Develops non-interactive developer CLI tools, code generators, and automation scripts with honest exit codes.
 - [`package-management`](.agents/skills/package-management/SKILL.md): Maintains clean pnpm catalogs, uv lockfiles, and peer dependency trees.
@@ -431,7 +439,6 @@ Skills in this repository are organized into six engineering pillars, each desig
 - [`skill-authoring`](.agents/skills/skill-authoring/SKILL.md): Authors, splits, and tunes agent skills with progressive-disclosure references and offline lexical evaluation benchmarks.
 - [`mcp-server`](.agents/skills/mcp-server/SKILL.md): Builds, hardens, and tests Model Context Protocol (MCP) servers over stdio and Streamable HTTP with OAuth 2.1 and Origin checks.
 - [`ai-evals`](.agents/skills/ai-evals/SKILL.md): Builds and runs AI evaluation suites, golden datasets, rubrics, LLM-as-a-judge checks, and LLM gateway conformance tests.
-- [`media-identification`](.agents/skills/media-identification/SKILL.md): Identifies songs, soundtracks, audio clips, and uncredited video media via ffmpeg, faster-whisper, and acoustic fingerprinting.
 - [`electron-desktop`](.agents/skills/electron-desktop/SKILL.md): Designs, secures, and optimizes Electron multi-process desktop apps with contextIsolation, preload bridges, and IPC contracts.
 - [`radar-ia`](.agents/skills/radar-ia/SKILL.md): Sweeps trending AI engineering releases, research papers, and tool changelogs into curated digests.
 - [`x-post-reading`](.agents/skills/x-post-reading/SKILL.md): Reads public X posts, profiles, and threads without an account or API key.
@@ -444,7 +451,6 @@ Skills in this repository are organized into six engineering pillars, each desig
 - [`bot-engineering`](.agents/skills/bot-engineering/SKILL.md): Builds reliable scheduled scrapers, monitors, and Telegram/Discord notification bots with backoff and deduplication.
 - [`local-dubbing`](.agents/skills/local-dubbing/SKILL.md): Generates local AI dubbing and actor voice clones with Qwen3-TTS.
 - [`rea`](.agents/skills/rea/SKILL.md): Reverse engineers binaries, Electron apps, and .NET assemblies with the REA toolchain.
-- [`portkill`](.agents/skills/portkill/SKILL.md): Finds and frees TCP ports held by processes on Windows, macOS, and Linux.
 - [`goldsrc-modding`](.agents/skills/goldsrc-modding/SKILL.md): Compiles Valve 220 maps, BSP lumps, and AMX Mod X Pawn plugins.
 
 ### Anatomy of a skill (The House Contract)

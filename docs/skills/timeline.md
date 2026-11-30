@@ -41,7 +41,9 @@ Order inside this phase: `requirements-planning` turns the ask into criteria, `s
 | Services, APIs, caches (Bun, Node, Rust, Python; Go and .NET maintenance) | `backend-systems` |
 | Schemas, migrations, slow queries, backups, Redis, vector stores | `data-engineering` |
 | Web UI: React, Next, Vite, styling, accessibility | `frontend-engineering` |
-| React Native, Expo, Flutter, native Android | `mobile-engineering` |
+| React Native and Expo apps | `react-native-expo` |
+| Flutter apps | `flutter` |
+| Native Android: Kotlin, Compose, Gradle | `android-native` |
 | Swift, SwiftUI, UIKit, Metal, WidgetKit | `ios-engineering` |
 | Three.js and React Three Fiber scenes | `threejs` |
 | VRM, VRoid, and Blender asset preparation | `3d-models` |

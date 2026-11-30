@@ -11,7 +11,7 @@
       { "prompt": "Harden our Electron BrowserWindow with contextIsolation and a safe preload contextBridge", "owner": "electron-desktop" },
       { "prompt": "Set up signed installers, latest.json and the in-app updater for our Tauri app", "owner": "release-autoupdate" },
       { "prompt": "Should a new desktop app use Tauri or Electron?", "owner": "stack-selection" },
-      { "prompt": "Fix this Rust borrow error in our axum backend service", "owner": "compiled-backends" }
+      { "prompt": "Fix this Rust borrow error in our axum backend service", "owner": "rust-engineering" }
     ]
   }
 }

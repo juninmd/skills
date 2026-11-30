@@ -3,7 +3,7 @@ import { spawn, spawnSync } from "node:child_process";
 import net from "node:net";
 import test from "node:test";
 
-const script = new URL("../skills/portkill/scripts/portkill.mjs", import.meta.url).pathname;
+const script = new URL("../skills/tooling-dev/scripts/portkill.mjs", import.meta.url).pathname;
 const hasLsof = process.platform !== "win32" && spawnSync("lsof", ["-v"]).error === undefined;
 
 function freePort() {
