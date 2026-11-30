@@ -2,6 +2,7 @@
 
 - Trigger workflow
 - Per-commit workflow
+- Production hardening
 - Adapting
 
 ## Trigger workflow
@@ -76,6 +77,78 @@ gh release edit "$TAG" --draft=false
 ```
 
 Optional macOS Developer ID: export `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY` (plus `APPLE_ID`, `APPLE_PASSWORD`, `APPLE_TEAM_ID` to notarize) to `GITHUB_ENV` only when set; otherwise keep `"signingIdentity": "-"` (ad-hoc) in `tauri.conf.json`.
+
+## Production hardening
+
+Each block below comes from a repository that already runs it in production; adopt the ones the app needs.
+
+**Release only after CI is green, never for a fork.** Gate the trigger on the workflow run, not on the branch name alone:
+
+```yaml
+on:
+  workflow_run: { workflows: [CI], types: [completed], branches: [main] }
+jobs:
+  version:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+```
+
+**Wait for the draft to appear.** The releases list is eventually consistent right after creation:
+
+```bash
+for attempt in $(seq 1 10); do
+  id=$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq '.[] | select(.tag_name == "v1.2.3") | .id')
+  if [ -n "$id" ]; then echo "id=$id" >> "$GITHUB_OUTPUT"; exit 0; fi
+  sleep 3
+done
+echo "::error::draft release not found"; exit 1
+```
+
+**Disable a channel instead of failing it.** A missing secret must not publish a feed that breaks installed clients, and must not block the other channel:
+
+```bash
+direct=false
+if [ -n "$SIGNING_KEY" ] && [ -n "$UPDATER_PUBKEY" ]; then direct=true
+else echo "::warning::direct disabled: missing TAURI_SIGNING_PRIVATE_KEY or TAURI_UPDATER_PUBKEY"; fi
+if [ "$GITHUB_REF" != refs/heads/main ]; then direct=false; fi
+echo "direct=$direct" >> "$GITHUB_OUTPUT"
+```
+
+**Protect the job that signs.** `environment: release` (with required reviewers) sits between a compromised workflow edit and the private key. Pair it with `pnpm install --frozen-lockfile --ignore-scripts` in that job and rebuild only the one postinstall the build needs.
+
+**Keep the Rust cache honest.** The runner image rolls `rustc` forward mid-day, which changes the cache hash and splits the 10 GB budget across two toolchains:
+
+```yaml
+- run: rustup update stable --no-self-update && rustup default stable
+- uses: Swatinem/rust-cache@<sha> # v2.9.3
+  with: { shared-key: direct-${{ matrix.name }}, cache-on-failure: true }
+```
+
+**Cache the Linux `.deb`s read-only.** Mirror downloads took 7–13 minutes per job; a `main`-only writer plus `actions/cache/restore` in PRs keeps it warm without letting a PR poison it.
+
+**Flatten artifacts before upload.** `upload-artifact` with several paths preserves subdirectories and the publish job then looks for files that are not where it expects:
+
+```bash
+mkdir out && find target/release/bundle -type f \( -name '*-setup.exe*' -o -name '*.AppImage*' -o -name '*.dmg' -o -name '*.app.tar.gz*' \) -exec cp {} out/ \;
+```
+
+**Clean an orphan draft, then publish.** A failed run leaves a draft with the same tag:
+
+```bash
+gh release delete "v$VERSION" --repo "$GITHUB_REPOSITORY" --yes || true
+gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft \
+  --title "App $VERSION" --notes-file notes.md *-setup.exe *-setup.exe.sig latest.json
+gh release edit "v$VERSION" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+```
+
+**Audit the baseline in CI.** A pull request that regresses the updater fails before merge:
+
+```yaml
+- run: node scripts/audit.mjs . --strict
+```
 
 ## Adapting
 
