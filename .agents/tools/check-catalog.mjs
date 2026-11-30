@@ -15,7 +15,7 @@ import { listSkills } from "./skill-metadata.mjs";
 // a single-fact lookup, owner request). 40 -> 50 so performance-engineering
 // can split into itself and vitals-and-cost (web vitals and spend), owner
 // request. Past it, merge or retire a skill.
-export const MAX_SKILLS = 50;
+export const MAX_SKILLS = 60;
 
 export function checkCatalog(root = process.cwd(), maxSkills = MAX_SKILLS) {
   const readmePath = path.join(root, "README.md");

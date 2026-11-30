@@ -127,6 +127,8 @@
 
 [placeholders]
 "*.example.com" = "reserved documentation domain (RFC 2606)"
+"asset.localhost" = "Tauri 2 webview asset origin in a CSP example, never fetched"
+"ipc.localhost" = "Tauri 2 webview IPC origin in a CSP example, never fetched"
 "evil" = "attacker host inside a spreadsheet formula-injection example"
 "example.com" = "reserved documentation domain (RFC 2606)"
 "localhost" = "local development server"

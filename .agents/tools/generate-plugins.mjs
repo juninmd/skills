@@ -30,7 +30,7 @@ export const PLUGIN_CONTEXTS = {
     name: "juninmd-web",
     displayName: "JuninMD Web & Mobile",
     description: "Frontend, mobile, desktop, and design engineering: React, Next.js, Vite, Tailwind, Web Vitals, Electron, iOS Swift, motion, and 3D.",
-    keywords: ["frontend", "react", "nextjs", "web-vitals", "electron", "mobile", "ios", "swift", "animation", "threejs"],
+    keywords: ["frontend", "react", "nextjs", "web-vitals", "electron", "tauri", "mobile", "ios", "swift", "animation", "threejs"],
     skills: [
       "frontend-engineering",
       "web-vitals",

@@ -174,7 +174,7 @@ flowchart LR
 
 ## Develop
 
-Requires Node 20+ and pnpm 10+.
+Requires Node 22+ and pnpm 10+.
 
 ```sh
 pnpm install          # dependencies and git hooks

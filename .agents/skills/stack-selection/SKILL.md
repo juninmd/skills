@@ -1,7 +1,7 @@
 ---
 name: stack-selection
 description: |
-  Choose default technologies before code exists. Use for TypeScript, Bun vs Node, pnpm, Python uv vs pip, NestJS, FastAPI, Drizzle ORM, Biome, test runner, Scalar vs Swagger, desktop app (Tauri vs Electron), LLM SDK, toasts, adopting/replacing libraries. Trigger on 'which should we use', 'X or Y for this project'. Not backend-systems or software-architecture.
+  Choose default technologies before code exists. Use for TypeScript, Bun vs Node, pnpm, Python uv vs pip, NestJS, FastAPI, Drizzle ORM, Biome, test runner, Scalar vs Swagger, new desktop app: Tauri or Electron, LLM SDK, toasts, adopting/replacing libraries. Trigger on 'which should we use', 'X or Y for this project'. Not backend-systems or software-architecture.
 ---
 
 # Stack Selection
