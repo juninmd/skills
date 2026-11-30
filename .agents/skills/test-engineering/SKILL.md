@@ -95,7 +95,7 @@ If this change cannot fix a flake, never skip or delete it. Leave it running and
 
 ## Rules
 
-- Route diff review to `code-review`, refactoring to `refactoring`, UI issues to `frontend-engineering`, service bugs to `backend-systems` or `compiled-backends`, benchmarks to `performance-engineering`, and LLM evals to `ai-evals`.
+- Route diff review to `code-review`, refactoring to `refactoring`, UI issues to `frontend-engineering`, service bugs to `backend-systems` or `rust-engineering`, `go-engineering`, `dotnet-engineering`, benchmarks to `performance-engineering`, and LLM evals to `ai-evals`.
 - Assert externally meaningful behavior and exact failure semantics (error type and message, not merely that something threw).
 - Restore mocks, timers, environment, and global state after every test.
 - Order dependence is a defect: run the suite shuffled in CI and isolate per-worker fixtures, DBs, and temp paths.

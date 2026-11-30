@@ -1,6 +1,6 @@
 # Skill tiers, stack layout, and removals: proposal (2026-11-30)
 
-Status: **proposal, nothing renamed or deleted**. Only the new `tauri-desktop` skill and a 50 to 60 skill ceiling ship with this document. Every other change below waits for approval.
+Status: **proposal; items 1 and 2 of the approved list are applied in a follow-up PR** (Rust, Go, .NET and mobile splits; `portkill` and `media-identification` merges). Everything else still waits for approval. Only the new `tauri-desktop` skill and a 50 to 60 skill ceiling ship with this document. Every other change below waits for approval.
 
 Base: 51 skills on `master` v1.32.1 (50 plus `tauri-desktop`). Evidence comes from `.agents/skills`, `pnpm run tokens:report`, `pnpm run evals`, and a read of each skill's frontmatter, workflow, references, and dated claims. Where a skill was sampled rather than read end to end, the table says so.
 

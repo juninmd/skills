@@ -17,6 +17,14 @@
       {
         "prompt": "Harden this bash automation script with strict error handling, dry-run guards, and clean exit codes",
         "top_k": 3
+      },
+      {
+        "prompt": "My dev server fails with EADDRINUSE, kill whatever is squatting on port 3000",
+        "top_k": 3
+      },
+      {
+        "prompt": "Port 8080 is already in use, find which process is listening on it and free it",
+        "top_k": 3
       }
     ],
     "negative": [

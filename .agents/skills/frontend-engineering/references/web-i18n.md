@@ -1,6 +1,6 @@
 # Web Internationalization (i18n)
 
-Open when a web UI must ship in more than one language or locale: extracting strings, plurals, dates, currency, right-to-left layouts, locale routing. Flutter and native mobile localization belong to `mobile-engineering`.
+Open when a web UI must ship in more than one language or locale: extracting strings, plurals, dates, currency, right-to-left layouts, locale routing. Flutter and native mobile localization belong to `flutter` and `android-native`.
 
 ## Contents
 

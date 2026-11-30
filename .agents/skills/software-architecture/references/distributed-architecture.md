@@ -29,7 +29,7 @@ Guidelines for designing resilient and scalable distributed systems.
 - **Messaging:** Kafka + Schema Registry for high-throughput replayable streams; RabbitMQ for complex routing.
 - **Contracts:** gRPC or Protobuf for internal RPC; OpenAPI/REST at the public edge.
 - **Consistency:** Transactional Outbox + CDC (Debezium) or polled outbox relay.
-- **Resilience & Observability:** OpenTelemetry for traces/metrics/logs; implement circuit breakers, retries, and idempotency in the service runtime (`backend-systems` / `compiled-backends`).
+- **Resilience & Observability:** OpenTelemetry for traces/metrics/logs; implement circuit breakers, retries, and idempotency in the service runtime (`backend-systems` / `rust-engineering`, `go-engineering`, `dotnet-engineering`).
 
 ## References
 - [Microservices Patterns](https://microservices.io/patterns/)

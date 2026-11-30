@@ -1,0 +1,33 @@
+{
+  "skill_name": "android-native",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Fix Android ANR crashes and Compose edge-to-edge insets",
+        "top_k": 1
+      },
+      {
+        "prompt": "Configure Gradle product flavors and build variants for our Kotlin app",
+        "top_k": 1
+      },
+      {
+        "prompt": "Write Compose UI tests and Robolectric unit tests for the Android screen",
+        "top_k": 1
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Build a Flutter form with validators and submission state",
+        "owner": "flutter"
+      },
+      {
+        "prompt": "Fix the Expo EAS build and Reanimated worklet crash",
+        "owner": "react-native-expo"
+      },
+      {
+        "prompt": "Review this SwiftUI view for retain cycles",
+        "owner": "ios-engineering"
+      }
+    ]
+  }
+}

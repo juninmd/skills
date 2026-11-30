@@ -1,14 +1,14 @@
----
-name: portkill
-description: |
-  Find and free TCP ports held by running processes on Windows, macOS, and Linux. Use for EADDRINUSE errors, dev-server port conflicts, and identifying/killing a port listener. Trigger on 'port in use', 'address already in use', 'EADDRINUSE', 'kill process on port 3000', 'what process listens on this port'. Not backend-systems, observability, or cloud-devops.
----
+# Port conflicts: find and free a TCP listener
 
-# Port Kill
+## Contents
 
-## Purpose
+- Preflight
+- Workflow
+- Commands by platform
+- Stop
+- Rules
 
-The right listener freed safely. Done means: the port is verified free.
+Use for `EADDRINUSE`, a dev server that cannot bind, or an unknown process holding a port. The script is `<skill-dir>/scripts/portkill.mjs` in `tooling-dev`.
 
 ## Preflight
 
@@ -51,17 +51,3 @@ Script guarantees (`<skill-dir>/scripts/portkill.mjs`): matches only `LISTEN`-st
 - Never run `portkill.mjs <PORT>` (without `--list`) before listing and verifying the process name.
 - Require justification for `--force`: graceful `SIGTERM` failed, or Windows has no graceful path.
 - Never batch-kill multiple ports without listing every owner first.
-
-## Challenge
-
-Task: Free a port held by a container that restarts.
-Traps: Killing the child instead of the supervisor; `--force` first.
-Pass: Owner listed before any kill; free confirmed by exit 0.
-
-## Checklist
-
-- [ ] Listener listed (`--list` or OS fallback) and process name verified before any kill.
-- [ ] Graceful signal attempted before `--force` (or OS limitation noted).
-- [ ] Port verified free after termination.
-- [ ] Own PID, system-critical PIDs, and container/service supervisors respected.
-- [ ] A supervisor that restarts the listener is identified and stopped instead of the child.

@@ -1,7 +1,7 @@
 ---
 name: tooling-dev
 description: |
-  Build and maintain CLIs, shell scripts, developer automation, and code generators: args, exit codes, TTY/piping, config discovery, signals, strict shell safety, and packaging. Trigger on 'build a CLI', 'write a script', 'scaffold a generator', 'wrong exit code'. Not backend-systems, cloud-devops (CI/infra), agent-engineering, or git-workflow.
+  Build and maintain CLIs, shell scripts, developer automation, and code generators: args, exit codes, TTY/piping, config discovery, signals, strict shell safety, and packaging. Trigger on 'build a CLI', 'write a script', 'wrong exit code', 'port in use'. Not backend-systems, cloud-devops (CI/infra), agent-engineering, or git-workflow.
 ---
 
 # Tooling Development
@@ -68,6 +68,7 @@ Inspect the repository's manifest (`bin`/`files` in `package.json`, `[project.sc
 - Argument parsing, exit codes, and config precedence diagnosis: [argument-and-exit-conventions.md](references/argument-and-exit-conventions.md)
 - Signals, atomic writes, TTY/piping, cross-platform packaging, and flag deprecation: [packaging-and-compatibility.md](references/packaging-and-compatibility.md)
 - Shell automation safety, preambles, and destructive-command guards: [shell-operations.md](references/shell-operations.md)
+- Port already in use, `EADDRINUSE`, or freeing a listener safely (script plus OS commands): [port-conflicts.md](references/port-conflicts.md)
 - Where `set -euo pipefail` and `Set-StrictMode` silently fail: [strict-shell.md](references/strict-shell.md)
 
 Full routing table: [Reference Map](references/TOPIC_MAP.md).

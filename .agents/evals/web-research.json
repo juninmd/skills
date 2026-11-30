@@ -17,13 +17,17 @@
       {
         "prompt": "Perform multi-source web search and synthesize findings with cited URLs",
         "top_k": 3
+      },
+      {
+        "prompt": "Identify the song playing in this video clip using ffmpeg and faster-whisper",
+        "top_k": 1
+      },
+      {
+        "prompt": "Identify the soundtrack in this short clip: extract the audio and fingerprint it",
+        "top_k": 1
       }
     ],
     "negative": [
-      {
-        "prompt": "Identify the background song and anime origin from a social media video clip",
-        "owner": "media-identification"
-      },
       {
         "prompt": "Write comprehensive README and API documentation from OpenAPI specifications",
         "owner": "documentation"

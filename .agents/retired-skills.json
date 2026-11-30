@@ -67,5 +67,9 @@
   "dev-loop": "starting-dev",
   "agy-image-babysitter": "agent-orchestration",
   "git-branch-cleanup": "git-workflow",
-  "vitals-and-cost": "finops-cost"
+  "vitals-and-cost": "finops-cost",
+  "portkill": "tooling-dev",
+  "media-identification": "web-research",
+  "compiled-backends": "rust-engineering",
+  "mobile-engineering": "react-native-expo"
 }

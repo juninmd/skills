@@ -10,7 +10,7 @@ description: |
 
 One justified default. Done means: an ADR records the choice and a reversal trigger.
 
-**Not this skill:** an established stack with no migration authorized (follow it), implementing a pick already made (`backend-systems`, `compiled-backends`, `frontend-engineering`, `data-engineering`), or module boundaries and domain design (`software-architecture`).
+**Not this skill:** an established stack with no migration authorized (follow it), implementing a pick already made (`backend-systems`, `rust-engineering`, `go-engineering`, `dotnet-engineering`, `frontend-engineering`, `data-engineering`), or module boundaries and domain design (`software-architecture`).
 
 ## Preflight
 Read what already exists before recommending anything. An established stack wins over any default here.
@@ -72,7 +72,7 @@ Open [stack rationale](references/stack-rationale.md) for why each default holds
 - One new dependency per problem, and only when the platform or standard library cannot do it.
 - Never mix package managers or lockfiles in one workspace; pin runtime and package manager in manifests.
 - Verify current APIs against the target major's changelog before writing code.
-- `starting-dev` owns scaffolding; `backend-systems`, `compiled-backends`, `frontend-engineering`, and `data-engineering` own implementation once the pick is made.
+- `starting-dev` owns scaffolding; `backend-systems`, `rust-engineering`, `go-engineering`, `dotnet-engineering`, `frontend-engineering`, and `data-engineering` own implementation once the pick is made.
 
 ## Challenge
 

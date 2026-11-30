@@ -1,7 +1,7 @@
 ---
 name: web-research
 description: |
-  Conduct live web research, scraping, and claim verification. Use for multi-source search, HTML tables, library versions, breaking changes before upgrade, changelogs, and citations. Trigger on 'what is the latest version', 'look this up', 'verify this claim', 'scrape this table'. Not radar-ia, peer-benchmark, x-post-reading, or media-identification.
+  Conduct live web research, scraping, and claim verification. Use for multi-source search, HTML tables, library versions, breaking changes before upgrade, changelogs, and citations. Trigger on 'what is the latest version', 'look this up', 'verify this claim', 'what song is this', 'identify the soundtrack in this clip'. Not radar-ia, peer-benchmark, or x-post-reading.
 ---
 
 # Web Research
@@ -10,7 +10,7 @@ description: |
 
 Cited, verified claims. Done means: each claim has a URL, date, and stated gaps.
 
-**Not this skill:** daily AI ecosystem digests (`radar-ia`), repo-vs-peer gap benchmarks (`peer-benchmark`), public X posts/profiles (`x-post-reading`), video soundtrack/audio identification (`media-identification`), or facts already established in the repository.
+**Not this skill:** daily AI ecosystem digests (`radar-ia`), repo-vs-peer gap benchmarks (`peer-benchmark`), public X posts/profiles (`x-post-reading`), or facts already established in the repository.
 
 **Critical rules (keep active across long runs):**
 - **Fetch before citing:** Cite only URLs fetched and read this session, with a verified publication or commit date. Never cite a recalled URL or search snippet.
@@ -85,6 +85,7 @@ gh api "search/issues?q=timeout+repo:OWNER/REPO+is:issue" --jq '.items[] | [.sta
 - Registry lookups, latest-tag vs. latest-stable, yanked/deprecated checks, staleness windows: [knowledge-freshness.md](references/knowledge-freshness.md)
 - API/sitemap-first checks, HTML table scraping, bounded retries and rate limits: [web-scraping.md](references/web-scraping.md)
 - JS-rendered escalation (embedded JSON, XHR/API, headless last), block detection, resumable crawls: [resilient-scraping.md](references/resilient-scraping.md)
+- Identify a song or soundtrack from a clip (ffmpeg, fingerprint, faster-whisper): [media-identification.md](references/media-identification.md)
 - Full index of sub-domain guides: [TOPIC_MAP.md](references/TOPIC_MAP.md)
 
 ## Stop
@@ -94,7 +95,7 @@ gh api "search/issues?q=timeout+repo:OWNER/REPO+is:issue" --jq '.items[] | [.sta
 - A URL about to be cited was not fetched and read this session: fetch it or drop the claim.
 
 ## Rules
-- Hand off documentation updates to `documentation`, LLM agent pipelines to `agent-engineering`, dataset storage to `data-engineering`, and audio/soundtrack identification to `media-identification`.
+- Hand off documentation updates to `documentation`, LLM agent pipelines to `agent-engineering`, dataset storage to `data-engineering`.
 - Fetch only for versioned, dated, or changing facts; answer stable conceptual questions directly.
 - Never present a summary of search snippets as a verified answer.
 - Respect robots and terms; do not scrape paywalled or blocked content.

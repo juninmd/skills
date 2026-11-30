@@ -30,11 +30,11 @@
     "negative": [
       {
         "prompt": "Build the React Native navigation and permissions flow for Expo",
-        "owner": "mobile-engineering"
+        "owner": "react-native-expo"
       },
       {
         "prompt": "Configure adaptive screen layouts and GoRouter navigation in Flutter",
-        "owner": "mobile-engineering"
+        "owner": "flutter"
       },
       {
         "prompt": "Fix the React hydration mismatch in our Next.js app",

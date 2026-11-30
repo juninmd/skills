@@ -10,7 +10,7 @@ description: |
 
 Boundaries that survive change. Done means: dependency direction is verified after each move.
 
-**Not this skill:** choosing technologies or dependencies (`stack-selection`), Electron multi-process/IPC architecture (`electron-desktop`), implementing services (`backend-systems`, `compiled-backends`), or repository documentation (`documentation`).
+**Not this skill:** choosing technologies or dependencies (`stack-selection`), Electron multi-process/IPC architecture (`electron-desktop`), implementing services (`backend-systems`, `rust-engineering`, `go-engineering`, `dotnet-engineering`), or repository documentation (`documentation`).
 
 ## Preflight
 ```bash
