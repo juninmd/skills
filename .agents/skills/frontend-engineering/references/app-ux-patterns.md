@@ -58,6 +58,7 @@ Name each motion by the job it does, then cap it:
 - Label always visible; error tied to the field with `aria-describedby`.
 
 ## Live data and status color
+- Connection or sync status lives on the screen that owns it (a connections page, a settings row). A chip fixed in the top bar of every screen is out of context; show it elsewhere only when the user must act, and keep it a quiet indicator.
 - Dashboards show a status taxonomy with fixed meaning (active, maintenance, experiment, abandoned), each with color plus text or icon, never color alone.
 - Give one overview visualization (constellation, grid, deck) plus switchable views of the same data, and a detail drawer instead of page navigation.
 - Editorial reading apps: credibility color separate from urgency color, bias scale with a neutral midpoint, skeleton shimmer while loading.
