@@ -1,0 +1,17 @@
+{
+  "skill_name": "tauri-desktop",
+  "trigger": {
+    "positive": [
+      { "prompt": "Write a #[tauri::command] that returns a typed error and shares state through State and a Mutex", "top_k": 1 },
+      { "prompt": "Restrict our Tauri 2 capabilities and fs permission scopes to the app data folder for the main window", "top_k": 1 },
+      { "prompt": "Add a strict CSP to tauri.conf.json and stream download progress to the frontend with a Channel", "top_k": 1 },
+      { "prompt": "Unit test our Tauri commands with tauri::test mock_builder and get_ipc_response", "top_k": 1 }
+    ],
+    "negative": [
+      { "prompt": "Harden our Electron BrowserWindow with contextIsolation and a safe preload contextBridge", "owner": "electron-desktop" },
+      { "prompt": "Set up signed installers, latest.json and the in-app updater for our Tauri app", "owner": "release-autoupdate" },
+      { "prompt": "Should a new desktop app use Tauri or Electron?", "owner": "stack-selection" },
+      { "prompt": "Fix this Rust borrow error in our axum backend service", "owner": "compiled-backends" }
+    ]
+  }
+}

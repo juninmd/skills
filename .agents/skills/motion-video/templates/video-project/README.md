@@ -13,4 +13,4 @@ npm run render               # silent video only
 
 - `src/config.js`: fps and HUD labels. `src/scenes/index.js`: playback order. `STYLE.md`: the design rules for this video.
 - Scene = `{ id, dur, transition, build(root) -> update(t) }`; keep `dur` a multiple of one beat (0.5 s at 120 BPM).
-- Needs Node 20+, ffmpeg, installed Chrome. `scripts/music.py --help` lists tempo, key, mode and mix trims.
+- Needs Node 22+, ffmpeg, installed Chrome. `scripts/music.py --help` lists tempo, key, mode and mix trims.
