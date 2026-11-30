@@ -1,7 +1,7 @@
 ---
 name: starting-dev
 description: |
-  Start development in a repo. Use for authoring AGENTS.md/CLAUDE.md project instructions, onboarding codebase dependency maps, autonomous dev loop (research, throwaway prototype variants, plan), pending-work checklists, and session handoffs. Trigger on 'write the AGENTS.md', 'onboard this repo', 'resume the dev loop'. Not requirements-planning.
+  Start development in a repo. Use for authoring AGENTS.md/CLAUDE.md project instructions, onboarding codebase dependency maps, autonomous dev loop (research, throwaway prototype variants, plan), pending-work checklists, worktrees awaiting PRs, session handoffs (state, evidence, next actions). Trigger on 'write the AGENTS.md', 'onboard this repo'. Not requirements-planning.
 ---
 
 # Starting Development
