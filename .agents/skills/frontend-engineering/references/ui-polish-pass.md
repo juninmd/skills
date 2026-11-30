@@ -19,7 +19,8 @@ Find the existing token source (`@theme`, `tokens.css`, `theme.ts`, `components.
 4. **Consolidate components.** Merge near-duplicates into one component with intent-named variants; migrate callers; delete the dead copies. One concern per commit.
 5. **Fix defects** using the table below.
 6. **Raise UX.** Every interactive element gets default, hover, focus-visible, active, disabled, and loading states; every data view gets loading, empty, and error ([ui-state-design](ui-state-design.md)); run [accessibility](accessibility.md); keep motion within the `motion-design` skill.
-7. **Prove.** Re-capture the same routes with the same determinism, diff against the baseline, run lint, tests, and the production build, and attach the pairs.
+7. **Sweep every route.** Capture each route at 1280 and 390 px with seeded data, open every image, and list what looks off before changing code: card sizes, padding, radius, borders, button colors, type, truncated text, overlapping labels. Fix through the shared component or token, not per screen, and re-run the sweep after each fix.
+8. **Prove.** Re-capture the same routes with the same determinism, diff against the baseline, run lint, tests, and the production build, and attach the pairs.
 
 ## Defect Table
 
@@ -34,6 +35,14 @@ Find the existing token source (`@theme`, `tokens.css`, `theme.ts`, `components.
 | Inconsistent focus or hover | per-component styles | one `:focus-visible` ring token; hover only under `@media (hover: hover)` |
 | Mobile viewport jump | `100vh` | `100dvh` ([mobile-web-polish](mobile-web-polish.md)) |
 | Stacking bugs | scattered `z-index` | a named z-index scale |
+| Cards in one grid differ in height, padding, radius, or footer alignment | per-screen card styles, `align-items: start` | one card rule on the grid (padding, radius, border), `align-items: stretch`, footer pushed with `margin-top: auto` and aligned the same way in every card |
+| Doubled divider or gap under a card header | the first row of a group keeps its own `border-top` and `margin-top` | reset the first child (`:first-child { margin-top: 0; padding-top: 0; border-top: 0 }`) |
+| Sibling tiles (KPIs, stats) show their value on different lines | labels wrap to one or two lines; `justify-content: center`; value `nowrap` with ellipsis | top-align the tile, give the label a `min-height` of two lines, let the value wrap, never truncate it |
+| Poster or list titles in one row sit at different heights | a `<button>` centers its content vertically when the grid stretches it | `align-content: start` on the card |
+| Same icon on every section card | one component default reused | one icon per section so cards are scannable |
+| Disabled actions look different (dim red vs bright red) | per-variant disabled colors | one disabled style (same opacity and no saturation) for every variant |
+| Axis, stepper, or tab labels overlap at 390 px | all labels shown at full length | initials or only the current step on narrow screens; the full text stays in a table or visually hidden |
+| A global status chip (connection, sync) fixed in the top bar of every screen | status shown where it was convenient, not where it acts | show state on the screen that owns it and use a chip elsewhere only when the user must act ([app-ux-patterns](app-ux-patterns.md#live-data-and-status-color)) |
 
 ## Stop
 - No token source can be found and the design intent is unclear: propose a minimal token set and get a decision before migrating.
@@ -51,4 +60,6 @@ Find the existing token source (`@theme`, `tokens.css`, `theme.ts`, `components.
 - [ ] No hardcoded color or arbitrary spacing left in touched files; tokens used.
 - [ ] Near-duplicate components merged; dead copies deleted; callers migrated.
 - [ ] Interactive states and data states present; keyboard and contrast pass.
+- [ ] Every route viewed at desktop and 390 px, not only the ones named in the request; cards in a grid share one rule.
+- [ ] axe reports zero violations on every route at both widths.
 - [ ] No horizontal scroll, clipped text, or console errors; lint, tests, and production build green.
