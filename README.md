@@ -365,7 +365,7 @@ domain that owns what comes next. You keep writing prose.
 | `rea` | rea-agents setup, MCP readiness, native decompilation/xrefs, JS/Electron ASAR/IPC analysis, .NET assemblies, and browser observations |
 | `readme-standard` | Create or audit a project README |
 | `refactoring` | legacy discovery, characterization tests, seams, strangler migrations, and post-refactor follow-up |
-| `release-autoupdate` | Automate Tauri 2 desktop releases and in-app auto-updates: Conventional Commit version planning, matrix builds, minisign signing, and verified latest |
+| `release-autoupdate` | Tauri 2 desktop releases and in-app auto-updates: audit a repo against the baseline, draft-first signed matrix builds, a verified latest |
 | `requirements-planning` | interviews, acceptance criteria, PRDs, specs, agent briefs, vertical slices, and triage |
 | `security-ops` | CVE scans, end-to-end vulnerability audits, provenance, pen tests, least privilege, LGPD/GDPR, vetting third-party MCP servers/plugins (prompt injection, data exfiltration, unpinned npx) |
 | `skill-authoring` | SKILL.md authoring, gotchas sections, progressive-disclosure references, scripts/assets, splitting straddling skills, and deciding if a task deserves a skill |
