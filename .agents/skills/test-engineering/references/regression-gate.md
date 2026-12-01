@@ -33,13 +33,14 @@ Skipping classification is how a gate blocks on debt it did not create — and h
 
 ## Capture the Baseline
 ```bash
-git worktree add --detach "${TMPDIR:-${TEMP:-/tmp}}/baseline-$SHA" "$SHA"   # detached: works even when base == HEAD
-(cd "${TMPDIR:-${TEMP:-/tmp}}/baseline-$SHA" && git submodule update --init && npm ci)  # lockfile is SHA-pinned; cache is sound
+root=$(git rev-parse --show-toplevel)                                          # .worktrees/ must be gitignored; see git-workflow
+git worktree add --detach "$root/.worktrees/baseline-$SHA" "$SHA"             # detached: works even when base == HEAD
+(cd "$root/.worktrees/baseline-$SHA" && git submodule update --init && npm ci)  # lockfile is SHA-pinned; cache is sound
 # ... run each dimension there, record the number or the green-set ...
-git worktree remove "${TMPDIR:-${TEMP:-/tmp}}/baseline-$SHA" && git worktree prune      # always, including on crash
+git worktree remove "$root/.worktrees/baseline-$SHA" && git worktree prune      # always, including on crash
 ```
 
-Cache by full SHA. A contract diff needs no build; functional, e2e, and migration runs need the full environment. Worktree mechanics: `starting-dev/references/worktree-workflow.md`.
+Cache by full SHA. A contract diff needs no build; functional, e2e, and migration runs need the full environment. Worktree mechanics: `git-workflow/references/worktree-workflow.md`.
 
 ## Dimensions
 

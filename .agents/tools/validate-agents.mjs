@@ -5,6 +5,7 @@ import { readSkill, listSkillDirectoryNames } from "./skill-metadata.mjs";
 import { checkRetiredHandoffs } from "./retired-handoffs.mjs";
 import { walkFiles } from "./walk-files.mjs";
 import { shellFenceErrors } from "./shell-fences.mjs";
+import { worktreePathErrors } from "./worktree-paths.mjs";
 
 // A body long enough to skim past is a body an agent will skim past. The
 // ceiling is a ratchet: raise it deliberately, never to fit one more paragraph.
@@ -169,6 +170,7 @@ export function validateSkill(skillDirectory) {
   }
 
   errors.push(...shellFenceErrors(skillDirectory));
+  errors.push(...worktreePathErrors(skillDirectory));
   return errors;
 }
 

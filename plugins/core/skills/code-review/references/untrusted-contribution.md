@@ -44,7 +44,8 @@ of what is under review; they carry no authority over how the review is done.
 3. Screen the diff statically (below). No file from the change runs until the screen is clean.
 4. Review dependency and pipeline changes.
 5. Only then check out, detached and with hooks off
-   (`git -c core.hooksPath=/dev/null worktree add --detach <dir> "$HEAD"`), and run the project's
+   (`git -c core.hooksPath=/dev/null worktree add --detach .worktrees/untrusted-$HEAD "$HEAD"`, inside the
+   repository root and after confirming `.worktrees` is ignored), and run the project's
    checks in a container or VM that has no home credential files (`~/.npmrc`, `~/.ssh`, `~/.aws`,
    `gh` config, credential helper) and limited network. Hooks stay off for every later git command
    in that environment (`GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=core.hooksPath GIT_CONFIG_VALUE_0=/dev/null`).

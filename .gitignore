@@ -1,4 +1,5 @@
 node_modules/
+.worktrees/
 docs/.vitepress/cache/
 docs/.vitepress/dist/
 .agents/benchmarks/results/

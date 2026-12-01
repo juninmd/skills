@@ -3,16 +3,17 @@
 Detailed procedures for initializing isolated workspaces.
 
 ## 1. Creation Steps
-1. **Detect Project:** `project=$(basename "$(git rev-parse --show-toplevel)")`.
+1. **Detect Project:** `project=$(basename "$(git rev-parse --show-toplevel)")`, then derive the worktree path from that root, never from the current directory.
 2. **Add Worktree:** `git worktree add "$path" -b "$BRANCH_NAME"`.
 3. **Environment Setup:** Auto-detect and run `npm install`, `cargo build`, `uv sync`, or `go mod download`.
 4. **Baseline Verification:** Run project-specific tests to ensure a clean start.
 
 ## 2. Example Workflow Invocations
 ```bash
-# DETERMINING PATH (standard: .worktrees/ at the repository root)
+# DETERMINING PATH (standard: .worktrees/ at the repository root; never ../<slug>)
 root=$(git rev-parse --show-toplevel)
 path="$root/.worktrees/$SLUG"
+case "$path" in "$root"/*) ;; *) echo "worktree path escapes the repository: $path" >&2; exit 1 ;; esac
 
 # EXECUTING
 git worktree add "$path" -b "$BRANCH"
