@@ -2,7 +2,7 @@
   "name": "juninmd-devops",
   "displayName": "JuninMD Cloud & DevOps",
   "description": "Cloud infrastructure, CI/CD, containers, observability, product analytics, performance, FinOps, automated releases, and security.",
-  "version": "1.34.0",
+  "version": "1.34.1",
   "author": {
     "name": "Antonio Junior",
     "url": "https://github.com/juninmd"
