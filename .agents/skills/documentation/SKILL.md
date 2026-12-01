@@ -67,7 +67,7 @@ An untested code block is a claim, not a fact — and it is the first thing a ne
 - Plain-text ASCII/box-drawing figures: [ascii-figures.md](references/ascii-figures.md)
 - Code snippet images for presentations: [code-snippet-images.md](references/code-snippet-images.md)
 - Programmatic PDF/DOCX/XLSX/PPTX generation: [document-generation.md](references/document-generation.md)
-- Audit prose for AI writing tells before publishing: [writing-tells.md](references/writing-tells.md)
+- Write and edit to the house prose standard (modes, sentences, punctuation, draft words to cut): [prose-standard.md](references/prose-standard.md)
 
 See [Reference Map](references/TOPIC_MAP.md) for full summaries.
 
@@ -94,5 +94,5 @@ Pass: Commands and links verified; stale sections deleted, not annotated.
 - [ ] New or changed commands checked on a clean checkout when practical, with prerequisites recorded.
 - [ ] Links checked offline; generated reference regenerated and diffed.
 - [ ] Something in CI fails when this document becomes false.
-- [ ] Stale content deleted, not annotated; prose audited against [writing-tells.md](references/writing-tells.md).
+- [ ] Stale content deleted, not annotated; prose edited against [prose-standard.md](references/prose-standard.md).
 - [ ] No secrets, and no claim the code does not support.

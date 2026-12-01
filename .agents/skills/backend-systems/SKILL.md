@@ -45,6 +45,7 @@ Commands below are templates: use existing script names, environment, and packag
 - Python services: [backend-python.md](references/backend-python.md); [FastAPI](references/fastapi-best-practices.md) for Pydantic and dependency lifetimes.
 - Circuit breakers, bulkheads, and at-least-once delivery with dedup for service-to-service calls: [resilience-patterns.md](references/resilience-patterns.md).
 - Rust, Go, and .NET services: `rust-engineering`, `go-engineering`, `dotnet-engineering`. Toolchain/package managers: `package-management`.
+- TypeScript shapes, strict flags, casts, and boundary parsing: `typescript`.
 - All other backend references: [Reference Map](references/TOPIC_MAP.md).
 
 ## Stop
@@ -58,6 +59,7 @@ Commands below are templates: use existing script names, environment, and packag
 - Hand schemas and migrations to `data-engineering`, deployment to `cloud-devops`, module boundaries to `software-architecture`, test suites to `test-engineering`, and security audits to `security-ops`.
 - Public responses must not leak dependency errors or credentials; preserve error causes internally for diagnosis.
 - Avoid unbounded concurrency and per-request client pools. Bound work using measured capacity and the downstream limit.
+- Hand type modeling to `typescript`; a runtime guard or DTO change that widens a public type belongs there too.
 
 ## Challenge
 

@@ -57,7 +57,7 @@ See [Reference Map](references/TOPIC_MAP.md) for remaining guides (`design-syste
 - Only the dev build was checked — production build is required before sign-off.
 
 ## Rules
-- Hand off API contracts to `backend-systems`, E2E tests to `test-engineering`, mobile apps to `react-native-expo`, `flutter`, `android-native`, motion to `motion-design`, field Core Web Vitals to `web-vitals`, and bundle/runtime profiling to `performance-engineering`.
+- Hand off API contracts to `backend-systems`, E2E tests to `test-engineering`, mobile apps to `react-native-expo`, `flutter`, `android-native`, motion to `motion-design`, field Core Web Vitals to `web-vitals`, bundle/runtime profiling to `performance-engineering`, and TypeScript type modeling, strict flags, or cast removal to `typescript`.
 - Preserve the repository's design system; never add a second component stack casually.
 - List `key` must be stable and identity-bearing; never use array index when items can reorder.
 - Never use `useEffect` to derive state or sync props; compute during render or reset with `key` ([real-world-cases.md](references/real-world-cases.md)).
