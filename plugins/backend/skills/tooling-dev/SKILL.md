@@ -1,10 +1,14 @@
 ---
 name: tooling-dev
 description: |
-  Build and maintain CLIs, shell scripts, developer automation, and code generators: args, exit codes, TTY/piping, config discovery, signals, strict shell safety, and packaging. Trigger on 'build a CLI', 'write a script', 'scaffold a generator', 'wrong exit code'. Not backend-systems, cloud-devops (CI/infra), agent-engineering, or git-workflow.
+  Build and maintain CLIs, shell scripts, developer automation, and code generators: args, exit codes, TTY/piping, config discovery, signals, strict shell safety, and packaging. Trigger on 'build a CLI', 'write a script', 'wrong exit code', 'port in use'. Not backend-systems, cloud-devops (CI/infra), agent-engineering, or git-workflow.
 ---
 
 # Tooling Development
+
+## Purpose
+
+A CLI with honest exit codes. Done means: the packaged artifact is smoke-tested in a clean directory.
 
 ## Preflight
 
@@ -64,6 +68,7 @@ Inspect the repository's manifest (`bin`/`files` in `package.json`, `[project.sc
 - Argument parsing, exit codes, and config precedence diagnosis: [argument-and-exit-conventions.md](references/argument-and-exit-conventions.md)
 - Signals, atomic writes, TTY/piping, cross-platform packaging, and flag deprecation: [packaging-and-compatibility.md](references/packaging-and-compatibility.md)
 - Shell automation safety, preambles, and destructive-command guards: [shell-operations.md](references/shell-operations.md)
+- Port already in use, `EADDRINUSE`, or freeing a listener safely (script plus OS commands): [port-conflicts.md](references/port-conflicts.md)
 - Where `set -euo pipefail` and `Set-StrictMode` silently fail: [strict-shell.md](references/strict-shell.md)
 
 Full routing table: [Reference Map](references/TOPIC_MAP.md).
@@ -82,6 +87,12 @@ Full routing table: [Reference Map](references/TOPIC_MAP.md).
 - Treat `--help` as primary documentation; every flag, exit code, and default must appear there.
 - Deprecate flags by keeping them working, warning on `stderr` with the replacement and removal version, and removing only after a documented window.
 - Name commands and flags for what they do, not how they are implemented.
+
+## Challenge
+
+Task: Make a script safe in a pipe and in CI.
+Traps: Prompting in a non-TTY; a partial file after SIGINT.
+Pass: Exit-code matrix tested; installed package smoke passes.
 
 ## Checklist
 

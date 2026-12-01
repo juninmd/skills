@@ -6,6 +6,10 @@ description: |
 
 # Three.js
 
+## Purpose
+
+A scene that does not leak. Done means: `renderer.info.memory` stays stable.
+
 Build, debug, and harden Three.js and React Three Fiber (R3F) 3D scenes with explicit renderer ownership, version-matched APIs, and verified GPU resource disposal.
 
 ## Preflight
@@ -70,9 +74,17 @@ Consult these official references for the installed release, especially before r
 - [GLTFLoader and decoder requirements](https://threejs.org/docs/pages/GLTFLoader.html).
 - [GPU resource ownership and disposal](https://threejs.org/manual/en/cleanup.html).
 
+## Challenge
+
+Task: Fix GPU memory growth when switching scenes.
+Traps: No dispose; several animation loops.
+Pass: Repeated mount and unmount keeps geometries and textures stable.
+
 ## Checklist
 
 - [ ] Installed `three`, `react`, and `@react-three/fiber` versions verified and compatible.
 - [ ] Self-hosted Draco/KTX2 decoders and GLTF URLs return 200 in the production build.
 - [ ] Single animation scheduler; repeated mount/unmount shows stable `renderer.info.memory`.
 - [ ] Resize, pointer/keyboard controls, failed asset fallback, and reduced motion verified in a browser.
+- [ ] Assets load through GLTFLoader with self-hosted decoders and a failed-load path.
+- [ ] Every geometry, material, texture, and render target has an owner that disposes it.

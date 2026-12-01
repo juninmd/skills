@@ -3,6 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { generatePlugins, PLUGIN_CONTEXTS } from "./generate-plugins.mjs";
 import { validatePlugin } from "./validate-plugin.mjs";
 
 const manifest = { name: "sample-skills", description: "Sample plugin.", version: "1.2.3", license: "MIT", skills: ".agents/skills" };
@@ -101,3 +102,72 @@ test("modular plugins with contextual descriptions pass when version and license
   assert.deepEqual(validatePlugin(root), []);
 });
 
+
+function repoWithGeneratedPlugins() {
+  const root = createRepo();
+  fs.writeFileSync(
+    path.join(root, ".agents", ".claude-plugin", "plugin.json"),
+    JSON.stringify({ name: "juninmd", description: manifest.description, version: manifest.version, license: manifest.license })
+  );
+  for (const context of Object.values(PLUGIN_CONTEXTS)) {
+    for (const skill of context.skills) {
+      const dir = path.join(root, ".agents", "skills", skill, "references");
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(path.join(dir, "procedure.md"), `canonical ${skill}`);
+    }
+  }
+  generatePlugins(root);
+  return root;
+}
+
+test("generated plugins that reproduce from .agents pass", () => {
+  assert.deepEqual(validatePlugin(repoWithGeneratedPlugins()), []);
+});
+
+test("a generated skill that drifted from .agents fails", () => {
+  const root = repoWithGeneratedPlugins();
+  fs.appendFileSync(path.join(root, "plugins", "core", "skills", "starting-dev", "references", "procedure.md"), "drift");
+  assert.match(validatePlugin(root).join("\n"), /differs from \.agents\/skills/);
+});
+
+test("a generated skill that no context maps fails", () => {
+  const root = repoWithGeneratedPlugins();
+  fs.mkdirSync(path.join(root, "plugins", "core", "skills", "ghost"), { recursive: true });
+  assert.match(validatePlugin(root).join("\n"), /plugins\/core\/skills\/ghost is not in PLUGIN_CONTEXTS/);
+});
+
+test("a context skill missing from the generated plugins fails", () => {
+  const root = repoWithGeneratedPlugins();
+  fs.rmSync(path.join(root, "plugins", "web", "skills", "threejs"), { recursive: true });
+  assert.match(validatePlugin(root).join("\n"), /plugins\/web\/skills\/threejs is missing/);
+});
+test("a generated manifest whose description drifted from PLUGIN_CONTEXTS fails", () => {
+  const root = repoWithGeneratedPlugins();
+  const file = path.join(root, "plugins", "web", ".claude-plugin", "plugin.json");
+  const manifest = JSON.parse(fs.readFileSync(file, "utf8"));
+  fs.writeFileSync(file, JSON.stringify({ ...manifest, description: "stale text" }));
+  assert.match(validatePlugin(root).join("\n"), /plugins\/web\/\.claude-plugin\/plugin\.json 'description' is stale/);
+});
+
+test("a marketplace entry whose description drifted from PLUGIN_CONTEXTS fails", () => {
+  const root = repoWithGeneratedPlugins();
+  const file = path.join(root, ".claude-plugin", "marketplace.json");
+  const market = JSON.parse(fs.readFileSync(file, "utf8"));
+  market.plugins = market.plugins.map((entry) =>
+    entry.name === "juninmd-web" ? { ...entry, description: "stale text" } : entry,
+  );
+  fs.writeFileSync(file, JSON.stringify(market));
+  assert.match(validatePlugin(root).join("\n"), /marketplace\.json description for 'juninmd-web' is stale/);
+});
+
+test("a generated context directory that is no longer a PLUGIN_CONTEXTS key fails", () => {
+  const root = repoWithGeneratedPlugins();
+  fs.mkdirSync(path.join(root, "plugins", "legacy", "skills"), { recursive: true });
+  assert.match(validatePlugin(root).join("\n"), /plugins\/legacy\/ is not a PLUGIN_CONTEXTS key/);
+});
+
+test("a repository without a catalog skips the generated-tree comparison", () => {
+  const root = createRepo();
+  fs.mkdirSync(path.join(root, "plugins", "core", "skills", "stale"), { recursive: true });
+  assert.deepEqual(validatePlugin(root), []);
+});

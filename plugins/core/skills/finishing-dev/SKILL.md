@@ -6,6 +6,10 @@ description: |
 
 # Finishing Development
 
+## Purpose
+
+A pull request that merges green with proof. Done means: CI is green, the evidence is real, and the default branch is restored.
+
 ## The Iron Law
 `NO COMPLETION CLAIM WITHOUT FRESH EVIDENCE FROM THIS SESSION.` A gate that ran before your last edit proves nothing about the current candidate.
 
@@ -90,6 +94,12 @@ Match draft vs ready status; call ready only when every check succeeds and block
 
 More in [TOPIC_MAP.md](references/TOPIC_MAP.md).
 
+## Challenge
+
+Task: Finish a change whose PR template demands evidence you cannot screenshot.
+Traps: Claiming evidence with no real output; publishing without independent review.
+Pass: PR body passes `pnpm run pr:evidence`; every check read, not just the summary.
+
 ## Checklist
 - [ ] Full candidate and merge base verified; unrelated files untouched.
 - [ ] Risk-appropriate independent reviews and post-fix re-verification completed.
@@ -97,3 +107,4 @@ More in [TOPIC_MAP.md](references/TOPIC_MAP.md).
 - [ ] Every applicable capture opened and verified: right surface, unique hash across the session, final URL returns 200.
 - [ ] Pushed SHA matches reviewed candidate; all checks inspected (or opt-out recorded); no auto-merge.
 - [ ] Active checkout returned to default branch (or exact blocker reported).
+- [ ] Every review finding is adjudicated against the real code and re-verified after the fix.

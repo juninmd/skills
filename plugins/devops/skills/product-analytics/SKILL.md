@@ -11,6 +11,10 @@ license: MIT
 
 # Product Analytics and Experimentation
 
+## Purpose
+
+Trustworthy events and valid experiments. Done means: the tracking plan is in the repo and SRM was checked.
+
 Define a tracking plan before emitting events, validate schemas at the boundary, and run A/B experiments with pre-registered metrics, power sizing, and sample ratio mismatch checks.
 
 **Not this skill:** production logs, traces, metrics, alerting, SLOs, and incident debugging (`observability`); data warehouse SQL, migrations, and ETL pipelines (`data-engineering`); LGPD/GDPR legal compliance audits (`security-ops`); feature-flag progressive rollouts and canary deploys (`cloud-devops`).
@@ -57,6 +61,12 @@ Confirm a tracking plan or experiment brief exists before adding new events or v
 - Log exposure when the variant renders or executes, not when the flag evaluates silently in the background.
 - Treat a neutral A/B result as a valid outcome — ship the simpler variant or keep control, then delete the dead branch.
 - Hand off system health telemetry/SLOs to `observability`, privacy/LGPD legal basis to `security-ops`, and flag rollout cleanup to `cloud-devops`.
+
+## Challenge
+
+Task: Detect a sample ratio mismatch in an experiment.
+Traps: Reading the lift anyway; peeking at a fixed-horizon test.
+Pass: SRM tested before any readout; guardrails have thresholds.
 
 ## Checklist
 

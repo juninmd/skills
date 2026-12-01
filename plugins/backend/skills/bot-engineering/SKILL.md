@@ -6,6 +6,10 @@ description: |
 
 # Bot Engineering
 
+## Purpose
+
+A bot that never alerts twice. Done means: a restart mid-poll sends no duplicate.
+
 **Not this skill:** one-off research (`web-research`), the AI-ecosystem daily digest (`radar-ia`), or CronJob/K8s manifest mechanics (`cloud-devops`).
 
 ## Preflight
@@ -51,8 +55,16 @@ rg -n 'setInterval|node-cron|schedule\(' src/ 2>$null | Select-Object -First 20
 - `radar-ia` owns the AI-ecosystem daily digest; other domains (prices, releases, job listings, restocks) belong to this skill.
 - Never treat "no exception thrown" as delivery proof; assert on the channel API's response payload/message id.
 
+## Challenge
+
+Task: Restart the bot in the middle of a poll.
+Traps: Deduping on a mutable timestamp; retrying immediately on 429.
+Pass: State persisted; a second run sends again nothing; dead-man's-switch active.
+
 ## Checklist
 - [ ] Persistent dedupe store (SQLite/Redis) verified across a simulated restart with zero duplicate alerts.
 - [ ] Scheduling runs externally with a dead-man's-switch/heartbeat check for silent failures.
 - [ ] `Retry-After` (seconds and HTTP-date), capped jittered backoff, and circuit breaker wired per source.
 - [ ] Target channel membership, id type, escaping, and message-length splitting verified via API response.
+- [ ] Dedupe state persists across restarts and is keyed by a stable id.
+- [ ] Backoff with jitter and a circuit breaker are configured per source.

@@ -1,12 +1,16 @@
 ---
 name: frontend-engineering
 description: |
-  Build, design, and review web UIs, component systems, and responsive CSS layouts. Use for React, Next.js, Vite, Tailwind, WCAG, i18n/RTL, anti-slop styling, UI states, masonry. Trigger on 'build this page', 'fix the hydration error', 'make it accessible', 'this UI looks generic'. Not motion-design, web-vitals, threejs, mobile-engineering, stack-selection.
+  Build, design, and review web UIs, component systems, and responsive CSS layouts. Use for React, Next.js, Vite, Tailwind, WCAG, i18n/RTL, anti-slop styling, UI states, masonry. Trigger on 'build this page', 'fix the hydration error', 'make it accessible', 'this UI looks generic'. Not motion-design, web-vitals, threejs, react-native-expo, stack-selection.
 ---
 
 # Frontend Engineering
 
-**Not this skill:** choosing the framework or component library (`stack-selection`), 3D on a canvas (`threejs`), animation and motion (`motion-design`), field Core Web Vitals (`web-vitals`), native/cross-platform mobile (`mobile-engineering`), or E2E suites (`test-engineering`).
+## Purpose
+
+An accessible UI that does not look templated. Done means: the production build and keyboard flow are verified.
+
+**Not this skill:** choosing the framework or component library (`stack-selection`), 3D on a canvas (`threejs`), animation and motion (`motion-design`), field Core Web Vitals (`web-vitals`), native/cross-platform mobile (`react-native-expo`, `flutter`, `android-native`), or E2E suites (`test-engineering`).
 
 ## Preflight
 
@@ -53,10 +57,16 @@ See [Reference Map](references/TOPIC_MAP.md) for remaining guides (`design-syste
 - Only the dev build was checked — production build is required before sign-off.
 
 ## Rules
-- Hand off API contracts to `backend-systems`, E2E tests to `test-engineering`, mobile apps to `mobile-engineering`, motion to `motion-design`, field Core Web Vitals to `web-vitals`, and bundle/runtime profiling to `performance-engineering`.
+- Hand off API contracts to `backend-systems`, E2E tests to `test-engineering`, mobile apps to `react-native-expo`, `flutter`, `android-native`, motion to `motion-design`, field Core Web Vitals to `web-vitals`, and bundle/runtime profiling to `performance-engineering`.
 - Preserve the repository's design system; never add a second component stack casually.
 - List `key` must be stable and identity-bearing; never use array index when items can reorder.
 - Never use `useEffect` to derive state or sync props; compute during render or reset with `key` ([real-world-cases.md](references/real-world-cases.md)).
+
+## Challenge
+
+Task: Fix a hydration error caused by locale.
+Traps: `suppressHydrationWarning`; checking only the dev build.
+Pass: Clean console in production; keyboard navigation works.
 
 ## Checklist
 - [ ] Framework, router, and component system read before writing.

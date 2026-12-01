@@ -6,6 +6,10 @@ description: |
 
 # AI Evals
 
+## Purpose
+
+Evals that catch regressions. Done means: the judge is calibrated against human labels.
+
 Measure prompt, RAG, agent, and LLM gateway quality with versioned datasets, calibrated graders, and cost-bounded regression gates.
 
 ## Preflight
@@ -56,6 +60,12 @@ Confirm the evaluation target (prompt, RAG pipeline, agent trajectory, or LLM ga
 - Bound concurrency, retries (max ~3 with jittered backoff for 429/5xx, zero retries on 4xx), and `max_tokens` on every live sweep.
 - Hand deterministic unit/integration/E2E testing to `test-engineering`, agent runtime and tool-schema design to `agent-engineering`, and LLM spend attribution or token cost reduction to `finops-cost`.
 
+## Challenge
+
+Task: Calibrate a judge that prefers longer answers.
+Traps: No human-labeled sample; a vague rubric.
+Pass: Judge-human agreement measured; pass rate reported with baseline and cost.
+
 ## Checklist
 
 - [ ] Versioned eval dataset covers happy paths, edge cases, and past regressions with a held-out split.
@@ -63,3 +73,4 @@ Confirm the evaluation target (prompt, RAG pipeline, agent trajectory, or LLM ga
 - [ ] Gateway sweeps filter embedding/deny-listed IDs, pace concurrency, and flag malformed tool calls.
 - [ ] Structured per-case/per-model JSON report saved with no credentials and compared against baseline.
 - [ ] Regression thresholds and nondeterminism (pass@k / pass^k) documented for the gate.
+- [ ] Judge agreement with human labels is measured before the judge is trusted.

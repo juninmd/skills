@@ -6,6 +6,10 @@ description: |
 
 # Requirements Planning
 
+## Purpose
+
+Acceptance criteria that can be built. Done means: a single observable 'Done means' line and verifiable vertical slices.
+
 ## Loading Constraints
 Clarification requires a live requester. In CI, scheduled runs, `/loop`, or headless sessions, do not interview: record the assumption you would have tested, flag it as a blocker, and continue with independent work.
 
@@ -61,9 +65,17 @@ Use [TOPIC_MAP.md](references/TOPIC_MAP.md) to select the exact clarification, g
 - Keep briefs behavioral (no brittle file paths or line numbers).
 - Never publish issues, merge, deploy, or message stakeholders without explicit authorization.
 
+## Challenge
+
+Task: An ask with two contradictory goals.
+Traps: Silently picking one; a PRD with no verifiable slices.
+Pass: Open decisions listed with an owner; each slice has a testable criterion.
+
 ## Checklist
 - [ ] Repo docs, code, `.out-of-scope/`, and active tracker checked before interviewing.
 - [ ] Frontier rounds carried recommended answers; design ambiguity routed to `starting-dev` prototype stage.
 - [ ] Plan/spec slices carry `Consumes`/`Produces` and passed the Plan Self-Review table.
 - [ ] Agent briefs are behavioral with finish lines; triage ran redundancy and `.out-of-scope/` checks.
 - [ ] Multi-turn task state stored in `<tmpdir>/starting-dev/<session-id>/`, never inside the repo.
+- [ ] Open decisions are resolved or recorded as assumptions before the PRD is written.
+- [ ] Each slice names its own verification command.

@@ -6,6 +6,10 @@ description: |
 
 # Test Engineering
 
+## Purpose
+
+Tests that fail when business behavior regresses. Done means: each new test failed on its assertion before it passed.
+
 **Not this skill:** production incident diagnosis (`observability`), diff review (`code-review`), code simplification (`refactoring`), profiling or benchmarks (`performance-engineering`), or LLM/model evals (`ai-evals`).
 
 ## Preflight
@@ -91,7 +95,7 @@ If this change cannot fix a flake, never skip or delete it. Leave it running and
 
 ## Rules
 
-- Route diff review to `code-review`, refactoring to `refactoring`, UI issues to `frontend-engineering`, service bugs to `backend-systems` or `compiled-backends`, benchmarks to `performance-engineering`, and LLM evals to `ai-evals`.
+- Route diff review to `code-review`, refactoring to `refactoring`, UI issues to `frontend-engineering`, service bugs to `backend-systems` or `rust-engineering`, `go-engineering`, `dotnet-engineering`, benchmarks to `performance-engineering`, and LLM evals to `ai-evals`.
 - Assert externally meaningful behavior and exact failure semantics (error type and message, not merely that something threw).
 - Restore mocks, timers, environment, and global state after every test.
 - Order dependence is a defect: run the suite shuffled in CI and isolate per-worker fixtures, DBs, and temp paths.
@@ -110,6 +114,12 @@ If this change cannot fix a flake, never skip or delete it. Leave it running and
 | "It only fails in CI" | Order, seed, and concurrency are product defects; reproduce with `--sequence.shuffle` |
 | "It passed five times, so it is not flaky" | Five runs catch a 5% flake only ~23% of the time; the run count is the claim |
 
+## Challenge
+
+Task: Fix a flaky test that is a real race.
+Traps: Retrying or skipping it; mocking the subject under test.
+Pass: Red on the right assertion, then green; the flake cause named.
+
 ## Checklist
 
 - [ ] New test failed first on its assertion for the intended reason.
@@ -117,3 +127,4 @@ If this change cannot fix a flake, never skip or delete it. Leave it running and
 - [ ] Level matches the contract; subject under test is not mocked.
 - [ ] Unhappy paths covered: invalid input, dependency failure, timeout, unchanged state on error.
 - [ ] Shuffled/parallel checks run where relevant; no state, timer, or mock leaked.
+- [ ] The full project test command ran and every failure is named.

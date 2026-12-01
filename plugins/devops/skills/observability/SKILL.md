@@ -6,6 +6,10 @@ description: |
 
 # Observability
 
+## Purpose
+
+A root cause, not a symptom. Done means: dashboard, alert, and incident review show the same number.
+
 ## Preflight
 ```bash
 rg -n 'OTEL_|opentelemetry|prom_client|micrometer' src/ | head
@@ -90,6 +94,12 @@ See [Reference Map](references/TOPIC_MAP.md) for specialized references and sub-
 - Cap retries with backoff and jitter and apply circuit breakers/bulkheads on external dependencies; see [resilience-and-tracing.md](references/resilience-and-tracing.md).
 - Live outage triage and postmortems belong to [incident-response.md](references/incident-response.md); design the signals they read here.
 
+## Challenge
+
+Task: Find the cause of a timeout that only happens in production.
+Traps: Raising the timeout; an unbounded label.
+Pass: A causal chain with trace ids; the alert has an owner and runbook.
+
 ## Checklist
 - [ ] Bug work: a red-capable command ran before the fix and passes after it; quoted logs redacted.
 - [ ] SLIs tie to user-visible outcomes; SLO targets, error budget, and budget policy explicit.
@@ -97,3 +107,6 @@ See [Reference Map](references/TOPIC_MAP.md) for specialized references and sub-
 - [ ] Every metric label is bounded; series count checked before shipping.
 - [ ] Alerts classified page/ticket/dashboard, each with an owner and a runbook, and exercised with a synthetic failure.
 - [ ] Retention and cost limits set; on-call handoff checklist run before rotation changes hands.
+- [ ] SLO targets carry an error-budget policy with owner and review date.
+- [ ] Structured events carry trace and span ids and no secrets.
+- [ ] Sampling is chosen deliberately; error traces are kept.

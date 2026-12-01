@@ -6,6 +6,10 @@ description: |
 
 # Package Management
 
+## Purpose
+
+A lockfile that reproduces. Done means: a frozen install is green.
+
 ## Preflight
 
 ```bash
@@ -61,6 +65,12 @@ Identify the pinned toolchain (lockfile + `packageManager` / `uv.lock`) before r
 - **`.pnpmfile.cjs`**: Hooks run during resolution and can silently rewrite the lockfile; verify with `pnpm install --frozen-lockfile`.
 - **PEP 723**: Inline script metadata and a full `pyproject.toml` project are mutually exclusive for the same file.
 
+## Challenge
+
+Task: Migrate to pnpm despite peer-dependency conflicts.
+Traps: Using `--force`; leaving two lockfiles.
+Pass: `pnpm install --frozen-lockfile` is green; one lockfile remains.
+
 ## Checklist
 
 - [ ] Active package manager matches the committed lockfile and manifest field; no mixed lockfiles.
@@ -68,3 +78,4 @@ Identify the pinned toolchain (lockfile + `packageManager` / `uv.lock`) before r
 - [ ] Frozen/locked install (`--frozen-lockfile` / `--locked`) executed with real output recorded.
 - [ ] CI install step uses the same package manager, store cache, and frozen mode as local verification.
 - [ ] Governance controls (cooldowns, Dependabot, `prek`, `onlyBuiltDependencies`) preserved, not silently disabled.
+- [ ] Exactly one lockfile remains for the chosen toolchain.

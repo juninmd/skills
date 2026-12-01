@@ -29,15 +29,18 @@ export const PLUGIN_CONTEXTS = {
   web: {
     name: "juninmd-web",
     displayName: "JuninMD Web & Mobile",
-    description: "Frontend, mobile, desktop, and design engineering: React, Next.js, Vite, Tailwind, Web Vitals, Electron, iOS Swift, motion, and 3D.",
-    keywords: ["frontend", "react", "nextjs", "web-vitals", "electron", "tauri", "mobile", "ios", "swift", "animation", "threejs"],
+    description: "Frontend, mobile, desktop, and design engineering: React, Next.js, Vite, Tailwind, Web Vitals, React Native, Flutter, Android, iOS Swift, Tauri, motion, and 3D.",
+    keywords: ["frontend", "react", "nextjs", "web-vitals", "react-native", "flutter", "android", "ios", "swift", "tauri", "electron", "animation", "threejs"],
     skills: [
       "frontend-engineering",
       "web-vitals",
       "motion-design",
-      "mobile-engineering",
+      "react-native-expo",
+      "flutter",
+      "android-native",
       "ios-engineering",
       "electron-desktop",
+      "tauri-desktop",
       "stack-selection",
       "motion-video",
       "threejs",
@@ -47,17 +50,18 @@ export const PLUGIN_CONTEXTS = {
   backend: {
     name: "juninmd-backend",
     displayName: "JuninMD Backend & Data",
-    description: "Backend services, APIs, auth, databases, architecture, package management, tooling, and modding.",
-    keywords: ["backend", "api", "auth", "database", "sql", "architecture", "packages", "cli"],
+    description: "Backend services, APIs, auth, databases, and architecture: Node, Rust, Go, .NET, package management, tooling, and modding.",
+    keywords: ["backend", "api", "auth", "database", "sql", "architecture", "rust", "go", "dotnet", "packages", "cli"],
     skills: [
       "backend-systems",
-      "compiled-backends",
+      "rust-engineering",
+      "go-engineering",
+      "dotnet-engineering",
       "auth-and-identity",
       "data-engineering",
       "software-architecture",
       "package-management",
       "tooling-dev",
-      "portkill",
       "bot-engineering",
       "goldsrc-modding",
     ],
@@ -81,7 +85,7 @@ export const PLUGIN_CONTEXTS = {
   ai: {
     name: "juninmd-ai",
     displayName: "JuninMD AI & Agents",
-    description: "AI agent architecture, MCP servers, AI evals, subagent orchestration, skill authoring, research, media identification, local dubbing, and AI radar.",
+    description: "AI agent architecture, MCP servers, AI evals, subagent orchestration, skill authoring, research, local dubbing, and AI radar.",
     keywords: ["ai", "agents", "mcp", "evals", "subagents", "skills", "radar", "llm", "dubbing"],
     skills: [
       "agent-engineering",
@@ -90,7 +94,6 @@ export const PLUGIN_CONTEXTS = {
       "agent-orchestration",
       "skill-authoring",
       "web-research",
-      "media-identification",
       "rea",
       "radar-ia",
       "peer-benchmark",
@@ -113,7 +116,42 @@ function copyDirectory(src, dest) {
   }
 }
 
+// The partition must match the skills on disk exactly: a rename that lands in
+// `.agents/skills` without a context here used to ship stale `plugins/` output.
+export function validatePartition(root = REPO_ROOT, contexts = PLUGIN_CONTEXTS) {
+  const skillsRoot = path.join(root, ".agents", "skills");
+  const available = new Set(
+    fs
+      .readdirSync(skillsRoot, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name),
+  );
+  const assigned = new Map();
+  for (const [key, context] of Object.entries(contexts)) {
+    for (const skill of context.skills) {
+      if (!available.has(skill)) {
+        throw new Error(`Context '${key}' references non-existent skill: ${skill}`);
+      }
+      if (assigned.has(skill)) {
+        const owner = assigned.get(skill);
+        throw new Error(
+          owner === key
+            ? `Skill '${skill}' is listed twice in context '${key}'`
+            : `Skill '${skill}' is mapped by both '${owner}' and '${key}'`,
+        );
+      }
+      assigned.set(skill, key);
+    }
+  }
+  const missing = [...available].filter((skill) => !assigned.has(skill));
+  if (missing.length > 0) {
+    throw new Error(`Skills not mapped to any plugin context: ${missing.join(", ")}`);
+  }
+  return assigned.size;
+}
+
 export function generatePlugins(root = REPO_ROOT) {
+  const totalMappedSkills = validatePartition(root);
   const rootManifest = JSON.parse(fs.readFileSync(path.join(root, "plugin.json"), "utf8"));
   const version = rootManifest.version;
   const license = rootManifest.license;
@@ -132,12 +170,10 @@ export function generatePlugins(root = REPO_ROOT) {
     {
       name: "juninmd",
       source: "./.agents",
-      description: "Complete bundle: all 50 production-grade engineering skills.",
+      description: `Complete bundle: all ${totalMappedSkills} production-grade engineering skills.`,
       version,
     },
   ];
-
-  let totalMappedSkills = 0;
 
   for (const [key, ctx] of Object.entries(PLUGIN_CONTEXTS)) {
     const contextDir = path.join(pluginsDir, key);
@@ -149,12 +185,7 @@ export function generatePlugins(root = REPO_ROOT) {
 
     // 1. Copy designated skills
     for (const skill of ctx.skills) {
-      const srcSkill = path.join(root, ".agents", "skills", skill);
-      if (!fs.existsSync(srcSkill)) {
-        throw new Error(`Context '${key}' references non-existent skill: ${skill}`);
-      }
-      copyDirectory(srcSkill, path.join(skillsDest, skill));
-      totalMappedSkills += 1;
+      copyDirectory(path.join(root, ".agents", "skills", skill), path.join(skillsDest, skill));
     }
 
     // 2. Write plugin.json for the context
@@ -189,7 +220,9 @@ export function generatePlugins(root = REPO_ROOT) {
   marketplace.plugins = marketplacePlugins;
   fs.writeFileSync(marketplacePath, JSON.stringify(marketplace, null, 2) + "\n");
 
-  console.log(`Generated 5 contextual plugins (${totalMappedSkills} skills partitioned) alongside master 'juninmd' bundle.`);
+  console.log(
+    `Generated ${Object.keys(PLUGIN_CONTEXTS).length} contextual plugins (${totalMappedSkills} skills partitioned) alongside master 'juninmd' bundle.`,
+  );
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
