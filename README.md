@@ -194,7 +194,7 @@ The CLI copies files; it does not track the repo or install the repository opera
 
 ### Usage examples
 
-The installer reads no environment variables. Its only flags are `--dry-run` and `--no-config`. Full captured output lives in [`docs/terminal.txt`](docs/terminal.txt).
+The installer reads no environment variables. Its only flags are `--dry-run` and `--no-config`. A dated capture from 2026-10-23 lives in [`docs/terminal.txt`](docs/terminal.txt); the counts and the client behavior it shows are from that date.
 
 ```bash
 # 1. Preview the links for one client; nothing is written

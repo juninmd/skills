@@ -16,16 +16,16 @@ Open when writing or editing prose for this repository: READMEs, ADRs, runbooks,
 
 ## Pick the Mode
 
-One document answers one question, in one mode. Mixing modes is why a guide turns into a sales page.
+One document answers one question, and the shape follows who is reading it and why.
 
-| Reader's need | Mode | Shape |
+| Reader arrives | Shape | What it must contain |
 |---|---|---|
-| Learn by doing | Tutorial | What they will build, then steps that each end in a visible result |
-| Finish a task | How-to | Prerequisites, steps, expected output, failure cases |
-| Look something up | Reference | Dry and complete, arranged like the thing it describes |
-| Understand a decision | Explanation | Context, constraints, alternatives, consequences |
+| for the first time, to build something | Walkthrough | the artifact they end with, then steps that each leave a visible result |
+| knowing the goal, wanting the moves | Recipe | prerequisites, ordered steps, expected output, failure cases |
+| to look something up | Reference | the facts, arranged like the subject, no narrative |
+| to understand a decision | Decision record | context, constraints, alternatives rejected, consequences |
 
-A how-to assumes competence and skips theory. A tutorial never assumes the reader can recover from a missing step. An explanation may argue a position; a reference may not.
+A recipe assumes competence and skips theory. A walkthrough never assumes the reader can recover from a missing step. A decision record may argue a position; a reference may not.
 
 ## Sentences
 
@@ -41,7 +41,7 @@ A how-to assumes competence and skips theory. A tutorial never assumes the reade
 
 - The first sentence states the point; the rest supports it. If the point arrives in sentence four, delete the first three.
 - One idea per paragraph, three to five sentences. A wall of text hides the requirement inside it.
-- Headings carry the point, in sentence case: "Cache invalidation runs after commit", not "Caching".
+- Headings carry the point and match the capitalization of the file around them; the catalog uses Title Case for `##` sections.
 - Mirror the structure of the subject. A reference with six options gets six symmetric sections, not a story.
 - End on the last fact. No summarizing closer that repeats the section.
 
@@ -49,7 +49,7 @@ A how-to assumes competence and skips theory. A tutorial never assumes the reade
 
 - Numbered list for a sequence; bullets for a set; a table when two or more attributes repeat per item.
 - Every list item is parallel in form. An item that needs two sentences becomes prose.
-- Do not start every bullet with a bold label. If the label carries no information, delete it; if it carries the fact, make it the sentence.
+- A bold label earns its place by naming the axis (`Situation`, `Action`, `Rule`), not by decorating every noun. Keep it when it carries the fact; delete it when it repeats the line.
 - One `h1`, no skipped levels, sentence-case headings.
 - Code in code font, UI elements in bold, file paths exactly as they exist.
 - Every command in a procedure is one the reader can paste. Placeholders are in angle brackets and named once.
@@ -57,7 +57,7 @@ A how-to assumes competence and skips theory. A tutorial never assumes the reade
 
 ## Punctuation and Formatting
 
-- Prefer a period over a dash. No em dashes or en dashes as connectors, and no parentheses doing their job.
+- A dash is fine for a real aside. A chain of dashes where periods belong is not: if the sentence already ended, end it.
 - A colon introduces a list or an example, never a mid-sentence pause.
 - Straight quotes, serial comma, no "(s)".
 - Keep "only" and "not" beside the word they change.

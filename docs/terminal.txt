@@ -41,13 +41,13 @@ link    ~\.claude\skills\tooling-dev -> <repo>\.agents\skills\tooling-dev
 link    ~\.claude\skills\web-research -> <repo>\.agents\skills\web-research
 link    ~\.claude\CLAUDE.md -> <repo>\.agents\AGENTS.md
 link    ~\.claude\settings.json -> <repo>\.agents\clients\claude\settings.json
-Planned 53 skills into claude.
+Planned 36 skills into claude.
 
 $ pnpm run plugin:validate
 Plugin manifests valid.
 
 $ pnpm run skills:validate
-53 skills valid.
+36 skills valid.
 
 $ pnpm run catalog:check
 README skill catalog is current.

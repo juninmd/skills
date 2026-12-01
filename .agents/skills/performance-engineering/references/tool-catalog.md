@@ -87,7 +87,7 @@ Gotchas:
 | Transform | [SWC](https://swc.rs) | `swc src -d out` | 231.6 ms, almost all Node CLI startup; compare through the API or on a large input |
 
 Gotchas:
-- Check `typescript` before installing `tsgo`: on 7.x, `tsc` and `tsgo` are the same native compiler and time the same.
+- Check the `typescript` package version before installing `tsgo`: on 7.x, `tsc` and `tsgo` are the same native compiler and time the same.
 - The 5.9 and 7.0 runs reported 142 and 722 errors on the same flags: defaults changed. Pin the config before comparing error counts; time is comparable, the error list is not.
 - A CLI timing under ~200 ms is mostly process startup.
 

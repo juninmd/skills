@@ -15,12 +15,13 @@ A type that survives contact with runtime data. Done means: `strict` typecheck g
 ## Preflight
 
 ```bash
-cat tsconfig.json | jq '{strict, noUncheckedIndexedAccess, exactOptionalPropertyTypes, verbatimModuleSyntax, moduleResolution}'
-rg -n ': any\b|<any>|as [A-Za-z]|@ts-(ignore|expect-error)' -g '*.ts' -g '*.tsx' -g '!node_modules' | wc -l
+rg -n '"extends"|"strict"|noUncheckedIndexedAccess|exactOptionalPropertyTypes' tsconfig*.json
+npx --no-install tsc --showConfig | jq '.compilerOptions | {strict, noUncheckedIndexedAccess, exactOptionalPropertyTypes}'
+rg -n ': any\b|<any>|\bas (?!const\b)[A-Za-z]|@ts-(ignore|expect-error)' -g '*.ts' -g '*.tsx' -g '!node_modules' | wc -l
 rg -n '"typecheck"' package.json
 ```
 
-Read the compiler settings before writing a type. A file that passes under `strict: false` proves nothing, and a cast count gives you the starting line the change must not move.
+Read the merged compiler settings, not only the nearest file: an `extends` chain hides the flags. Use the installed compiler (`npx --no-install`, `pnpm exec`, or `node_modules/.bin/tsc`), never a fresh download. A file that passes under `strict: false` proves nothing, and the cast count is the starting line the change must not move.
 
 ## Workflow
 
@@ -86,7 +87,7 @@ Adding a third `kind` breaks this function at the `never` assignment, which is t
 
 - Hand runtime and framework wiring to `backend-systems`, React rendering to `frontend-engineering`, compiler and ORM choice to `stack-selection`, test design to `test-engineering`.
 - `unknown` for everything crossing a boundary; `any` never lands as a fix.
-- Keep the smallest total type: `T[]` while every operation stays total, strengthened only where the loose type forces a cast, a `!`, or a throw.
+- Start with the weakest type that keeps every operation total (`T[]` before `NonEmpty<T>`); strengthen it only where the weak type forces a cast, a `!`, or a `throw`.
 - Public types are contracts: never widen one to silence a local error. Fix the local code or narrow the input.
 - A default arm exists for exhaustiveness, not for silently ignoring a new variant.
 - Name a concept once and reuse it; two names for one value is the first step to a cast.

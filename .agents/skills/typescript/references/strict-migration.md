@@ -19,7 +19,7 @@ Open when a codebase still runs with `strict: false`, when a package is joining 
 Turn flags on one at a time, smallest blast radius first, with the error count recorded before and after each step:
 
 1. `strictNullChecks` — the largest real bug finder, and the one that forces boundary parsing.
-2. `noImplicitAny` — usually already on through `strict`; fix by annotating the input, not by casting.
+2. `noImplicitAny` — annotate the source of the value, not each use; a cast here only moves the hole.
 3. `strictFunctionTypes`, `strictBindCallApply`, `useUnknownInCatchVariables` — mostly mechanical.
 4. `noUncheckedIndexedAccess` — surfaces every index that may be missing; expect real fixes, not annotations.
 5. `exactOptionalPropertyTypes` — exposes `undefined` vs absent; adopt after the boundary types are settled.
@@ -30,9 +30,11 @@ Turn flags on one at a time, smallest blast radius first, with the error count r
 
 ```bash
 # baseline: errors with the current config, then with the flag you want
-npx tsc --noEmit --pretty false | rg -c 'error TS' || true
-npx tsc --noEmit --pretty false --strictNullChecks | rg -c 'error TS' || true
+npx --no-install tsc --noEmit --pretty false | rg -c 'error TS' || true
+npx --no-install tsc --noEmit --pretty false --strictNullChecks | rg -c 'error TS' || true
 ```
+
+Use the installed compiler; `npx --no-install` refuses to download one, which is what keeps two runs comparable.
 
 Record the number and the top error codes (`TS2531` object possibly null, `TS2345` argument mismatch, `TS7053` implicit any index). The distribution decides the work: two thousand `TS2531` errors along one data flow are one boundary fix, repeated.
 

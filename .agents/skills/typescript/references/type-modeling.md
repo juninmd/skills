@@ -64,11 +64,11 @@ Keep the cast inside the constructor and nowhere else. A brand protects against 
 
 ## Invariants in the Type
 
-Some rules belong in the type instead of a runtime guard: a list with at least one item, an even-length list, a range with a non-negative length.
+Some rules belong in the type instead of a runtime guard: a list with at least one item, an even-length list, or a start plus a duration instead of two ends.
 
 ```ts
 type NonEmpty<T> = readonly [T, ...T[]];
-type Span = { start: number; duration: number }; // not { from, to }
+type Span = { start: number; duration: number }; // span() rejects a negative duration
 ```
 
 If the invariant needs a computation to check (sums, sorted order, uniqueness), a constructor function that returns the refined type is the boundary; callers never build the shape by hand.
@@ -127,10 +127,12 @@ Use `satisfies` for config tables, route maps, and theme tokens: a typo fails th
 Derive before declaring: `typeof` a runtime value (schemas, defaults, lookup tables), `Pick`/`Omit` for API subsets, `ReturnType`/`Parameters`/`Awaited` for function contracts, `keyof typeof` for key unions, `ComponentProps` for wrapper props. A second declaration of the same shape drifts on the next change.
 
 ```ts
-const defaults = { retries: 3, timeoutMs: 5_000 } as const;
-type RetryConfig = Partial<typeof defaults>;
-type RetryKey = keyof typeof defaults;
+const defaults = { retries: 3, timeoutMs: 5_000 };
+type RetryConfig = Partial<Record<keyof typeof defaults, number>>; // { retries?: number; timeoutMs?: number }
+type RetryKey = keyof typeof defaults; // "retries" | "timeoutMs"
 ```
+
+Do not derive a config type from `as const` when callers may pass other values: the literals `3` and `5_000` would be the only accepted numbers.
 
 ## Optional, `undefined`, and `null`
 
