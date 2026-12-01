@@ -89,7 +89,11 @@ function compareSkillTree(sourceDir, targetDir, label, errors) {
 export function validateGeneratedPlugins(root, errors) {
   const pluginsRoot = path.join(root, "plugins");
   const sourceSkills = path.join(root, ".agents", "skills");
-  const catalogued = fs.existsSync(sourceSkills) && fs.readdirSync(sourceSkills, { withFileTypes: true }).some((entry) => entry.isDirectory());
+  // Fixtures and non-catalog repositories have no skills to reproduce; the other
+  // validators already require a populated catalog from this repository.
+  const catalogued =
+    fs.existsSync(sourceSkills) &&
+    fs.readdirSync(sourceSkills, { withFileTypes: true }).some((entry) => entry.isDirectory());
   if (!fs.existsSync(pluginsRoot) || !catalogued) return;
   try {
     validatePartition(root);
@@ -97,7 +101,47 @@ export function validateGeneratedPlugins(root, errors) {
     errors.push(error.message);
     return;
   }
+
+  const marketplace = readJson(
+    path.join(root, ".claude-plugin", "marketplace.json"),
+    ".claude-plugin/marketplace.json",
+    errors,
+  );
+  const marketplacePlugins = Array.isArray(marketplace?.plugins) ? marketplace.plugins : [];
+
+  const generated = fs
+    .readdirSync(pluginsRoot, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name);
+  for (const key of generated) {
+    if (!(key in PLUGIN_CONTEXTS)) {
+      errors.push(`plugins/${key}/ is not a PLUGIN_CONTEXTS key; run pnpm run plugins:generate`);
+    }
+  }
+
   for (const [key, context] of Object.entries(PLUGIN_CONTEXTS)) {
+    const pluginManifest = readJson(
+      path.join(pluginsRoot, key, ".claude-plugin", "plugin.json"),
+      `plugins/${key}/.claude-plugin/plugin.json`,
+      errors,
+    );
+    if (pluginManifest) {
+      for (const field of ["name", "displayName", "description"]) {
+        if (pluginManifest[field] !== context[field]) {
+          errors.push(`plugins/${key}/.claude-plugin/plugin.json '${field}' is stale; run pnpm run plugins:generate`);
+        }
+      }
+      if (JSON.stringify(pluginManifest.keywords) !== JSON.stringify(context.keywords)) {
+        errors.push(`plugins/${key}/.claude-plugin/plugin.json 'keywords' are stale; run pnpm run plugins:generate`);
+      }
+    }
+    const marketEntry = marketplacePlugins.find((entry) => entry?.name === context.name);
+    if (!marketEntry) {
+      errors.push(`marketplace.json is missing '${context.name}'; run pnpm run plugins:generate`);
+    } else if (marketEntry.description !== context.description) {
+      errors.push(`marketplace.json description for '${context.name}' is stale; run pnpm run plugins:generate`);
+    }
+
     const skillsDir = path.join(pluginsRoot, key, "skills");
     const present = fs.existsSync(skillsDir)
       ? fs.readdirSync(skillsDir, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name)

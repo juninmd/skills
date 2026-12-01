@@ -78,7 +78,8 @@ test("a missing marketplace fails", () => {
   assert.match(errorsOf(root), /marketplace\.json is missing/);
 });
 
-test("modular plugins with contextual descriptions pass when version and license match", () => {  const root = createRepo();
+test("modular plugins with contextual descriptions pass when version and license match", () => {
+  const root = createRepo();
   const subPluginDir = path.join(root, "plugins/web");
   fs.mkdirSync(path.join(subPluginDir, ".claude-plugin"), { recursive: true });
   fs.mkdirSync(path.join(subPluginDir, "skills"), { recursive: true });
@@ -139,4 +140,34 @@ test("a context skill missing from the generated plugins fails", () => {
   const root = repoWithGeneratedPlugins();
   fs.rmSync(path.join(root, "plugins", "web", "skills", "threejs"), { recursive: true });
   assert.match(validatePlugin(root).join("\n"), /plugins\/web\/skills\/threejs is missing/);
+});
+test("a generated manifest whose description drifted from PLUGIN_CONTEXTS fails", () => {
+  const root = repoWithGeneratedPlugins();
+  const file = path.join(root, "plugins", "web", ".claude-plugin", "plugin.json");
+  const manifest = JSON.parse(fs.readFileSync(file, "utf8"));
+  fs.writeFileSync(file, JSON.stringify({ ...manifest, description: "stale text" }));
+  assert.match(validatePlugin(root).join("\n"), /plugins\/web\/\.claude-plugin\/plugin\.json 'description' is stale/);
+});
+
+test("a marketplace entry whose description drifted from PLUGIN_CONTEXTS fails", () => {
+  const root = repoWithGeneratedPlugins();
+  const file = path.join(root, ".claude-plugin", "marketplace.json");
+  const market = JSON.parse(fs.readFileSync(file, "utf8"));
+  market.plugins = market.plugins.map((entry) =>
+    entry.name === "juninmd-web" ? { ...entry, description: "stale text" } : entry,
+  );
+  fs.writeFileSync(file, JSON.stringify(market));
+  assert.match(validatePlugin(root).join("\n"), /marketplace\.json description for 'juninmd-web' is stale/);
+});
+
+test("a generated context directory that is no longer a PLUGIN_CONTEXTS key fails", () => {
+  const root = repoWithGeneratedPlugins();
+  fs.mkdirSync(path.join(root, "plugins", "legacy", "skills"), { recursive: true });
+  assert.match(validatePlugin(root).join("\n"), /plugins\/legacy\/ is not a PLUGIN_CONTEXTS key/);
+});
+
+test("a repository without a catalog skips the generated-tree comparison", () => {
+  const root = createRepo();
+  fs.mkdirSync(path.join(root, "plugins", "core", "skills", "stale"), { recursive: true });
+  assert.deepEqual(validatePlugin(root), []);
 });

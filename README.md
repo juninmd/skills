@@ -21,7 +21,7 @@
 git clone https://github.com/juninmd/skills && cd skills && node .agents/tools/install.mjs --dry-run all   # preview, then drop --dry-run
 ```
 
-<img src="./docs/public/images/hero.gif" alt="Animated demo: a request is routed to the right skill, runs preflight, reproduce, patch and verify steps, then shows 44 skills, 204 of 204 routing prompts correct, 100 tokens per skill and 140 validator tests" width="100%" />
+<img src="./docs/public/images/hero.gif" alt="Animated demo: a request is routed to the right skill, runs preflight, reproduce, patch and verify steps, then shows the catalog statistics" width="100%" />
 
 </div>
 
@@ -198,13 +198,13 @@ The installer reads no environment variables. Its only flags are `--dry-run` and
 
 ```bash
 # 1. Preview the links for one client; nothing is written
-node .agents/tools/install.mjs --dry-run claude
+node .agents/tools/install.mjs --dry-run opencode
 # ... one "link" line per skill, then the instruction and config links
-# Planned 36 skills into claude.
+# Planned 53 skills into opencode.
 
 # 2. Validate every skill's frontmatter and required sections
 pnpm run skills:validate
-# 36 skills valid.
+# 53 skills valid.
 
 # 3. Confirm the README and docs catalog match the skill descriptions
 pnpm run catalog:check

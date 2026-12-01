@@ -133,7 +133,12 @@ export function validatePartition(root = REPO_ROOT, contexts = PLUGIN_CONTEXTS) 
         throw new Error(`Context '${key}' references non-existent skill: ${skill}`);
       }
       if (assigned.has(skill)) {
-        throw new Error(`Skill '${skill}' is mapped by both '${assigned.get(skill)}' and '${key}'`);
+        const owner = assigned.get(skill);
+        throw new Error(
+          owner === key
+            ? `Skill '${skill}' is listed twice in context '${key}'`
+            : `Skill '${skill}' is mapped by both '${owner}' and '${key}'`,
+        );
       }
       assigned.set(skill, key);
     }
@@ -215,7 +220,9 @@ export function generatePlugins(root = REPO_ROOT) {
   marketplace.plugins = marketplacePlugins;
   fs.writeFileSync(marketplacePath, JSON.stringify(marketplace, null, 2) + "\n");
 
-  console.log(`Generated 5 contextual plugins (${totalMappedSkills} skills partitioned) alongside master 'juninmd' bundle.`);
+  console.log(
+    `Generated ${Object.keys(PLUGIN_CONTEXTS).length} contextual plugins (${totalMappedSkills} skills partitioned) alongside master 'juninmd' bundle.`,
+  );
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

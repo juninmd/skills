@@ -40,9 +40,12 @@ test("a context naming a skill that does not exist fails the partition", (t) => 
 test("the README plugin table lists exactly the partitioned skills", () => {
   const readme = fs.readFileSync(path.join(REPO_ROOT, "README.md"), "utf8");
   const total = Object.values(PLUGIN_CONTEXTS).reduce((count, context) => count + context.skills.length, 0);
-  assert.ok(readme.includes(`All ${total} skills`), `README must state the bundle size: All ${total} skills`);
+  const lines = readme.split(/\r?\n/);
+  const bundle = lines.find((line) => line.includes("`juninmd@skills`"));
+  assert.ok(bundle, "README is missing the juninmd@skills table row");
+  assert.ok(bundle.includes(`All ${total} skills`), `README must state the bundle size: All ${total} skills`);
   for (const context of Object.values(PLUGIN_CONTEXTS)) {
-    const row = readme.split(/\r?\n/).find((line) => line.includes(`\`${context.name}@skills\``));
+    const row = lines.find((line) => line.includes(`\`${context.name}@skills\``));
     assert.ok(row, `README is missing the ${context.name} table row`);
     const listed = [...row.matchAll(/`([a-z0-9-]+)`/g)].map((match) => match[1]).filter((name) => name !== context.name);
     assert.deepEqual(listed.sort(), [...context.skills].sort(), `README row for ${context.name} is stale`);
@@ -86,4 +89,26 @@ test("regeneration replaces legacy roles with canonical skills in every context"
   assert.equal(marketplace.plugins.length, Object.keys(PLUGIN_CONTEXTS).length + 1);
   assert.ok(marketplace.plugins.every((entry) => entry.version === "1.1.0"));
   assert.doesNotMatch(marketplace.plugins[0].description, /agents/i);
+});
+
+test("a duplicate inside one context names that context, not itself", (t) => {
+  const { root, contexts } = skillRootWith(["twice"], { a: { skills: ["twice", "twice"] } });
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  assert.throws(() => validatePartition(root, contexts), /Skill 'twice' is listed twice in context 'a'/);
+});
+
+test("an invalid partition aborts before plugins/ is deleted", (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "plugins-order-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  fs.writeFileSync(path.join(root, "plugin.json"), JSON.stringify({ version: "1.1.0", license: "MIT" }));
+  fs.mkdirSync(path.join(root, ".claude-plugin"));
+  fs.writeFileSync(path.join(root, ".claude-plugin", "marketplace.json"), "{}");
+  for (const context of Object.values(PLUGIN_CONTEXTS)) {
+    for (const skill of context.skills) fs.mkdirSync(path.join(root, ".agents", "skills", skill), { recursive: true });
+  }
+  fs.mkdirSync(path.join(root, ".agents", "skills", "orphan"), { recursive: true });
+  fs.mkdirSync(path.join(root, "plugins", "core"), { recursive: true });
+  fs.writeFileSync(path.join(root, "plugins", "core", "marker.txt"), "previous generation");
+  assert.throws(() => generatePlugins(root), /Skills not mapped to any plugin context: orphan/);
+  assert.ok(fs.existsSync(path.join(root, "plugins", "core", "marker.txt")), "plugins/ must survive a failed generation");
 });
