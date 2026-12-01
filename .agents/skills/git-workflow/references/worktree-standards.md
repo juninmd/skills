@@ -5,6 +5,7 @@ Guidelines for maintaining reliable workspace isolation.
 ## 1. Core Rules
 - **Optional by Default:** Worktrees are strictly opt-in. Never create or switch to a worktree by default; suggest as an option only when warranted, and proceed only upon explicit user confirmation.
 - **Announce:** state that a worktree was requested or accepted, and where it will live (`.worktrees/<slug>` unless `AGENTS.md` says otherwise).
+- **Inside the Repository:** every worktree lives under `.worktrees/` at the repository root. A sibling or parent path (`../<repo>-<slug>`) is rejected however convenient it looks; it sits outside the checkout, outlives the repository, and escapes the ignore rule that keeps it out of commits.
 - **Suggest Removal:** when the work is finished, offer to remove the worktree you worked in, with the exact `git worktree remove` command; run it only after the user accepts.
 - **Verification First:** Never skip the baseline test verification.
 - **Selective Setup:** Skip dependency installs if no manifest files exist.
@@ -13,6 +14,7 @@ Guidelines for maintaining reliable workspace isolation.
 - **Polluting Git:** Creating local worktrees that are not ignored.
 - **Ghost Bugs:** Proceeding with implementation when the baseline tests already fail.
 - **Inconsistency:** Choosing a path that violates existing project conventions.
+- **Stray Worktrees:** Placing one beside or above the repository, where `git worktree list` points at a path the project's `.gitignore` cannot cover.
 
 ## 3. Red Flags
 - Never force-create a worktree if it already exists at the target path.

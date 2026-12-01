@@ -67,8 +67,9 @@ Count the overlap before spawning anything; one shared file turns concurrency in
 | Pointers, not copies | Point at the spec, the ticket, the notes file; pasted context drifts from its source |
 
 ```bash
-git worktree add ../wt-slice-a -b slice-a   # one per writing worker
-git worktree remove ../wt-slice-a           # after the merge, always
+root=$(git rev-parse --show-toplevel)                       # worktrees stay inside the repository
+git worktree add "$root/.worktrees/slice-a" -b slice-a      # one per writing worker
+git worktree remove "$root/.worktrees/slice-a"              # after the merge, always
 ```
 
 ## Staged Delivery with Checkpoints
