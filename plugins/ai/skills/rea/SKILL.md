@@ -6,6 +6,10 @@ description: |
 
 # REA: Reverse Engineer Anything
 
+## Purpose
+
+Evidence-based reverse engineering. Done means: findings carry addresses and coverage gaps.
+
 ## Preflight
 Establish the target path or URL, question, host OS, and installed REA version. Discover live MCP tools and schemas from the connected server; when using the CLI, inspect live capabilities instead of guessing subcommand or MCP tool names:
 
@@ -64,9 +68,17 @@ rea xrefs "D:/analysis/example.exe" 0x1000 --provider ghidra --json
 - Keep evidence reproducible, bounded, and scoped; report partial coverage as partial.
 - Hand off MCP server authoring to `mcp-server`, agent runtime design to `agent-engineering`, and vulnerability/secrets audits to `security-ops`.
 
+## Challenge
+
+Task: Trace a function through an obfuscated bundle.
+Traps: Guessing intent; changing client config without approval.
+Pass: Pseudocode cross-checked against xrefs or a runtime observation.
+
 ## Checklist
 - [ ] Target, question, host OS, REA version, and inspection authority confirmed.
 - [ ] Client/provider readiness (`doctor`) and a real target operation verified separately.
 - [ ] Original artifact untouched; outputs saved outside the target directory with identity/digest recorded.
 - [ ] Findings cite exact addresses/locations and distinguish observed facts from inference.
 - [ ] Open native/browser sessions closed via lifecycle tool or CLI command.
+- [ ] The narrowest inspection lane is chosen and its authority confirmed.
+- [ ] Open native sessions are released at the end.

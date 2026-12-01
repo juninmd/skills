@@ -6,6 +6,10 @@ description: |
 
 # Cloud DevOps
 
+## Purpose
+
+A pipeline and rollout with a rollback. Done means: the running image digest equals the built artifact.
+
 **Not this skill:** speeding up CI runner minutes (`ci-speed`), production logs/metrics/incidents (`observability`), CVE/secret audits (`security-ops`), live cluster acceptance evidence (`homologate`), shell scripting (`tooling-dev`), or application code (its domain skill).
 
 ## Preflight
@@ -96,9 +100,16 @@ Compare the running `imageID` digest against the artifact just built. With mutab
 - Under GitOps (Argo CD, Flux), fix desired state in Git rather than mutating live resources; treat pruning carefully for shared objects.
 - Terraform state is production data: remote backend with locking and versioning, never hand-edited, always applied from a saved plan.
 
+## Challenge
+
+Task: Roll out a change on a cluster that drifted from Git.
+Traps: Applying without a plan; calling a green pipeline a successful deploy.
+Pass: Plan reviewed; rollout status and digest checked; rollback defined.
+
 ## Checklist
 
 - [ ] Blast radius, secret flow, and rollback path stated before the change.
 - [ ] Config lints, renders, or plans cleanly with no live mutation.
 - [ ] External actions, images, and providers pinned.
 - [ ] Rollout status green **and** running digest matches the built artifact.
+- [ ] The kube context or workspace is confirmed as the intended target.

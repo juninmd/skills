@@ -10,6 +10,10 @@ metadata:
 
 # CI Speed
 
+## Purpose
+
+Faster CI without dropping tests. Done means: the verdict uses the median of at least five runs per side.
+
 A CI change counts only when measured before/after runs show it and every test still runs by name.
 
 **Not this skill:** writing workflows, Dockerfiles, or rollouts (`cloud-devops`); fixing test logic or writing tests (`test-engineering`); application CPU/memory profiling (`performance-engineering`); spend outside CI (`finops-cost`).
@@ -84,9 +88,17 @@ Reference map: [references/TOPIC_MAP.md](references/TOPIC_MAP.md).
 - Never add `pull_request_target` or widen `permissions`.
 - Do not peek and re-run `compare` until it says "faster"; a window picked after seeing results is exploratory and must be labeled so.
 
+## Challenge
+
+Task: Explain a cache that never hits.
+Traps: Removing tests; triggering runs without asking.
+Pass: Baseline measured; one cause; before/after comparison with tests kept.
+
 ## Checklist
 
 - [ ] Finished baseline fetched, `split` run, and JUnit test names recorded.
 - [ ] One confirmed cause and one change per PR.
 - [ ] Pre-committed after-window with >= 5 comparable runs per side; `compare` verdict, slowest runs, and failures printed verbatim.
 - [ ] `tests` exited 0 (or lost/failing test names listed); paid/settings items listed for a person.
+- [ ] The critical path is named from the baseline before any change.
+- [ ] The receipt reports numbers exactly as printed.

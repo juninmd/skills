@@ -6,6 +6,10 @@ description: |
 
 # Homologate
 
+## Purpose
+
+A Proven, Failed, or Unproven verdict from the consumer side. Done means: the verdict quotes the command and the evidence line.
+
 Acceptance on the real target: the change runs where users or consumers are, through the real entry point, and the proof is observed at the destination. Green tests and a successful deploy are inputs, not the verdict.
 
 ## Preflight
@@ -59,9 +63,17 @@ Read the target's own version marker (image digest, build ID, `/version`, file h
 - Write actions on shared targets (redeploy, job creation, restarts) require existing authorization and the repo pipeline; no silent hotfixes on the target.
 - Clean up all temporary homologation artifacts (manual jobs, test rows, test messages) before closing; never dump raw logs.
 
+## Challenge
+
+Task: Prove a deploy that returns 200 from a stale pod.
+Traps: Trusting the health check; testing only the happy path.
+Pass: Running digest equals the candidate; the effect is seen at the destination; one failure path exercised.
+
 ## Checklist
 - [ ] Claim and destination-side observable written before triggering anything.
 - [ ] Running target version proven identical to the candidate SHA/digest.
 - [ ] Real entry point triggered and proof read at the consumer, with secrets/PII masked.
 - [ ] One failure path and one idempotent rerun exercised (or explicitly marked not run).
 - [ ] Temporary homologation artifacts cleaned up; verdict is `Proven`, `Failed`, or `Unproven` with evidence.
+- [ ] The running version on the target is identified and equals the candidate.
+- [ ] Temporary jobs, rows, and port-forwards are removed.

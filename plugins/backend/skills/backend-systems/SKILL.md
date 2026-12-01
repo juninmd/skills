@@ -1,12 +1,16 @@
 ---
 name: backend-systems
 description: |
-  Implement backend services, APIs, and caching in Bun, Node.js, and Python. Use for NestJS, FastAPI, DI, DTO validation, OpenAPI contracts, async concurrency, and Redis caching. Trigger on 'add an endpoint', 'build this API', 'design the REST contract', 'cache this with Redis'. Not compiled-backends, stack-selection, or data-engineering.
+  Implement backend services, APIs, and caching in Bun, Node.js, and Python. Use for NestJS, FastAPI, DI, DTO validation, OpenAPI contracts, async concurrency, and Redis caching. Trigger on 'add an endpoint', 'build this API', 'design the REST contract', 'cache this with Redis'. Not rust-engineering, stack-selection, or data-engineering.
 ---
 
 # Backend Systems
 
-**Not this skill:** Go, Rust, and .NET services (`compiled-backends`), choosing the runtime, framework, or ORM (`stack-selection`), query plans and schema design (`data-engineering`), module boundaries (`software-architecture`), test suite design (`test-engineering`), or pnpm/uv/Ruff/Dependabot toolchain work (`package-management`).
+## Purpose
+
+A correct API in Bun, Node, or Python. Done means: `/health`, SIGTERM drain, and tests are green.
+
+**Not this skill:** Go, Rust, and .NET services (`rust-engineering`, `go-engineering`, `dotnet-engineering`), choosing the runtime, framework, or ORM (`stack-selection`), query plans and schema design (`data-engineering`), module boundaries (`software-architecture`), test suite design (`test-engineering`), or pnpm/uv/Ruff/Dependabot toolchain work (`package-management`).
 
 ## Preflight
 
@@ -40,7 +44,7 @@ Commands below are templates: use existing script names, environment, and packag
 - Bun and Node implementation: [backend-node.md](references/backend-node.md); inspect Bun's [Node compatibility](https://bun.sh/docs/runtime/nodejs-compat) before assuming parity. Use [NestJS](references/nestjs-best-practices.md) only for that framework.
 - Python services: [backend-python.md](references/backend-python.md); [FastAPI](references/fastapi-best-practices.md) for Pydantic and dependency lifetimes.
 - Circuit breakers, bulkheads, and at-least-once delivery with dedup for service-to-service calls: [resilience-patterns.md](references/resilience-patterns.md).
-- Rust, Go, and .NET services: `compiled-backends`. Toolchain/package managers: `package-management`.
+- Rust, Go, and .NET services: `rust-engineering`, `go-engineering`, `dotnet-engineering`. Toolchain/package managers: `package-management`.
 - All other backend references: [Reference Map](references/TOPIC_MAP.md).
 
 ## Stop
@@ -55,9 +59,17 @@ Commands below are templates: use existing script names, environment, and packag
 - Public responses must not leak dependency errors or credentials; preserve error causes internally for diagnosis.
 - Avoid unbounded concurrency and per-request client pools. Bound work using measured capacity and the downstream limit.
 
+## Challenge
+
+Task: Paginate an endpoint that suffers an N+1.
+Traps: Caching over the slow query; pagination with no upper bound.
+Pass: Query count drops and is asserted; responses are paginated with a cap.
+
 ## Checklist
 
 - [ ] Runtime, package manager, and gates match manifests and deployment target.
 - [ ] Contract, auth, idempotency, and cache scoping verified on isolated dependencies.
 - [ ] `/health` smoke check and graceful `SIGTERM` drain verified.
 - [ ] Format, lint, typecheck, tests, and build pass with command output recorded.
+- [ ] Schemas, auth boundary, errors, pagination, and idempotency are defined before the slice is built.
+- [ ] Cache key scope, invalidation, and failure behavior are stated.

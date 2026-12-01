@@ -11,6 +11,10 @@ license: MIT
 
 # FinOps and Cost Engineering
 
+## Purpose
+
+Attributed savings per unit. Done means: unit cost before and after, plus a hard guardrail.
+
 Attribute spend to a business unit, sweep idle waste first, optimize the fastest-growing cost drivers, and enforce hard spend guardrails.
 
 **Not this skill:** applying Kubernetes manifests, Terraform, or cluster changes (`cloud-devops`); backend CPU, memory, or query profiling (`performance-engineering`); telemetry pipeline setup (`observability`); Core Web Vitals (`web-vitals`).
@@ -60,6 +64,12 @@ Full attribution tables, K8s CPU throttling guidance, LLM cost levers, and guard
 - Measure every saving as a before/after unit delta at a stated traffic level.
 - Keep memory limits on containers to stop leaks from taking down nodes; avoid tight CPU limits that cause CFS throttling spikes.
 - Hand off cluster/IaC apply to `cloud-devops`, profiling to `performance-engineering`, and telemetry instrumentation to `observability`.
+
+## Challenge
+
+Task: Cut LLM spend without losing quality.
+Traps: A cheaper model with no eval; a retroactive alert as the guard.
+Pass: Cost per successful task measured; a hard cap configured.
 
 ## Checklist
 

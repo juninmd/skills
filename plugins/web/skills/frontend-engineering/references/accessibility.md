@@ -143,6 +143,7 @@ Added in 2.2. A-level criteria count because AA conformance requires every A cri
 ## Rules
 - Native elements before ARIA. A `button` beats a `div` with `role` and key handlers; ARIA adds semantics, never behavior. The first rule of ARIA is not to use ARIA.
 - Every input needs a programmatic label. Placeholder text is not a label — it disappears exactly when the user needs it.
+- The accessible name must contain the visible text (WCAG 2.5.3, axe `label-content-name-mismatch`). Prefer naming a control from its visible content; when `aria-label` is needed it starts with the visible words and never replaces them with a longer different phrase (a card showing "Title" and "2026 · ★ 8" is not renamed "Title · nota 8"). Keyboard hints inside a button are part of its visible text.
 - Never remove a focus outline without replacing it with a visible indicator that meets 3:1.
 - Move focus deliberately on route change, dialog open, and dialog close; trap it only inside modals.
 - Announce async state through a live region, and the `aria-live` container must already sit **empty** in the DOM before content lands in it. A region rendered together with its message announces nothing.
@@ -155,7 +156,7 @@ Added in 2.2. A-level criteria count because AA conformance requires every A cri
 - [ ] Journeys and conformance target named before auditing.
 - [ ] Structure correct: landmarks, heading order, labeled controls, logical DOM order.
 - [ ] Every journey completes with keyboard only, focus always visible and never obscured.
-- [ ] Names, roles, and states verified in the accessibility tree; one journey confirmed with a screen reader.
+- [ ] Names contain the visible text; no `aria-label` that rewrites it. Names, roles, and states verified in the accessibility tree; one journey confirmed with a screen reader.
 - [ ] Contrast, 200% resize, target size, and reduced motion checked.
 - [ ] An automated a11y assertion guards the fixed journey.
 - [ ] Drag actions have a single-pointer alternative; pointer targets meet 24 CSS px or the spacing rule; login steps avoid cognitive tests unless an exception applies.

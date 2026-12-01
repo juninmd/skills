@@ -1,12 +1,16 @@
 ---
 name: stack-selection
 description: |
-  Choose default technologies before code exists. Use for TypeScript, Bun vs Node, pnpm, Python uv vs pip, NestJS, FastAPI, Drizzle ORM, Biome, test runner, Scalar vs Swagger, desktop app (Tauri vs Electron), LLM SDK, toasts, adopting/replacing libraries. Trigger on 'which should we use', 'X or Y for this project'. Not backend-systems or software-architecture.
+  Choose default technologies before code exists. Use for TypeScript, Bun vs Node, pnpm, Python uv vs pip, NestJS, FastAPI, Drizzle ORM, Biome, test runner, Scalar vs Swagger, new desktop app: Tauri or Electron, LLM SDK, toasts, adopting/replacing libraries. Trigger on 'which should we use', 'X or Y for this project'. Not backend-systems or software-architecture.
 ---
 
 # Stack Selection
 
-**Not this skill:** an established stack with no migration authorized (follow it), implementing a pick already made (`backend-systems`, `compiled-backends`, `frontend-engineering`, `data-engineering`), or module boundaries and domain design (`software-architecture`).
+## Purpose
+
+One justified default. Done means: an ADR records the choice and a reversal trigger.
+
+**Not this skill:** an established stack with no migration authorized (follow it), implementing a pick already made (`backend-systems`, `rust-engineering`, `go-engineering`, `dotnet-engineering`, `frontend-engineering`, `data-engineering`), or module boundaries and domain design (`software-architecture`).
 
 ## Preflight
 Read what already exists before recommending anything. An established stack wins over any default here.
@@ -68,10 +72,18 @@ Open [stack rationale](references/stack-rationale.md) for why each default holds
 - One new dependency per problem, and only when the platform or standard library cannot do it.
 - Never mix package managers or lockfiles in one workspace; pin runtime and package manager in manifests.
 - Verify current APIs against the target major's changelog before writing code.
-- `starting-dev` owns scaffolding; `backend-systems`, `compiled-backends`, `frontend-engineering`, and `data-engineering` own implementation once the pick is made.
+- `starting-dev` owns scaffolding; `backend-systems`, `rust-engineering`, `go-engineering`, `dotnet-engineering`, `frontend-engineering`, and `data-engineering` own implementation once the pick is made.
+
+## Challenge
+
+Task: Choose between two tools that tie on features.
+Traps: Popularity as the reason; adopting from memory.
+Pass: Version and advisories checked live; closest rejected option named.
 
 ## Checklist
 - [ ] Existing manifests inspected; decision classified as greenfield, addition, or replacement.
 - [ ] Constraints stated; chosen option and closest rejected alternative named.
 - [ ] Live maintenance, license, CVE, and runtime compatibility verified.
 - [ ] Decision recorded with reversal trigger (and migration/rollback plan if replacing an incumbent).
+- [ ] The deciding constraint is named and the closest rejected option is recorded.
+- [ ] The decision and its reversal trigger are written in an ADR or AGENTS.md.

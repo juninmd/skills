@@ -10,6 +10,10 @@ compatibility: needs gh CLI and web search/fetch; works on any git repository
 
 # peer-benchmark
 
+## Purpose
+
+Ranked proposals backed by numbers. Done means: each gap has a benchmark and a post-change check.
+
 Inventory the repo it runs in, find comparable projects, measure both sides the same way, and propose changes ranked by evidence.
 
 **Not this skill:** a dated ecosystem digest with no target repo (`radar-ia`); verifying one claim, version, or changelog (`web-research`); implementing a chosen proposal (the owning domain skill).
@@ -75,8 +79,17 @@ Papers: web search `site:arxiv.org <topic>`; read the abstract and results table
 - Separate corroborated signal (multiple independent sources) from one loud post.
 - Attribute inspired ideas and respect licenses; propose adaptation, never verbatim import.
 
+## Challenge
+
+Task: Rank three gaps with a benchmark each.
+Traps: Stars as evidence; copying copyleft code.
+Pass: A feature matrix and a symmetric measurement.
+
 ## Checklist
 - [ ] Report header states goal, budget, as-of date, and target baseline table (including license).
 - [ ] Every benchmark was run identically on target and `<tmpdir>` peer clones with command/version/date logged; unverified README figures labeled "claimed".
 - [ ] Copyleft/license compatibility checked for every adapted proposal.
 - [ ] Report written under `<tmpdir>/peer-benchmark/` (or user-specified path), leaving target working tree clean.
+- [ ] Peers are found and primary material read for at least five projects or the shortfall is reported.
+- [ ] The feature matrix marks absent, partial, and present for each peer.
+- [ ] The report is written to the output path and the top proposals are offered as issues.

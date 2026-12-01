@@ -71,11 +71,11 @@ Workflows end in a check you run: a test, a smoke command, or an explicit stop c
 
 ## What it is
 
-A catalog of 50 engineering skills plus shared operating instructions for AI coding assistants (Claude Code, Codex, Antigravity, opencode, Cursor, Copilot CLI). It is for engineers who want an assistant to follow a domain workflow and stop with evidence instead of improvising. Each skill is a short `SKILL.md` with deeper procedures in `references/`, and the repository ships the validators that keep that contract honest.
+A catalog of 53 engineering skills plus shared operating instructions for AI coding assistants (Claude Code, Codex, Antigravity, opencode, Cursor, Copilot CLI). It is for engineers who want an assistant to follow a domain workflow and stop with evidence instead of improvising. Each skill is a short `SKILL.md` with deeper procedures in `references/`, and the repository ships the validators that keep that contract honest.
 
 ### Features
 
-- **50 domain skills** under `.agents/skills/`, routed by a one-line description.
+- **53 domain skills** under `.agents/skills/`, routed by a one-line description.
 - **Symlink installer** (`.agents/tools/install.mjs`) that links one checkout into six clients.
 - **Claude Code plugins**: one full bundle and five domain bundles, listed in `.claude-plugin/marketplace.json`.
 - **Validators** in `.agents/tools/`: frontmatter, catalog, token budgets, routing evals, approved domains, and links.
@@ -140,11 +140,11 @@ Install either the full bundle or only the domains you need from the [`.claude-p
 | Plugin | Context & Scope | Included Skills |
 |---|---|---|
 | `juninmd@skills` | **Complete Bundle** | All 53 skills |
-| `juninmd-core@skills` | **Core Lifecycle & Quality** | `starting-dev`, `finishing-dev`, `homologate`, `git-workflow`, `git-branch-cleanup`, `requirements-planning`, `code-review`, `test-engineering`, `documentation`, `readme-standard` |
-| `juninmd-web@skills` | **Frontend & Mobile** | `frontend-engineering`, `motion-design`, `react-native-expo`, `flutter`, `android-native`, `ios-engineering`, `electron-desktop`, `tauri-desktop`, `stack-selection`, `motion-video`, `threejs`, `3d-models` |
-| `juninmd-backend@skills` | **Backend, Data & Architecture** | `backend-systems`, `rust-engineering`, `go-engineering`, `dotnet-engineering`, `data-engineering`, `software-architecture`, `package-management`, `tooling-dev`, `bot-engineering`, `goldsrc-modding` |
-| `juninmd-devops@skills` | **Cloud, DevOps & Security** | `cloud-devops`, `observability`, `performance-engineering`, `ci-speed`, `vitals-and-cost`, `security-ops`, `release-autoupdate` |
-| `juninmd-ai@skills` | **AI Agents & Ecosystem** | `agent-engineering`, `agent-orchestration`, `skill-authoring`, `web-research`, `rea`, `radar-ia`, `peer-benchmark`, `x-post-reading`, `agy-image-babysitter`, `local-dubbing` |
+| `juninmd-core@skills` | **Core Lifecycle & Quality** | `starting-dev`, `finishing-dev`, `homologate`, `git-workflow`, `requirements-planning`, `code-review`, `refactoring`, `test-engineering`, `documentation`, `readme-standard` |
+| `juninmd-web@skills` | **Frontend & Mobile** | `frontend-engineering`, `web-vitals`, `motion-design`, `react-native-expo`, `flutter`, `android-native`, `ios-engineering`, `electron-desktop`, `tauri-desktop`, `stack-selection`, `motion-video`, `threejs`, `3d-models` |
+| `juninmd-backend@skills` | **Backend, Data & Architecture** | `backend-systems`, `rust-engineering`, `go-engineering`, `dotnet-engineering`, `auth-and-identity`, `data-engineering`, `software-architecture`, `package-management`, `tooling-dev`, `bot-engineering`, `goldsrc-modding` |
+| `juninmd-devops@skills` | **Cloud, DevOps & Security** | `cloud-devops`, `observability`, `product-analytics`, `performance-engineering`, `ci-speed`, `finops-cost`, `security-ops`, `release-autoupdate` |
+| `juninmd-ai@skills` | **AI Agents & Ecosystem** | `agent-engineering`, `mcp-server`, `ai-evals`, `agent-orchestration`, `skill-authoring`, `web-research`, `rea`, `radar-ia`, `peer-benchmark`, `x-post-reading`, `local-dubbing` |
 
 ```bash
 claude plugin marketplace add juninmd/skills            # or a local checkout path

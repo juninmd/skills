@@ -1,10 +1,14 @@
 ---
 name: starting-dev
 description: |
-  Start development in a repo. Use for authoring AGENTS.md/CLAUDE.md project instructions, onboarding codebase dependency maps, autonomous dev loop (research, throwaway prototype variants, plan), pending-work checklists, and session handoffs. Trigger on 'write the AGENTS.md', 'onboard this repo', 'resume the dev loop'. Not requirements-planning.
+  Start development in a repo. Use for authoring AGENTS.md/CLAUDE.md project instructions, onboarding codebase dependency maps, autonomous dev loop (research, throwaway prototype variants, plan), pending-work checklists, worktrees awaiting PRs, session handoffs (state, evidence, next actions). Trigger on 'write the AGENTS.md', 'onboard this repo'. Not requirements-planning.
 ---
 
 # Starting Development
+
+## Purpose
+
+A repo an agent can work in on day one. Done means: every command in AGENTS.md was executed.
 
 ## Loading Constraints
 Clarification needs a live user. In CI, scheduled runs, `/loop`, or headless sessions, do not interview: record the assumption as a blocker and continue with independent work.
@@ -65,9 +69,17 @@ Use [TOPIC_MAP.md](references/TOPIC_MAP.md) for detailed onboarding, proof-desig
 - Store loop artifacts (`tasks.md`, `loop-state.json`, `research.md`, `plan.md`, `handoff.md`) only in `<tmpdir>/starting-dev/<session-id>/` (`$TMPDIR` on Unix, `$env:TEMP` on Windows), never inside the repository.
 - Never publish, merge, deploy, create worktrees, or persist external session memory ([session learnings](references/session-learnings.md)) without explicit user request.
 
+## Challenge
+
+Task: Onboard a monorepo that uses two package managers.
+Traps: Documenting a command never run; duplicating skill routing in AGENTS.md.
+Pass: Each documented command ran; one flow mapped with file:line evidence.
+
 ## Checklist
 - [ ] Branch, default branch, and dirty worktrees verified; switch-or-stay asked if off-default.
 - [ ] Unspecified requirements routed to `requirements-planning`; skipped stages recorded with reasons.
 - [ ] Codebase flow cited with `file:line`; listed commands executed with exit codes noted.
 - [ ] New stack choices routed to `stack-selection`; existing repo constraints preserved.
 - [ ] Artifacts live in the cross-platform temp workspace, not the repo; completed work routed to `finishing-dev`.
+- [ ] One real flow is mapped end to end with file:line evidence.
+- [ ] Loop state is written to the temp workspace and matches the active stage.

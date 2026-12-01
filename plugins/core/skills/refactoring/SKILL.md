@@ -11,6 +11,10 @@ license: MIT
 
 # Safe Refactoring and Legacy Recovery
 
+## Purpose
+
+Same behavior, simpler shape. Done means: characterization tests pass before and after the change.
+
 Pin current behavior with tests before editing, change structure in atomic behavior-preserving increments, and prove dead code is unreachable before deleting it.
 
 **Not this skill:** pre-merge PR diff review and sibling bug sweeps (`code-review`); greenfield feature TDD and E2E test suites (`test-engineering`); system architecture and module boundary design (`software-architecture`); schema and data migrations (`data-engineering`).
@@ -58,6 +62,12 @@ Check existing test coverage on the target before touching a line. If no test pi
 - Treat reflection, DI containers, string-keyed maps, and scheduled jobs as live until proven absent in config and telemetry.
 - Report unrun checks explicitly as unrun; never let a missing tool look like a pass.
 - Route pre-merge PR review to `code-review`, schema cutover to `data-engineering`, and new feature TDD to `test-engineering`.
+
+## Challenge
+
+Task: Delete code that looks dead but is reached by string dispatch.
+Traps: Trusting grep alone; mixing a refactor with a bug fix.
+Pass: Zero callers proven including reflection and DI; refactor and fix in separate commits.
 
 ## Checklist
 

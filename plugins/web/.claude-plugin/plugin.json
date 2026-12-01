@@ -1,7 +1,7 @@
 {
   "name": "juninmd-web",
   "displayName": "JuninMD Web & Mobile",
-  "description": "Frontend, mobile, desktop, and design engineering: React, Next.js, Vite, Tailwind, Web Vitals, Electron, iOS Swift, motion, and 3D.",
+  "description": "Frontend, mobile, desktop, and design engineering: React, Next.js, Vite, Tailwind, Web Vitals, React Native, Flutter, Android, iOS Swift, Tauri, motion, and 3D.",
   "version": "1.34.1",
   "author": {
     "name": "Antonio Junior",
@@ -15,10 +15,13 @@
     "react",
     "nextjs",
     "web-vitals",
-    "electron",
-    "mobile",
+    "react-native",
+    "flutter",
+    "android",
     "ios",
     "swift",
+    "tauri",
+    "electron",
     "animation",
     "threejs"
   ]

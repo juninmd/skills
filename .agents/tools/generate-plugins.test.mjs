@@ -3,7 +3,51 @@ import test from "node:test";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { generatePlugins, PLUGIN_CONTEXTS } from "./generate-plugins.mjs";
+import { fileURLToPath } from "node:url";
+import { generatePlugins, PLUGIN_CONTEXTS, validatePartition } from "./generate-plugins.mjs";
+
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+
+function skillRootWith(skills, contexts) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "plugins-partition-"));
+  for (const skill of skills) fs.mkdirSync(path.join(root, ".agents", "skills", skill), { recursive: true });
+  return { root, contexts };
+}
+
+test("the partition covers every skill in the repository exactly once", () => {
+  const total = Object.values(PLUGIN_CONTEXTS).reduce((count, context) => count + context.skills.length, 0);
+  assert.equal(validatePartition(REPO_ROOT), total);
+});
+
+test("a skill that no context maps fails the partition", (t) => {
+  const { root, contexts } = skillRootWith(["known", "orphan"], { a: { skills: ["known"] } });
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  assert.throws(() => validatePartition(root, contexts), /Skills not mapped to any plugin context: orphan/);
+});
+
+test("a skill mapped by two contexts fails the partition", (t) => {
+  const { root, contexts } = skillRootWith(["shared"], { a: { skills: ["shared"] }, b: { skills: ["shared"] } });
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  assert.throws(() => validatePartition(root, contexts), /mapped by both 'a' and 'b'/);
+});
+
+test("a context naming a skill that does not exist fails the partition", (t) => {
+  const { root, contexts } = skillRootWith(["present"], { a: { skills: ["absent"] } });
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  assert.throws(() => validatePartition(root, contexts), /references non-existent skill: absent/);
+});
+
+test("the README plugin table lists exactly the partitioned skills", () => {
+  const readme = fs.readFileSync(path.join(REPO_ROOT, "README.md"), "utf8");
+  const total = Object.values(PLUGIN_CONTEXTS).reduce((count, context) => count + context.skills.length, 0);
+  assert.ok(readme.includes(`All ${total} skills`), `README must state the bundle size: All ${total} skills`);
+  for (const context of Object.values(PLUGIN_CONTEXTS)) {
+    const row = readme.split(/\r?\n/).find((line) => line.includes(`\`${context.name}@skills\``));
+    assert.ok(row, `README is missing the ${context.name} table row`);
+    const listed = [...row.matchAll(/`([a-z0-9-]+)`/g)].map((match) => match[1]).filter((name) => name !== context.name);
+    assert.deepEqual(listed.sort(), [...context.skills].sort(), `README row for ${context.name} is stale`);
+  }
+});
 
 test("contextual plugin definitions map skills only", () => {
   for (const [name, context] of Object.entries(PLUGIN_CONTEXTS)) {

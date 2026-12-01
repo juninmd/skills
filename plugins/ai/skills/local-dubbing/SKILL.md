@@ -6,6 +6,10 @@ description: |
 
 # Local Dubbing
 
+## Purpose
+
+A distinct voice per character. Done means: a preview is approved before the batch.
+
 Produce a short, reviewable voice preview locally before scaling a dub. Match the model variant to the user's choice: **Base** clones an actor reference; **VoiceDesign** creates original voices from text descriptions; **CustomVoice** uses predefined speakers.
 
 **Not this skill:** beat-locked music or motion-graphics video (`motion-video`), general Python dependency repair (`package-management`), or game-engine binary repacking.
@@ -107,6 +111,12 @@ Required fields per line in `manifest.jsonl`: `line_id`, `character_id`, `refere
 - Never overwrite existing take directories or modify shared ML environments / game archives to produce a preview.
 - Report numerical and ASR checks separately from human listening sign-off; never present a standalone WAV as an installed, synchronized game mod.
 
+## Challenge
+
+Task: Dub with two similar voices.
+Traps: Voices collapse into one; batching before the preview.
+Pass: ASR in the target language; original compared with synthetic.
+
 ## Checklist
 
 - [ ] Voice mode (Base vs VoiceDesign), `--language`, reference hash, and model revision recorded.
@@ -114,3 +124,4 @@ Required fields per line in `manifest.jsonl`: `line_id`, `character_id`, `refere
 - [ ] Raw float WAV, PCM16 listening copy, and A/B comparison generated and verified finite/non-silent.
 - [ ] Target-language ASR inspected; pronunciation or timing issues flagged for human listening review.
 - [ ] Batch manifest validated (if scaling) and synthetic output explicitly labeled.
+- [ ] Source hashes and read-only staging are recorded before generation.

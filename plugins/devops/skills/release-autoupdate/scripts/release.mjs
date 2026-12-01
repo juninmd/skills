@@ -126,13 +126,14 @@ function notes([tag, sha, previousTag, out]) {
 export function createManifest(release, signatures, tag, version, notesText, repository, now = new Date().toISOString()) {
   if (release.tag_name !== tag || !release.draft || !notesText.trim()) throw new Error("Invalid tag, draft or changelog");
   const names = release.assets.map((a) => a.name);
-  const prefix = `https://api.github.com/repos/${repository}/releases/assets/`;
+  // Tag-based download URLs: stable once the draft is published, and fetched without auth.
+  // Draft "untagged-…" and api.github.com/releases/assets/<id> URLs break a plain GET.
+  const base = `https://github.com/${repository}/releases/download/${tag}`;
   const platforms = Object.fromEntries(Object.entries(PLATFORMS).map(([p, re]) => {
     const name = bundle(names, version, re);
-    const asset = release.assets.find((a) => a.name === name);
     const signature = name ? signatures.get(`${name}.sig`)?.trim() : undefined;
-    if (!asset || !signature) throw new Error(`Missing installer or signature for ${p}`);
-    return [p, { signature, url: `${prefix}${asset.id}` }];
+    if (!name || !signature) throw new Error(`Missing installer or signature for ${p}`);
+    return [p, { signature, url: `${base}/${encodeURIComponent(name)}` }];
   }));
   return { version, notes: notesText, pub_date: now, platforms };
 }
@@ -141,12 +142,11 @@ export function verifyManifest(manifest, release, tag, version, repository) {
   if (manifest.notes?.trim() !== release.body?.trim()) throw new Error("Updater notes differ from the release body");
   const names = release.assets.map((a) => a.name);
   if (!hasRequiredAssets(names, version)) throw new Error("Incomplete installers");
-  const prefix = `https://api.github.com/repos/${repository}/releases/assets/`;
+  const base = `https://github.com/${repository}/releases/download/${tag}/`;
   for (const [p, re] of Object.entries(PLATFORMS)) {
     const e = manifest.platforms?.[p];
-    const id = e?.url?.startsWith(prefix) ? e.url.slice(prefix.length) : "";
-    const asset = /^\d+$/.test(id) ? release.assets.find((a) => a.id === Number(id)) : undefined;
-    if (!e?.signature || !asset || asset.name !== bundle(names, version, re)) throw new Error(`Invalid updater entry for ${p}`);
+    const name = e?.url?.startsWith(base) ? decodeURIComponent(e.url.slice(base.length)) : "";
+    if (!e?.signature || name !== bundle(names, version, re)) throw new Error(`Invalid updater entry for ${p}`);
   }
 }
 

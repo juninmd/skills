@@ -11,3 +11,4 @@ Read only the files needed for the current task.
 | [packaging-and-compatibility.md](packaging-and-compatibility.md) | Handling signals mid-operation, atomic file writes, TTY/piping, cross-platform paths, packaging, or flag deprecation |
 | [shell-operations.md](shell-operations.md) | Writing safe bash/PowerShell automation scripts, preambles, dry-runs, and destructive-command guards |
 | [strict-shell.md](strict-shell.md) | Auditing edge cases where `set -euo pipefail` or `Set-StrictMode` silently swallows errors |
+| [port-conflicts.md](port-conflicts.md) | A port is in use (`EADDRINUSE`) and you must list the owner, stop it gracefully, and confirm the port is free |
