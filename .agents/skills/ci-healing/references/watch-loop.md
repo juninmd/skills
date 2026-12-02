@@ -73,8 +73,8 @@ Hitting a budget is a result to report, not a failure to hide: list what was tri
 
 A new push cancels the in-flight run for the same PR when the workflow uses `concurrency` with `cancel-in-progress`. Expect it and say so in the report:
 
-- Do not treat the cancelled run as a failure.
-- Do not rerun a cancelled run; wait for the run of the latest SHA.
+- Treat the cancelled run as superseded only when a newer run exists for the same SHA; wait for it instead of rerunning.
+- With no newer run, the cancel is red: read why it stopped (timeout, fail-fast, manual stop) and handle that cause.
 - When two people push to the same branch, last writer wins; re-read the SHA before acting on any result.
 - A workflow without concurrency runs both; judge the newest.
 
@@ -89,7 +89,7 @@ One table, one row per failing check, newest SHA first:
 
 Then: the final head SHA, the checks still red with their blocking reason, and what a human must do next. No log dumps, no pasted stack traces; the run URL carries them.
 
-Green on every check is the only completion claim. "Mostly green" and "the important one passed" are pending states with better grammar.
+Green on every check on the current SHA is the only completion claim. "Mostly green" and "the important one passed" are pending states with better grammar. When a rerun turned a failure green, say that a rerun happened and read the result under `finishing-dev`'s flaky-versus-red rule before calling the PR green.
 
 ## Escalation
 

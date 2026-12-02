@@ -11,8 +11,8 @@ export const PLUGIN_CONTEXTS = {
   core: {
     name: "juninmd-core",
     displayName: "JuninMD Core Workflow",
-    description: "Core software development lifecycle: planning, onboarding, git, review, refactoring, testing, and documentation.",
-    keywords: ["workflow", "planning", "code-review", "refactoring", "git", "testing", "documentation"],
+    description: "Core software development lifecycle: planning, onboarding, git, review, refactoring, testing, CI healing, and documentation.",
+    keywords: ["workflow", "planning", "code-review", "refactoring", "git", "testing", "ci", "documentation"],
     skills: [
       "starting-dev",
       "finishing-dev",

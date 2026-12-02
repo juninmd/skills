@@ -31,8 +31,9 @@ The first error in the step is usually the cause; later ones are fallout. A stac
 |---|---|---|
 | `The runner has received a shutdown signal`, `Lost communication with the server` | Transient | Rerun the same SHA |
 | `429`, `503`, `ECONNRESET`, `Could not resolve host` | Transient | Rerun once; if it repeats, check the vendor status |
-| `The operation was canceled` | Superseded | Wait for the newer run; do not rerun |
-| Same test fails, passes on rerun | Flake | Rerun once, then quarantine |
+| `The operation was canceled` with a newer run for the same SHA | Superseded | Wait for the newer run; do not rerun |
+| `The operation was canceled` with no newer run | Capacity or manual | Red, not superseded: read the cancel reason (timeout, fail-fast, manual stop) |
+| Same test fails, passes on rerun | Flake | Rerun once, then apply finishing-dev's flaky-versus-red rule |
 | `error TSxxxx`, `error[E0308]`, `mypy: error`, `SyntaxError` | Diff defect | Reproduce locally, fix the code |
 | `eslint`, `ruff`, `gofmt`, `prettier --check` | Diff defect | Run the repo's fixer, commit |
 | `npm ERR! ERESOLVE`, `pnpm-lock.yaml is out of date` | Supply chain | Regenerate with the owning manager |
@@ -59,7 +60,7 @@ A flake is a test that does not depend on this diff. Prove it before you name it
 2. Run the test locally at the same commit. Red locally means it is not flaky.
 3. Look for the usual sources: wall-clock and timezone, ordering and shared state, network and port reuse, sleeps, fixture leakage, parallelism.
 4. Fix the nondeterminism when it is cheap: fake the clock, seed the RNG, await the promise, close the server. That is the real repair.
-5. When the fix is out of scope, quarantine with a link to an issue, an owner, and a date. Never delete or `skip` without one.
+5. When the fix is out of scope, link the tracked flake issue in the report and leave the test in place. Deleting it, or skipping a test that is not a proven flake, is masking: the owner decides whether the green counts, under finishing-dev's flaky-versus-red rule.
 
 A test that fails only in CI on every run is not flaky; it is an environment difference. See the next section.
 
@@ -81,7 +82,7 @@ Compare the two environments before editing code:
 
 These are not code defects and no diff fixes them.
 
-- `Resource not accessible by integration` on a fork PR means the workflow needs `pull_request_target` or a maintainer-run workflow; both are authorization decisions.
+- `Resource not accessible by integration` on a fork PR is a trust-boundary decision, not a diff defect. `pull_request_target` would give the base repository's secrets to untrusted PR code (the classic pwn-request); never propose or add it. A maintainer-run workflow is the owner's call. Report the failing job and stop.
 - `Bad credentials` in CI means the token secret is missing or expired; ask for the secret, never commit one.
 - OIDC failures name the audience or subject claim; the fix is in the trust policy, not in the repository.
 - A secret added to the repository is still absent from a PR from a fork. Report it rather than working around it.
@@ -101,5 +102,5 @@ Timeouts and OOM are measurements waiting to happen:
 - A red check is not proof the diff is wrong, and a green check is not proof it is right.
 - One passing rerun does not clear a flake; it only tells you the failure is nondeterministic.
 - `--required` alone does not mean every optional check passed.
-- A cancelled run says nothing about the code; it says a newer commit arrived.
+- A cancelled run says nothing by itself: check whether a newer run for the same SHA superseded it, otherwise read why it was cancelled.
 - Two different jobs failing at once are usually one cause; look for the shared step before treating them as separate.
