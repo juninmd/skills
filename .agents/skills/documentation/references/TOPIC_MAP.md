@@ -4,7 +4,7 @@ Read only the files needed for the current task.
 
 | Reference | Topic / Description |
 |---|---|
-| [writing-tells.md](writing-tells.md) | Strip synthetic AI writing tells from prose (README, CHANGELOG, PR body, post-mortem) without dropping technical claims |
+| [prose-standard.md](prose-standard.md) | Writing or editing prose in any mode: pick the mode, tighten sentences, format lists and headings, and cut the words that mark a draft |
 | [ascii-figures.md](ascii-figures.md) | A figure must survive plain text or an unrendered host: picking the right ASCII/box-drawing form and keeping it inside a fixed column width |
 | [code-snippet-images.md](code-snippet-images.md) | Deciding whether a code snippet should ship as an image at all, and keeping it short and secret-free when it does |
 | [diagrams-as-code.md](diagrams-as-code.md) | Converting a Mermaid block to a rendered image, but only after confirming the target host doesn't already render fenced `mermaid` itself |

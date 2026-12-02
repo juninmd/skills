@@ -1,0 +1,57 @@
+{
+  "skill_name": "typescript",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "This fetch response is typed as Order but nothing validates it, fix the types",
+        "top_k": 3
+      },
+      {
+        "prompt": "Remove the any casts from our API client and type the boundary properly",
+        "top_k": 3
+      },
+      {
+        "prompt": "Turn on strict mode in this package without breaking the build",
+        "top_k": 3
+      },
+      {
+        "prompt": "Model a TypeScript payment type as a discriminated union instead of optional fields",
+        "top_k": 3
+      },
+      {
+        "prompt": "Brand user ids so an order id can't be passed where a user id is expected",
+        "top_k": 3
+      },
+      {
+        "prompt": "A new union member silently broke this switch, make the compiler catch it",
+        "top_k": 3
+      },
+      {
+        "prompt": "Replace these unverified type assertions with real narrowing and a schema",
+        "top_k": 3
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Implement the NestJS controller, DTO validation, and graceful shutdown for this service",
+        "owner": "backend-systems"
+      },
+      {
+        "prompt": "Fix the React hydration mismatch in this component tree",
+        "owner": "frontend-engineering"
+      },
+      {
+        "prompt": "Choose between Drizzle and Prisma for the new service",
+        "owner": "stack-selection"
+      },
+      {
+        "prompt": "Our typecheck takes eight minutes, profile it and make it faster",
+        "owner": "ci-speed"
+      },
+      {
+        "prompt": "Design the module boundaries between these three packages",
+        "owner": "software-architecture"
+      }
+    ]
+  }
+}

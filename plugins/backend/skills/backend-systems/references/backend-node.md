@@ -97,18 +97,19 @@ the request keeps consuming a connection and CPU time for a caller that already 
 
 ## Reference Routing
 - Multi-topic tasks: start at the [topic map](TOPIC_MAP.md).
+- TypeScript shapes, `strict` migration, casts, and boundary parsing: `typescript`
 - Real service/API cases: [backend-node-real-world-cases.md](backend-node-real-world-cases.md)
 - Node/npm/pnpm environment, runtime, and toolchain setup: `package-management`
 - NestJS structure: [nestjs-best-practices.md](nestjs-best-practices.md)
 - Test suites and Vitest strategy: `test-engineering`
 
 ## Stop
-- The build red on `strict`, or a new `any` at a boundary. Narrow `unknown` instead; one `any` erases every type downstream.
+- The build is red on `strict`. Type-level repair belongs to `typescript`; a runtime fix that needs a cast is the wrong fix.
 - A blocking call sits on a request path. Move it off before shipping — the symptom is latency everywhere, traced to nothing.
 - The lockfile changed without a dependency change. Revert it; a drifting lockfile makes CI unreproducible.
 
 ## Rules
-- Keep `strict` on. Narrow `unknown` instead of reaching for `any`; one `any` at a boundary erases the types of everything downstream of it.
+- Type modeling, `strict` adoption, and cast removal belong to `typescript`. Here, keep the runtime honest: validate external input before it reaches a typed service.
 - Use frozen lockfiles in CI (`pnpm install --frozen-lockfile`, `npm ci`) and never rewrite a lockfile without a dependency change.
 - In NestJS, keep controllers thin, validate DTOs before the service runs, and register a global validation pipe that whitelists DTO fields and rejects unknown ones — without `forbidNonWhitelisted`, extra fields pass through silently.
 - Generate OpenAPI from the implemented contract, not by hand, and test breaking changes against it. Contract shape belongs to [api-design](api-design.md). Go, Rust, and .NET services belong to `rust-engineering`, `go-engineering`, `dotnet-engineering`.
@@ -119,6 +120,6 @@ the request keeps consuming a connection and CPU time for a caller that already 
 ## Checklist
 - [ ] Package manager, module system, and `strict` setting read before writing code.
 - [ ] Input validated at the boundary; errors typed and mapped in one place.
-- [ ] No `any` introduced; `unknown` narrowed instead.
+- [ ] Type-level changes delegated to `typescript`; no `any` or cast added on the way through.
 - [ ] Graceful shutdown drains in-flight work and closes pools.
 - [ ] The repository's own lint, typecheck, test, build, and smoke pass.
