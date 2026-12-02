@@ -18,7 +18,7 @@ A pull request that reaches green without someone babysitting it. Done means: ev
 gh auth status
 git status --short && git branch --show-current
 gh pr view --json number,url,headRefOid,baseRefName,state
-gh pr checks --json name,state,bucket,link | jq '[.[] | select(.bucket == "fail")]'
+gh pr checks --json name,state,bucket,link --jq '[.[] | select(.bucket == "fail")]'
 ```
 
 Confirm the PR is yours to push to, note the base branch, and record `headRefOid`. Every judgement below names that SHA: a check result from an older commit describes code nobody is shipping.
