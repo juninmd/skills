@@ -91,4 +91,4 @@ Pass: Each unit has a verification command; integration is serial.
 - [ ] Task file current; final table lists unit, result, and evidence.
 - [ ] Each brief names owned and forbidden files and a done command.
 - [ ] The worker, token, and wall-clock ceilings are set before launch.
-- [ ] Finished worktrees are pruned and one result table is reported.
+- [ ] Orchestration was justified by breadth, isolation, or independent judgment, not by habit.

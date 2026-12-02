@@ -144,7 +144,7 @@ Record the checked date with the finding either way (per [SKILL.md](../SKILL.md)
 ## Rules
 - Never assume a version is current, and never quote one from memory. Verify against the registry, every time.
 - Do not upgrade across a major without reviewing the breaking-change notes and running a compatibility test.
-- Reinstall from the lockfile after any dependency change: `npm ci`, `pnpm install --frozen-lockfile`, `uv sync --frozen` — never a bare install that can drift.
+- Reinstall from the lockfile after any dependency change: `npm ci`, `pnpm install --frozen-lockfile`, `uv sync --locked` - never a bare install that can drift. `--locked` fails when the lockfile is out of date; `--frozen` only skips the update and hides the drift.
 - Prefer stable over bleeding-edge unless explicitly requested. A release candidate in production is an unpaid support contract.
 - Record the checked date with every finding. "Latest is 4.2.1" with no date is false within weeks.
 - API behavior at the installed version belongs to `documentation`; CVE triage to `security-ops`; the upgrade rollout to `data-engineering`.

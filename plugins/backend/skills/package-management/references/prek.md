@@ -50,6 +50,8 @@ prek auto-update
 
 ### New Setup
 
+> **Note:** Versions shown as `<latest>` are placeholders. Always check the linked releases for current stable versions before use.
+
 1. Create `.pre-commit-config.yaml`:
 
 ```yaml
@@ -78,61 +80,6 @@ prek run ruff
 ## Configuration
 
 For a complete, copy-paste-ready configuration, see [templates/pre-commit-config.yaml](../templates/pre-commit-config.yaml).
-
-### Recommended `.pre-commit-config.yaml`
-
-> **Note:** Versions shown as `<latest>` are placeholders. Always check the linked releases for current stable versions before use.
-
-```yaml
-# See https://pre-commit.com for more information
-default_language_version:
-  python: python3.12
-
-repos:
-  # Ruff - linting and formatting
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: <latest>  # https://github.com/astral-sh/ruff-pre-commit/releases
-    hooks:
-      - id: ruff
-        args: [--fix]
-      - id: ruff-format
-
-  # General file checks (prek builtin - faster, no external deps)
-  - repo: builtin
-    hooks:
-      - id: trailing-whitespace
-      - id: end-of-file-fixer
-      - id: check-yaml
-      - id: check-merge-conflict
-
-  # Security hooks - see security-setup.md for detailed guidance
-  # Shell script linting
-  - repo: https://github.com/koalaman/shellcheck-precommit
-    rev: <latest>  # https://github.com/koalaman/shellcheck-precommit/tags
-    hooks:
-      - id: shellcheck
-        args: [--severity=error]
-
-  # Secret detection
-  - repo: https://github.com/Yelp/detect-secrets
-    rev: <latest>  # https://github.com/Yelp/detect-secrets/releases
-    hooks:
-      - id: detect-secrets
-        args: [--baseline, .secrets.baseline]
-
-  # GitHub Actions linting
-  - repo: https://github.com/rhysd/actionlint
-    rev: <latest>  # https://github.com/rhysd/actionlint/releases
-    hooks:
-      - id: actionlint
-
-  # GitHub Actions security audit
-  - repo: https://github.com/zizmorcore/zizmor-pre-commit
-    rev: <latest>  # https://github.com/zizmorcore/zizmor-pre-commit/releases
-    hooks:
-      - id: zizmor
-        args: [--persona=regular, --min-severity=medium, --min-confidence=medium]
-```
 
 See [security-setup.md](./security-setup.md) for detailed guidance on each security hook.
 

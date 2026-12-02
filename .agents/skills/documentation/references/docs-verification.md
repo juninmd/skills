@@ -9,8 +9,6 @@ npm ls PKG || pip show PKG || cargo tree -p PKG --depth 0
 cat node_modules/PKG/package.json | jq .version    # the installed version, not the range
 ```
 
-Everything is answered against the **installed** version. `^4.0.0` can be 4.0.1 or 4.9.7, and they differ.
-
 ## Workflow
 1. Determine the **installed** version first. Everything else is answered against it.
 2. Check the local copy that shipped with the code — it cannot be out of sync with itself.

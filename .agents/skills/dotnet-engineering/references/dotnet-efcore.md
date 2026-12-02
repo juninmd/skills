@@ -8,7 +8,7 @@ Guidelines for efficient data management with EF Core.
 - Apply migrations only during controlled deployment phases.
 
 ## 2. Query Optimization
-- **Repository Pattern:** Abstract data access behind repository interfaces.
+- **Repository Pattern:** Add a repository only when it carries behavior — query shaping, invariants, projections; a pass-through wrapper that hides `Include`, `ExecuteUpdate`, or compiled queries costs more than it isolates.
 - **N+1 Prevention:** Avoid multiple queries in loops; use `Include()` or `ThenInclude()` for eager loading.
 - **Read-Only:** Use `.AsNoTracking()` for queries that do not require state tracking.
 - **Batching:** Use batch operations when handling large record sets.

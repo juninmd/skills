@@ -53,5 +53,5 @@ the difference between a real constraint and a habit.
 Worktrees do not replace a branching model; they let one clone hold several
 branches checked out simultaneously, which is useful under either model for
 running a hotfix build alongside in-progress feature work without stashing.
-Register ownership and clean up per the [rebase and recovery](rebase-and-recovery.md#worktree-cleanup)
-worktree section regardless of which branching strategy is in effect.
+Register ownership and clean up per [worktree-workflow.md](worktree-workflow.md)
+regardless of which branching strategy is in effect.

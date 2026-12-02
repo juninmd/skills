@@ -87,7 +87,7 @@ Before execution, the parent opens and retains trusted, non-inheritable director
 10. Never recursively copy or glob scratch, extract an archive into artifacts, or open or promote a symlink, FIFO, socket, device, directory, hard-linked file, changing file, or file that exceeds its bound.
 11. If any check is unavailable, cannot be enforced, or fails, discard the scratch entry; if it is decisive evidence, retain `needs_validation` with the exact promotion blocker.
 
-[HUNTING.md](audit-hunting.md) and [VALIDATION-AND-REPORTING.md](audit-reporting.md) carry this procedure as one identical fenced block for hunter and verifier prompts; it states the same rules in the same order as this list.
+This list is the single authoritative copy of the artifact promotion procedure. [audit-hunting.md](audit-hunting.md) and [audit-reporting.md](audit-reporting.md) instruct the parent to copy these eleven steps verbatim into hunter and verifier prompts instead of restating them.
 
 For a reproduced check, record the command, exact test input, sandbox limits, and only the allowlisted environment variable names plus safe non-secret values needed to reproduce it. Never capture or copy the ambient environment, inherited variables, credential values, authentication state, or unrelated host paths. Launch from an empty environment rather than trying to redact one after execution.
 
@@ -180,7 +180,7 @@ In full audit mode, follow all six phases in order:
 1. **Reconnaissance** — map the source, trust boundaries, local build paths, companion selections, prior evidence, and initial deterministic coverage ledger with [RECONNAISSANCE.md](audit-reconnaissance.md).
 2. **Coverage-led hunting waves** — assign isolated hunters from the ledger and collect structured candidate results with [HUNTING.md](audit-hunting.md), [ATTACK-CLASSES.md](audit-attack-classes.md), and the selected domain companions.
 3. **Candidate validation** — consolidate fingerprints and give every candidate to a fresh source verifier as defined in [VALIDATION-AND-REPORTING.md](audit-reporting.md).
-4. **Structured output** — write all final `confirmed`, `needs_validation`, and `rejected` records to `findings.json`; validate it with the report schema specification and the findings report validation gate, and validate the coverage claim with the coverage ledger validation gate.
+4. **Structured output** — write all final `confirmed`, `needs_validation`, and `rejected` records to `findings.json`; validate each record against its verdict contract in [REPORTING.md](audit-reporting.md), run the findings check there, and check the coverage claim with the ledger commands in [RECONNAISSANCE.md](audit-reconnaissance.md).
 5. **Independent record verification** — use fresh agents to verify final source claims and reconcile corrections or state changes.
 6. **Target-neutral report** — derive `REPORT.md`, `FINDINGS-DETAIL.md`, and `NEEDS-VALIDATION.md` from the final records, with no live-probe instructions.
 

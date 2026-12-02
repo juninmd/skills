@@ -73,4 +73,4 @@ Pass: Interrupted mid-flight, CPU throttled 4x, reduced-motion verified.
 - [ ] Interruptible mid-flight without a jump.
 - [ ] `prefers-reduced-motion: reduce` tested.
 - [ ] Checked at 4x CPU throttle.
-- [ ] Each animation names its job and stays inside the duration budget.
+- [ ] Mechanism chosen before code: CSS, a spring, or the library the repository already uses.

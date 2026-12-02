@@ -26,8 +26,4 @@ Pre-edit constraints for modern .NET (8+) backend services.
 
 ## 4. Quality Gates
 
-```bash
-dotnet format --verify-no-changes
-dotnet build -warnaserror
-dotnet test --no-build
-```
+The `Gates` section of `SKILL.md` carries the format, build, and test commands.

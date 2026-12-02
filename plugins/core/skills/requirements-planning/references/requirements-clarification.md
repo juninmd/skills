@@ -118,8 +118,6 @@ To avoid endless rounds, count **net-new** constraints per round; an answer that
 - Frontier empty and criteria confirmed: write them and start.
 - The last two rounds added almost nothing new: decide the remainder as recorded assumptions and ask for confirmation.
 - The code, the ticket, or existing behavior can answer a question: read it or send a subagent; do not ask.
-- No requester is reachable: take each recommendation, record the decisions and what reversing each would cost, and proceed.
-- Two stakeholders conflict: surface it and make them decide; never average.
 
 ## Rules
 - Never ask the user a fact a search or subagent can find. Look first.

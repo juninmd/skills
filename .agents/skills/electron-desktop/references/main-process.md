@@ -13,17 +13,7 @@ Guidelines for building a secure and scalable Main Process.
 - **IPC Delegation:** IPC handlers should only delegate to services, never contain business logic.
 
 ## 3. Window Management
-Example of secure `BrowserWindow` setup:
-```typescript
-const mainWindow = new BrowserWindow({
-  webPreferences: {
-    contextIsolation: true,
-    sandbox: true,
-    preload: path.join(__dirname, "preload.js"),
-    nodeIntegration: false,
-  },
-});
-```
+Create every `BrowserWindow` in the main process with the baseline `webPreferences` in [security.md](security.md); keep window, tray, and menu lifecycle out of IPC handlers.
 
 ## 4. App Lifecycle
 Handle `uncaughtException` and `unhandledRejection` at the process level for resilience.

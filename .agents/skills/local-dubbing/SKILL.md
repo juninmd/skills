@@ -24,13 +24,6 @@ ffprobe -v error -show_entries format=format_name,duration:stream=codec_name,sam
 
 Confirm target language, character, voice mode (Base clone vs VoiceDesign), one short test line, local model directory, CUDA/VRAM, and an untracked staging directory. Never guess audio codec or PCM layout from a file extension.
 
-## Stop
-
-- Local model/tokenizer weights, usable CUDA, or a clean single-speaker reference are missing: report the prerequisite before inference.
-- Speaker boundaries or source audio encoding are unresolved: fix extraction before claiming a character match.
-- Generated audio is empty, non-finite, silent, or truncated: keep the failed take separate and diagnose before scaling.
-- A preview fails voice identity, accent, or pronunciation: deliver the comparison and fix that sample before batching a cast.
-
 ## Workflow
 
 1. **Stage read-only:** Keep originals untouched; record source hashes/offsets and place weights, references, and takes outside Git.
@@ -104,6 +97,13 @@ Required fields per line in `manifest.jsonl`: `line_id`, `character_id`, `refere
 - [qwen-local.md](references/qwen-local.md) — Tested Qwen3-TTS runtime, isolated overlay setup, offline snapshot download, ASR check, and failure remedies.
 - [soul-reaver-pc.md](references/soul-reaver-pc.md) — Optional worked example of legacy game audio archive extraction and speaker-boundary verification.
 
+## Stop
+
+- Local model/tokenizer weights, usable CUDA, or a clean single-speaker reference are missing: report the prerequisite before inference.
+- Speaker boundaries or source audio encoding are unresolved: fix extraction before claiming a character match.
+- Generated audio is empty, non-finite, silent, or truncated: keep the failed take separate and diagnose before scaling.
+- A preview fails voice identity, accent, or pronunciation: deliver the comparison and fix that sample before batching a cast.
+
 ## Rules
 
 - Preserve source rights, provenance, and synthetic labels; never upload actor references, model weights, or private archives to the repository.
@@ -124,4 +124,4 @@ Pass: ASR in the target language; original compared with synthetic.
 - [ ] Raw float WAV, PCM16 listening copy, and A/B comparison generated and verified finite/non-silent.
 - [ ] Target-language ASR inspected; pronunciation or timing issues flagged for human listening review.
 - [ ] Batch manifest validated (if scaling) and synthetic output explicitly labeled.
-- [ ] Source hashes and read-only staging are recorded before generation.
+- [ ] `display_text` and `synthesis_text` kept separate for proper nouns; `ref_text` left in the reference audio's spoken language.

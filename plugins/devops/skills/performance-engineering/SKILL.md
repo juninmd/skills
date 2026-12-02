@@ -22,11 +22,11 @@ nproc && free -m && cat /sys/fs/cgroup/cpu.max 2>/dev/null || true      # check 
 cat /proc/sys/kernel/perf_event_paranoid 2>/dev/null || true            # >= 2: samply/perf blocked, use callgrind
 ls Cargo.toml package.json pyproject.toml go.mod bun.lock 2>/dev/null || true
 hyperfine -N --warmup 3 --runs 10 --export-json before.json './bin args'
-autocannon -c 50 -d 30 http://localhost:3000/endpoint | tee before.txt
+autocannon -c 50 -d 30 http://localhost:3000/endpoint | tee before.txt   # closed loop: 50 in flight, hides tail latency
 valgrind --tool=callgrind ./target/release/bench one-item
 ```
 
-Write the target before any change: metric, percentile (p50/p95/p99, RPS, RSS, bytes), today's number, and the target number.
+Write the target before any change: metric, percentile (p50/p95/p99, RPS, RSS, bytes), today's number, and the target number. A closed-loop load generator waits for each response before sending the next, so a slow response hides the requests that would have queued behind it (coordinated omission) and the p99 reads low; when the tail is the question, also run an open model that holds a fixed arrival rate (a k6 `constant-arrival-rate` scenario) and report which model produced each number.
 
 ## Pick a Mode
 
@@ -109,7 +109,7 @@ you checked and found fine.
 
 ## Rules
 
-- No profile, no change. Report median **and** p95/p99 from independent processes; gate noisy wall-time benchmarks on instruction counts ([measurement-methodology](references/measurement-methodology.md)).
+- Report median **and** p95/p99 from independent processes; gate noisy wall-time benchmarks on instruction counts ([measurement-methodology](references/measurement-methodology.md)).
 - Reject micro-optimizations that add complexity without moving the target metric.
 - Fix the access pattern before adding a cache. Never introduce an unbounded cache, buffer, or queue.
 - Route architectural bottlenecks to `software-architecture`, production alerts to `observability`, Core Web Vitals to `web-vitals`, cloud/token spend to `finops-cost`, CI runner speed to `ci-speed`, and general test suites to `test-engineering`.

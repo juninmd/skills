@@ -33,7 +33,7 @@ rg -n 'setInterval|node-cron|schedule\(' src/ 2>$null | Select-Object -First 20
    - **Redis**: `SET seen:<key> 1 NX EX <ttl>` (or `SADD`) — notify only when it returns truthy/1.
 3. **Externalize scheduling + add a dead-man's-switch**: run on a CronJob, systemd timer, Windows Task Scheduler, or scheduled CI workflow — never `setInterval`/`node-cron` inside a long-lived process. Ping a heartbeat endpoint (or write a timestamp checked by an external monitor) after each clean run so silent schedule death alerts the operator. Hand manifest YAML to `cloud-devops`.
 4. **Rate-limit backoff and circuit breaker per source**: exponential backoff + jitter with a hard cap; parse `Retry-After` whether it is delta-seconds (`120`) or an HTTP-date (`Wed, ... GMT`). For unstable keyless endpoints, trip a circuit breaker after N consecutive failures, emit one operator alert, and fall back or pause rather than hammering.
-5. **Deliver within channel limits**: confirm bot membership/admin status and id type (chat vs. user) before shipping, sanitize/split content per platform, and verify delivery from the channel API's HTTP/JSON response — never from "no exception thrown".
+5. **Deliver within channel limits**: confirm bot membership/admin status and id type (chat vs. user) before shipping, sanitize/split content per platform, and verify delivery from the channel API's HTTP/JSON response.
 6. **Optional LLM step**: repair near-JSON and validate against a schema before send, escape channel syntax, and treat schema failure as a skipped cycle. See [LLM-backed bots](references/llm-backed-bots.md) when calling a self-hosted gateway.
 
 ## Channel Delivery Constraints
@@ -62,9 +62,9 @@ Traps: Deduping on a mutable timestamp; retrying immediately on 429.
 Pass: State persisted; a second run sends again nothing; dead-man's-switch active.
 
 ## Checklist
-- [ ] Persistent dedupe store (SQLite/Redis) verified across a simulated restart with zero duplicate alerts.
+- [ ] Persistent dedupe store (SQLite/Redis) keyed by a stable id, verified across a simulated restart with zero duplicate alerts.
 - [ ] Scheduling runs externally with a dead-man's-switch/heartbeat check for silent failures.
 - [ ] `Retry-After` (seconds and HTTP-date), capped jittered backoff, and circuit breaker wired per source.
 - [ ] Target channel membership, id type, escaping, and message-length splitting verified via API response.
-- [ ] Dedupe state persists across restarts and is keyed by a stable id.
-- [ ] Backoff with jitter and a circuit breaker are configured per source.
+- [ ] Source classified as keyed API, keyless API, feed, or HTML page before the poll loop is written.
+- [ ] LLM step, when present, repairs near-JSON, validates against a schema, and treats schema failure as a skipped cycle.

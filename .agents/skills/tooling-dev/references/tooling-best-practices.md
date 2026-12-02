@@ -11,7 +11,7 @@ Guidelines for creating high-quality command-line tools and automation scripts.
 - **Help:** Detailed `--help` with examples for every command.
 - **Arguments:** Strong typing and rigorous validation (Pydantic/Zod).
 - **Output:** Colors for humans (`rich`/`chalk`), JSON for machines.
-- **Exit Codes:** 0 (Success), 1 (Error), 2 (Incorrect usage).
+- **Exit Codes:** the shared vocabulary is [argument-and-exit-conventions.md](argument-and-exit-conventions.md).
 
 ## 3. Testing Strategy
 - **Unit:** Mock I/O and test isolated logic.

@@ -267,6 +267,6 @@ asyncio.run(main())
 - No support for dependency groups
 - No support for editable installs
 - No support for local dependencies (use relative imports)
-- No lockfile (versions may vary between runs)
+- No lockfile by default: versions may vary between runs. `uv lock --script example.py` writes `example.py.lock` beside the script, and later `uv run --script` calls reuse it
 
 For projects needing these features, use a full `pyproject.toml` setup instead.

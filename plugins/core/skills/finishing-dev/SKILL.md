@@ -102,7 +102,7 @@ Pass: PR body passes `pnpm run pr:evidence`; every check read, not just the summ
 
 ## Checklist
 - [ ] Full candidate and merge base verified; unrelated files untouched.
-- [ ] Risk-appropriate independent reviews and post-fix re-verification completed.
+- [ ] Risk-appropriate independent reviews completed; any trivial-diff scope reduction recorded.
 - [ ] PR body traces every claim to the diff; applicable evidence attached (or manual upload blocker named).
 - [ ] Every applicable capture opened and verified: right surface, unique hash across the session, final URL returns 200.
 - [ ] Pushed SHA matches reviewed candidate; all checks inspected (or opt-out recorded); no auto-merge.

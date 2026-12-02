@@ -33,7 +33,7 @@ Preserve the environment manager already in use. Prefer `uv` for a new project; 
 5. Run Ruff, the repository's type checker, focused pytest targets, and an import/startup smoke.
 
 ```bash
-uv sync --frozen
+uv sync --locked
 uv run ruff check --fix . && uv run ruff format .
 uv run mypy src/          # or pyright, whichever the repo uses
 uv run pytest -x -q tests/test_thing.py::test_case

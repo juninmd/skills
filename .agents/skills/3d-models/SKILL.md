@@ -24,13 +24,6 @@ python -c "import json,struct,sys; d=open(sys.argv[1],'rb').read(); n=struct.unp
 
 Identify the asset format and spec version (`VRM` = 0.x, `VRMC_vrm` = 1.0), authoring tool (Blender, VRoid Studio, Unity/UniVRM), whether Blender MCP is connected (fallback: `blender --background --python <script>`), and the asset license before editing. Work on a copy.
 
-## Stop
-
-- The asset's license forbids modification or redistribution, or its terms are unknown for a shipped build.
-- A required add-on, Blender binary/MCP connection, or source file is missing.
-- The dry-run shows data loss (e.g., VRM 1.0 to 0.x dropped fields) the user has not approved, or post-apply counts differ from the plan.
-- A choice requires user input: ARKit body type, or conversion direction for a dual-spec VRM file.
-
 ## Workflow
 
 1. **Classify and route:** Pick the matching reference below (format conversion, VRoid/GLB/FBX cleanup, SpringBone asset colliders, or Blender MCP).
@@ -49,6 +42,13 @@ Identify the asset format and spec version (`VRM` = 0.x, `VRMC_vrm` = 1.0), auth
 | SpringBone colliders & bone chains (asset-side) | [springbone-physics.md](references/springbone-physics.md) | Oversized exported colliders or missing terminal leaf bones |
 | Blender MCP setup and headless automation | [blender-mcp-setup.md](references/blender-mcp-setup.md) | Live control needs MCP addon socket running; fallback is headless CLI |
 | Browser rendering, loaders, `@pixiv/three-vrm` JS | `threejs` | Asset fixes belong here; JS runtime/renderer fixes belong there |
+
+## Stop
+
+- The asset's license forbids modification or redistribution, or its terms are unknown for a shipped build.
+- A required add-on, Blender binary/MCP connection, or source file is missing.
+- The dry-run shows data loss (e.g., VRM 1.0 to 0.x dropped fields) the user has not approved, or post-apply counts differ from the plan.
+- A choice requires user input: ARKit body type, or conversion direction for a dual-spec VRM file.
 
 ## Rules
 
@@ -69,7 +69,7 @@ Pass: Dry-run approved; counts compared with the baseline after reopening.
 
 - [ ] Format, spec version, Blender/MCP availability, and asset license confirmed.
 - [ ] Original snapshot and baseline counts (bones, meshes, materials, shape keys, springs, colliders) recorded.
-- [ ] Destructive steps dry-run and approved; phase order respected; Blender 4+/5+ `temp_override` used in scripts.
+- [ ] Destructive steps dry-run; dropped or approximated fields listed and approved before writing.
+- [ ] Phase order respected (bone rename before remap, ARKit transfer before topology changes); Blender 4+/5+ `temp_override` used in scripts.
 - [ ] Output written to a new path, reopened in the consuming tool, and counts/visuals match the plan.
-- [ ] The original is copied and baseline counts recorded before any edit.
-- [ ] A dry-run lists dropped or approximated fields and is approved before applying.
+- [ ] Changed output paths, dropped/approximated fields, and unexecuted runtime checks reported.

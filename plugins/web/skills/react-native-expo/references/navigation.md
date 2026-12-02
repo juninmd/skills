@@ -234,6 +234,8 @@ const { id } = useLocalSearchParams<{ id: string }>();
 />
 ```
 
+A screen that already holds `navigation` sets the same options with `navigation.setOptions({ headerSearchBarOptions: { ... } })`.
+
 ### Deep Linking
 
 ```json

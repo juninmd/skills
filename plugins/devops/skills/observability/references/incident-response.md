@@ -23,12 +23,7 @@ In order. Do not skip ahead to the interesting part.
 
 ## Severity
 
-| Sev | Shape | Response |
-|---|---|---|
-| 1 | Total outage, data loss or corruption, security breach | Page now, commander, continuous comms |
-| 2 | Major feature down, or degraded for many users | Page, hourly updates |
-| 3 | Partial or workaround-able, single tenant | Business hours, ticket |
-| 4 | Cosmetic or internal-only | Backlog |
+Declare the level from the [severity matrix](incident-playbook.md#severity-matrix), the single copy of the four levels and their response cadence.
 
 Spreading beats static: a Sev-3 growing 10%/hour is handled as a Sev-2.
 

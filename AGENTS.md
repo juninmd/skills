@@ -39,8 +39,9 @@ No `AGENTS.md` names a skill. Skills are routed by their own descriptions; namin
 ## Skill acceptance
 
 - Frontmatter uses only supported fields: `name`, `description`, `license`, `allowed-tools`, `metadata`, and `compatibility`. The name equals its folder.
-- The description identifies what the skill does and when to select it. Spend the discovery budget on distinctions, not promotional language.
-- Include `## Preflight`, a numbered `## Workflow`, a decision table, a real command block, `## Stop`, `## Rules`, and a verifiable `## Checklist`.
+- The description identifies what the skill does and when to select it, written in third person. Spend the discovery budget on distinctions, not promotional language.
+- Include `## Preflight`, a numbered `## Workflow`, a decision table, a real command block, `## Stop`, `## Rules`, and a verifiable `## Checklist`, in that relative order, with `## Purpose` first and `## Challenge` before the checklist. Domain sections may sit between the workflow and `## Stop`.
+- Keep the body under 500 lines; detail belongs in `references/`. The validator enforces the line, word, order, and third-person rules.
 - Make preflight establish actual state. Select commands for the detected stack and shell; do not require unrelated toolchains.
 - A handoff targets an installed skill; a procedure stored in references is linked as a file and executed by its owning skill.
 - Reference maps explain when to open each file. Repeating filenames as descriptions is insufficient.

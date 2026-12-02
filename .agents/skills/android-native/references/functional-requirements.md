@@ -24,14 +24,6 @@ Audio, video, notifications, and other functional behavior requirements.
 | If delayed | Show visual progress indicator |
 | User feedback | Immediate acknowledgment of action |
 
-### Audio Focus Rules
-
-| Event | Required Action |
-|-------|-----------------|
-| Another app requests focus | Pause or reduce volume |
-| Focus regained | Resume or restore volume |
-| Playback stops | Abandon focus |
-
 ### Audio Focus Handling
 
 | Focus Change | Action |
@@ -40,6 +32,8 @@ Audio, video, notifications, and other functional behavior requirements.
 | AUDIOFOCUS_LOSS_TRANSIENT | Pause playback |
 | AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK | Reduce volume |
 | AUDIOFOCUS_GAIN | Resume playback |
+
+Abandon audio focus when playback stops or the player is released.
 
 ### Background Playback
 

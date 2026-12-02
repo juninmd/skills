@@ -71,7 +71,6 @@ A branch living longer than a day or two is a merge conflict accruing interest.
 | Record the removal condition when you add it | Otherwise the flag is permanent, and so is the dead branch behind it |
 
 ## Stop
-- A slice cannot be reverted on its own. Split it; this rule has no exceptions worth taking.
 - The branch has lived longer than a day or two. Land what is green behind a flag rather than growing it.
 - A flag is being added with no removal condition. Write the condition, or the dead branch behind it is permanent.
 

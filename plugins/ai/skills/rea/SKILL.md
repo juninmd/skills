@@ -81,4 +81,4 @@ Pass: Pseudocode cross-checked against xrefs or a runtime observation.
 - [ ] Findings cite exact addresses/locations and distinguish observed facts from inference.
 - [ ] Open native/browser sessions closed via lifecycle tool or CLI command.
 - [ ] The narrowest inspection lane is chosen and its authority confirmed.
-- [ ] Open native sessions are released at the end.
+- [ ] Inventory (strings, modules, imports, metadata) taken before targeted xrefs or decompilation; queries bounded.

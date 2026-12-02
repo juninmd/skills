@@ -92,4 +92,4 @@ Pass: A feature matrix and a symmetric measurement.
 - [ ] Report written under `<tmpdir>/peer-benchmark/` (or user-specified path), leaving target working tree clean.
 - [ ] Peers are found and primary material read for at least five projects or the shortfall is reported.
 - [ ] The feature matrix marks absent, partial, and present for each peer.
-- [ ] The report is written to the output path and the top proposals are offered as issues.
+- [ ] Top proposals offered to the user as issues or PRs.

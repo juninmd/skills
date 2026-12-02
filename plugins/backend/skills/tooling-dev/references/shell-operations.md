@@ -20,8 +20,6 @@ echo "$SHELL" && uname -s          # bash idioms do not survive PowerShell
 shellcheck --version 2>/dev/null || echo 'no shellcheck'
 ```
 
-Write for the host shell. A bash heredoc, `$VAR`, or `/dev/null` in a PowerShell context fails silently more often than loudly.
-
 ## Workflow
 1. Write for the host shell. Bash idioms (`$VAR`, `/dev/null`, heredocs, `&&` chains in some hosts) do not survive PowerShell, and the failure is usually silent rather than loud.
 2. Open with the strict preamble.

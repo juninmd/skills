@@ -21,14 +21,6 @@ rg -n 'IPHONEOS_DEPLOYMENT_TARGET|SWIFT_VERSION|SWIFT_STRICT_CONCURRENCY|platfor
 ls -a .swiftlint.yml .swift-format 2>/dev/null; rg --files -g 'PrivacyInfo.xcprivacy' 2>/dev/null
 ```
 
-## Stop
-
-- Force-unwrapping (`!`) any value that can be `nil` from network, disk, or user input (launch/runtime crash risk).
-- Shipping without a release build verified on a physical device — Simulator fakes camera, biometrics, GPS, push, thermal throttling, and stripped-binary behavior.
-- Retaining `self` strongly in an escaping closure, Combine sink, or delegate that outlives a screen.
-- Calling required-reason APIs (`UserDefaults`, file timestamps, disk space, system boot time, active keyboards) without declaring approved reasons in `PrivacyInfo.xcprivacy`.
-- Calling permission-gated APIs without the matching `Info.plist` usage-description string (instant silent crash on first call).
-
 ## Workflow
 
 1. **Scope target and concurrency:** Confirm `IPHONEOS_DEPLOYMENT_TARGET`, UI framework (`SwiftUI` vs `UIKit`), state observation (`@Observable` on iOS 17+ vs `ObservableObject` for iOS 15–16), and Swift 6 strict concurrency (`Sendable`, `@MainActor` isolation).
@@ -70,9 +62,16 @@ rg -n 'UserDefaults|systemUptime|fileModificationDate|volumeAvailableCapacity|ac
 
 Use [TOPIC_MAP.md](references/TOPIC_MAP.md) to open only the reference needed for the task (Swift idioms, coding standards, SwiftUI HIG, UIKit, Auto Layout, system integration, or Metal). All Apple-platform concerns — including VoiceOver, `XCTest`/Swift Testing, `URLSession`, and `PrivacyInfo.xcprivacy` — are handled in this skill.
 
+## Stop
+
+- Force-unwrapping (`!`) any value that can be `nil` from network, disk, or user input (launch/runtime crash risk).
+- Shipping without a release build verified on a physical device — Simulator fakes camera, biometrics, GPS, push, thermal throttling, and stripped-binary behavior.
+- Retaining `self` strongly in an escaping closure, Combine sink, or delegate that outlives a screen.
+- Calling required-reason APIs (`UserDefaults`, file timestamps, disk space, system boot time, active keyboards) without declaring approved reasons in `PrivacyInfo.xcprivacy`.
+- Calling permission-gated APIs without the matching `Info.plist` usage-description string (instant silent crash on first call).
+
 ## Rules
 
-- Hand off React Native/Expo, Flutter, and native Android to `react-native-expo`, `flutter`, and `android-native`, web UI to `frontend-engineering`, and WebGL/WebGPU shaders to `threejs`.
 - Never block `@MainActor` with synchronous disk, JSON, image decode, or crypto work.
 - Prefer `swift-idioms.md` (Swift 6 strict concurrency, `@MainActor`, `Sendable`, `TaskGroup`) over legacy GCD/Combine for new code.
 - Keep signing certificates, provisioning profiles, and entitlements in CI secrets — never in the repository.

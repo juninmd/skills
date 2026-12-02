@@ -70,18 +70,13 @@ Dependency direction is a claim only if a check enforces it — encode allowed e
 Choose the broker by requirement, never by habit: log-structured (Kafka) for high throughput and replay, routing-oriented (RabbitMQ) for complex per-message delivery rules. Runtime resilience code (circuit breakers, retries, dedup) belongs to `backend-systems`.
 
 ## Reference Routing
-- Practical architecture cases: [real-world-cases.md](references/real-world-cases.md)
-- Shallow modules, deepening, and competing interfaces: [architecture-refactor.md](references/architecture-refactor.md), [deep-modules.md](references/deep-modules.md), [interface-exploration.md](references/interface-exploration.md)
-- Distributed systems: [distributed-architecture.md](references/distributed-architecture.md), [distributed-toolkit.md](references/distributed-toolkit.md)
-- Domain vocabulary and repo layout: [domain-modeling.md](references/domain-modeling.md), [project-structure.md](references/project-structure.md)
-- Intake templates and architecture reports: [intake-templates.md](references/intake-templates.md), [architecture-reports.md](references/architecture-reports.md)
+Use [TOPIC_MAP.md](references/TOPIC_MAP.md) to pick one: practical architecture cases, shallow-module deepening and competing interfaces, distributed systems, domain vocabulary, repo layout, intake templates, and architecture reports.
 - Electron desktop main/renderer/IPC architecture: `electron-desktop`.
-- All references: [Reference Map](references/TOPIC_MAP.md).
 
 ## Stop
-- The split cannot be justified with change-pain evidence. It would be the same problem, distributed, plus a network.
+- The split cannot be justified with change-pain evidence.
 - A distributed design leaves any of the six questions unanswered. Answer them before building it.
-- A boundary move and a behavior change are in the same step. Sequence them; the failure would be unattributable.
+- A boundary move and a behavior change are in the same step.
 
 ## Rules
 - Hand off codebase mapping to `starting-dev`, technology choices and dependency ADRs to `stack-selection`, Electron apps to `electron-desktop`, and implementation to its domain skill.

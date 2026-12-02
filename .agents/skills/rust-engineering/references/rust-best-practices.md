@@ -27,17 +27,10 @@ Wire `tokio::signal::ctrl_c()` plus Unix `SIGTERM` to a shared cancellation toke
 
 ## 4. Build, Lint & CPU Safety Gates
 
-Run one Cargo invocation at a time and cap build parallelism to avoid `rustc` memory/CPU storms:
-
-```bash
-CARGO_BUILD_JOBS=2 cargo fmt --check
-CARGO_BUILD_JOBS=2 cargo clippy --all-targets -- -D warnings
-CARGO_BUILD_JOBS=2 cargo test
-CARGO_BUILD_JOBS=2 cargo build --locked
-```
+Run one Cargo invocation at a time and cap build parallelism to avoid `rustc` memory/CPU storms; the
+commands live in the `Gates` section of `SKILL.md`.
 
 - Never add `#[allow(clippy::...)]` without a narrow scope and written justification.
-- Commit `Cargo.lock` for binaries/services and build with `--locked` in CI.
 
 ## References
 - [The Rust Programming Language](https://doc.rust-lang.org/book/)

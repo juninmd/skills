@@ -271,6 +271,68 @@ test("a body missing any house section is reported", () => {
   );
 });
 
+test("rejects a description written in first or second person", () => {
+  const directory = createSkill(
+    validSkill.replace(
+      "Validate sample behavior and use this skill when testing skill metadata and local references.",
+      "You can validate sample behavior when testing skill metadata and local references.",
+    ),
+    { "references/guide.md": "# Guide\n" },
+  );
+  assert.ok(validateSkill(directory).some((error) => error.includes("third person")));
+});
+
+test("accepts a quoted trigger phrase that reads as first person", () => {
+  const directory = createSkill(
+    validSkill.replace(
+      "Validate sample behavior and use this skill when testing skill metadata and local references.",
+      "Validate sample behavior. Trigger on 'I lost a commit' and local references.",
+    ),
+    { "references/guide.md": "# Guide\n" },
+  );
+  assert.deepEqual(validateSkill(directory), []);
+});
+
+test("rejects a body over the 500-line spec guidance", () => {
+  const padding = Array.from({ length: 520 }, () => "- filler").join("\n");
+  const directory = createSkill(validSkill.replace("- Keep it small.", padding), {
+    "references/guide.md": "# Guide\n",
+  });
+  assert.ok(validateSkill(directory).some((error) => error.includes("over the 500-line")));
+});
+
+test("rejects sections that break the house order", () => {
+  const reordered = validSkill
+    .replace("## Stop\n- Halt when the state is wrong.\n\n", "")
+    .replace("## Workflow", "## Stop\n- Halt when the state is wrong.\n\n## Workflow");
+  const directory = createSkill(reordered, { "references/guide.md": "# Guide\n" });
+  assert.ok(validateSkill(directory).some((error) => error.includes("house order")));
+});
+
+test("ignores template headings inside fenced blocks when checking order", () => {
+  const template = [
+    "## Workflow",
+    "1. Emit the report.",
+    "",
+    "| Symptom | Action |",
+    "|---|---|",
+    "| a | b |",
+    "",
+    "```markdown",
+    "## Summary",
+    "## Checklist",
+    "```",
+    "",
+    "## Stop",
+    "- Halt when the state is wrong.",
+    "",
+  ].join("\n");
+  const directory = createSkill(validSkill.replace(/## Workflow[\s\S]*## Stop/, template), {
+    "references/guide.md": "# Guide\n",
+  });
+  assert.deepEqual(validateSkill(directory), []);
+});
+
 test("a high-risk skill without an Excuses table fails", () => {
   const name = [...EXCUSES_REQUIRED][0];
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "skill-validator-"));

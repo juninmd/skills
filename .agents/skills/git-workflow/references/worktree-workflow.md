@@ -46,7 +46,9 @@ When the work in a worktree is finished (PR opened and checks inspected, or the 
 2. Merge workstreams one by one, dependencies first, running the test suite after each.
 3. Remove finished workstreams only once the user confirms, and only those this task created:
 ```bash
+git worktree list               # every checkout, and whether it is locked
 git worktree remove "$path"      # fails on uncommitted changes; do not reach for --force
+git worktree unlock "$path"      # required before removing a worktree locked against pruning
 git branch -d "$BRANCH" || {     # refuses unmerged work, and a squash-merged branch whose upstream is gone or unset
   tip=$(git rev-parse --verify -q "refs/heads/$BRANCH")
   # -D only when a MERGED PR head is exactly the local tip; a gh failure or no match keeps the branch
@@ -59,3 +61,5 @@ git branch -d "$BRANCH" || {     # refuses unmerged work, and a squash-merged br
 git worktree prune               # clears entries for worktrees deleted by hand
 ```
 4. Set its status in the register to `integrated` or `abandoned`.
+
+A worktree left behind after its branch merges keeps that branch from being deleted cleanly and confuses `git branch --show-current` calls made by automation that assumes one worktree per repository.
