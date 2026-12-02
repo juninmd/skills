@@ -16,6 +16,7 @@ export const PLUGIN_CONTEXTS = {
     skills: [
       "starting-dev",
       "finishing-dev",
+      "ci-healing",
       "homologate",
       "git-workflow",
       "requirements-planning",

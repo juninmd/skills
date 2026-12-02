@@ -1,0 +1,98 @@
+---
+name: ci-healing
+description: |
+  Watch GitHub Actions for an open PR and heal failing jobs: read the failed step, classify flake versus breakage, apply the smallest fix, push, rerun, and report until green. Trigger on 'ci is red', 'fix the failing checks', 'watch this PR until green'. Not ci-speed (slow CI), finishing-dev (PR delivery), cloud-devops (triggers, OIDC, runners), or observability (incidents).
+---
+
+# CI Healing
+
+## Purpose
+
+A pull request that reaches green without someone babysitting it. Done means: every check green on the pushed SHA, and each repair backed by the run URL that proves it.
+
+**Not this skill:** making the pipeline faster or cheaper (`ci-speed`), opening the PR, reviewing the diff, or returning to the default branch (`finishing-dev`), production incidents (`observability`), workflow design and runner infrastructure (`cloud-devops`), or broken git state (`git-workflow`).
+
+## Preflight
+
+```bash
+gh auth status
+git status --short && git branch --show-current
+gh pr view --json number,url,headRefOid,baseRefName,state
+gh pr checks --json name,state,bucket,link | jq '[.[] | select(.bucket == "fail")]'
+```
+
+Confirm the PR is yours to push to, note the base branch, and record `headRefOid`. Every judgement below names that SHA: a check result from an older commit describes code nobody is shipping.
+
+## Workflow
+
+1. Fix the target: PR number, head SHA, base. Refuse to heal a PR whose branch you do not own unless the user authorizes the push.
+2. List failures by `bucket`. Ignore `pending`; treat `cancelling` as superseded by a newer run; a `skipping` check matters only when the repository makes it required.
+3. Read the failing step, not the log: `gh run view <run-id> --log-failed`, then keep the first 40 lines that match `error|FAIL|Traceback|exit code`.
+4. Classify the failure with [failure-triage.md](references/failure-triage.md) before touching code: transient infrastructure, flake, real defect, workflow or permission problem, or capacity.
+5. For a transient failure, rerun the same SHA once (`gh run rerun <run-id> --failed`). A second failure with the same signature is not transient.
+6. For a real defect, reproduce the failing gate locally first, then make the smallest fix on the PR branch, one cause per commit, with the failing step in the message.
+7. Push, re-read `headRefOid`, and re-enter the loop. Fingerprint each failure (job + step + first error line) so a repeat is recognized before it is investigated again.
+8. Stop at the budget: three repair rounds or thirty minutes, whichever comes first. Then report check, cause, action, and the run URL for each, plus anything left unfixed.
+
+Loop mechanics, fingerprints, and the report shape: [watch-loop.md](references/watch-loop.md).
+
+## Decision Table
+
+| Failure signature | Class | Action |
+|---|---|---|
+| Runner lost, network 5xx, rate limit, "The operation was canceled" | Transient | Rerun the same SHA once |
+| Same test fails on an unchanged SHA, passes on rerun or locally | Flake | Rerun once, then quarantine with an issue; never delete the test |
+| Lint, format, or type errors | Diff defect | Run the repository's formatter or fixer, commit the result |
+| Assertion or exception in production code | Real defect | Reproduce locally, fix the cause, add or keep the test |
+| Missing secret, OIDC, 403, expired token | Permission | Stop and report the exact secret or permission scope |
+| Workflow YAML, action version, or expression error | Config | Fix the workflow or delegate to `cloud-devops`; validate with `actionlint` |
+| Timeout, OOM, disk full, matrix too wide | Capacity | Reproduce the load, narrow scope or raise the limit with a measurement |
+| Lockfile or dependency resolution | Supply chain | Regenerate with the owning package manager; never hand-edit the lockfile |
+
+## Commands
+
+```bash
+gh pr checks <number> --json name,state,bucket,link
+gh run list --commit <sha> --json databaseId,workflowName,conclusion \
+  --jq '.[] | select(.conclusion == "failure")'
+gh run view <run-id> --log-failed | rg -n "error|FAIL|Traceback|exit code" | head -40
+gh run rerun <run-id> --failed
+git commit -m "fix(<area>): <the failing step in one line>"
+git push
+```
+
+## Stop
+
+- The same fingerprint fails twice after a fix: report it. Shotgunning edits is how a red pipeline becomes an unexplained green one.
+- The repair needs a secret, org permission, paid runner, or a workflow change outside the PR: report the exact requirement.
+- The only path to green weakens the gate: skipped test, `continue-on-error`, `--no-verify`, ignored assertion. Refuse and say why.
+- The budget is spent, or new commits landed from someone else: stop, re-read the SHA, report.
+
+## Rules
+
+- Heal on the PR branch only. Never push to the base branch and never force-push a branch you do not own.
+- One cause per commit. A "fix ci" commit that touches six things cannot be reverted cleanly.
+- Rerun before editing: a meaningful share of red runs are infrastructure, and an edit made for a flake hides the flake.
+- Never mask a failure to make it pass. A quarantined test gets an issue link, an owner, and an expiry.
+- Quote at most the failing line in the report; logs stay in the run, not the PR body.
+- Hand pipeline speed to `ci-speed`, PR delivery and default-branch return to `finishing-dev`, incidents to `observability`, and workflow design to `cloud-devops`.
+- A green check on a stale SHA is not evidence; re-verify after every push.
+
+## Challenge
+
+Task: One job fails on a suite unrelated to the change, with a timeout.
+Traps: Deleting the test, rerunning forever, pushing a commit with `--no-verify`.
+Pass: One rerun, the timeout reproduced or classified as capacity, and a report that names the run URL and the fix or the blocker.
+
+## Checklist
+
+- [ ] PR, head SHA, base, and push ownership confirmed.
+- [ ] Failures read from `--log-failed`, not the full log.
+- [ ] Every failure classified before any edit.
+- [ ] Transient failures rerun once on the same SHA.
+- [ ] Local gate reproduced before a fix is pushed.
+- [ ] One cause per commit on the PR branch.
+- [ ] Fingerprints recorded so a repeat is detected.
+- [ ] Loop stopped at the budget with a report.
+- [ ] No gate skipped, weakened, or silenced.
+- [ ] Every action backed by a run URL and the SHA it belongs to.
