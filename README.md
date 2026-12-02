@@ -9,7 +9,7 @@
 [![Agent Skills Spec](https://img.shields.io/badge/spec-Agent_Skills-black.svg)](https://agentskills.io)
 [![MCP Standard](https://img.shields.io/badge/MCP-standard-10b981.svg)](https://modelcontextprotocol.io)
 
-**54 skills · enterprise operating instructions**
+**55 skills · enterprise operating instructions**
 
 *Production engineering workflows for AI coding assistants: discover intent, execute surgical changes, and prove with reproducible evidence.*
 
@@ -71,11 +71,11 @@ Workflows end in a check you run: a test, a smoke command, or an explicit stop c
 
 ## What it is
 
-A catalog of 54 engineering skills plus shared operating instructions for AI coding assistants (Claude Code, Codex, Antigravity, opencode, Cursor, Copilot CLI). It is for engineers who want an assistant to follow a domain workflow and stop with evidence instead of improvising. Each skill is a short `SKILL.md` with deeper procedures in `references/`, and the repository ships the validators that keep that contract honest.
+A catalog of 55 engineering skills plus shared operating instructions for AI coding assistants (Claude Code, Codex, Antigravity, opencode, Cursor, Copilot CLI). It is for engineers who want an assistant to follow a domain workflow and stop with evidence instead of improvising. Each skill is a short `SKILL.md` with deeper procedures in `references/`, and the repository ships the validators that keep that contract honest.
 
 ### Features
 
-- **54 domain skills** under `.agents/skills/`, routed by a one-line description.
+- **55 domain skills** under `.agents/skills/`, routed by a one-line description.
 - **Symlink installer** (`.agents/tools/install.mjs`) that links one checkout into six clients.
 - **Claude Code plugins**: one full bundle and five domain bundles, listed in `.claude-plugin/marketplace.json`.
 - **Validators** in `.agents/tools/`: frontmatter, catalog, token budgets, routing evals, approved domains, and links.
@@ -139,8 +139,8 @@ Install either the full bundle or only the domains you need from the [`.claude-p
 
 | Plugin | Context & Scope | Included Skills |
 |---|---|---|
-| `juninmd@skills` | **Complete Bundle** | All 54 skills |
-| `juninmd-core@skills` | **Core Lifecycle & Quality** | `starting-dev`, `finishing-dev`, `homologate`, `git-workflow`, `requirements-planning`, `code-review`, `refactoring`, `test-engineering`, `documentation`, `readme-standard` |
+| `juninmd@skills` | **Complete Bundle** | All 55 skills |
+| `juninmd-core@skills` | **Core Lifecycle & Quality** | `starting-dev`, `finishing-dev`, `ci-healing`, `homologate`, `git-workflow`, `requirements-planning`, `code-review`, `refactoring`, `test-engineering`, `documentation`, `readme-standard` |
 | `juninmd-web@skills` | **Frontend & Mobile** | `frontend-engineering`, `web-vitals`, `motion-design`, `react-native-expo`, `flutter`, `android-native`, `ios-engineering`, `electron-desktop`, `tauri-desktop`, `stack-selection`, `motion-video`, `threejs`, `3d-models` |
 | `juninmd-backend@skills` | **Backend, Data & Architecture** | `backend-systems`, `typescript`, `rust-engineering`, `go-engineering`, `dotnet-engineering`, `auth-and-identity`, `data-engineering`, `software-architecture`, `package-management`, `tooling-dev`, `bot-engineering`, `goldsrc-modding` |
 | `juninmd-devops@skills` | **Cloud, DevOps & Security** | `cloud-devops`, `observability`, `product-analytics`, `performance-engineering`, `ci-speed`, `finops-cost`, `security-ops`, `release-autoupdate` |
@@ -200,11 +200,11 @@ The installer reads no environment variables. Its only flags are `--dry-run` and
 # 1. Preview the links for one client; nothing is written
 node .agents/tools/install.mjs --dry-run opencode
 # ... one "link" line per skill, then the instruction and config links
-# Planned 54 skills into opencode.
+# Planned 55 skills into opencode.
 
 # 2. Validate every skill's frontmatter and required sections
 pnpm run skills:validate
-# 54 skills valid.
+# 55 skills valid.
 
 # 3. Confirm the README and docs catalog match the skill descriptions
 pnpm run catalog:check
@@ -338,6 +338,7 @@ domain that owns what comes next. You keep writing prose.
 | `auth-and-identity` | OAuth 2.1, OIDC, Passkeys/WebAuthn, JWT vs opaque sessions, token rotation, RBAC/ABAC, and multi-tenant isolation |
 | `backend-systems` | NestJS, FastAPI, DI, DTO validation, OpenAPI contracts, async concurrency, and Redis caching |
 | `bot-engineering` | dedupe/seen-state, backoff, keyless endpoints, scheduling, Telegram/Discord/WhatsApp delivery, and LLM steps |
+| `ci-healing` | Watch GitHub Actions on an open PR and heal failing jobs: read the failed step, classify, fix, push, rerun, and report until green |
 | `ci-speed` | slow CI waits, cold caches, flaky CI job reruns from CI history, and wasted push rounds |
 | `cloud-devops` | GitHub Actions workflow syntax and OIDC, Dockerfiles, Terraform, Helm, canary/feature-flag rollouts, and sync drift |
 | `code-review` | adversarial review, sibling bug variants, and review feedback |

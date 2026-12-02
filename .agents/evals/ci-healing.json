@@ -1,0 +1,65 @@
+{
+  "skill_name": "ci-healing",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "CI is red on my pull request, find the failing job and fix it",
+        "top_k": 3
+      },
+      {
+        "prompt": "Watch this PR until all the checks pass",
+        "top_k": 3
+      },
+      {
+        "prompt": "A GitHub Actions job keeps flaking on this PR, rerun or fix it until green",
+        "top_k": 3
+      },
+      {
+        "prompt": "Auto-heal the pipeline for this pull request until it is green",
+        "top_k": 3
+      },
+      {
+        "prompt": "The lockfile install step fails in GitHub Actions, fix it and push",
+        "top_k": 3
+      },
+      {
+        "prompt": "A required check failed after my last push, rerun or repair it",
+        "top_k": 3
+      },
+      {
+        "prompt": "Keep rerunning and fixing until the pull request checks pass",
+        "top_k": 3
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "CI takes 25 minutes and the cache never hits, make the pipeline faster",
+        "owner": "ci-speed"
+      },
+      {
+        "prompt": "Open the pull request and write the evidence section for the reviewer",
+        "owner": "finishing-dev"
+      },
+      {
+        "prompt": "The production API is returning 500s, find the cause from the logs",
+        "owner": "observability"
+      },
+      {
+        "prompt": "Configure the Kubernetes deployment and Terraform for the staging cluster",
+        "owner": "cloud-devops"
+      },
+      {
+        "prompt": "Resolve the rebase conflict and restore my branch after a bad merge",
+        "owner": "git-workflow"
+      },
+      {
+        "prompt": "A job fails then passes on rerun of the same commit, find the flaky tests from CI history",
+        "owner": "ci-speed"
+      },
+      {
+        "prompt": "Rewrite this flaky integration test so it waits on the condition instead of a sleep",
+        "owner": "test-engineering"
+      }
+    ]
+  }
+}
