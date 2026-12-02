@@ -1,6 +1,6 @@
 # Skills
 
-The catalog contains 55 domain skills. They are intentionally broader than single-tool skills so the model has fewer overlapping routes, while reference files preserve depth. Retired skill names are mapped to their owner in `.agents/retired-skills.json`. The catalog is capped at 60 skills (`pnpm run catalog:check` enforces it); a skill that straddles two domains is split along the domain line rather than stretched.
+The catalog contains 56 domain skills. They are intentionally broader than single-tool skills so the model has fewer overlapping routes, while reference files preserve depth. Retired skill names are mapped to their owner in `.agents/retired-skills.json`. The catalog is capped at 60 skills (`pnpm run catalog:check` enforces it); a skill that straddles two domains is split along the domain line rather than stretched.
 
 <!-- skill-catalog:start -->
 | Skill | Use it for |
@@ -25,6 +25,7 @@ The catalog contains 55 domain skills. They are intentionally broader than singl
 | `finops-cost` | cost attribution, idle-resource sweeps, rightsizing analysis, K8s CPU throttling, prompt caching, and hard spend guardrails |
 | `flutter` | Build and review Flutter apps: widget rebuild cost, Riverpod or Bloc state, GoRouter, Dio networking, ARB localization, Impeller jank |
 | `frontend-engineering` | React, Next.js, Vite, Tailwind, WCAG, i18n/RTL, anti-slop styling, UI states, masonry |
+| `frontend-ui-audit` | Forensic visual audit of an existing screen or card, fixed in place: stretched or blurry images, dead space, drifting spacing, text overflow, ghost styles, hover states that resize |
 | `git-workflow` | Operate Git safely: branches, worktrees, merged-branch cleanup, rebase conflicts, reflog recovery, bisect, commits, and manual release tags |
 | `go-engineering` | Build and fix Go services: goroutine leaks, data races, context cancellation, http |
 | `goldsrc-modding` | Valve 220 .map geometry, ZHLT/VHLT compiles, BSP30 lumps, CS 1.6 entities, and Pawn (.sma/.amxx) natives, forwards, precache, and crashes |

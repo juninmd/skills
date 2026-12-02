@@ -44,7 +44,7 @@ The plugin does not add operating instructions; run `node .agents/tools/install.
 
 Install either the full bundle or only the domains you need from the [`.claude-plugin/marketplace.json`](../.claude-plugin/marketplace.json) marketplace:
 
-- `juninmd@skills`: Full bundle (all 55 skills).
+- `juninmd@skills`: Full bundle (all 56 skills).
 - `juninmd-core@skills`: Core workflow, requirements, review, testing, documentation.
 - `juninmd-web@skills`: Frontend, mobile, iOS, design tokens, motion, 3D.
 - `juninmd-backend@skills`: Backend, database, architecture, packaging, CLI tooling.
