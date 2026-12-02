@@ -34,6 +34,7 @@ export const PLUGIN_CONTEXTS = {
     skills: [
       "frontend-engineering",
       "web-vitals",
+      "frontend-ui-audit",
       "motion-design",
       "react-native-expo",
       "flutter",

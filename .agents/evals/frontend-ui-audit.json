@@ -1,0 +1,45 @@
+{
+  "skill_name": "frontend-ui-audit",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Audit this React card component: the poster is stretched and blurry in a full-width banner and long file names break the layout",
+        "top_k": 3
+      },
+      {
+        "prompt": "This screen looks off on a 1440p monitor, half the toolbar is empty and the Clear all button floats in the middle",
+        "top_k": 3
+      },
+      {
+        "prompt": "Audit this UI for drift: mismatched button heights, magic pixel values, and several competing accent colors",
+        "top_k": 3
+      },
+      {
+        "prompt": "Hover states make the buttons jump and the focus ring is clipped by overflow hidden, audit and fix the CSS",
+        "top_k": 3
+      },
+      {
+        "prompt": "Find ghost styles, important overrides, and nested border radius mismatches in this component and fix them in place",
+        "top_k": 3
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Fix the React hydration mismatch in our Next.js app",
+        "owner": "frontend-engineering"
+      },
+      {
+        "prompt": "Add an ease-out animation to the dialog with a reduced motion fallback",
+        "owner": "motion-design"
+      },
+      {
+        "prompt": "Improve LCP and fix CLS on the landing page",
+        "owner": "web-vitals"
+      },
+      {
+        "prompt": "Add a Playwright end-to-end test for the checkout flow",
+        "owner": "test-engineering"
+      }
+    ]
+  }
+}
