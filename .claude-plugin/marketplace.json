@@ -9,38 +9,38 @@
     {
       "name": "juninmd",
       "source": "./.agents",
-      "description": "Complete bundle: all 55 production-grade engineering skills.",
-      "version": "1.35.0"
+      "description": "Complete bundle: all 56 production-grade engineering skills.",
+      "version": "1.36.0"
     },
     {
       "name": "juninmd-core",
       "source": "./plugins/core",
-      "description": "Core software development lifecycle: planning, onboarding, git, review, refactoring, testing, and documentation.",
-      "version": "1.35.0"
+      "description": "Core software development lifecycle: planning, onboarding, git, review, refactoring, testing, CI healing, and documentation.",
+      "version": "1.36.0"
     },
     {
       "name": "juninmd-web",
       "source": "./plugins/web",
       "description": "Frontend, mobile, desktop, and design engineering: React, Next.js, Vite, Tailwind, Web Vitals, React Native, Flutter, Android, iOS Swift, Tauri, motion, and 3D.",
-      "version": "1.35.0"
+      "version": "1.36.0"
     },
     {
       "name": "juninmd-backend",
       "source": "./plugins/backend",
       "description": "Backend services, APIs, auth, databases, and architecture: Node, Rust, Go, .NET, package management, tooling, and modding.",
-      "version": "1.35.0"
+      "version": "1.36.0"
     },
     {
       "name": "juninmd-devops",
       "source": "./plugins/devops",
       "description": "Cloud infrastructure, CI/CD, containers, observability, product analytics, performance, FinOps, automated releases, and security.",
-      "version": "1.35.0"
+      "version": "1.36.0"
     },
     {
       "name": "juninmd-ai",
       "source": "./plugins/ai",
       "description": "AI agent architecture, MCP servers, AI evals, subagent orchestration, skill authoring, research, local dubbing, and AI radar.",
-      "version": "1.35.0"
+      "version": "1.36.0"
     }
   ]
 }
