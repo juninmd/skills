@@ -38,6 +38,39 @@ export const EXCUSES_REQUIRED = new Set([
   "test-engineering",
 ]);
 
+// The spec recommends keeping SKILL.md under 500 lines so the whole body fits
+// one activation read; details belong in references/.
+export const LINE_BUDGET = 500;
+
+// House section order. Domain sections may sit between Workflow and Stop; the
+// relative order of these seven is what keeps a skill scannable.
+const HOUSE_ORDER = [
+  /^Purpose\b/,
+  /^Preflight\b/,
+  /^Workflow\b/,
+  /^Stop\b/,
+  /^Rules\b/,
+  /^Challenge\b/,
+  /^Checklist\b/,
+];
+
+// A fenced markdown template can carry its own `##` headings; those are output,
+// not skill structure, so they must not count as sections.
+export function proseHeadings(text) {
+  const headings = [];
+  let fence = false;
+  for (const line of text.split(/\r?\n/)) {
+    if (line.trimStart().startsWith("```")) {
+      fence = !fence;
+      continue;
+    }
+    if (fence) continue;
+    const match = line.match(/^##\s+(.+?)\s*$/);
+    if (match) headings.push(match[1]);
+  }
+  return headings;
+}
+
 export function validateSkill(skillDirectory) {
   const errors = [];
   const skillName = path.basename(skillDirectory);
@@ -101,6 +134,16 @@ export function validateSkill(skillDirectory) {
   if (/[<>]/.test(description)) {
     errors.push(`${skillName}: description must not contain angle brackets`);
   }
+  // The description is injected into the system prompt, so a shifting point of
+  // view breaks discovery. Quoted trigger phrases ("'I lost a commit'") are the
+  // user's words, not the skill's voice.
+  const unquotedDescription = description.replace(/'[^']*'/g, " ");
+  const pronoun = unquotedDescription.match(/\b(I|I'm|me|my|you|your|we|our)\b/i);
+  if (pronoun) {
+    errors.push(
+      `${skillName}: description must be third person; '${pronoun[0]}' is first or second person`,
+    );
+  }
 
   const compatibility = metadata.compatibility;
   if (compatibility !== undefined) {
@@ -141,6 +184,23 @@ export function validateSkill(skillDirectory) {
   const wordCount = text.trim().split(/\s+/).length;
   if (wordCount > WORD_BUDGET) {
     errors.push(`${skillName}: ${wordCount} words exceeds the ${WORD_BUDGET}-word budget`);
+  }
+
+  const bodyLineCount = skill.body.split(/\r?\n/).length;
+  if (bodyLineCount > LINE_BUDGET) {
+    errors.push(
+      `${skillName}: body is ${bodyLineCount} lines, over the ${LINE_BUDGET}-line spec guidance; move detail into references/`,
+    );
+  }
+
+  const headings = proseHeadings(skill.body);
+  const orderPositions = HOUSE_ORDER.map((pattern) => headings.findIndex((heading) => pattern.test(heading))).filter(
+    (index) => index >= 0,
+  );
+  if (orderPositions.some((position, index) => index > 0 && position < orderPositions[index - 1])) {
+    errors.push(
+      `${skillName}: sections must keep the house order Purpose, Preflight, Workflow, Stop, Rules, Challenge, Checklist`,
+    );
   }
 
   for (const match of text.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)) {
