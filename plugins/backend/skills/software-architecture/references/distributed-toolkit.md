@@ -1,4 +1,4 @@
-# Distributed Systems Architect Referência 📚
+# Distributed Systems Architect Reference 📚
 ## Messaging & Streaming
 
 ### 1. Apache Kafka

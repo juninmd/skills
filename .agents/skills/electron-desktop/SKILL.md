@@ -43,7 +43,7 @@ Inspect `BrowserWindow` `webPreferences` first: any `nodeIntegration: true`, `co
 
 ## Reference Routing
 
-- Full multi-process architecture, capability matrix, and arrival validation: [references/electron-architecture.md](references/electron-architecture.md)
+- Full multi-process rationale, arrival validation, and the IPC attack/guard table: [references/electron-architecture.md](references/electron-architecture.md)
 - Main process layers, service delegation, and lifecycle hooks: [references/main-process.md](references/main-process.md)
 - Hardening flags, safe preload bridge, and command injection guards: [references/security.md](references/security.md)
 - Renderer service abstraction, listener teardown, and state sync: [references/renderer-patterns.md](references/renderer-patterns.md)
@@ -76,4 +76,4 @@ Pass: Each channel has a schema; renderer strings never reach shell or paths.
 - [ ] Every `ipcMain` handler validates payload types, bounds, and resolved path prefixes.
 - [ ] `will-navigate`, `setWindowOpenHandler`, and `shell.openExternal` are allowlisted.
 - [ ] Renderer IPC listeners clean up on unmount and native/CLI calls run asynchronously with timeouts.
-- [ ] `BrowserWindow` runs with contextIsolation and sandbox on and nodeIntegration off.
+- [ ] Every capability assigned to a single layer (main, preload, or renderer) before code was written.

@@ -17,7 +17,7 @@ rg -l 'if __name__|func main\(|createServer|app\.listen|ReactDOM|export default'
 # 3. What is the real build/test/run command? (CI never lies)
 cat .github/workflows/*.yml Makefile justfile 2>/dev/null | rg -n 'run:|^\t' | head -30
 
-# 4. Shape and size â€” where is the mass?
+# 4. Shape and size — where is the mass?
 tokei . 2>/dev/null || find . -name '*.ts' -o -name '*.py' | grep -v node_modules | wc -l
 
 # 5. Which files change together? (churn names the hot modules)
@@ -27,10 +27,10 @@ git log --format= --name-only --since='6 months ago' | sort | uniq -c | sort -rn
 git log --format='%an' --since='1 year ago' | sort | uniq -c | sort -rn | head
 ```
 
-## Workflow â€” Trace One Real Request
+## Workflow — Trace One Real Request
 A map built from folder names is fiction. Follow one flow end to end and record it as `file:line`:
 
-**entry point â†’ routing â†’ handler â†’ domain â†’ persistence â†’ response.**
+**entry point → routing → handler → domain → persistence → response.**
 
 At each hop, ask what the next hop is *called* and grep for that, not for what you expected it to be called.
 
@@ -49,7 +49,7 @@ Past the cap, cut the least load-bearing entry rather than adding a section.
 Committed per-directory architecture guides for a large repository are a separate, opt-in deliverable: [directory-guides.md](directory-guides.md).
 
 ## When You Cannot Run It
-No credentials, no environment, no seed data â€” do not guess. The test suite and CI config are the next-best oracle:
+No credentials, no environment, no seed data — do not guess. The test suite and CI config are the next-best oracle:
 
 - Test setup names the real entry points and the services actually required.
 - The CI job names the real build and run commands, in the real order.

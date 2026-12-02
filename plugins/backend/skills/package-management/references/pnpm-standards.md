@@ -48,8 +48,8 @@ the lockfile, and it skips resolution entirely.
 - run: pnpm test
 ```
 
-Node 20 is end of life (2026-04-30). Node 24 is Maintenance LTS from 2026-10-20; re-pin
-to Node 26 when its Active LTS starts on 2026-10-28. pnpm 11 requires Node 22 or newer.
+Node 20 is end of life (2026-04-30). Node 24 is Maintenance LTS since 2026-10-20; re-pin
+to Node 26, Active LTS since 2026-10-28. pnpm 11 requires Node 22 or newer.
 
 For large repos cache the store explicitly:
 

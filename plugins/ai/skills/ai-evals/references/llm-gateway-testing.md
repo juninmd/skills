@@ -61,11 +61,9 @@ An unthrottled sweep manufactures exactly the 429s it was built to measure, and 
 ## Stop
 - `OPENAI_BASE_URL` or `OPENAI_API_KEY` is missing, or `/models` fails. Abort loudly; a sweep against a broken gateway spends money to learn nothing.
 - Name and deny-list filters have not run. Do not send the first request.
-- Zero models across the whole catalog returned `tool_calls`. Suspect the harness before reporting a gateway finding.
 
 ## Rules
 - Keep the tool schema tiny — one function, two properties. A null result must mean "the model does not support this", not "the prompt confused it".
-- The suite passes only if **at least one** model returned `tool_calls` above zero. Zero across the whole catalog means the harness is broken, not the gateway.
 - Truncate previews before persisting, and never log the bearer token, the request headers, or the full response body.
 - Every candidate model gets exactly one record with the full field set — a missing record is indistinguishable from a model that was never probed.
 - Designing the tool schemas under test and the MCP-side contract belong to `agent-engineering`; the spend a full sweep incurs to `performance-engineering`.

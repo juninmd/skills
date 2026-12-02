@@ -5,7 +5,7 @@
 - Decision Guide
 - React Native / Expo
 
-Patterns for local, shared, and server state in React Native / Expo apps with Riverpod and Bloc.
+Patterns for local, shared, and server state in React Native / Expo apps with Zustand, Jotai, and TanStack Query.
 
 ## Decision Guide
 

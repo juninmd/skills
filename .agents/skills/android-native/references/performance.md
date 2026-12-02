@@ -99,19 +99,11 @@ Must provide visual feedback:
 | Broadcast receiver | 10 seconds |
 | Service start | 20 seconds |
 
-### Prevention Strategies
-
-- Never perform network calls on main thread
-- Never perform database operations on main thread
-- Never perform file I/O on main thread
-- Use coroutines, RxJava, or other async mechanisms
-- Reduce synchronized block contention
-
-### Common ANR Causes
+### Causes and Prevention
 
 | Cause | Solution |
 |-------|----------|
-| Network on main thread | Use coroutines/RxJava |
+| Network on main thread | Use coroutines/RxJava, never a blocking call |
 | Database on main thread | Use Room with suspend |
 | File I/O on main thread | Use Dispatchers.IO |
 | Lock contention | Reduce synchronized blocks |

@@ -3,15 +3,13 @@
 
 ## Preflight
 ```bash
-git log --format= --name-only --since='2 years ago' | sort | uniq -c | sort -rn | head -30
-git log --format='%an' --since='1 year ago' | sort | uniq -c | sort -rn | head
 ls docs/ README* 2>/dev/null                    # what documentation exists at all
 ```
 
-Create the checklist file first — this work spans sessions and will be interrupted.
+Create the checklist file first — this work spans sessions and will be interrupted. Churn and authorship ranking happens at the scope gate below.
 
 ## Set Up First
-A living checklist file at the project root, listing every phase task, plus the spec organization strategy — by module, endpoint, use case, or feature. Update it as work completes. **The checklist is the resume point**, not an end-of-project deliverable: this work spans sessions and will be interrupted.
+A living checklist file at the project root, listing every phase task, plus the spec organization strategy — by module, endpoint, use case, or feature. Update it as work completes. **The checklist is the resume point**, not an end-of-project deliverable.
 
 ## Scope Gate — Before Any Deep Dive
 Unbounded, the deliverable list is infinite and the project never ends.

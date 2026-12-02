@@ -24,8 +24,6 @@ SELECT pg_size_pretty(pg_total_relation_size('<table>'));
 rg -n '<old_column>' src/ | wc -l                    # every reader and writer
 ```
 
-Enumerate **every** reader and writer of both shapes before phase one. The migration fails on the consumer nobody listed.
-
 ## Workflow
 1. Write down the current shape, the target shape, and **every reader and writer of each**. A migration fails on the consumer nobody listed.
 2. Split into expand, migrate, and contract phases that each ship and revert on their own.
@@ -103,7 +101,7 @@ CREATE INDEX CONCURRENTLY idx_orders_new_col ON orders (new_col);   -- no IF NOT
 ## Stop
 - A reader or writer of the old shape has not been enumerated. Stop; that is the one that breaks.
 - Reconciliation has not closed clean across a full traffic cycle. Do not run the contract phase.
-- There is no live rollback path. That is a cutover — say so out loud and get that decision made deliberately.
+- There is no live rollback path.
 
 ## Rules
 - Never combine a schema change and a behavior change in one deploy. When it breaks, you cannot attribute it.

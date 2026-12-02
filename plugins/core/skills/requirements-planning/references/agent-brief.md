@@ -31,9 +31,9 @@ Describe **what** the system should do, not **how** to implement it. The agent w
 
 ### Complete acceptance criteria
 
-The agent needs to know when it's done. Every agent brief must have concrete, testable acceptance criteria. Each criterion should be independently verifiable.
+The agent needs to know when it's done. Every agent brief must have concrete, testable acceptance criteria, written as `Given`/`when`/`then`: the precondition, one action, one observable outcome. Each criterion should be independently verifiable.
 
-- **Good:** "Running `gh issue list --label needs-triage` returns issues that have been through initial classification"
+- **Good:** "Given an issue labelled `needs-triage`, when `gh issue list --label needs-triage` runs, then the output lists only issues that passed initial classification"
 - **Bad:** "Triage should work correctly"
 
 ### Explicit scope boundaries
@@ -62,9 +62,9 @@ Be specific about edge cases and error conditions.
 - Config shape — any new configuration options needed
 
 **Acceptance criteria:**
-- [ ] Specific, testable criterion 1
-- [ ] Specific, testable criterion 2
-- [ ] Specific, testable criterion 3
+- [ ] Given <precondition, including state created before this rule>, when <one action>, then <one observable outcome>
+- [ ] Given <precondition 2>, when <one action>, then <one observable outcome>
+- [ ] Given <precondition 3>, when <one action>, then <one observable outcome>
 
 **Out of scope:**
 - Thing that should NOT be changed or addressed in this issue
@@ -97,11 +97,10 @@ and append "..." to indicate truncation.
 - Any function that reads SKILL.md frontmatter and extracts the description
 
 **Acceptance criteria:**
-- [ ] Descriptions under 1024 chars are unchanged
-- [ ] Descriptions over 1024 chars are truncated at the last word boundary
-      before 1024 chars
-- [ ] Truncated descriptions end with "..."
-- [ ] The total length including "..." does not exceed 1024 chars
+- [ ] Given a description of 1024 characters or fewer, when it is processed, then it is returned unchanged
+- [ ] Given a description over 1024 characters, when it is truncated, then the cut lands on the last word boundary before 1024 characters
+- [ ] Given a truncated description, when it is emitted, then it ends with "..."
+- [ ] Given any truncated description, when its length is measured, then the total including "..." does not exceed 1024 characters
 
 **Out of scope:**
 - Changing the 1024 char limit itself
@@ -136,12 +135,9 @@ checked for matches.
   and match incoming issues against them by concept similarity
 
 **Acceptance criteria:**
-- [ ] Closing a feature as wontfix creates/updates a file in `.out-of-scope/`
-- [ ] The file includes the decision, reasoning, and link to the closed issue
-- [ ] If a matching `.out-of-scope/` file already exists, the new issue is
-      appended to its "Prior requests" list rather than creating a duplicate
-- [ ] During triage, existing `.out-of-scope/` files are checked and surfaced
-      when a new issue matches a prior rejection
+- [ ] Given a feature request rejected as `wontfix`, when the issue is closed, then a file in `.out-of-scope/` records the decision, the reasoning, and a link to that issue
+- [ ] Given an existing `.out-of-scope/` file for the same concept, when another matching request is closed, then the new issue is appended to its "Prior requests" list instead of a duplicate file being created
+- [ ] Given triage of a new issue, when a matching `.out-of-scope/` file exists, then it is surfaced to the maintainer with the prior rejection
 
 **Out of scope:**
 - Automated matching (human confirms the match)

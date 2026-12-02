@@ -2,7 +2,6 @@
 # Caching Strategy
 
 ## Preflight
-Answer this before choosing anything: **how stale may this value be before a user is misled?** In seconds.
 
 ```bash
 rg -n 'Cache-Control|s-maxage|stale-while-revalidate|ETag' src/ | head

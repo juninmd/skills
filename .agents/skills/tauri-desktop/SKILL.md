@@ -1,7 +1,7 @@
 ---
 name: tauri-desktop
 description: |
-  Build, secure, and test Tauri 2 apps (Rust core, system webview). Use for #[tauri::command], State, Channel streaming, capabilities, permission scopes, CSP, mock-runtime IPC tests, webview differences. Trigger on 'tauri.conf.json', 'capabilities', 'invoke handler'. Not updater signing or framework choice.
+  Build, secure, and test Tauri 2 apps (Rust core, system webview). Use for #[tauri::command], State, Channel streaming, capabilities, permission scopes, CSP, mock-runtime IPC tests, webview differences. Trigger on 'tauri.conf.json', 'capabilities', 'invoke handler'. Not release-autoupdate (updater signing) or stack-selection (framework choice).
 ---
 
 # Tauri Desktop

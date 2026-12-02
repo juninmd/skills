@@ -52,4 +52,4 @@ Treat a blocked search engine as a source failure to report, not an obstacle to 
 ## Stopping and conflict
 
 - Set the budget before starting: a number of distinct primary sources, or a time box. Stop when new sources stop changing the answer, and report what remains uncertain instead of continuing.
-- When sources materially conflict: prefer primary over secondary, then more recent over older, then check whether they are describing different versions, platforms, or configurations — most conflicts dissolve there. If the conflict survives, present both positions with their dates and sources rather than silently picking one.
+- When sources materially conflict, the resolution order and the "which to act on" call live in [SKILL.md](../SKILL.md) "When Sources Conflict"; present both positions with their dates rather than silently picking one.

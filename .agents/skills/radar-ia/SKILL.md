@@ -99,7 +99,7 @@ Pass: Every performance claim has an independent benchmark or is flagged.
 ## Checklist
 - [ ] Header records collection window and every attempted source (flagging any empty/stale source as "no data this run").
 - [ ] `RADAR_<YYYY-MM-DD>.md` follows the 8-section pt-BR template with zero overwritten files in `raw/`.
-- [ ] Every numeric claim resolves to a timestamped `raw/` file; unverified benchmarks labeled as claims.
+- [ ] Every numeric claim resolves to a timestamped `raw/` file.
 - [ ] Section 6 maps findings to the active repo/user stack rather than hardcoded project names.
 - [ ] Raw dumps for each source exist and are non-empty.
 - [ ] The day and week Reddit rounds ran serialized.

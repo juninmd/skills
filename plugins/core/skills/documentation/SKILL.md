@@ -18,8 +18,6 @@ rg --files -g '*.md' -g '!node_modules' docs/ adr/ doc/adr/ 2>/dev/null | head -
 lychee --offline docs/ 2>/dev/null || echo "lychee not installed; verify local links manually"
 ```
 
-Name the reader and the single question the document answers before writing a line.
-
 ## Workflow
 1. Name the reader and the single question the document answers. One document, one job — split instead of mixing tutorial, how-to, reference, and explanation on one page.
 2. Pick the right artifact for the job (below) rather than dumping everything into one file.

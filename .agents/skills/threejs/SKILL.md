@@ -83,8 +83,8 @@ Pass: Repeated mount and unmount keeps geometries and textures stable.
 ## Checklist
 
 - [ ] Installed `three`, `react`, and `@react-three/fiber` versions verified and compatible.
-- [ ] Self-hosted Draco/KTX2 decoders and GLTF URLs return 200 in the production build.
+- [ ] Self-hosted Draco/KTX2 decoders return 200 in the production build with the `application/wasm` MIME type, and a failed asset load has a handled fallback.
 - [ ] Single animation scheduler; repeated mount/unmount shows stable `renderer.info.memory`.
 - [ ] Resize, pointer/keyboard controls, failed asset fallback, and reduced motion verified in a browser.
-- [ ] Assets load through GLTFLoader with self-hosted decoders and a failed-load path.
+- [ ] Color management verified against a reference: `SRGBColorSpace` on albedo/emissive maps, linear on data maps, tone mapping set before tuning lights.
 - [ ] Every geometry, material, texture, and render target has an owner that disposes it.

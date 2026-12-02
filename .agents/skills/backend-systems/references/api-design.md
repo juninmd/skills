@@ -20,10 +20,8 @@ ls openapi.yaml openapi.json schema.graphql *.proto 2>/dev/null   # is there a c
 rg -n '@(Get|Post|Put|Patch|Delete)\(|@app\.(get|post)' src/ | head
 ```
 
-Name the consumers and their release cadence first. A contract designed without a named consumer optimizes for the implementer.
-
 ## Workflow
-1. Name the consumers, their use cases, and each contract's read/write volume. A contract designed without a named consumer optimizes for the implementer.
+1. Name the consumers, their use cases, their release cadence, and each contract's read/write volume. A contract designed without a named consumer optimizes for the implementer.
 2. Model resources and operations around client intent, never around database tables. The table is an implementation detail the client should never be able to infer.
 3. Fix the cross-cutting contract first — ids, timestamps, pagination, filtering, sorting, error envelope — because changing it later breaks every endpoint at once.
 4. Make writes retry-safe with idempotency keys and reads cacheable with validators.

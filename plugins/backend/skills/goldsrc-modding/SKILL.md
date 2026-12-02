@@ -26,12 +26,6 @@ done
 ls -d addons/amxmodx/scripting/include scripting/include 2>/dev/null
 ```
 
-## Stop
-
-- Halt when `hlcsg`/`hlbsp` logs report `LEAK`, `MAX_MAP_*` overflow, or unrecoverable brush corruption.
-- Halt before shipping a decompiled `.bsp` without inspecting and rebuilding degraded coplanar brushes.
-- Halt when a plugin exceeds the 512 precache limit (`models` + `sounds` + `generic`) or registers natives outside `plugin_natives()`.
-
 ## Workflow
 
 1. **Identify scope and target runtime:** Map geometry/compile (ZHLT/VHLT, ReHLDS/HLDS) or AMX Mod X Pawn plugin (prefer AMXX 1.9+ / ReAPI conventions over legacy 1.8.2 hacks). Pick the matching reference in the Domain Reference Map below.
@@ -71,9 +65,15 @@ amxxpc -i./include plugin.sma -o./compiled/plugin.amxx
 | Lightmap AllocBlock | 128×128×64 blocks (`AllocBlock: full`) | Increase `-texchop` / `-chop` or raise texture scale on large flat surfaces |
 | Precache table | 512 models / 512 sounds | Precache only in `plugin_precache()`, audit unused map/plugin assets |
 
+## Stop
+
+- Halt when `hlcsg`/`hlbsp` logs report `LEAK`, `MAX_MAP_*` overflow, or unrecoverable brush corruption.
+- Halt before shipping a decompiled `.bsp` without inspecting and rebuilding degraded coplanar brushes.
+- Halt when a plugin exceeds the 512 precache limit (`models` + `sounds` + `generic`) or registers natives outside `plugin_natives()`.
+
 ## Rules
 
-- Keep structural world brushes convex and sealed to prevent `LEAK`; use 16-unit grid for macro layout and 1–8 unit grids with `func_detail`/`func_wall` for fine trim.
+- Keep structural world brushes convex and sealed to prevent `LEAK`.
 - Never run `hlvis` or `hlrad` on a leaking map — fix the `.pts`/`.lin` leak first.
 - Back up the `.bsp` before running `ripent -import` and never exceed entity lump size limits.
 - In AMX Mod X, precache resources exclusively in `plugin_precache()`, validate player indices (`1..MaxClients`, `is_user_connected`), and release dynamic arrays/tries/handles on `plugin_end()`.
@@ -90,4 +90,4 @@ Pass: `hlcsg` and `hlbsp` logs are clean; precache within the limit.
 - [ ] Round objectives, buy zones, and team spawn counts verified in entity lump.
 - [ ] `amxxpc` compiles `.sma` with exit code 0 and zero unresolved native/tag warnings.
 - [ ] Precache counts stay below 512 and `.amxx` loads cleanly with no runtime error log entries.
-- [ ] Spawn counts, buy zones, and objective entities are validated for the game mode.
+- [ ] Scope and target runtime identified (ZHLT/VHLT or ReHLDS/HLDS, AMXX 1.9+) and the matching reference chosen.

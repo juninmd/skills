@@ -25,8 +25,6 @@ SELECT reltuples::bigint FROM pg_class WHERE relname = '<table>';   -- real card
 SHOW CREATE TABLE <table>;           -- MySQL: columns, indexes, engine
 ```
 
-State the expected result shape and the uniqueness guarantee before writing. "One row per customer" is a claim the query must enforce.
-
 ## Workflow
 1. State the data question, the expected result shape, the volume, and the uniqueness guarantee before writing anything. "One row per customer" is a claim the query must enforce, not a hope.
 2. Write set-based SQL. Let the planner choose join order; a loop in application code is the slowest join ever written.

@@ -10,7 +10,7 @@ Detailed procedures for creating validated design and implementation plans.
 ## 2. Clarify and Decide
 - Ask only concise, must-have questions.
 - Prefer assumption-based decisions over open-ended placeholders.
-- Select exactly one approche; avoid presenting multiple alternatives.
+- Select exactly one approach; avoid presenting multiple alternatives.
 
 ## 3. Writing the Spec
 Draft path: `<tmpdir>/starting-dev/<session-id>/YYYY-MM-DD-<topic>-design.md`; only the accepted spec goes to `docs/specs/` or the tracker.

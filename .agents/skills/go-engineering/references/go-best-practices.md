@@ -26,16 +26,8 @@ Follow Go's official flat-first module layout:
 
 ## 4. Quality Gates
 
-```bash
-test -z "$(gofmt -l .)"
-go vet ./...
-golangci-lint run          # when .golangci.yml / .golangci.yaml is present
-go test -race -count=1 ./...
-go build ./...
-```
+The gate commands live in the `Gates` section of `SKILL.md`.
 
-- `gofmt -l .` exits `0` even when files are unformatted; check for empty output.
-- `-count=1` disables Go's test cache so race conditions and flaky timing bugs are actually re-executed.
 - Keep `.golangci.yml` linters enabled (error checks, static analysis, HTTP body close, and context propagation) rather than suppressing findings with inline ignore directives.
 
 ## References

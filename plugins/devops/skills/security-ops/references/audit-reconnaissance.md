@@ -157,8 +157,14 @@ Enforce this state table exactly:
 | `covered` | canonical owner | both nonempty | empty | empty |
 | `candidate` | canonical owner | both nonempty | nonempty | optional |
 
-Canonical agent IDs match `^[a-z0-9][a-z0-9_-]{0,63}$` and are not Windows device names. Lowercase is mandatory, so one ledger cannot contain case-fold aliases. The unit `agent_id` records the assignment owner. Every check records its own `agent_id` and nonempty `reviewed_paths`; the unit-level `reviewed_paths` is exactly their union. A source-only check uses `artifact: null`. A local check requires a regular file promoted only by trusted parent-side code under exactly `agents/<check.agent_id>/artifacts/`. This lets hunter and verifier checks coexist in one unit. Scratch paths, output-root files, symlinks, special files, and another check owner's artifacts are not evidence.
+Canonical agent IDs use the form defined under Write isolation in [audit-workflow.md](audit-workflow.md); lowercase is mandatory, so one ledger cannot contain case-fold aliases. The unit `agent_id` records the assignment owner. Every check records its own `agent_id` and nonempty `reviewed_paths`; the unit-level `reviewed_paths` is exactly their union. A source-only check uses `artifact: null`. A local check requires a regular file promoted only by trusted parent-side code under exactly `agents/<check.agent_id>/artifacts/`. This lets hunter and verifier checks coexist in one unit. Scratch paths, output-root files, symlinks, special files, and another check owner's artifacts are not evidence.
 
 The ledger is the coverage claim. An architecture summary, agent count, or generic "auth reviewed" sentence is not coverage evidence. Phase 2 closes units only from the paths and checks in a hunter's structured result.
 
-Run `node <skill-dir>/validate-coverage-ledger.cjs <output-dir>/coverage-ledger.json` after seeding, after every parent update, and before Phase 6. The validator rejects input beyond 5 MiB, 64 nesting levels, 10,000 units, 1,000 entries in a nested collection, or 500,000 traversed values, and caps reported validation errors at 100. In practice the 5 MiB byte limit holds roughly 2,000-5,000 realistic units, so it binds before the 10,000-unit cap. Fix every error before assigning work or making a coverage claim.
+Check the ledger after seeding, after every parent update, and before Phase 6:
+
+```sh
+node <skill-dir>/scripts/validate-coverage-ledger.mjs <output-dir>/coverage-ledger.json
+```
+
+It rejects input beyond 5 MiB, 10,000 units, 64 nesting levels, 1,000 entries in a nested collection, or 500,000 traversed values, and caps reported errors at 100. It also rejects a duplicate `coverage_id` and an unsorted ledger. A duplicate ID with different semantic fields is a canonical identity collision, not a merge: stop and fix the reference. The check proves format and ledger consistency only; it never proves coverage.

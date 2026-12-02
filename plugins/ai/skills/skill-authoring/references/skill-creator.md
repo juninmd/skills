@@ -76,9 +76,7 @@ Every skill needs an eval file (`.agents/evals/<name>.json` here) with at least 
 - All prose, no commands, no tables — indistinguishable from a blog post the model already knows.
 
 ## Stop
-- The closest existing skill could carry this as a section. Extend that skill instead of adding one.
 - The description names a topic rather than triggers. Rewrite it; the router only sees this text.
-- The body is all prose, with no command, table, or trap. It is a blog post the model already knows.
 
 ## Rules
 - One skill per decision domain. Overlapping skills waste context and split routing between them.

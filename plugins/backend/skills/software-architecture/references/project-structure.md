@@ -8,8 +8,6 @@ rg -F 'src/old/path' --glob '!**/{node_modules,dist}/**' | wc -l          # text
 rg -n 'paths|alias' tsconfig.json vite.config.* jest.config.* 2>/dev/null
 ```
 
-Read the import graph before proposing a move. A layout decision without it is a guess.
-
 ## Workflow
 1. List the current tree and the import graph before proposing any move. A layout decision made without the import graph is a guess.
 2. Name the owner of each top-level directory. An unowned directory is a defect, not a layout to extend.

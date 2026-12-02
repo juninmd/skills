@@ -1,4 +1,4 @@
-# Interactive Rebase, Conflict Recovery, and Worktree Cleanup
+# Interactive Rebase and Conflict Recovery
 
 ## Contents
 
@@ -6,16 +6,14 @@
 - Conflicts in Binary and Generated Files
 - Reflog Recovery Deep Dive
 - Bisect with a Flaky Test
-- Worktree Cleanup
 - Stash Pitfalls
 - Signing Commits
 
 Open this for a rebase gone wrong, a conflict in a binary or generated file, a
-commit that seems to have vanished, a bisect fighting a flaky test, a stash
-that will not apply cleanly, or a worktree left behind after a branch
-merged. Chacon & Straub's *Pro Git* (git-scm.com) is the reference for the
-object model underneath every recovery here — commits, refs, and the reflog
-are all it takes to explain why these procedures work.
+commit that seems to have vanished, a bisect fighting a flaky test, or a stash
+that will not apply cleanly. Chacon & Straub's *Pro Git* (git-scm.com) is the
+reference for the object model underneath every recovery here — commits, refs,
+and the reflog are all it takes to explain why these procedures work.
 
 ## Interactive Rebase Pitfalls
 
@@ -92,20 +90,6 @@ commit bad — that corrupts the binary search, not just one data point. Have
 reproducible failure; if it still cannot decide, exit 125 (`git bisect
 skip`) rather than guessing. A flaky test found this way is itself a bug
 report for `test-engineering`, not something to route around permanently.
-
-## Worktree Cleanup
-
-```bash
-git worktree list                 # every checkout, and whether it is locked
-git worktree remove <path>        # clean removal; refuses if the worktree has uncommitted changes
-git worktree remove --force <path> # only with explicit authorization for the discarded changes
-git worktree prune                # clears administrative files for worktrees whose directory is already gone
-git worktree unlock <path>        # required before removing a worktree locked against pruning
-```
-
-A worktree left behind after its branch merges keeps that branch from being
-deleted cleanly and confuses `git branch --show-current` invocations run
-from automation that assumes one worktree per repository.
 
 ## Stash Pitfalls
 

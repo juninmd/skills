@@ -72,7 +72,7 @@ Subagents editing isolated files miss sibling files, callers, and prior intent:
 | File-scoped edit breaks caller or sibling contract | Subagent never read callers | Grep all callers and sibling consumers before approving |
 
 ## Reference Routing
-Use [TOPIC_MAP.md](references/TOPIC_MAP.md) for regression signals ([regression-review.md](references/regression-review.md)), rendered UI review ([ui-review.md](references/ui-review.md)), review size limits ([review-effectiveness.md](references/review-effectiveness.md)), architectural smells ([code-smells.md](references/code-smells.md)), and untrusted PR screening ([untrusted-contribution.md](references/untrusted-contribution.md)).
+Use [TOPIC_MAP.md](references/TOPIC_MAP.md) to pick the procedure for the current subtask: regression signals, rendered UI review, review size limits, architectural smells, untrusted PR screening, severity scales, receiving review, and variant sweeps.
 
 ## Stop
 - Scope or base branch cannot be determined; report what is missing.

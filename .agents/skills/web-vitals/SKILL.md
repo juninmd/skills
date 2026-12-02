@@ -31,7 +31,7 @@ Start from p75 field data segmented by device class, never a single local Lighth
 ## Workflow
 
 1. **Pull field data at p75:** read your own RUM (`web-vitals` / `web-vitals/attribution`) for same-day release feedback and CrUX for the rolling 28-day baseline. See [vitals-and-field-data.md](references/vitals-and-field-data.md).
-2. **Pick one failing vital:** LCP (<= 2.5s), INP (<= 200ms), or CLS (<= 0.1) at p75 mobile. Fixing two at once proves neither.
+2. **Pick one failing vital:** LCP, INP, or CLS at p75 mobile, using the good thresholds in the Routing Table below. Fixing two at once proves neither.
 3. **Rule out TTFB first:** if origin TTFB is already ~800ms+, no front-end asset tweak will hit a 2.5s LCP; hand server/query bottlenecks to `performance-engineering`.
 4. **Apply targeted fixes:** use lab Lighthouse and CDP CPU profiles for fast iteration on the failing vital's root cause. Open [web-performance.md](references/web-performance.md).
 5. **Re-measure in the field and gate CI:** verify the p75 delta in RUM after release (in absolute milliseconds, not percentages) and enforce a CI bundle/vitals budget.

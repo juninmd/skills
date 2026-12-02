@@ -6,9 +6,8 @@
 - Lists
 - Safe Areas
 - Native Controls (iOS)
-- Form Sheets (Bottom Sheet)
+- Form Sheets and Search
 - Visual Effects
-- Search
 - Storage
 - Media
 
@@ -79,17 +78,9 @@ import SegmentedControl from "@react-native-segmented-control/segmented-control"
 />
 ```
 
-## Form Sheets (Bottom Sheet)
+## Form Sheets and Search
 
-```tsx
-// app/modal.tsx
-import { Stack } from "expo-router";
-<Stack.Screen options={{
-  presentation: "formSheet",
-  sheetAllowedDetents: [0.5, 1.0],
-  sheetGrabberVisible: true,
-}} />
-```
+Modal presentation, form-sheet detents, and `headerSearchBarOptions` are set through Expo Router route options: see [Modals & Sheets](navigation.md#modals--sheets) and [Header Search Bar](navigation.md#header-search-bar).
 
 ## Visual Effects
 
@@ -100,22 +91,6 @@ import { BlurView } from "expo-blur";
 // Liquid glass (iOS 26+, New Architecture only)
 import { GlassEffect } from "expo-glass-effect";
 <GlassEffect style={{ borderRadius: 16, padding: 20 }} />
-```
-
-## Search
-
-```tsx
-// Using expo-router search bar (iOS only)
-import { useNavigation } from "expo-router";
-
-useEffect(() => {
-  navigation.setOptions({
-    headerSearchBarOptions: {
-      placeholder: "Search...",
-      onChangeText: (e) => setQuery(e.nativeEvent.text),
-    },
-  });
-}, [navigation]);
 ```
 
 ## Storage

@@ -16,7 +16,7 @@ Copy [scripts/release.mjs](scripts/release.mjs) and [scripts/audit.mjs](scripts/
 
 ```bash
 # From the repository root, after copying the skill scripts to ./scripts.
-node scripts/audit.mjs .          # 11 rules: dependency, endpoint, pubkey, artifacts, draft, writer, secret, pins, restart, e2e
+node scripts/audit.mjs .          # 11 rules: dependency, endpoint, pubkey, artifacts, workflow, draft, writer, secret, pins, restart, e2e
 git tag --list "v[0-9]*" | sort -V | tail -5
 gh release list --limit 5
 grep -A 10 '"updater"' src-tauri/tauri.conf.json || true
@@ -68,7 +68,6 @@ See [Reference Map](references/TOPIC_MAP.md) for [workflows.md](references/workf
 - One writer for `latest.json`. Parallel matrix jobs that each upload it race and silently drop platforms.
 - Derive the version from tags; a CI commit that bumps `package.json` triggers another release.
 - Flush stores and terminate child processes before the installer runs on Windows; otherwise NSIS fails to replace a running process.
-- Prune `PLATFORMS` in `scripts/release.mjs` to the OS matrix actually built, or `verify` will fail.
 
 ## Challenge
 

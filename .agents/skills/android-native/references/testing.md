@@ -2,7 +2,6 @@
 
 ## Contents
 
-- Table of Contents
 - 1. Test Dependencies
 - 2. Testing Layers
 - 3. Local Unit Tests (JUnit + Robolectric)
@@ -13,17 +12,6 @@
 - 8. Commands
 
 Detailed examples and patterns for each Android test layer, plus the project's testing standards. Read the section relevant to the layer you're working with.
-
-## Table of Contents
-
-1. [Test Dependencies](#1-test-dependencies)
-2. [Testing Layers](#2-testing-layers)
-3. [Local Unit Tests (JUnit + Robolectric)](#3-local-unit-tests-junit--robolectric)
-4. [Instrumentation Tests (Espresso)](#4-instrumentation-tests-espresso)
-5. [UI Automator (Cross-App & System UI)](#5-ui-automator-cross-app--system-ui)
-6. [Compose UI Testing](#6-compose-ui-testing)
-7. [Gradle Managed Devices](#7-gradle-managed-devices)
-8. [Commands](#8-commands)
 
 ---
 

@@ -133,7 +133,6 @@ components/
     Input.tsx
     Card.tsx
     Badge.tsx
-    index.ts                  Barrel export
   shared/                     Composed components
     UserAvatar.tsx
     PostCard.tsx
@@ -144,13 +143,11 @@ components/
 ```
 
 ```tsx
-// components/ui/index.ts — barrel export
-export { Button } from "./Button";
-export { Input } from "./Input";
-export { Card } from "./Card";
-
-// Usage
-import { Button, Input, Card } from "@components/ui";
+// Import from the component file, not a barrel: a barrel pulls every export
+// into the bundle graph, and Metro cannot tree-shake it away.
+import { Button } from "@components/ui/Button";
+import { Input } from "@components/ui/Input";
+import { Card } from "@components/ui/Card";
 ```
 
 ### Design System

@@ -78,13 +78,7 @@ If this change cannot fix a flake, never skip or delete it. Leave it running and
 
 ## Reference Routing
 
-- Full index: [Reference Map](references/TOPIC_MAP.md).
-- Test doubles and fragile-test smells: [test-doubles.md](references/test-doubles.md).
-- Red-green-refactor cycle and independent expected values: [tdd-methodology.md](references/tdd-methodology.md).
-- Ephemeral Playwright runs, E2E isolation, and UI screenshot capture: [playwright-recipes.md](references/playwright-recipes.md), [screenshot-capture.md](references/screenshot-capture.md), [e2e-recipes.md](references/e2e-recipes.md), [webapp-testing.md](references/webapp-testing.md).
-- Consumer-driven contract tests: [contract-testing.md](references/contract-testing.md).
-- Pytest, property-based, and mutation testing: [pytest-property-mutation.md](references/pytest-property-mutation.md).
-- Quiet runner flags and baseline regression gates: [quiet-checks.md](references/quiet-checks.md), [regression-gate.md](references/regression-gate.md).
+Full index: [Reference Map](references/TOPIC_MAP.md). Open only the file for the current task.
 
 ## Stop
 
@@ -122,9 +116,10 @@ Pass: Red on the right assertion, then green; the flake cause named.
 
 ## Checklist
 
+- [ ] Behavior, invariant, observable outcome, and failure modes defined before a level was chosen.
 - [ ] New test failed first on its assertion for the intended reason.
-- [ ] Full suite run before claiming done; every failure named.
 - [ ] Level matches the contract; subject under test is not mocked.
 - [ ] Unhappy paths covered: invalid input, dependency failure, timeout, unchanged state on error.
 - [ ] Shuffled/parallel checks run where relevant; no state, timer, or mock leaked.
 - [ ] The full project test command ran and every failure is named.
+- [ ] Coverage read for blind spots; mutation run where the assertions looked thin.

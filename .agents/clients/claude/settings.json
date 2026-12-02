@@ -18,11 +18,9 @@
   "skillOverrides": {
     "3d-models": "collapsed",
     "agent-engineering": "collapsed",
-    "agy-image-babysitter": "collapsed",
     "backend-systems": "collapsed",
     "ci-speed": "collapsed",
     "cloud-devops": "collapsed",
-    "compiled-backends": "collapsed",
     "code-review": "collapsed",
     "data-engineering": "collapsed",
     "documentation": "collapsed",
@@ -30,7 +28,6 @@
     "frontend-engineering": "collapsed",
     "git-workflow": "collapsed",
     "goldsrc-modding": "collapsed",
-    "mobile-engineering": "collapsed",
     "motion-design": "collapsed",
     "observability": "collapsed",
     "performance-engineering": "collapsed",
@@ -41,7 +38,6 @@
     "test-engineering": "collapsed",
     "threejs": "collapsed",
     "tooling-dev": "collapsed",
-    "vitals-and-cost": "collapsed",
     "web-research": "collapsed"
   },
   "enableWorkflows": true,

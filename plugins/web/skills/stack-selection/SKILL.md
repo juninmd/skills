@@ -39,7 +39,7 @@ Identify the runtime, package manager, linter, test runner, and data store actua
 |---|---|---|
 | JS/TS language | TypeScript, `strict` | Plain JS only for a throwaway script |
 | JS runtime | Node LTS (NestJS / enterprise) or Bun (Hono / greenfield TS) | Match ecosystem: NestJS decorator metadata and native addons run cleanest on Node LTS; Bun-only services pair Bun runtime with `bun install` |
-| JS package manager | pnpm (Node) or `bun install` (Bun-only) | Never mix lockfiles in one workspace |
+| JS package manager | pnpm (Node) or `bun install` (Bun-only) | — |
 | Python toolchain | uv for env, interpreter, and deps | Existing Poetry/pip repos stay until a deliberate migration |
 | HTTP API (TS) | NestJS (multi-module services) or Hono (edge / lightweight) | Fastify for high-throughput Node services without NestJS DI overhead |
 | HTTP API (Python) | FastAPI with Pydantic v2 | Django when batteries-included admin and monolith ORM are required |
@@ -82,8 +82,8 @@ Pass: Version and advisories checked live; closest rejected option named.
 
 ## Checklist
 - [ ] Existing manifests inspected; decision classified as greenfield, addition, or replacement.
-- [ ] Constraints stated; chosen option and closest rejected alternative named.
+- [ ] Constraints stated, including the one that decides the pick.
+- [ ] Chosen option and closest rejected alternative named.
 - [ ] Live maintenance, license, CVE, and runtime compatibility verified.
-- [ ] Decision recorded with reversal trigger (and migration/rollback plan if replacing an incumbent).
-- [ ] The deciding constraint is named and the closest rejected option is recorded.
-- [ ] The decision and its reversal trigger are written in an ADR or AGENTS.md.
+- [ ] Decision recorded with a reversal trigger in an ADR, README, or `AGENTS.md`.
+- [ ] Replacement: blast radius, coexistence path, and rollback sized before migrating.

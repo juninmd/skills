@@ -18,10 +18,9 @@
 ```bash
 git describe --tags --abbrev=0                       # last release
 git log $(git describe --tags --abbrev=0)..HEAD --oneline
-SHA=$(git rev-parse HEAD) && gh run list --commit "$SHA" --json conclusion
 ```
 
-CI must be green **on the exact SHA** you are about to tag, not on the branch head.
+CI must be green **on the exact SHA** you are about to tag, not on the branch head; [Pre-Tag Gate](#pre-tag-gate) holds the command that proves it.
 
 ## Workflow
 1. Review merged changes since the last tag and classify them by conventional commit type.

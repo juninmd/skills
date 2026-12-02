@@ -190,15 +190,7 @@ Device-specific excellence:
 
 ## Responsive Layouts
 
-### Breakpoints
-
-| Class | Width Range |
-|-------|-------------|
-| COMPACT | < 600dp |
-| MEDIUM | 600-840dp |
-| EXPANDED | > 840dp |
-
-Use WindowSizeClass to determine current breakpoint and adapt layout accordingly.
+Use WindowSizeClass to determine the current breakpoint from the width classes above and adapt layout accordingly.
 
 ## Content Considerations
 

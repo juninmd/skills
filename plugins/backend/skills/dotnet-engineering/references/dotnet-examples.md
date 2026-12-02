@@ -10,7 +10,7 @@ public class OrderService : IOrderService
     public async Task<Order> CreateOrderAsync(OrderRequest req, CancellationToken ct = default)
     {
         ArgumentNullException.ThrowIfNull(req);
-        var order = await _repo.AddAsync(new Order(req), ct).ConfigureAwait(false);
+        var order = await _repo.AddAsync(new Order(req), ct);   // app code: no ConfigureAwait(false)
         return order;
     }
 }

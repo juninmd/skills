@@ -2,25 +2,13 @@
 
 Best practices, patterns, and verification checklists for building modern, high-performance Flutter applications.
 
-## 1. Widget Optimization
-- **Const Constructors:** Use `const` wherever possible to prevent rebuilds.
-- **Keys:** Use `ValueKey` or `ObjectKey` for list items and dynamic children.
-- **ConsumerWidget:** Prefer `ConsumerWidget` (Riverpod) over `StatefulWidget` for state access.
+Read this for the end-of-task sweep. Each rule is owned by one file:
 
-## 2. State Management
-- **Riverpod:** Preferred for dependency injection and simple state (Providers, Notifiers).
-- **Bloc/Cubit:** Use for complex, event-driven workflows and cross-cutting logic.
-- **Immutability:** Never mutate state directly; always create new instances.
-- **Granularity:** Use `select()` to minimize rebuilds to specific fields.
+- Widget optimization, `const`, keys, and slivers: [widget-patterns.md](widget-patterns.md).
+- State management, immutability, `select()`, and preferring `ConsumerWidget` over `StatefulWidget` for state access: [state-management.md](state-management.md).
+- Frame budget, `RepaintBoundary`, and isolates: [performance.md](performance.md); the frame target and the 8pt grid (8, 16, 24, 32) are Rules in [SKILL.md](../SKILL.md).
 
-## 3. Performance and Layout
-- **Target:** Maintain < 16ms frame time for 60fps responsiveness.
-- **RepaintBoundary:** Isolate complex animations to prevent broad repaints.
-- **Lazy Loading:** Use `ListView.builder` for long lists.
-- **Isolates:** Offload heavy CPU work using `compute()`.
-- **Spacing:** Follow an 8pt increment grid (8, 16, 24, 32).
-
-## 4. Implementation Checklist
+## Implementation Checklist
 
 ### Widgets
 - [ ] `const` constructors on all static widgets.

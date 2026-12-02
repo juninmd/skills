@@ -81,5 +81,5 @@ Pass: Each documented command ran; one flow mapped with file:line evidence.
 - [ ] Codebase flow cited with `file:line`; listed commands executed with exit codes noted.
 - [ ] New stack choices routed to `stack-selection`; existing repo constraints preserved.
 - [ ] Artifacts live in the cross-platform temp workspace, not the repo; completed work routed to `finishing-dev`.
-- [ ] One real flow is mapped end to end with file:line evidence.
+- [ ] `AGENTS.md` or `CLAUDE.md` documents only verified commands, each executed in this session.
 - [ ] Loop state is written to the temp workspace and matches the active stage.

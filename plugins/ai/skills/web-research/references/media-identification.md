@@ -91,8 +91,8 @@ with open("lyrics.txt", "w", encoding="utf-8") as f:
 
 ### Gotchas
 
-- **Windows Console Encoding**: Printing non-ASCII transcriptions (Japanese kana/kanji, Korean, Cyrillic, accented Latin) directly to stdout on Windows default `cp1252` throws `UnicodeEncodeError`. Always write transcriptions directly to a file with `encoding="utf-8"` or set `$env:PYTHONIOENCODING = "utf-8"`.
-- **Python 3.13+ Audioop Removal**: Python 3.13 and 3.14 removed the standard library `audioop` module. Legacy audio fingerprinting packages (e.g. older `pydub`, `shazamio`) fail on import with `ModuleNotFoundError: No module named 'audioop'`. Prefer local speech-to-text models (`faster-whisper`), Chromaprint CLI (`fpcalc`), or standalone binaries over unmaintained Python wrappers.
+- **Windows Console Encoding**: Printing non-ASCII transcriptions (Japanese kana/kanji, Korean, Cyrillic, accented Latin) directly to stdout on Windows default `cp1252` throws `UnicodeEncodeError`.
+- **Python 3.13+ Audioop Removal**: Python 3.13 and 3.14 removed the standard library `audioop` module; legacy fingerprinting packages (e.g. older `pydub`, `shazamio`) fail on import with `ModuleNotFoundError: No module named 'audioop'`.
 - **Vocal Pitches & Speed Modifications**: Nightcore, slowed+reverb, or pitch-shifted audio will fail acoustic fingerprinting. Transcribed lyrical fragments remain robust to tempo and pitch shifts where acoustic hashes fail.
 
 ## Search Reformulation for Soundtracks

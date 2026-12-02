@@ -5,7 +5,7 @@ Critical security configurations and patterns for Electron applications.
 ## 1. Core Security Settings
 - **contextIsolation: true** (Mandatory)
 - **nodeIntegration: false** (Mandatory)
-- **sandbox: true** (Recommended)
+- **sandbox: true** (Mandatory)
 - **enableRemoteModule: false** (Deprecated, ensure it's not used)
 
 ## 2. Safe IPC with Preload Scripts

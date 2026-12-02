@@ -1,4 +1,4 @@
-# Distributed Systems Architect Formulários 📋
+# Distributed Systems Architect Forms 📋
 ## 1. Architecture Design Request (arch_design.md)
 
 ### Goal
