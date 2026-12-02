@@ -3,6 +3,7 @@
 ## Contents
 
 - Contracts
+- New Entry Points and Mirrors
 - Failures That Stop Being Visible
 - Concurrency and Partial Failure
 - Data Layer
@@ -30,6 +31,18 @@ moved.
 | Flag added with no owner or expiry, or a removal that deletes the check but leaves the dead branch | flag debt accumulates and the dead branch stays reachable ([LaunchDarkly, flag technical debt](https://launchdarkly.com/docs/guides/flags/technical-debt)) |
 | A constant, byte, or field reused for a new meaning while old code still reads it | Knight Capital: a repurposed flag byte re-activated dormant 2003 code, $460M in 45 minutes ([SEC 34-70694](https://www.sec.gov/files/litigation/admin/2013/34-70694.pdf)) |
 | A producer's schema changed without diffing it against every consumer | CrowdStrike 2024: template defined 21 fields, the interpreter supplied 20; out-of-bounds read, kernel crash fleet-wide ([CrowdStrike RCA](https://www.crowdstrike.com/wp-content/uploads/2024/08/Channel-File-291-Incident-Root-Cause-Analysis-08.06.2024.pdf)) |
+
+| Changelog entry missing, in a released section, or filed under the wrong category (a break listed as "fixed") | the category drives the next version number; a break must be scheduled for a major, not ride into a patch |
+
+## New Entry Points and Mirrors
+
+| Signal in the diff | Why it bites |
+|---|---|
+| New adapter, route, CLI surface, or generated integration | a new door does not inherit the fixes the old doors earned; require a test on the new door for each cross-cutting invariant (auth, scope, path normalization, input sanitization, session isolation) |
+| Path, filename, line-ending, locking, or git-plumbing change verified on one OS only | separator and CR/LF bugs recur after point-fixes; require the platform job for the other OS before approving, not after |
+| Shared data shape changed (payload field, new content type, index table) | enumerate every consumer and hand-kept mirror in other languages; a mirror the diff should have updated is a finding, and a mirror with no drift test is at least a Minor |
+| Same helper, guard, or normalization fixed at one call site | sweep the twin sites ([variant analysis](variant-analysis.md)); a second occurrence of the class argues for a contract test at the shared choke point |
+| Binary, screenshot, fixture, or generated blob added | safe is not enough: check it meets the entry criteria of its directory; clean but stray artifacts are removed |
 
 ## Failures That Stop Being Visible
 
@@ -103,6 +116,7 @@ Deep analysis belongs to `performance-engineering`; the review only has to notic
 | Signal | Verdict |
 |---|---|
 | Assertion equals whatever the code currently returns, no comment on why that value is correct | the test encodes output, not intent, and will pass straight through the next regression ([Fowler, TestCoverage](https://martinfowler.com/bliki/TestCoverage.html)) |
+| New test shown red on base only through an import error or missing symbol | that is not the behavior under test; revert only the fix inside the head and show the assertion failing |
 | Existing test edited so it matches the new behavior, in the same commit that changes the behavior | the safety net was adjusted to fit the change; demand the pre-change test and the reason it was wrong |
 | Test deleted, skipped, or marked flaky inside a feature diff | a removed test is a behavior change; it needs its own justification |
 | Snapshot churn accepted wholesale | nobody read what changed |
