@@ -41,3 +41,15 @@ Report every checked combination in one table:
 3. Capture before and after screenshots for every reproduced defect at the failing viewport and scroll position.
 4. List every untested path or device explicitly as `Unproven` (e.g., physical iOS Safari, live payment settlement, routes without a runnable state).
 5. Attach `lint`, production `build`, unit/E2E tests, and `axe` results as complementary evidence.
+
+## Open-Source & Free Audit Tooling
+
+Pick only the tools that match the stack and gap being audited; never install paid-only services when a free CLI covers the check.
+
+| Layer | Open-Source / Free Tools | What It Catches |
+|---|---|---|
+| Accessibility (WCAG 2.2) | `@axe-core/playwright`, `@axe-core/cli`, `accessibility-checker` (IBM Equal Access), `pa11y-ci`, Microsoft Accessibility Insights CLI | Contrast, ARIA, landmarks, forms, target/focus structure |
+| Performance & Rendering | `@lhci/cli` (Lighthouse CI), `unlighthouse`, `react-scan`, `size-limit` | LCP/CLS/INP budgets, site-wide route crawl, unnecessary React re-renders, bundle regressions |
+| Visual Regression | Playwright `toHaveScreenshot()`, `backstopjs`, `lost-pixel`, `argos` (OSS core) | Pixel diffs, layout drift, responsive regressions |
+| CSS, HTML & Hygiene | `@projectwallace/css-analyzer`, `stylelint`, `html-validate`, `vnu-jar`, `knip`, `hint` (`webhint`) | CSS complexity/specificity, logical RTL rules, invalid HTML nesting, dead files/exports/deps, cross-browser/ARIA hints |
+| Live Agent Inspection | Chrome DevTools MCP, Playwright MCP | Computed styles, accessibility tree, console/network errors, screenshots during edits |
