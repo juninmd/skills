@@ -78,6 +78,7 @@ Details, runtime primitives, and verbatim prompt shapes: [dynamic-workflows.md](
 - Depth beats width: three well-briefed workers land more than ten vague ones, at a fraction of the cost.
 - Deeper references: [parallel-subagents.md](references/parallel-subagents.md) for slicing and staged delivery, [multi-model-council.md](references/multi-model-council.md) for consensus on irreversible decisions, [headless-agent-supervision.md](references/headless-agent-supervision.md) for runs with no human attached. Map: [TOPIC_MAP.md](references/TOPIC_MAP.md).
 - Resuming after a gap, catch-up replies, and decision trails: [session-recall.md](references/session-recall.md).
+- Several agents under one controller, ready blocks, and stuck or runaway lanes: [lane-protocol.md](references/lane-protocol.md).
 
 ## Challenge
 

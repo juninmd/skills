@@ -75,6 +75,7 @@ Compare the running `imageID` digest against the artifact just built. With mutab
 ## Reference Routing
 
 - Full index: [Reference Map](references/TOPIC_MAP.md).
+- After a merge reaches production: [post-merge-canary.md](references/post-merge-canary.md) (SHA-matched deploy, baseline, watch window, rollback trigger).
 - Known CI/K8s/IaC outage patterns: [real-world-cases.md](references/real-world-cases.md).
 - Pipeline or runner design: [ci-cd-best-practices.md](references/ci-cd-best-practices.md); official GitHub Actions syntax/OIDC/triggers: [github-actions-docs.md](references/github-actions-docs.md).
 - Dockerfiles and container operations: [dockerfile-standards.md](references/dockerfile-standards.md), [docker-operations.md](references/docker-operations.md).

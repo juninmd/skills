@@ -44,6 +44,15 @@ The six marked required are enforced by `validate-agents.mjs` where the reposito
 
 Add `## Excuses` where the failure mode is **talking yourself out of a known step** — skipping the failing test, deleting on a clean grep, merging past an open comment. Another rule does not help; the rule was never missing. Phrase each excuse as it would be said, then the line that kills it. Opt in via `EXCUSES_REQUIRED`.
 
+## Edit Ladder
+
+Before adding text to a skill, walk down this list and stop at the first rung that fixes the problem.
+
+1. Fix it below the skill: a clearer tool error, a flag, a lint rule, or a test. Prose is for judgment calls only.
+2. Earn the line: add a rule or step only with evidence that a strong model fails without it.
+3. Edit, do not append: change the line that already covers the idea so each meaning lives in one place.
+4. State a rule, not a story: one positive instruction under a short name; the incident belongs in the commit message.
+
 ## Budgets
 
 | Limit | Value | Enforced by |

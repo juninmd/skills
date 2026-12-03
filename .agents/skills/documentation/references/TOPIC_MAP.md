@@ -11,3 +11,4 @@ Read only the files needed for the current task.
 | [docs-drift.md](docs-drift.md) | Doc tests/doctest verification, versioned docs for a breaking API change, OpenAPI spec drift from the implementation |
 | [docs-verification.md](docs-verification.md) | A version-sensitive or unfamiliar API call, or a build error that contradicts expected behavior — verify against the installed version, not the declared range |
 | [document-generation.md](document-generation.md) | Generating or filling a PDF/DOCX/XLSX/PPTX programmatically — picking the library per language and preferring a template fill over building from scratch |
+| [`diataxis-coverage.md`](diataxis-coverage.md) | Four-mode coverage grid, release doc audit, and the editable diagram bundle |

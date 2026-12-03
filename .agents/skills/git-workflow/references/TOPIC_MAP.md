@@ -9,3 +9,5 @@
 | [worktree-workflow.md](worktree-workflow.md) | Parallel workstreams in worktrees: register, single writer per workstream, merging, and cleanup |
 | [worktree-setup.md](worktree-setup.md) | Creating and configuring a new Git worktree for an isolated branch |
 | [worktree-standards.md](worktree-standards.md) | Naming, lifecycle, and safety standards for repository worktrees |
+| [`destructive-guardrails.md`](destructive-guardrails.md) | Tiering destructive commands and confining edits to one directory during debugging |
+| [`stale-pr-triage.md`](stale-pr-triage.md) | Deciding whether an aged PR is modernized, reworked, or closed; proving a rebase with range-diff |

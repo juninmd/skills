@@ -64,6 +64,7 @@ An untested code block is a claim, not a fact — and it is the first thing a ne
 - Mermaid diagrams and rendered exports: [diagrams-as-code.md](references/diagrams-as-code.md)
 - Plain-text ASCII/box-drawing figures: [ascii-figures.md](references/ascii-figures.md)
 - Code snippet images for presentations: [code-snippet-images.md](references/code-snippet-images.md)
+- Missing docs, release doc audit, and diagram bundles: [diataxis-coverage.md](references/diataxis-coverage.md)
 - Programmatic PDF/DOCX/XLSX/PPTX generation: [document-generation.md](references/document-generation.md)
 - Write and edit to the house prose standard (modes, sentences, punctuation, draft words to cut): [prose-standard.md](references/prose-standard.md)
 
