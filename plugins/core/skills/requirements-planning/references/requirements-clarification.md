@@ -86,6 +86,10 @@ With a recommendation, silence or a nod still moves work forward. A question wit
 
 The last row is the one people skip, and it ships as an incident. Decide **migrate, grandfather, or reject**, explicitly and in writing.
 
+## Deepen, Do Not Widen
+
+When a request feels thin, ask for a deeper version of the same task: the expert move, the raw source material, the method, an outside check. Settle what an experiment can settle; return product preferences to the person. When tradeoffs conflict, favor fewer, more polished features.
+
 ## Criteria That Survive
 Write observable behavior where the work lives: the ticket body, or a repository note linked from the pull request.
 

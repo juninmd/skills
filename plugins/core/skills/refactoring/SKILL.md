@@ -45,6 +45,7 @@ Check existing test coverage on the target before touching a line. If no test pi
 | Untested legacy code needing safe structural change | Characterization tests, seams, sprout/wrap/strangle, shadow cutover | [legacy-refactoring.md](references/legacy-refactoring.md) |
 | Covered working code that is hard to read or over-nested | Atomic behavior-preserving simplification loop | [code-simplification.md](references/code-simplification.md) |
 | Refactor or migration PRs already merged | Post-merge leftover, assertion, and check audit | [refactor-followup.md](references/refactor-followup.md) |
+| Many call sites, an API replacement, or new code landing in a crowded module | Subtract first, script repeated edits, delete the old API in one wave | [subtract-and-migrate.md](references/subtract-and-migrate.md) |
 
 ## Stop
 
