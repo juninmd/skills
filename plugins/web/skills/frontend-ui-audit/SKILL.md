@@ -1,7 +1,7 @@
 ---
 name: frontend-ui-audit
 description: |
-  Forensic visual audit of an existing screen or card, fixed in place: stretched or blurry images, dead space, drifting spacing, text overflow, ghost styles, hover states that resize. Trigger on 'audit this UI', 'UI drift', 'screen looks off on wide monitors', 'tidy these cards'. Not frontend-engineering (builds, hydration, i18n), motion-design, web-vitals (CLS, LCP).
+  Forensic visual and functional UI audit of existing screens or cards, fixed in place: screen-by-screen browser checks across loading, empty, error, and data states at desktop and narrow mobile, scrolling top to bottom for sticky/header/footer overlaps, clipped content, horizontal scroll, dead space, stretched media, and layout drift. Trigger on 'audit this UI', 'UI drift', 'screen-by-screen browser audit', 'homologate the frontend', 'tidy these cards'. Not frontend-engineering (builds, hydration, i18n), motion-design, web-vitals (CLS, LCP), or homologate (backend/cluster deploys).
 ---
 
 # Frontend UI Audit
@@ -24,11 +24,11 @@ Name the styling stack (Tailwind, CSS Modules, styled-components, plain CSS) and
 
 ## Workflow
 
-1. **Scan.** Read the component, its parent container, and the screenshot if given. Note stack, tokens, and how the parent sizes, stretches, or leaks styles into the child. Check at >= 1280 px, not only at the width the author used.
+1. **Scan.** Read the component, its parent container, and the screenshot if given. Note stack, tokens, and how the parent sizes, stretches, or leaks styles into the child. For a live screen-by-screen browser audit across states (`loading`, `empty`, `error`, `data`), full top-to-bottom scroll, and menu/header/footer/sticky checks at desktop (`>= 1280 px`) and narrow mobile (`320-390 px`), follow [browser-homologation.md](references/browser-homologation.md).
 2. **Diagnose.** Walk the eight groups in [anti-pattern-catalog.md](references/anti-pattern-catalog.md) and list each hit as `group / element or class / defect / why`. No hit without a cited element; no group skipped silently.
-3. **Rank.** Fix first what breaks content (stretched media, overflow, clipped focus, unreadable overlays), then layout drift, then polish.
+3. **Rank.** Fix first what breaks content (stretched media, overlap, horizontal scroll, clipped focus, unreadable overlays), then layout drift, then polish.
 4. **Fix.** Smallest diff that clears each finding: reuse the repo's tokens and components, keep public props and business logic, add no dependency. Resolve at the parent or token, not per child.
-5. **Verify.** Re-capture the same viewports (wide, 1280, 390), run lint, types, tests, and the production build, and confirm hover/focus/loading/disabled change no dimension.
+5. **Verify.** Re-capture the same viewports (wide, 1280, narrow mobile 320-390 px), run lint, types, tests, `axe`, and the production build, and confirm hover/focus/loading/disabled change no dimension.
 6. **Report** in the format below.
 
 ## Decision Table
@@ -44,9 +44,9 @@ Name the styling stack (Tailwind, CSS Modules, styled-components, plain CSS) and
 
 ## Output
 
-1. **Diagnosis:** findings by group, each tied to an element.
-2. **Diff:** changed lines only unless the file is small; component code runs unchanged.
-3. **Rules established:** 3 to 5 short rules (height, gap, aspect ratio, accent, radius) to replicate across the app.
+1. **Diagnosis & Matrix:** findings by group tied to an element, plus a **Screen × State × Viewport Matrix** (`Proven`, `Fixed & Proven`, `N/A`, `Unproven`) when auditing screens in a browser.
+2. **Diff & Captures:** changed lines only plus before/after screenshots for reproduced defects.
+3. **Rules & Unverified:** 3 to 5 short reusable rules, complementary `lint`/`build`/`test`/`axe` evidence, and every path left unverified.
 
 ## Stop
 - The fix needs a new library, a design-system swap, or a prop-contract change: report it as a proposal, do not apply.
