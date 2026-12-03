@@ -48,6 +48,10 @@ matrix or a slow release cadence make it the honest description of how the
 software actually ships — see the [Excuses](../SKILL.md#excuses) table for
 the difference between a real constraint and a habit.
 
+## Order Commits So They Prove Themselves
+
+Sequence commits so a reader can verify each one alone: the failing test before the fix, the subtraction before the addition, the migration before the removal. Each commit ends with a passing check.
+
 ## Worktrees as a Branching-Model-Neutral Tool
 
 Worktrees do not replace a branching model; they let one clone hold several
