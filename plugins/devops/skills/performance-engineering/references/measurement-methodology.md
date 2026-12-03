@@ -88,6 +88,10 @@ A result inside run-to-run variance is not a result. A service with p50 = 50 ms 
 | Keep fixture setup out of the profile | Fixture generation can outrank the code under test |
 | Decide with a test, not an eyeball | Mann-Whitney U over 7+ samples per side; demand an effect above `max(noise band, 2 x stdev)` |
 
+## Decide Before You Measure
+
+Write down the decision the number will drive and the noise floor before running the benchmark. Then find the limiting resource with a profile and rule out at least one rival explanation before trusting the result.
+
 ## Measure Before Optimizing
 
 Donald Knuth: "premature optimization is the root of all evil" (*Structured

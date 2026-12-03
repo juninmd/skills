@@ -66,6 +66,12 @@ caller is blocked waiting on the same pool.
 - A timeout without a bulkhead still lets one dependency exhaust the pool by holding every slot
   until each individual timeout fires — the two patterns are complementary, not substitutes.
 
+## Idempotent Operations
+
+- Derive each step from the current state, not from what the previous run intended.
+- Write output to a temporary path and rename it into place so readers never see a partial file.
+- Give each writer its own key or file; share one only when a single writer is a requirement.
+
 ## Stop
 
 - A retried operation is not idempotent and there is no dedup layer in front of it. Add one before

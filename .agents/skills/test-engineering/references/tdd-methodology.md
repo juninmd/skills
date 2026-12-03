@@ -27,6 +27,12 @@ Behavior-first development in thin vertical slices.
 5. **Repeat:** start the next behavior only once this slice is verified and readable.
 6. **Done:** run the whole suite, not just the new file, and name every failure.
 
+### When a Failing Test First Pays Off
+
+- Bug fixes with a cheap local path: write the failing test, show it failing, fix, show it passing. Report the before-and-after evidence.
+- Skip it when the only test would be slow, flaky, or tied to internals; say so and verify another way.
+- Judge any test with two imagined edits: break the behavior, and it must fail; rewrite the internals without changing behavior, and it must still pass.
+
 ## 3. Anti-Patterns
 - **Testing privates:** ties tests to non-public helpers.
 - **Wide mocks:** faking local classes that should run together.

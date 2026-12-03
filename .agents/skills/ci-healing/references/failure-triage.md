@@ -97,6 +97,16 @@ Timeouts and OOM are measurements waiting to happen:
 - A test that waits on a fixed `sleep` is a design defect; wait on the condition.
 - After raising a limit, state the number that justified it. "It passed with a bigger box" is not a diagnosis.
 
+## Two Fixes Failed
+
+When two successive fixes for the same failure did not turn it green, stop patching.
+
+1. Write down the assumption both fixes shared ("the cache is stale", "the runner has network").
+2. Test that assumption directly with a read-only command or a minimal rerun.
+3. Only then choose the next fix, from what the test showed.
+
+A third guess built on the same assumption repeats the first two.
+
 ## What Not to Conclude
 
 - A red check is not proof the diff is wrong, and a green check is not proof it is right.

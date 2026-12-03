@@ -92,6 +92,21 @@ Two workers never touching the same file is not the same as two workers being sa
 | Context poisoning crosses the trust boundary | A subagent's tool call returns attacker-controlled or simply wrong content; the subagent folds it into a confident-sounding report; the parent treats that report as verified fact instead of one more hop of untrusted content | Verify any claim that will trigger a further tool call or a write against the tree itself, the same way a "done" claim gets verified — never against the report alone |
 | Race condition on a shared resource | Two workers write disjoint files but both increment a counter, append to one log, bind the same port, or draw on one rate-limit budget that neither brief named as owned | Preflight lists every external resource, not only files; a resource neither worker can own outright is a serialization point, not a fan-out point |
 
+## Verdict Contract
+
+Every worker ends with exactly one verdict, so the parent can aggregate without interpretation.
+
+| Verdict | Requires |
+|---|---|
+| PASS | the commit SHA checked and the command or method used |
+| ISSUES | each problem with file, line, and evidence |
+| BLOCKED | what was tried and what is missing |
+
+- A report without the required SHA or method gets one respawn with the gap named. A second miss is recorded as a gap.
+- A gap is never counted as a pass.
+- Keep bulk output (logs, large diffs) inside the worker; only its verdict and evidence return to the main thread.
+- Give each worker its own file or key for shared state. Serialize with a lock only when a single writer is a real invariant.
+
 ## Stop
 - Two slices write the same file. Serialize them.
 - A worker reports done with no command output behind it. Treat that as unverified, not done.

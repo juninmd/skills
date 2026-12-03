@@ -39,6 +39,10 @@ git log --format= --name-only --since='6 months ago' | sort | uniq -c | sort -rn
 | A function takes four string parameters representing distinct entities (`tenantId`, `userId`, `docId`, `orgId`) | Primitive Obsession | Create typed entity wrappers or branded types to make argument swapping a compile-time error |
 | Every feature pull request regardless of domain touches the same massive manager file | Divergent Change | Partition the manager into domain-specific modules with explicit interfaces |
 
+### Comments That Carry a Constraint
+
+Before deleting a comment that states a rule ("must run before X"), encode the rule in a type, runtime check, test, or lint. Delete the comment only after the check exists, and reject flags that would delete intentional code or cross the review scope.
+
 ## Guardrails and Verification
 
 1. **Smells Are Indicators, Not Inflexible Rules:** A small helper class calling a couple of getters is not necessarily feature envy requiring architectural overhauls. Refactor only when complexity causes maintenance friction.
