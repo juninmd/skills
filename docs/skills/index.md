@@ -25,7 +25,7 @@ The catalog contains 56 domain skills. They are intentionally broader than singl
 | `finops-cost` | cost attribution, idle-resource sweeps, rightsizing analysis, K8s CPU throttling, prompt caching, and hard spend guardrails |
 | `flutter` | Build and review Flutter apps: widget rebuild cost, Riverpod or Bloc state, GoRouter, Dio networking, ARB localization, Impeller jank |
 | `frontend-engineering` | React, Next.js, Vite, Tailwind, WCAG, i18n/RTL, anti-slop styling, UI states, masonry |
-| `frontend-ui-audit` | Forensic visual audit of an existing screen or card, fixed in place: stretched or blurry images, dead space, drifting spacing, text overflow, ghost styles, hover states that resize |
+| `frontend-ui-audit` | Forensic visual and functional UI audit of screens or cards: browser checks across loading/empty/error/data states, desktop/mobile scroll, sticky overlaps, dead space, ghost styles, hover resize, and layout drift |
 | `git-workflow` | Operate Git safely: branches, worktrees, merged-branch cleanup, rebase conflicts, reflog recovery, bisect, commits, and manual release tags |
 | `go-engineering` | Build and fix Go services: goroutine leaks, data races, context cancellation, http |
 | `goldsrc-modding` | Valve 220 .map geometry, ZHLT/VHLT compiles, BSP30 lumps, CS 1.6 entities, and Pawn (.sma/.amxx) natives, forwards, precache, and crashes |

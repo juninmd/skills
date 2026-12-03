@@ -21,6 +21,10 @@
       {
         "prompt": "Find ghost styles, important overrides, and nested border radius mismatches in this component and fix them in place",
         "top_k": 3
+      },
+      {
+        "prompt": "Run a screen-by-screen visual and functional browser audit across loading, empty, error, and data states at desktop and narrow mobile, scrolling top to bottom for sticky header overlaps, horizontal scroll, and dead space with a matrix, before/after captures, and axe",
+        "top_k": 3
       }
     ],
     "negative": [
