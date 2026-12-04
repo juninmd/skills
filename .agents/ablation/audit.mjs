@@ -27,10 +27,13 @@ for (const job of key) {
       toolCalls++;
       const input = block.input ?? {};
       if (block.name === "Skill") skills.add(input.skill);
-      for (const value of [input.file_path, input.path, input.pattern]) {
-        if (typeof value === "string") opened.add(value);
+      if (["Read", "Grep", "Glob"].includes(block.name)) {
+        for (const value of [input.file_path, input.path, input.pattern]) {
+          if (typeof value === "string") opened.add(value);
+        }
       }
-      if (block.name === "Bash" && typeof input.command === "string") {
+      // Only shell commands that read; a heredoc written into a new file is not an open.
+      if (block.name === "Bash" && /\b(cat|sed|head|tail|rg|grep|less)\b/.test(input.command ?? "") && !/<<|>\s*\S/.test(input.command)) {
         for (const match of input.command.matchAll(SHELL_PATHS)) opened.add(match[0]);
       }
     }

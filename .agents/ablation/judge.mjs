@@ -38,7 +38,7 @@ await pool(key, 4, async (job) => {
   const meta = JSON.parse(fs.readFileSync(path.join(out, "transcripts", `${job.id}.meta.json`), "utf8"));
   const task = fs.readFileSync(path.join(HERE, "tasks", `${job.task}.md`), "utf8");
   const prompt = `${RUBRIC}\n\n## Task\n${task}\n\n## Diff\n${patch || "(empty)"}`;
-  const res = await run("claude", [...CLAUDE_ARGS("opus"), "--tools", "", prompt], { cwd: empty, env: CHILD_ENV });
+  const res = await run("claude", [...CLAUDE_ARGS("opus"), "--tools=", prompt], { cwd: empty, env: CHILD_ENV });
   let parsed = null;
   try {
     parsed = JSON.parse(resultOf(res.out).match(/\{[\s\S]*\}/)[0]);

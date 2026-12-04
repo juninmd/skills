@@ -43,3 +43,9 @@ Condition score = median of its 3 replicates, per task; condition total = mean o
 For every transcript: list every file opened (`Read`, `Grep`, `Glob`, `Bash cat/sed/head`) and every `Skill` invocation. Report text that sat in context but was never opened versus text that was opened.
 
 ---
+
+## Addendum after the run (2026-12-04)
+
+Two harness defects surfaced after the 18 replicates finished. Neither touched an agent run or a probe.
+- `judge.mjs`: `--tools ""` swallowed the prompt, so the first judge pass scored every run 0. Changed to `--tools=`; the judge was rerun on the same blinded patches.
+- `audit.mjs`: counted paths written inside heredocs as opens. Now counts only `Read`/`Grep`/`Glob` and read-only shell commands.
