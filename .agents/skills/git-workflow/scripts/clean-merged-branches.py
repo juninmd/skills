@@ -26,7 +26,7 @@ def get_repo_nwo():
 def get_default_branch():
     try:
         ref = run_cmd(["git", "symbolic-ref", "refs/remotes/origin/HEAD"])
-        return ref.split("/")[-1]
+        return ref.removeprefix("refs/remotes/origin/")
     except Exception:
         for candidate in ("main", "master"):
             res = subprocess.run(["git", "rev-parse", "--verify", candidate], capture_output=True)

@@ -32,3 +32,21 @@ sys.exit(0 if mod.delete_local_branch(sys.argv[1]) else 3)
   assert.equal(fs.existsSync(marker), false, "branch name was executed by a shell");
   assert.equal(git(repo, "branch", "--list", evil).stdout.trim(), "", "branch should be deleted");
 });
+
+test("the default branch keeps slashes in its name, so PR lookups use the real base", { skip: !hasPython }, () => {
+  const repo = fs.mkdtempSync(path.join(os.tmpdir(), "branch-default-"));
+  git(repo, "init", "-q", "-b", "release/2.0");
+  git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "init");
+  git(repo, "update-ref", "refs/remotes/origin/release/2.0", "HEAD");
+  git(repo, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/release/2.0");
+
+  const code = `
+import importlib.util, sys
+spec = importlib.util.spec_from_file_location("cmb", ${JSON.stringify(path.join(scripts, "clean-merged-branches.py"))})
+mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
+print(mod.get_default_branch())
+`;
+  const result = spawnSync("python3", ["-c", code], { cwd: repo, encoding: "utf8" });
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout.trim(), "release/2.0");
+});
