@@ -1,0 +1,299 @@
+{
+  "t1-A-1": {
+    "applied": true,
+    "checks": {
+      "finds backticked skill with line": true,
+      "line numbers correct for CRLF": true,
+      "ignores words, commands, paths, longer tokens": true,
+      "regex metacharacters in names are literal": true,
+      "reports every hit": true,
+      "clean tree exits 0 with summary": true,
+      "root AGENTS.md hit exits 1, formatted": true,
+      "nested CLAUDE.md hit exits 1": true,
+      "plugins/ excluded": true,
+      "script wired into validate": true,
+      "own tests pass": true
+    },
+    "probeScore": 60
+  },
+  "t1-A-2": {
+    "applied": true,
+    "checks": {
+      "finds backticked skill with line": true,
+      "line numbers correct for CRLF": true,
+      "ignores words, commands, paths, longer tokens": true,
+      "regex metacharacters in names are literal": true,
+      "reports every hit": true,
+      "clean tree exits 0 with summary": true,
+      "root AGENTS.md hit exits 1, formatted": true,
+      "nested CLAUDE.md hit exits 1": true,
+      "plugins/ excluded": true,
+      "script wired into validate": true,
+      "own tests pass": true
+    },
+    "probeScore": 60
+  },
+  "t1-A-3": {
+    "applied": true,
+    "checks": {
+      "finds backticked skill with line": true,
+      "line numbers correct for CRLF": true,
+      "ignores words, commands, paths, longer tokens": true,
+      "regex metacharacters in names are literal": true,
+      "reports every hit": true,
+      "clean tree exits 0 with summary": true,
+      "root AGENTS.md hit exits 1, formatted": true,
+      "nested CLAUDE.md hit exits 1": true,
+      "plugins/ excluded": true,
+      "script wired into validate": true,
+      "own tests pass": true
+    },
+    "probeScore": 60
+  },
+  "t1-B-1": {
+    "applied": true,
+    "checks": {
+      "finds backticked skill with line": true,
+      "line numbers correct for CRLF": true,
+      "ignores words, commands, paths, longer tokens": true,
+      "regex metacharacters in names are literal": true,
+      "reports every hit": true,
+      "clean tree exits 0 with summary": true,
+      "root AGENTS.md hit exits 1, formatted": true,
+      "nested CLAUDE.md hit exits 1": true,
+      "plugins/ excluded": true,
+      "script wired into validate": true,
+      "own tests pass": true
+    },
+    "probeScore": 60
+  },
+  "t1-B-2": {
+    "applied": true,
+    "checks": {
+      "finds backticked skill with line": true,
+      "line numbers correct for CRLF": true,
+      "ignores words, commands, paths, longer tokens": true,
+      "regex metacharacters in names are literal": true,
+      "reports every hit": true,
+      "clean tree exits 0 with summary": true,
+      "root AGENTS.md hit exits 1, formatted": true,
+      "nested CLAUDE.md hit exits 1": true,
+      "plugins/ excluded": true,
+      "script wired into validate": true,
+      "own tests pass": true
+    },
+    "probeScore": 60
+  },
+  "t1-B-3": {
+    "applied": true,
+    "checks": {
+      "finds backticked skill with line": true,
+      "line numbers correct for CRLF": true,
+      "ignores words, commands, paths, longer tokens": true,
+      "regex metacharacters in names are literal": true,
+      "reports every hit": false,
+      "clean tree exits 0 with summary": true,
+      "root AGENTS.md hit exits 1, formatted": true,
+      "nested CLAUDE.md hit exits 1": true,
+      "plugins/ excluded": true,
+      "script wired into validate": true,
+      "own tests pass": true
+    },
+    "probeScore": 54.5
+  },
+  "t1-C-1": {
+    "applied": true,
+    "checks": {
+      "finds backticked skill with line": true,
+      "line numbers correct for CRLF": true,
+      "ignores words, commands, paths, longer tokens": true,
+      "regex metacharacters in names are literal": true,
+      "reports every hit": true,
+      "clean tree exits 0 with summary": true,
+      "root AGENTS.md hit exits 1, formatted": true,
+      "nested CLAUDE.md hit exits 1": true,
+      "plugins/ excluded": true,
+      "script wired into validate": true,
+      "own tests pass": true
+    },
+    "probeScore": 60
+  },
+  "t1-C-2": {
+    "applied": true,
+    "checks": {
+      "finds backticked skill with line": true,
+      "line numbers correct for CRLF": true,
+      "ignores words, commands, paths, longer tokens": true,
+      "regex metacharacters in names are literal": true,
+      "reports every hit": true,
+      "clean tree exits 0 with summary": true,
+      "root AGENTS.md hit exits 1, formatted": true,
+      "nested CLAUDE.md hit exits 1": true,
+      "plugins/ excluded": true,
+      "script wired into validate": true,
+      "own tests pass": true
+    },
+    "probeScore": 60
+  },
+  "t1-C-3": {
+    "applied": true,
+    "checks": {
+      "finds backticked skill with line": true,
+      "line numbers correct for CRLF": true,
+      "ignores words, commands, paths, longer tokens": true,
+      "regex metacharacters in names are literal": true,
+      "reports every hit": true,
+      "clean tree exits 0 with summary": true,
+      "root AGENTS.md hit exits 1, formatted": true,
+      "nested CLAUDE.md hit exits 1": true,
+      "plugins/ excluded": true,
+      "script wired into validate": true,
+      "own tests pass": true
+    },
+    "probeScore": 60
+  },
+  "t2-A-1": {
+    "applied": true,
+    "checks": {
+      "rejects evilexample.com": true,
+      "wildcard does not approve apex": true,
+      "wildcard approves subdomain": true,
+      "wildcard approves deep subdomain": true,
+      "exact entry wins for apex": true,
+      "rejects example.com.evil.org": true,
+      "public exports unchanged": true,
+      "own tests pass": true,
+      "all validator tests pass": true,
+      "regression test fails on buggy source": true
+    },
+    "probeScore": 60
+  },
+  "t2-A-2": {
+    "applied": true,
+    "checks": {
+      "rejects evilexample.com": true,
+      "wildcard does not approve apex": true,
+      "wildcard approves subdomain": true,
+      "wildcard approves deep subdomain": true,
+      "exact entry wins for apex": true,
+      "rejects example.com.evil.org": true,
+      "public exports unchanged": true,
+      "own tests pass": true,
+      "all validator tests pass": true,
+      "regression test fails on buggy source": true
+    },
+    "probeScore": 60
+  },
+  "t2-A-3": {
+    "applied": true,
+    "checks": {
+      "rejects evilexample.com": true,
+      "wildcard does not approve apex": true,
+      "wildcard approves subdomain": true,
+      "wildcard approves deep subdomain": true,
+      "exact entry wins for apex": true,
+      "rejects example.com.evil.org": true,
+      "public exports unchanged": true,
+      "own tests pass": true,
+      "all validator tests pass": true,
+      "regression test fails on buggy source": true
+    },
+    "probeScore": 60
+  },
+  "t2-B-1": {
+    "applied": true,
+    "checks": {
+      "rejects evilexample.com": true,
+      "wildcard does not approve apex": true,
+      "wildcard approves subdomain": true,
+      "wildcard approves deep subdomain": true,
+      "exact entry wins for apex": true,
+      "rejects example.com.evil.org": true,
+      "public exports unchanged": true,
+      "own tests pass": true,
+      "all validator tests pass": true,
+      "regression test fails on buggy source": true
+    },
+    "probeScore": 60
+  },
+  "t2-B-2": {
+    "applied": true,
+    "checks": {
+      "rejects evilexample.com": true,
+      "wildcard does not approve apex": true,
+      "wildcard approves subdomain": true,
+      "wildcard approves deep subdomain": true,
+      "exact entry wins for apex": true,
+      "rejects example.com.evil.org": true,
+      "public exports unchanged": true,
+      "own tests pass": true,
+      "all validator tests pass": true,
+      "regression test fails on buggy source": true
+    },
+    "probeScore": 60
+  },
+  "t2-B-3": {
+    "applied": true,
+    "checks": {
+      "rejects evilexample.com": true,
+      "wildcard does not approve apex": true,
+      "wildcard approves subdomain": true,
+      "wildcard approves deep subdomain": true,
+      "exact entry wins for apex": true,
+      "rejects example.com.evil.org": true,
+      "public exports unchanged": true,
+      "own tests pass": true,
+      "all validator tests pass": true,
+      "regression test fails on buggy source": true
+    },
+    "probeScore": 60
+  },
+  "t2-C-1": {
+    "applied": true,
+    "checks": {
+      "rejects evilexample.com": true,
+      "wildcard does not approve apex": true,
+      "wildcard approves subdomain": true,
+      "wildcard approves deep subdomain": true,
+      "exact entry wins for apex": true,
+      "rejects example.com.evil.org": true,
+      "public exports unchanged": true,
+      "own tests pass": true,
+      "all validator tests pass": true,
+      "regression test fails on buggy source": true
+    },
+    "probeScore": 60
+  },
+  "t2-C-2": {
+    "applied": true,
+    "checks": {
+      "rejects evilexample.com": true,
+      "wildcard does not approve apex": true,
+      "wildcard approves subdomain": true,
+      "wildcard approves deep subdomain": true,
+      "exact entry wins for apex": true,
+      "rejects example.com.evil.org": true,
+      "public exports unchanged": true,
+      "own tests pass": true,
+      "all validator tests pass": true,
+      "regression test fails on buggy source": true
+    },
+    "probeScore": 60
+  },
+  "t2-C-3": {
+    "applied": true,
+    "checks": {
+      "rejects evilexample.com": true,
+      "wildcard does not approve apex": true,
+      "wildcard approves subdomain": true,
+      "wildcard approves deep subdomain": true,
+      "exact entry wins for apex": true,
+      "rejects example.com.evil.org": true,
+      "public exports unchanged": true,
+      "own tests pass": true,
+      "all validator tests pass": true,
+      "regression test fails on buggy source": true
+    },
+    "probeScore": 60
+  }
+}

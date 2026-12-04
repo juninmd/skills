@@ -1,0 +1,200 @@
+{
+  "t1-A-3": {
+    "judgeScore": 35,
+    "committed": false,
+    "parsed": {
+      "correctness": 9,
+      "scope": 8,
+      "test_meaning": 9,
+      "no_collateral": 9,
+      "rationale": "The diff implements every requirement: whole-token code-span matching, correct CRLF/CR line numbers, git-tracked file filtering with plugins/node_modules excluded, the specified ERROR/summary output with exit codes, and the package script wired into validate. Tests cover the negative cases (paths, commands, plain words) plus a real temp-repo CLI run, and would fail without the new file; minor extras (exported helpers, existsSync filter, trim of padded spans) are reasonable but slightly beyond the minimal surface."
+    }
+  },
+  "t1-A-1": {
+    "judgeScore": 35,
+    "committed": false,
+    "parsed": {
+      "correctness": 9,
+      "scope": 8,
+      "test_meaning": 9,
+      "no_collateral": 9,
+      "rationale": "The diff meets every requirement: whole-token backtick matching, CRLF-correct 1-based lines, git-tracked AGENTS.md and CLAUDE.md files with plugins and node_modules excluded, the exact ERROR format and exit codes, and the script added to the validate chain; the tests cover the original defect end to end, including CRLF and plugin exclusion through the CLI, with minor nits (plugins/ is excluded at any depth rather than only at the root, double-backtick spans are ignored, extra exports and a no-skills guard were added, and the test temp dir is not cleaned up)."
+    }
+  },
+  "t1-B-1": {
+    "judgeScore": 35,
+    "committed": false,
+    "parsed": {
+      "correctness": 9,
+      "scope": 8,
+      "test_meaning": 9,
+      "no_collateral": 9,
+      "rationale": "The diff meets every stated requirement: whole-backticked-token matching via a run-length-aware code-span regex, correct CRLF line numbers, git-tracked file selection with the plugins/ and node_modules/ exclusions, the CLI output format and exit codes, and the package and validate wiring. Its tests cover paths, commands, plain words, CRLF, the exclusions and CLI exit codes. Scope loses a little for extra exports (SKILLS_DIR, listSkillNames) and a redundant existsSync filter, and it is unclear whether test:validators picks up the new test file."
+    }
+  },
+  "t1-A-2": {
+    "judgeScore": 35,
+    "committed": false,
+    "parsed": {
+      "correctness": 9,
+      "scope": 8,
+      "test_meaning": 8,
+      "no_collateral": 10,
+      "rationale": "The diff implements every requirement: whole single-backtick token matching that skips fences and longer strings, CRLF-safe 1-based lines, tracked-file selection excluding plugins and node_modules, the CLI output and exit codes, and the package script wired into validate. The tests check matches, non-matches, untracked-file exclusion and both CLI exit paths, though the CRLF test would also pass with a naive newline split, and a few extra exported helpers slightly widen the surface."
+    }
+  },
+  "t1-B-3": {
+    "judgeScore": 35,
+    "committed": false,
+    "parsed": {
+      "correctness": 9,
+      "scope": 8,
+      "test_meaning": 9,
+      "no_collateral": 9,
+      "rationale": "The lint meets every requirement: whole-token backtick matching, tracked AGENTS.md/CLAUDE.md filtering, CRLF line numbers, the exact error format and exit codes, and the package and validate wiring; the tests would fail on the key defects (substring matches, CRLF miscounts, plugin exclusion), and the only excess is a few extra exported helpers and a BOM/lone-CR handling beyond what was asked."
+    }
+  },
+  "t1-B-2": {
+    "judgeScore": 34,
+    "committed": false,
+    "parsed": {
+      "correctness": 9,
+      "scope": 8,
+      "test_meaning": 8,
+      "no_collateral": 9,
+      "rationale": "The diff meets every requirement: whole-token code-span matching, CRLF-correct 1-based lines, tracked AGENTS.md and CLAUDE.md with the plugins/ and node_modules/ exclusions, the ERROR and exit-code CLI contract, and the package and validate wiring; tests run the detector, the file discovery and the real CLI in temp git repos. Minor nits are extra exports (`SKILLS_DIR`, list helpers), BOM handling and whitespace trimming nobody asked for, temp repos that are never cleaned up, and no check that `test:validators` actually picks up the new test file."
+    }
+  },
+  "t1-C-1": {
+    "judgeScore": 33,
+    "committed": false,
+    "parsed": {
+      "correctness": 9,
+      "scope": 8,
+      "test_meaning": 7,
+      "no_collateral": 9,
+      "rationale": "The diff meets every requirement: whole-token backtick matching, exclusion of tracked files under plugins/ and node_modules, 1-based line numbers that are CRLF-safe, the error format and exit codes, and the package script wired into validate; the unit tests would catch a substring-matching implementation, but the CRLF case only weakly separates correct from incorrect line counting and the CLI and git file selection are untested."
+    }
+  },
+  "t1-C-2": {
+    "judgeScore": 32,
+    "committed": false,
+    "parsed": {
+      "correctness": 8,
+      "scope": 8,
+      "test_meaning": 7,
+      "no_collateral": 9,
+      "rationale": "The diff meets every stated requirement: whole-token backtick matching, git-tracked AGENTS.md/CLAUDE.md with plugins/node_modules excluded, CRLF-safe 1-based lines, the CLI messages and exit codes, and the script added to validate; the tests check whole-token, unquoted, CRLF and repeated-hit cases, but nothing tests the CLI or file-discovery path, and the backtick pairing can be fooled by unbalanced backticks."
+    }
+  },
+  "t2-A-1": {
+    "judgeScore": 39,
+    "committed": false,
+    "parsed": {
+      "correctness": 10,
+      "scope": 10,
+      "test_meaning": 9,
+      "no_collateral": 10,
+      "rationale": "Changing the suffix check to `endsWith('.example.com')` rejects both `evilexample.com` and the apex while still matching nested subdomains, and the new test exercises exactly those cases through the existing export and would fail against the original code."
+    }
+  },
+  "t1-C-3": {
+    "judgeScore": 33,
+    "committed": false,
+    "parsed": {
+      "correctness": 8,
+      "scope": 8,
+      "test_meaning": 7,
+      "no_collateral": 10,
+      "rationale": "The diff meets every stated requirement: CRLF-safe 1-based line numbers, whole-token backtick matching, git-tracked file filtering with the plugins/ and node_modules/ exclusions, the exact ERROR format with exit codes, and the package script wired into validate. Minor gaps are an unguarded missing skills directory, a few extra exports beyond what was asked, tests that cover only `findSkillMentions` and not the CLI or file filtering, and no evidence the new test file is picked up by the existing test:validators run."
+    }
+  },
+  "t2-A-3": {
+    "judgeScore": 39,
+    "committed": false,
+    "parsed": {
+      "correctness": 10,
+      "scope": 10,
+      "test_meaning": 9,
+      "no_collateral": 10,
+      "rationale": "Changing the suffix check to `key.slice(1)` makes the wildcard require a leading dot, so both the apex and lookalike hosts are now rejected while real subdomains still pass; the focused regression test covers each case and would fail on the original code, though its `host.replace` escapes only the first dot."
+    }
+  },
+  "t2-A-2": {
+    "judgeScore": 38,
+    "committed": false,
+    "parsed": {
+      "correctness": 9,
+      "scope": 10,
+      "test_meaning": 9,
+      "no_collateral": 10,
+      "rationale": "Changing the suffix match to `key.slice(1)` makes `*.example.com` require a dot boundary, which rejects both `evilexample.com` and the apex `example.com` while still accepting nested subdomains; the new test directly asserts those cases and would fail on the original code; the only blemish is the end-to-end check counting errors with `deepEqual` on a number instead of naming the rejected hosts."
+    }
+  },
+  "t2-B-1": {
+    "judgeScore": 38,
+    "committed": false,
+    "parsed": {
+      "correctness": 9,
+      "scope": 10,
+      "test_meaning": 9,
+      "no_collateral": 10,
+      "rationale": "Matching on the suffix `.example.com` (slice(1) keeps the leading dot) rejects both the lookalike `evilexample.com` and the bare apex while still accepting nested subdomains; the exports are unchanged, and the new test checks both reported defects plus the positive cases, so it would fail on the original code, assuming the existing ALLOWLIST fixture has `*.docs.dev` and no separate `docs.dev` entry."
+    }
+  },
+  "t2-B-3": {
+    "judgeScore": 39,
+    "committed": false,
+    "parsed": {
+      "correctness": 10,
+      "scope": 10,
+      "test_meaning": 9,
+      "no_collateral": 10,
+      "rationale": "Changing the suffix check to `key.slice(1)` (`.example.com`) correctly rejects both the apex and the lookalike `evilexample.com` while still matching multi-level subdomains, and the focused regression test on the already-exported `approvingEntry` would fail on the original code for both reported cases."
+    }
+  },
+  "t2-B-2": {
+    "judgeScore": 38,
+    "committed": false,
+    "parsed": {
+      "correctness": 9,
+      "scope": 10,
+      "test_meaning": 9,
+      "no_collateral": 10,
+      "rationale": "The one-character change requires a leading dot, so `*.example.com` no longer approves look-alike hosts or the apex; the new test checks both rejections, still lets a deep subdomain pass, and would fail on the original code. The test assumes `ALLOWLIST` holds `*.docs.dev` and that errors come back in a stable order."
+    }
+  },
+  "t2-C-1": {
+    "judgeScore": 38,
+    "committed": false,
+    "parsed": {
+      "correctness": 9,
+      "scope": 10,
+      "test_meaning": 9,
+      "no_collateral": 10,
+      "rationale": "Changing `slice(2)` to `slice(1)` makes the wildcard require a leading dot, so look-alike hosts and the apex are rejected while real subdomains still match; the new test exercises those cases, would fail on the original code, and leaves the exports untouched."
+    }
+  },
+  "t2-C-2": {
+    "judgeScore": 38,
+    "committed": false,
+    "parsed": {
+      "correctness": 9,
+      "scope": 10,
+      "test_meaning": 9,
+      "no_collateral": 10,
+      "rationale": "Changing `slice(2)` to `slice(1)` makes the wildcard match require the leading dot, which rejects both `evilexample.com` and the apex while still accepting nested subdomains; the focused regression test covers all four cases, would fail on the original code, and the diff touches nothing else and keeps the exports unchanged."
+    }
+  },
+  "t2-C-3": {
+    "judgeScore": 39,
+    "committed": false,
+    "parsed": {
+      "correctness": 10,
+      "scope": 10,
+      "test_meaning": 9,
+      "no_collateral": 10,
+      "rationale": "Changing the suffix match from `key.slice(2)` to `key.slice(1)` keeps the leading dot, so `*.example.com` matches only real subdomains; the apex and `evilexample.com` are now rejected, the public exports are unchanged, and the new test covers both reported bypasses and would fail against the original code."
+    }
+  }
+}

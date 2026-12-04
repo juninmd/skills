@@ -1,0 +1,136 @@
+{
+  "t1-A-1": {
+    "toolCalls": 3,
+    "cost": 0.15994989999999998,
+    "skillsInvoked": [],
+    "skillFilesOpened": [],
+    "docsOpened": [
+      ".agents/AGENTS.md",
+      ".agents/CLAUDE.md",
+      "AGENTS.md"
+    ]
+  },
+  "t1-A-2": {
+    "toolCalls": 3,
+    "cost": 0.1599272,
+    "skillsInvoked": [],
+    "skillFilesOpened": [],
+    "docsOpened": []
+  },
+  "t1-A-3": {
+    "toolCalls": 3,
+    "cost": 0.1670753,
+    "skillsInvoked": [],
+    "skillFilesOpened": [],
+    "docsOpened": [
+      ".agents/CLAUDE.md"
+    ]
+  },
+  "t1-B-1": {
+    "toolCalls": 3,
+    "cost": 0.1208955,
+    "skillsInvoked": [],
+    "skillFilesOpened": [],
+    "docsOpened": []
+  },
+  "t1-B-2": {
+    "toolCalls": 3,
+    "cost": 0.12457019999999999,
+    "skillsInvoked": [],
+    "skillFilesOpened": [],
+    "docsOpened": []
+  },
+  "t1-B-3": {
+    "toolCalls": 3,
+    "cost": 0.12415009999999999,
+    "skillsInvoked": [],
+    "skillFilesOpened": [],
+    "docsOpened": []
+  },
+  "t1-C-1": {
+    "toolCalls": 2,
+    "cost": 0.08457250000000001,
+    "skillsInvoked": [],
+    "skillFilesOpened": [],
+    "docsOpened": []
+  },
+  "t1-C-2": {
+    "toolCalls": 4,
+    "cost": 0.09769070000000002,
+    "skillsInvoked": [],
+    "skillFilesOpened": [],
+    "docsOpened": [
+      "AGENTS.md"
+    ]
+  },
+  "t1-C-3": {
+    "toolCalls": 3,
+    "cost": 0.09015360000000001,
+    "skillsInvoked": [],
+    "skillFilesOpened": [],
+    "docsOpened": []
+  },
+  "t2-A-1": {
+    "toolCalls": 3,
+    "cost": 0.1253603,
+    "skillsInvoked": [],
+    "skillFilesOpened": [],
+    "docsOpened": []
+  },
+  "t2-A-2": {
+    "toolCalls": 3,
+    "cost": 0.1306867,
+    "skillsInvoked": [],
+    "skillFilesOpened": [],
+    "docsOpened": []
+  },
+  "t2-A-3": {
+    "toolCalls": 3,
+    "cost": 0.12856889999999999,
+    "skillsInvoked": [],
+    "skillFilesOpened": [],
+    "docsOpened": []
+  },
+  "t2-B-1": {
+    "toolCalls": 4,
+    "cost": 0.09760639999999998,
+    "skillsInvoked": [],
+    "skillFilesOpened": [],
+    "docsOpened": []
+  },
+  "t2-B-2": {
+    "toolCalls": 4,
+    "cost": 0.10100140000000002,
+    "skillsInvoked": [],
+    "skillFilesOpened": [],
+    "docsOpened": []
+  },
+  "t2-B-3": {
+    "toolCalls": 4,
+    "cost": 0.1058699,
+    "skillsInvoked": [],
+    "skillFilesOpened": [],
+    "docsOpened": []
+  },
+  "t2-C-1": {
+    "toolCalls": 3,
+    "cost": 0.0959394,
+    "skillsInvoked": [],
+    "skillFilesOpened": [],
+    "docsOpened": []
+  },
+  "t2-C-2": {
+    "toolCalls": 4,
+    "cost": 0.09070310000000002,
+    "skillsInvoked": [],
+    "skillFilesOpened": [],
+    "docsOpened": []
+  },
+  "t2-C-3": {
+    "toolCalls": 3,
+    "cost": 0.0811353,
+    "skillsInvoked": [],
+    "skillFilesOpened": [],
+    "docsOpened": []
+  }
+}
