@@ -21,3 +21,4 @@ Open only the procedure matching the current subtask. These are files, not stand
 | [session-learnings.md](session-learnings.md) | Record reusable lessons only when the user explicitly requests persistence |
 
 Sibling handoffs: structured clarification interviews belong to `requirements-planning`; worktree creation and lifecycle belong to `git-workflow`.
+| [`retro-and-health.md`](retro-and-health.md) | Periodic retro from git and PR data plus a weighted 0-10 health score |

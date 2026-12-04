@@ -17,3 +17,4 @@ Read only the files needed for the current task.
 | [`progressive-rollout.md`](progressive-rollout.md) | Canary, blue-green, feature-flag-gated rollout strategies and rollback triggers |
 | [`real-world-cases.md`](real-world-cases.md) | Diagnosing a live CI, Docker, Kubernetes/Helm, or Terraform/Pulumi incident with root-cause checklists |
 | [`serverless-patterns.md`](serverless-patterns.md) | Choosing a serverless platform or fixing cold-start latency, event-driven decoupling, or idempotent write handling |
+| [`post-merge-canary.md`](post-merge-canary.md) | Post-merge CI and deploy verification, baseline, canary window, and rollback trigger |

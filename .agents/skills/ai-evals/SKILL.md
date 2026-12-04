@@ -45,6 +45,7 @@ Confirm the evaluation target (prompt, RAG pipeline, agent trajectory, or LLM ga
 
 - Gateway tool-calling conformance sweep, pre-spend filtering, pacing, and outcome classification: [references/llm-gateway-testing.md](references/llm-gateway-testing.md)
 - Probe retry policy, cost guards, and per-model JSON record schema: [references/probe-contract.md](references/probe-contract.md)
+- Paid evals that must change a decision: preregistered bars, judge family, and priced pilot: [references/preregistered-eval.md](references/preregistered-eval.md)
 
 ## Stop
 

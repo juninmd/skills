@@ -79,6 +79,7 @@ If this change cannot fix a flake, never skip or delete it. Leave it running and
 ## Reference Routing
 
 Full index: [Reference Map](references/TOPIC_MAP.md). Open only the file for the current task.
+Also: low-value test sweep in [test-value-audit.md](references/test-value-audit.md); local fakes for third-party services in [local-service-twin.md](references/local-service-twin.md).
 
 ## Stop
 

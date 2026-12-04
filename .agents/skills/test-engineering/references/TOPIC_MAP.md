@@ -15,3 +15,5 @@ Read only the files needed for the current task.
 | [`tdd-methodology.md`](tdd-methodology.md) | Red-green-refactor cycle, vertical slicing, AAA pattern, independent expected values, and anti-patterns |
 | [`test-doubles.md`](test-doubles.md) | Choosing dummy/stub/spy/mock/fake, avoiding over-mocking, and spotting mystery-guest or fragile-test smells |
 | [`webapp-testing.md`](webapp-testing.md) | Writing and debugging Playwright/E2E browser tests: auth reuse, per-worker isolation, and avoiding duplicate harnesses |
+| [`test-value-audit.md`](test-value-audit.md) | Report-first sweep for low-value or duplicate tests and test-only code |
+| [`local-service-twin.md`](local-service-twin.md) | Loopback-only fakes for third-party APIs and webhooks with request receipts |

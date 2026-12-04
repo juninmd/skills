@@ -15,3 +15,4 @@ Open only the procedure matching the current subtask. These are files, not stand
 | [triage-logic.md](triage-logic.md) | Apply issue classification and ownership transitions during authorized triage |
 | [triage-standards.md](triage-standards.md) | Check issue evidence and response quality before triage mutations |
 | [triage-workflow.md](triage-workflow.md) | Execute authorized issue triage: redundancy check against issues and code, then outcome |
+| [`forcing-questions.md`](forcing-questions.md) | Six questions that test demand and wedge before a spec is written |
