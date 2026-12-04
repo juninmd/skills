@@ -109,6 +109,7 @@ export const PLUGIN_CONTEXTS = {
 function copyDirectory(src, dest) {
   fs.mkdirSync(dest, { recursive: true });
   for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
+    if (entry.name === "__pycache__") continue; // interpreter cache, never shipped
     const srcPath = path.join(src, entry.name);
     const destPath = path.join(dest, entry.name);
     if (entry.isDirectory()) {
