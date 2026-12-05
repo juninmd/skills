@@ -25,12 +25,11 @@ const SKILL_DIRS = {
   cursor: ".cursor/skills",
   copilot: ".copilot/skills",
 };
-// Config links and the canonical file each one must resolve to.
+// Instruction and command links and the canonical file each one must resolve to.
+// Codex config.toml and Claude settings.json are merged into real files, tested below.
 const CONFIG_LINKS = {
   ".claude/CLAUDE.md": ".agents/AGENTS.md",
-  ".claude/settings.json": ".agents/clients/claude/settings.json",
   ".codex/AGENTS.md": ".agents/AGENTS.md",
-  ".codex/config.toml": ".agents/clients/codex/config.toml",
   ".gemini/GEMINI.md": ".agents/AGENTS.md",
   ".claude/commands/review.md": ".agents/clients/claude/commands/review.md",
   ".claude/commands/ship.md": ".agents/clients/claude/commands/ship.md",
@@ -41,7 +40,7 @@ const CONFIG_LINKS = {
 };
 const SKIP_LINKS = process.platform === "win32" && "file symlinks need Developer Mode on Windows";
 // Lines that mean the installer touched the filesystem; "ok" lines do not.
-const CHANGE = /^(link|relink|backup|import|prune)\s/m;
+const CHANGE = /^(link|relink|backup|import|prune|merge|migrate|symlink)\s/m;
 
 // install.mjs reads its targets from os.homedir() at load time, so each run gets its own HOME.
 function withHome(fn) {
@@ -95,7 +94,7 @@ test("an unknown client after a valid one writes nothing", () =>
     assert.deepEqual(fs.readdirSync(home), []);
   }));
 
-test("a real run links every skill and config file to the canonical source", { skip: SKIP_LINKS }, () =>
+test("a real run links skills and instructions and merges client config", { skip: SKIP_LINKS }, () =>
   withHome((home) => {
     const { status, out } = run(home, CLIENTS);
     assert.equal(status, 0, out);
@@ -108,6 +107,13 @@ test("a real run links every skill and config file to the canonical source", { s
     for (const [link, source] of Object.entries(CONFIG_LINKS)) {
       assert.equal(linkTarget(path.join(home, link)), path.join(REPO, source), link);
     }
+    const codexConfig = path.join(home, ".codex", "config.toml");
+    assert.equal(fs.lstatSync(codexConfig).isSymbolicLink(), false);
+    assert.match(fs.readFileSync(codexConfig, "utf8"), /^# BEGIN juninmd-skills managed config$/m);
+    assert.doesNotMatch(fs.readFileSync(codexConfig, "utf8"), /^\[plugins\./m);
+    const claudeSettings = path.join(home, ".claude", "settings.json");
+    assert.equal(fs.lstatSync(claudeSettings).isSymbolicLink(), false);
+    assert.ok(fs.existsSync(`${claudeSettings}.juninmd-managed.json`));
   }));
 
 test("a second run changes nothing", { skip: SKIP_LINKS }, () =>

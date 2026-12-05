@@ -91,7 +91,7 @@ Pick **one** install method per client.
 
 | Method | Clients | Stays in sync with the repo | Includes operating instructions |
 |---|---|---|---|
-| [Symlink install](#symlink-install) | Claude Code, Codex, Antigravity, opencode, Cursor, Copilot CLI | yes, live | instructions and configs (Cursor and Copilot CLI: skills only) |
+| [Symlink install](#symlink-install) | Claude Code, Codex, Antigravity, opencode, Cursor, Copilot CLI | yes for skills and instructions; configs on rerun | instructions (client configs are merged into real files; Cursor and Copilot CLI: skills only) |
 | [Plugins](#plugins-claude-code-codex-antigravity-opencode) | Claude Code, Codex, Antigravity, OpenCode | after `marketplace update` and reinstall (OpenCode: live) | — |
 | [OpenCode plugin](#opencode-plugin) | opencode | yes, live (reads the checkout) | — |
 | [Skills CLI](#skills-cli) | any client the CLI supports | no, files are copied | no |
@@ -108,15 +108,15 @@ node .agents/tools/install.mjs all         # or: claude | codex | agy | opencode
 
 | Client | Skills | Instructions | Config |
 |---|---|---|---|
-| Claude Code | `~/.claude/skills/<name>` | `~/.claude/CLAUDE.md` | `~/.claude/settings.json`, plus `~/.claude/commands/` and `~/.claude/agents/` |
-| Codex | `~/.codex/skills/<name>` | `~/.codex/AGENTS.md` | `~/.codex/config.toml` |
+| Claude Code | `~/.claude/skills/<name>` | `~/.claude/CLAUDE.md` | merged into `~/.claude/settings.json`, plus `~/.claude/commands/` and `~/.claude/agents/` |
+| Codex | `~/.codex/skills/<name>` or `$CODEX_HOME/skills/<name>` | `~/.codex/AGENTS.md` or `$CODEX_HOME/AGENTS.md` | merged into `~/.codex/config.toml` (`$CODEX_HOME/config.toml` when set) |
 | Antigravity (agy) | `~/.gemini/config/skills/<name>` | `~/.gemini/GEMINI.md` | — |
 | opencode | `~/.config/opencode/skills/<name>` | `~/.config/opencode/AGENTS.md` | `~/.config/opencode/agents/<name>.md` |
 | Cursor | `~/.cursor/skills/<name>` | — | — |
 | Copilot CLI | `~/.copilot/skills/<name>` | — | — |
 
 > [!NOTE]
-> Instruction files link to [`.agents/AGENTS.md`](.agents/AGENTS.md); configs link to [`.agents/clients/`](.agents/clients/), tuned for low token use. Existing real files are renamed to `*.bak-<timestamp>` first. Pass `--no-config` to link skills and instructions only.
+> Instruction files link to [`.agents/AGENTS.md`](.agents/AGENTS.md); existing real files are renamed to `*.bak-<timestamp>` first. Codex `config.toml` and Claude `settings.json` are never symlinked: the installer merges the repo template into the real file (a marked `juninmd-skills managed config` block for TOML, an installer-recorded key-path sidecar for JSON) and omits keys and tables you already have, so the client can write its own plugin and project state without touching the checkout. `--no-config` skips both config merges. After a symlink install, run `node .agents/tools/install.mjs --uninstall-config` to remove only the managed config; skills and instructions are left alone.
 
 <details>
 <summary><b>What the installer changes, and Windows specifics</b></summary>
@@ -124,8 +124,9 @@ node .agents/tools/install.mjs all         # or: claude | codex | agy | opencode
 <br/>
 
 - Configs are tuned for low token use: collapsed skill listings, bounded tool output, 1h prompt cache, auto-compact.
+- Codex `[plugins.*]` and `[projects.*]` tables stay in your user portion; the installer never copies or manages them.
 - Links to retired skills are pruned on every run.
-- On Windows, skill directories become junctions, which need no privilege. File links need Developer Mode or an elevated shell. Without either, `CLAUDE.md` and `GEMINI.md` get a one-line `@path` import stub that tracks the repo the same way, and the config files are left untouched until you rerun elevated.
+- On Windows, skill directories become junctions, which need no privilege. File links need Developer Mode or an elevated shell. Without either, `CLAUDE.md` and `GEMINI.md` get a one-line `@path` import stub that tracks the repo the same way. Config merge writes a regular file, so it works without symlink privileges.
 
 </details>
 
@@ -240,12 +241,12 @@ The CLI copies files; it does not track the repo or install the repository opera
 
 ### Usage examples
 
-The installer reads no environment variables. Its only flags are `--dry-run` and `--no-config`. A dated capture from 2026-10-23 lives in [`docs/terminal.txt`](docs/terminal.txt); the counts and the client behavior it shows are from that date.
+The installer honors `HOME` and `CODEX_HOME` (Codex config defaults to `$HOME/.codex`). Its flags are `--dry-run`, `--no-config`, `--uninstall-config`, `--check`, `--list-plugins`, and `--plugin <id>`. A dated capture from 2026-10-23 lives in [`docs/terminal.txt`](docs/terminal.txt); the counts and the client behavior it shows are from that date.
 
 ```bash
 # 1. Preview the links for one client; nothing is written
 node .agents/tools/install.mjs --dry-run opencode
-# ... one "link" line per skill, then the instruction and config links
+# ... one "link" line per skill, then the instruction links, then the config merge
 # Planned 57 skills into opencode.
 
 # 2. Validate every skill's frontmatter and required sections
@@ -257,7 +258,7 @@ pnpm run catalog:check
 # README skill catalog is current.
 ```
 
-The installer has no `--help` flag: unknown `--` flags are ignored, and with no client named it targets all four. Always start with `--dry-run`.
+The installer has no `--help` flag: unknown `--` flags are rejected, and with no client named it targets all six. Always start with `--dry-run`.
 
 ## Pick a starting point
 

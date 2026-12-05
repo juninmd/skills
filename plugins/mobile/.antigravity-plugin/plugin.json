@@ -2,6 +2,6 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "juninmd-mobile",
   "displayName": "JuninMD Mobile & Desktop",
-  "version": "1.47.0",
+  "version": "2.0.0",
   "description": "For mobile and desktop apps: React Native/Expo, Flutter, Kotlin Compose, Swift/SwiftUI, Electron IPC, and Tauri 2 commands and capabilities."
 }
