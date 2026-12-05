@@ -41,6 +41,42 @@
       {
         "prompt": "This web UI hero looks generic: limit font families and body sizes, avoid the split hero, and make the first screen distinctive",
         "top_k": 3
+      },
+      {
+        "prompt": "Replace this useEffect fetch and isPending state with useActionState and a Suspense boundary in this React web UI",
+        "top_k": 3
+      },
+      {
+        "prompt": "Is useMemo still needed for performance in this React component system now that the React Compiler memoizes components?",
+        "top_k": 3
+      },
+      {
+        "prompt": "Migrate this React 19 form component in our web UI to Actions, useOptimistic, and useFormStatus",
+        "top_k": 3
+      },
+      {
+        "prompt": "Refactor this React component boolean props into a variant API and compound Tabs components in our web UI",
+        "top_k": 3
+      },
+      {
+        "prompt": "Design a web UI component API with children and slots instead of renderX props",
+        "top_k": 3
+      },
+      {
+        "prompt": "Lift this React dialog component state into a provider and expose state, actions, and meta in our web UI",
+        "top_k": 3
+      },
+      {
+        "prompt": "Migrate this Tailwind v3 web UI project to Tailwind v4 with @theme and remove the JS config",
+        "top_k": 3
+      },
+      {
+        "prompt": "Dynamic Tailwind class names built from props are missing in the web UI build",
+        "top_k": 3
+      },
+      {
+        "prompt": "Set up Tailwind v4 CSS-first tokens in @theme with OKLCH colors and a dark variant for this web UI",
+        "top_k": 3
       }
     ],
     "negative": [

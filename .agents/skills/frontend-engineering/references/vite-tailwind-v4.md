@@ -1,31 +1,46 @@
 # Tailwind CSS v4 with Vite
 
-Detailed guidelines for the CSS-first configuration and OKLCH color system.
+Use when wiring Tailwind v4 into a Vite project. This file covers the package, the Vite plugin, and the CSS entry only. Tokens, namespaces, migration, and class detection belong to [tailwind-v4](tailwind-v4.md).
 
-## 1. Quick Setup
+## Contents
+- Install
+- Vite config
+- CSS entry
+- Verify
+
+## Install
 ```bash
 npm install tailwindcss @tailwindcss/vite
 ```
+
+Remove `postcss-import`, `autoprefixer`, and `@tailwindcss/postcss` from a Vite project; the Vite plugin replaces the PostCSS pipeline.
+
+## Vite config
 ```ts
 // vite.config.ts
-import tailwindcss from '@tailwindcss/vite'
-export default defineConfig({ plugins: [tailwindcss()] })
+import { defineConfig } from "vite";
+import tailwindcss from "@tailwindcss/vite";
+
+export default defineConfig({
+  plugins: [tailwindcss()],
+});
 ```
 
-## 2. CSS-First Config (@theme)
-Tailwind v4 removes `tailwind.config.js`. Use CSS variables in your entry file:
+Register the plugin once. Do not also create a `postcss.config.js` that loads `@tailwindcss/postcss`; two pipelines compile the stylesheet twice and disagree on source detection.
+
+## CSS entry
 ```css
 @import "tailwindcss";
-@theme {
-  --color-primary: #3b82f6;
-  --font-display: 'Geist', sans-serif;
-}
 ```
 
-## 3. OKLCH Color Functions
-Utilize perceptual color harmony:
-- `bg-primary: oklch(70% 0.15 250 / 80%);`
-- `text-accent: oklch(65% 0.25 30);`
+Import that stylesheet from the app entry (`main.tsx` or `main.ts`). Do not add `@tailwind base`, `@tailwind components`, or `@tailwind utilities`; v4 uses the single `@import`.
 
-## 4. Arbitrary Values
-Use brackets directly in classes: `class="h-[calc(100vh-4rem)]"`.
+## Verify
+```bash
+npx vite build
+```
+
+The build succeeds and the emitted CSS contains the utilities used by the app. If a class is missing, check source detection in [tailwind-v4](tailwind-v4.md) before touching the Vite config.
+
+## Sources
+- Tailwind CSS Vite installation - https://tailwindcss.com/docs/installation/using-vite - plugin package, `plugins: [tailwindcss()]`, and the single `@import` entry.

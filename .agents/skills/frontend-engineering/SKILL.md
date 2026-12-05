@@ -16,11 +16,14 @@ An accessible UI that does not look templated. Done means: the production build 
 
 ```bash
 cat package.json | jq '{dependencies, devDependencies, scripts}' | head -40
+jq -r '.dependencies.react // .devDependencies.react // "react absent"' package.json
+jq -r '.dependencies.tailwindcss // .devDependencies.tailwindcss // "tailwindcss absent"' package.json
+jq -r '.dependencies.typescript // .devDependencies.typescript // "typescript absent"' package.json
 ls next.config.* vite.config.* components.json tailwind.config.* 2>/dev/null
 ls app/ pages/ src/ 2>/dev/null      # App Router, Pages Router, or SPA
 ```
 
-Framework and router decide where data may be fetched, where state may live, and what "server component" means here. Read this before writing a line.
+Framework and router decide where data may be fetched, where state may live, and what "server component" means here. Read this before writing a line. Read the `react`, `tailwindcss`, and `typescript` versions before choosing syntax: a React 19 API (`useActionState`, `ref` as a prop, `<Context value>`) fails on React 18, and Tailwind v4's CSS-first tokens fail on v3.4.
 
 ## Workflow
 1. Name the primary user task, its states, and its responsive behavior before building. Calibrate visual direction with [anti-slop-taste.md](references/anti-slop-taste.md) and concrete tokens with [frontend-design.md](references/frontend-design.md).
@@ -35,6 +38,9 @@ Open a file only when its trigger matches.
 | When | Open |
 |---|---|
 | Component work or primitives | [ui-components.md](references/ui-components.md), [shadcn-integration.md](references/shadcn-integration.md) |
+| Component API design: variants, compound components, slots | [react-composition.md](references/react-composition.md) |
+| React 19 Actions, Effects, or React Compiler | [react-19.md](references/react-19.md) |
+| Tailwind v4 tokens, migration, class detection | [tailwind-v4.md](references/tailwind-v4.md) |
 | Visual system (type scale, spacing, tokens) | [frontend-design.md](references/frontend-design.md) |
 | Anti-slop direction, dials, redesign audits | [anti-slop-taste.md](references/anti-slop-taste.md) |
 | Hero, first screen, type/CTA discipline | [hero-and-type-discipline.md](references/hero-and-type-discipline.md) |
@@ -59,6 +65,8 @@ See [Reference Map](references/TOPIC_MAP.md) for remaining guides (`design-syste
 ## Rules
 - Hand a per-screen defect scan (stretched media, dead space, drifting spacing) to `frontend-ui-audit`; hand off API contracts to `backend-systems`, E2E tests to `test-engineering`, mobile apps to `react-native-expo`, `flutter`, `android-native`, motion to `motion-design`, field Core Web Vitals to `web-vitals`, and bundle/runtime profiling to `performance-engineering`.
 - Preserve the repository's design system; never add a second component stack casually.
+- Do not use a React 19-only API (`useActionState`, `useOptimistic`, `ref` as a prop, `<Context value>`) when `package.json` pins React below 19; use the 18-compatible form or upgrade deliberately ([react-19.md](references/react-19.md)).
+- Never assemble Tailwind class names by concatenation or interpolation; map props to complete literal class strings so the scanner can see them ([tailwind-v4.md](references/tailwind-v4.md)).
 - List `key` must be stable and identity-bearing; never use array index when items can reorder.
 - Never use `useEffect` to derive state or sync props; compute during render or reset with `key` ([real-world-cases.md](references/real-world-cases.md)).
 
@@ -73,4 +81,5 @@ Pass: Clean console in production; keyboard navigation works.
 - [ ] `'use client'` sits on leaf interactive components; no server-only value crosses the boundary.
 - [ ] Main, loading, empty, error, and slow-network states all work.
 - [ ] Clean console (no hydration warnings); list keys stable; no effect-derived state.
+- [ ] React and Tailwind majors match the APIs used; Tailwind classes are complete literals, never built from fragments.
 - [ ] Keyboard, focus, responsive layout, tests, and production build pass.
