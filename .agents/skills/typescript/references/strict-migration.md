@@ -26,6 +26,8 @@ Turn flags on one at a time, smallest blast radius first, with the error count r
 
 `strict: true` turns the first group on together. Adopting it wholesale is fine when the error count is small; on a legacy tree, the per-flag order above produces reviewable changes.
 
+Since TypeScript 6.0, `strict` defaults to `true`. A legacy codebase that relied on the old default must now write `"strict": false` explicitly to keep its current error set while it migrates; record the pin with an owner and a removal date, because it is a temporary exception, not the destination. A 5.x-era config without a `strict` line changes meaning the moment the compiler is upgraded.
+
 ## Measure Before You Turn Anything On
 
 ```bash

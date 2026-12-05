@@ -15,6 +15,7 @@ A type that survives contact with runtime data. Done means: `strict` typecheck g
 ## Preflight
 
 ```bash
+npx tsc --version
 rg -n '"extends"|"strict"|noUncheckedIndexedAccess|exactOptionalPropertyTypes' tsconfig*.json
 npx --no-install tsc --showConfig | jq '.compilerOptions | {strict, noUncheckedIndexedAccess, exactOptionalPropertyTypes}'
 rg -n ': any\b|<any>|\bas (?!const\b)[A-Za-z]|@ts-(ignore|expect-error)' -g '*.ts' -g '*.tsx' -g '!node_modules' | wc -l
@@ -47,6 +48,9 @@ Read the merged compiler settings, not only the nearest file: an `extends` chain
 | A field is optional but must not accept explicit `undefined` | `exactOptionalPropertyTypes` and a separate shape |
 | An array index may be missing | `noUncheckedIndexedAccess`; handle the `undefined` |
 | A new variant breaks call sites | Keep the `never` check in the default arm |
+| Compiler config or a TypeScript 6 to 7 upgrade | `toolchain-and-config`: explicit defaults, removed options, native CLI |
+| A bundler builds the app (Vite, Next) | Separate `typecheck` script with `tsc --noEmit`; the bundler does not check |
+| Typing React component props | Object prop type; extend `React.ComponentProps<"button">` for native attributes |
 
 ## Minimal Model
 
@@ -75,6 +79,8 @@ Adding a third `kind` breaks this function at the `never` assignment, which is t
 
 - Modeling patterns: unions, brands, invariants, narrowing, `satisfies`, derived types: [type-modeling.md](references/type-modeling.md)
 - Turning `strict` on in a legacy tree, flag by flag, with an error-triage order: [strict-migration.md](references/strict-migration.md)
+- Compiler config, tsconfig recipes, and the TypeScript 6 to 7 migration: [toolchain-and-config.md](references/toolchain-and-config.md)
+- Everyday idioms and React prop typing: [idioms.md](references/idioms.md)
 - Node runtime, ESM/CJS, and NestJS DTO validation: `backend-systems`.
 
 ## Stop
@@ -90,6 +96,8 @@ Adding a third `kind` breaks this function at the `never` assignment, which is t
 - Start with the weakest type that keeps every operation total (`T[]` before `NonEmpty<T>`); strengthen it only where the weak type forces a cast, a `!`, or a `throw`.
 - Public types are contracts: never widen one to silence a local error. Fix the local code or narrow the input.
 - A default arm exists for exhaustiveness, not for silently ignoring a new variant.
+- The compiler version and merged config decide the defaults; never assume 5.x behaviour after a bump.
+- The bundler strips types without checking: CI runs `tsc --noEmit`, and a green build is not a type check.
 - Name a concept once and reuse it; two names for one value is the first step to a cast.
 
 ## Challenge
@@ -101,6 +109,7 @@ Pass: One parser at the boundary, domain code accepts only `Order`, a malformed 
 ## Checklist
 
 - [ ] Compiler flags read; baseline typecheck recorded.
+- [ ] `tsc --version` recorded, and the `typecheck` script runs the same compiler locally and in CI.
 - [ ] Every external value parsed once at its boundary.
 - [ ] States modeled so invalid combinations cannot be constructed.
 - [ ] Variant handling is exhaustive at every switch.
