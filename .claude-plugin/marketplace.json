@@ -9,7 +9,7 @@
     {
       "name": "juninmd",
       "source": "./.agents",
-      "description": "Complete bundle: all 56 production-grade engineering skills.",
+      "description": "Complete bundle: all 57 production-grade engineering skills.",
       "version": "1.46.0"
     },
     {
@@ -27,7 +27,7 @@
     {
       "name": "juninmd-backend",
       "source": "./plugins/backend",
-      "description": "Backend services, APIs, auth, databases, and architecture: Node, Rust, Go, .NET, package management, tooling, and modding.",
+      "description": "Backend services, APIs, auth, databases, and architecture: Node, Python, Rust, Go, .NET, package management, tooling, and modding.",
       "version": "1.46.0"
     },
     {

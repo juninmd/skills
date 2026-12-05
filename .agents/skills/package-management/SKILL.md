@@ -49,7 +49,7 @@ Identify the pinned toolchain (lockfile + `packageManager` / `uv.lock`) before r
 
 ## Rules
 
-- **Boundaries:** Toolchain selection belongs to `stack-selection`; CVE exploitability and risk sign-off to `security-ops`; compatibility review to `code-review`; CI infrastructure pipelines to `cloud-devops`.
+- **Boundaries:** Toolchain selection belongs to `stack-selection`; CVE exploitability and risk sign-off to `security-ops`; compatibility review to `code-review`; CI infrastructure pipelines to `cloud-devops`; Python language work (typing, pytest, asyncio, exceptions, packaging layout) to `python-engineering`, while this skill owns the toolchain that installs and configures it.
 - Never hand-edit `pnpm-lock.yaml`, `uv.lock`, or `package-lock.json`; commit lockfile changes with the manifest change that caused them.
 - Keep `shamefully-hoist` / `node-linker=hoisted` as a last resort; they re-enable phantom dependencies.
 - Commit `uv.lock` for applications; gitignore it for libraries.

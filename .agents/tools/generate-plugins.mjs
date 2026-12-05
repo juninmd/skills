@@ -52,13 +52,14 @@ export const PLUGIN_CONTEXTS = {
   backend: {
     name: "juninmd-backend",
     displayName: "JuninMD Backend & Data",
-    description: "Backend services, APIs, auth, databases, and architecture: Node, Rust, Go, .NET, package management, tooling, and modding.",
-    keywords: ["backend", "api", "auth", "database", "sql", "architecture", "typescript", "rust", "go", "dotnet", "packages", "cli"],
+    description: "Backend services, APIs, auth, databases, and architecture: Node, Python, Rust, Go, .NET, package management, tooling, and modding.",
+    keywords: ["backend", "api", "auth", "database", "sql", "architecture", "typescript", "python", "rust", "go", "dotnet", "packages", "cli"],
     skills: [
       "backend-systems",
       "typescript",
       "rust-engineering",
       "go-engineering",
+      "python-engineering",
       "dotnet-engineering",
       "auth-and-identity",
       "data-engineering",

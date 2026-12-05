@@ -10,7 +10,7 @@ description: |
 
 A Rust service that shuts down cleanly. Done means: fmt, clippy with `-D warnings`, tests, and a locked build pass, and the failure path ran.
 
-**Not this skill:** Go (`go-engineering`), .NET (`dotnet-engineering`), Tauri apps (`tauri-desktop`), Bun, Node, or Python services (`backend-systems`), measured bottlenecks (`performance-engineering`), or choosing the language (`stack-selection`).
+**Not this skill:** Go (`go-engineering`), .NET (`dotnet-engineering`), Tauri apps (`tauri-desktop`), Bun, Node, or Python services (`backend-systems`), Python libraries and language work (`python-engineering`), measured bottlenecks (`performance-engineering`), or choosing the language (`stack-selection`).
 
 ## Preflight
 

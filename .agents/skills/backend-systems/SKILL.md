@@ -10,7 +10,7 @@ description: |
 
 A correct API in Bun, Node, or Python. Done means: `/health`, SIGTERM drain, and tests are green.
 
-**Not this skill:** Go, Rust, and .NET services (`rust-engineering`, `go-engineering`, `dotnet-engineering`), choosing the runtime, framework, or ORM (`stack-selection`), query plans and schema design (`data-engineering`), module boundaries (`software-architecture`), test suite design (`test-engineering`), or pnpm/uv/Ruff/Dependabot toolchain work (`package-management`).
+**Not this skill:** Go, Rust, and .NET services (`rust-engineering`, `go-engineering`, `dotnet-engineering`), choosing the runtime, framework, or ORM (`stack-selection`), query plans and schema design (`data-engineering`), module boundaries (`software-architecture`), test suite design (`test-engineering`), or pnpm/uv/Ruff/Dependabot toolchain work (`package-management`). Python libraries, CLIs, scripts, typing, and pytest outside an HTTP service: `python-engineering`.
 
 ## Preflight
 

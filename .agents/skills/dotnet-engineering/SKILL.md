@@ -10,7 +10,7 @@ description: |
 
 A .NET service that cancels and disposes correctly. Done means: format, `-warnaserror` build, and tests pass, and a real request exercised the failure path.
 
-**Not this skill:** Rust (`rust-engineering`), Go (`go-engineering`), Bun, Node, or Python services (`backend-systems`), schema and query-plan design (`data-engineering`), measured bottlenecks (`performance-engineering`), or choosing the language (`stack-selection`).
+**Not this skill:** Rust (`rust-engineering`), Go (`go-engineering`), Bun, Node, or Python services (`backend-systems`), Python libraries and language work (`python-engineering`), schema and query-plan design (`data-engineering`), measured bottlenecks (`performance-engineering`), or choosing the language (`stack-selection`).
 
 ## Preflight
 
