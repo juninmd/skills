@@ -2,7 +2,7 @@
   "name": "juninmd-ai",
   "displayName": "JuninMD AI & Agents",
   "description": "AI agent architecture, MCP servers, AI evals, subagent orchestration, skill authoring, research, local dubbing, and AI radar.",
-  "version": "1.46.0",
+  "version": "1.47.0",
   "author": {
     "name": "Antonio Junior",
     "url": "https://github.com/juninmd"
