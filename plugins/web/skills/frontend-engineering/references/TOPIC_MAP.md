@@ -16,14 +16,17 @@ Read only the files needed for the current task.
 | `mobile-web-polish.md` | Eliminating mobile web browser defects: `100dvh` viewport units, sticky hover elimination, safe area insets, 16px input zoom prevention, and tap highlight suppression |
 | `modern-web-platform.md` | Which standard to target (WCAG 2.2, Core Web Vitals, DTCG tokens), Baseline adoption policy, and native CSS/HTML alternatives to libraries: `@layer`, container queries, `:has()`, popover, `<dialog>`, anchor positioning, View Transitions, INP tactics |
 | `nextjs-app-router.md` | Working in a repo with an `app/` directory: Server vs Client Component boundaries, data fetching/caching/revalidation, streaming, and route-segment conventions |
+| `react-19.md` | Working in a React 19 codebase: version-gated APIs, Actions and `useActionState`, `useFormStatus` placement, `use()` with a stable promise, effect discipline, `useEffectEvent`, and React Compiler 1.0 adoption |
+| `react-composition.md` | Designing a component API: variant unions instead of boolean props, compound components, provider interfaces, children/slots versus render props, context scope, and element props typing |
 | `real-world-cases.md` | Starting point for a practical UI build, bug fix, or review: checklists for existing-app changes, React state bugs, Next.js data boundaries, forms, and performance/hydration issues |
 | `shadcn-integration.md` | shadcn/ui component catalog, architecture and class merging with `cn()`, variant styling with `cva`, CLI installation, blocks, and Radix accessibility guarantees |
 | `state-recipes.md` | Modeling UI state as a discriminated union instead of independent booleans, plus optimistic-update-with-rollback patterns |
+| `tailwind-v4.md` | Tailwind CSS v4 CSS-first usage: `@theme` tokens and namespaces, custom utilities and variants, class detection and `@source`, v3-to-v4 migration traps, and 4.2 logical utilities |
 | `toast-notifications.md` | High-craft toast notification systems: stacking geometry, dynamic height expansion, swipe-to-dismiss physics, promise lifecycle states, and accessible announcements |
 | `ui-components.md` | Building a reusable component: stack selection, the requirements-implementation-validation-documentation flow, atomic composition, and styling conventions |
 | `ui-state-design.md` | Enumerating every UI state (loading, empty, partial, error, success) before writing markup, picking the treatment for each, and writing its microcopy (CTA/result verbs, error text, touch targets) |
 | `ui-polish-pass.md` | Polishing an existing project end to end: before/after screenshots, component inventory, one token system, consolidating duplicates, a defect table for misalignment and broken CSS, and UX/a11y state coverage |
 | `vite-core.md` | Vite 8/Rolldown CLI commands and what changed migrating from Vite 7 (Rollup→Rolldown, esbuild→Oxc, `rollupOptions`→`rolldownOptions`) |
 | `vite-patterns.md` | Per-framework Vite setup (React/Vue/Svelte plugins), `VITE_`-prefixed env vars, dev server proxy/alias config, and raw/url asset imports |
-| `vite-tailwind-v4.md` | Wiring Tailwind CSS v4's CSS-first `@theme` config and OKLCH color functions into a Vite project |
+| `vite-tailwind-v4.md` | Wiring Tailwind CSS v4 into Vite: the plugin package, `vite.config.ts`, the single `@import` entry, and a build check; token and migration detail is in `tailwind-v4.md` |
 | `web-i18n.md` | Shipping a web UI in more than one language or locale: ICU messages and plurals, `Intl` dates/numbers/currency, RTL with logical CSS, locale routing and `hreflang`, pseudo-localization |
