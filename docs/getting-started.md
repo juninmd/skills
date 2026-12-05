@@ -2,7 +2,7 @@
 
 ## Install via symlink
 
-The supported install links one checkout into every client, so edits in the repository are live without a reinstall.
+The supported install links one checkout into every client, so edits in the repository are live without a reinstall. Instruction, command, and agent files are links; client config files that the client rewrites are merged into real files instead.
 
 ```bash
 git clone https://github.com/juninmd/skills && cd skills
@@ -12,14 +12,16 @@ node .agents/tools/install.mjs all         # or: claude | codex | agy | opencode
 
 | Client | Skills | Instructions | Config |
 |---|---|---|---|
-| Claude Code | `~/.claude/skills/<name>` | `~/.claude/CLAUDE.md` | `~/.claude/settings.json`, plus `~/.claude/commands/` and `~/.claude/agents/` |
-| Codex | `~/.codex/skills/<name>` | `~/.codex/AGENTS.md` | `~/.codex/config.toml` |
+| Claude Code | `~/.claude/skills/<name>` | `~/.claude/CLAUDE.md` | merged into `~/.claude/settings.json`, plus `~/.claude/commands/` and `~/.claude/agents/` |
+| Codex | `~/.codex/skills/<name>` or `$CODEX_HOME/skills/<name>` | `~/.codex/AGENTS.md` or `$CODEX_HOME/AGENTS.md` | merged into `~/.codex/config.toml` (`$CODEX_HOME/config.toml` when set) |
 | Antigravity (agy) | `~/.gemini/config/skills/<name>` | `~/.gemini/GEMINI.md` | — |
 | opencode | `~/.config/opencode/skills/<name>` | `~/.config/opencode/AGENTS.md` | `~/.config/opencode/agents/<name>.md` |
 | Cursor | `~/.cursor/skills/<name>` | — | — |
 | Copilot CLI | `~/.copilot/skills/<name>` | — | — |
 
-Existing real files are renamed to `*.bak-<timestamp>` before linking. Links that point at retired skills are pruned. `--no-config` links skills and instructions only. On Windows, skill directories become junctions (no privilege needed); file links need Developer Mode or an elevated shell. Without it, `CLAUDE.md` and `GEMINI.md` get a one-line `@path` import stub that tracks the repo the same way, and the config files are left untouched until you rerun elevated.
+Existing real instruction files are renamed to `*.bak-<timestamp>` before linking. Links that point at retired skills are pruned. `--no-config` links skills and instructions only. On Windows, skill directories become junctions (no privilege needed); file links need Developer Mode or an elevated shell. Without it, `CLAUDE.md` and `GEMINI.md` get a one-line `@path` import stub that tracks the repo the same way; config merge writes a regular file and needs no symlink privilege.
+
+Codex `config.toml` and Claude `settings.json` are never symlinked: the installer merges its template into the real file. TOML keys live in a `# BEGIN juninmd-skills managed config` block, and JSON key paths are recorded in a `settings.json.juninmd-managed.json` sidecar, so `codex plugin add` and Claude's own writes stay in your user portion. Keys and tables you already have are left alone. A symlinked config from an older install is migrated to a regular file with a `config.toml.juninmd-symlink.bak` backup. `node .agents/tools/install.mjs --uninstall-config` removes only the managed config and leaves skills, instructions, plugin state, and your comments intact. Antigravity and opencode link no mutable JSON/TOML config (`opencode.json` is not linked), so they have nothing to merge.
 
 ## OpenCode plugin
 
@@ -112,6 +114,7 @@ Contexts use the object form, with the ids from `opencode/contexts.json` in `opt
 node .agents/tools/install.mjs --list-plugins
 node .agents/tools/install.mjs codex --plugin juninmd-web
 node .agents/tools/install.mjs --check
+node .agents/tools/install.mjs --uninstall-config
 ```
 
 Claude Code copies plugins into `~/.claude/plugins/cache`, so run `claude plugin marketplace update skills` and reinstall to pick up repo edits. Updates follow the default branch unpinned: read the diff before updating. One install method per client: while a plugin from this repo is installed, `install.mjs claude` removes the skill links that point into this repo and skips creating new ones, so no skill loads twice. To switch back, run `claude plugin uninstall <plugin>`, then `node .agents/tools/install.mjs claude`. The [plugin migration guide](./plugins-v2-migration.md) lists the 2.0.0 moves.

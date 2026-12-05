@@ -1,8 +1,9 @@
 // Install this repo into Claude Code, Codex, Antigravity (agy), opencode, Cursor, and Copilot CLI via symlinks, so
 // every client reads the canonical source and picks up edits without a reinstall.
-// Claude skill links are skipped (and removed) while any plugin from this marketplace is installed.
-//   node .agents/tools/install.mjs [claude|codex|agy|opencode|cursor|copilot|all]...
-//        [--plugin <id>]... [--list-plugins] [--check] [--dry-run] [--no-config]
+// Instruction and command files are links; mutable client config (Codex config.toml, Claude settings.json) is merged
+// into a real file with a marked block or a key-path sidecar, so the client can write its own state without touching
+// the checkout. Claude skill links are skipped (and removed) while any plugin from this marketplace is installed.
+//   node .agents/tools/install.mjs [claude|codex|agy|opencode|cursor|copilot|all]... [flags: --plugin <id> --list-plugins --check --dry-run --no-config --uninstall-config]
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -16,24 +17,22 @@ import {
 } from "./claude-plugin-guard.mjs";
 import { loadPluginConfig } from "./generate-plugins.mjs";
 import { link } from "./link-files.mjs";
+import { checkClientConfigs, mergeClientConfig, uninstallClientConfigs } from "./merge-client-config.mjs";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const AGENTS_ROOT = path.join(REPO, ".agents");
 const SKILLS_ROOT = path.join(AGENTS_ROOT, "skills");
 const HOME = os.homedir();
 const ENV = process.env;
+const CODEX_HOME = ENV.CODEX_HOME || path.join(HOME, ".codex");
 const INSTRUCTIONS = path.join(AGENTS_ROOT, "AGENTS.md");
 const WINDOWS = process.platform === "win32";
 const CONFIG = loadPluginConfig(REPO);
-
-// skills: where each skill directory is linked; files: [link, target] for instruction and config files.
+// skills: where each skill directory is linked; files: [link, target] for instruction files.
 const CLIENTS = {
   claude: {
     skills: path.join(HOME, ".claude", "skills"),
-    files: [
-      [path.join(HOME, ".claude", "CLAUDE.md"), INSTRUCTIONS],
-      [path.join(HOME, ".claude", "settings.json"), path.join(AGENTS_ROOT, "clients", "claude", "settings.json")],
-    ],
+    files: [[path.join(HOME, ".claude", "CLAUDE.md"), INSTRUCTIONS]],
     // Slash commands and subagents: each .md in the source dir is linked into the target dir.
     dirs: [
       [path.join(HOME, ".claude", "commands"), path.join(AGENTS_ROOT, "clients", "claude", "commands")],
@@ -41,11 +40,8 @@ const CLIENTS = {
     ],
   },
   codex: {
-    skills: path.join(HOME, ".codex", "skills"),
-    files: [
-      [path.join(HOME, ".codex", "AGENTS.md"), INSTRUCTIONS],
-      [path.join(HOME, ".codex", "config.toml"), path.join(AGENTS_ROOT, "clients", "codex", "config.toml")],
-    ],
+    skills: path.join(CODEX_HOME, "skills"),
+    files: [[path.join(CODEX_HOME, "AGENTS.md"), INSTRUCTIONS]],
   },
   agy: {
     skills: path.join(HOME, ".gemini", "config", "skills"),
@@ -167,6 +163,13 @@ export function install(clients, { dryRun = false, config = true, requested = []
         failures.push(`${target}: ${error.message}`);
       }
     }
+    if (config) {
+      try {
+        mergeClientConfig(client, { home: HOME, env: ENV, dryRun, log });
+      } catch (error) {
+        failures.push(`${client} config: ${error.message}`);
+      }
+    }
   }
   return { skills: selection.skills.length, failures, viaPlugin };
 }
@@ -175,6 +178,7 @@ export function check({ log = console.log } = {}) {
   const ids = marketplacePluginIds(REPO);
   const installed = installedRepoPlugins(HOME, REPO, ENV);
   const problems = conflicts(installed, ids);
+  problems.push(...checkClientConfigs({ home: HOME, env: ENV }));
   const pluginSkills = installed.claude.flatMap((id) => {
     const name = id.split("@")[0];
     if (name === CONFIG.global.name) return listSkills();
@@ -196,7 +200,7 @@ export function check({ log = console.log } = {}) {
   return problems;
 }
 
-const KNOWN_OPTIONS = ["--dry-run", "--no-config", "--list-plugins", "--check"];
+const KNOWN_OPTIONS = ["--dry-run", "--no-config", "--list-plugins", "--check", "--uninstall-config"];
 
 // Positional clients plus every --plugin id; parse once so a flag value is never read as a client.
 function parseArgs(args) {
@@ -260,6 +264,15 @@ function main() {
     process.exitCode = check().length ? 1 : 0;
     return;
   }
+  if (args.includes("--uninstall-config")) {
+    try {
+      uninstallClientConfigs(clients, { home: HOME, env: ENV, dryRun, log: console.log });
+    } catch (error) {
+      console.error(error.message);
+      process.exitCode = 2;
+    }
+    return;
+  }
   try {
     resolveSelection(requested);
   } catch (error) {
@@ -274,7 +287,7 @@ function main() {
     if (viaPlugin.length) console.log(`${viaPlugin.join(", ")}: skills come from a Claude Code plugin; no skill links kept.`);
     if (failures.length) {
       console.error(failures.map((line) => `FAILED  ${line}`).join("\n"));
-      if (WINDOWS) console.error("File symlinks on Windows need Developer Mode or an elevated shell; rerun there to link the config files.");
+      if (WINDOWS) console.error("File symlinks on Windows need Developer Mode or an elevated shell; rerun there to link the instruction files.");
       process.exitCode = 1;
     }
   } catch (error) {
