@@ -9,7 +9,7 @@
 [![Agent Skills Spec](https://img.shields.io/badge/spec-Agent_Skills-black.svg)](https://agentskills.io)
 [![MCP Standard](https://img.shields.io/badge/MCP-standard-10b981.svg)](https://modelcontextprotocol.io)
 
-**56 skills · enterprise operating instructions**
+**57 skills · enterprise operating instructions**
 
 *Production engineering workflows for AI coding assistants: discover intent, execute surgical changes, and prove with reproducible evidence.*
 
@@ -71,11 +71,11 @@ Workflows end in a check you run: a test, a smoke command, or an explicit stop c
 
 ## What it is
 
-A catalog of 55 engineering skills plus shared operating instructions for AI coding assistants (Claude Code, Codex, Antigravity, opencode, Cursor, Copilot CLI). It is for engineers who want an assistant to follow a domain workflow and stop with evidence instead of improvising. Each skill is a short `SKILL.md` with deeper procedures in `references/`, and the repository ships the validators that keep that contract honest.
+A catalog of 57 engineering skills plus shared operating instructions for AI coding assistants (Claude Code, Codex, Antigravity, opencode, Cursor, Copilot CLI). It is for engineers who want an assistant to follow a domain workflow and stop with evidence instead of improvising. Each skill is a short `SKILL.md` with deeper procedures in `references/`, and the repository ships the validators that keep that contract honest.
 
 ### Features
 
-- **56 domain skills** under `.agents/skills/`, routed by a one-line description.
+- **57 domain skills** under `.agents/skills/`, routed by a one-line description.
 - **Symlink installer** (`.agents/tools/install.mjs`) that links one checkout into six clients.
 - **Claude Code plugins**: one full bundle and five domain bundles, listed in `.claude-plugin/marketplace.json`.
 - **Validators** in `.agents/tools/`: frontmatter, catalog, token budgets, routing evals, approved domains, and links.
@@ -139,11 +139,11 @@ Install either the full bundle or only the domains you need from the [`.claude-p
 
 | Plugin | Context & Scope | Included Skills |
 |---|---|---|
-| `juninmd@skills` | **Complete Bundle** | All 56 skills |
+| `juninmd@skills` | **Complete Bundle** | All 57 skills |
 | `juninmd-core@skills` | **Core Lifecycle & Quality** | `starting-dev`, `finishing-dev`, `ci-healing`, `homologate`, `git-workflow`, `requirements-planning`, `code-review`, `refactoring`, `test-engineering`, `documentation`, `readme-standard` |
 | `juninmd-web@skills` | **Frontend & Mobile** | `frontend-engineering`, `web-vitals`, `frontend-ui-audit`, `motion-design`, `react-native-expo`, `flutter`, `android-native`, `ios-engineering`, `electron-desktop`, `tauri-desktop`, `stack-selection`, `motion-video`, `threejs`, `3d-models` |
 | `juninmd-backend@skills` | **Backend, Data & Architecture** | `backend-systems`, `typescript`, `rust-engineering`, `go-engineering`, `dotnet-engineering`, `auth-and-identity`, `data-engineering`, `software-architecture`, `package-management`, `tooling-dev`, `bot-engineering`, `goldsrc-modding` |
-| `juninmd-devops@skills` | **Cloud, DevOps & Security** | `cloud-devops`, `observability`, `product-analytics`, `performance-engineering`, `ci-speed`, `finops-cost`, `security-ops`, `release-autoupdate` |
+| `juninmd-devops@skills` | **Cloud, DevOps & Security** | `cloud-devops`, `k3s-environment`, `observability`, `product-analytics`, `performance-engineering`, `ci-speed`, `finops-cost`, `security-ops`, `release-autoupdate` |
 | `juninmd-ai@skills` | **AI Agents & Ecosystem** | `agent-engineering`, `mcp-server`, `ai-evals`, `agent-orchestration`, `skill-authoring`, `web-research`, `rea`, `radar-ia`, `peer-benchmark`, `x-post-reading`, `local-dubbing` |
 
 ```bash
@@ -200,11 +200,11 @@ The installer reads no environment variables. Its only flags are `--dry-run` and
 # 1. Preview the links for one client; nothing is written
 node .agents/tools/install.mjs --dry-run opencode
 # ... one "link" line per skill, then the instruction and config links
-# Planned 56 skills into opencode.
+# Planned 57 skills into opencode.
 
 # 2. Validate every skill's frontmatter and required sections
 pnpm run skills:validate
-# 56 skills valid.
+# 57 skills valid.
 
 # 3. Confirm the README and docs catalog match the skill descriptions
 pnpm run catalog:check
@@ -356,6 +356,7 @@ domain that owns what comes next. You keep writing prose.
 | `goldsrc-modding` | Valve 220 .map geometry, ZHLT/VHLT compiles, BSP30 lumps, CS 1.6 entities, and Pawn (.sma/.amxx) natives, forwards, precache, and crashes |
 | `homologate` | live or staging acceptance, deployed-version checks, real triggers, and Proven/Failed/Unproven verdicts |
 | `ios-engineering` | Swift 6 concurrency, SwiftUI, UIKit, Metal, WidgetKit, VoiceOver, XCTest, URLSession, xcodebuild, and PrivacyInfo |
+| `k3s-environment` | k3s host, ingress, TLS, and backup lifecycle |
 | `local-dubbing` | reference audio prep, dialogue translation, pronunciation checks, original-versus-synthetic comparison, and multi-character manifest planning |
 | `mcp-server` | task-shaped tool schemas, annotations, outputSchema, stdio and Streamable HTTP transports, OAuth 2.1 and Origin hardening, pagination, and protocol-client testing |
 | `motion-design` | easing/duration budgets, springs, enter/exit, gestures, reduced motion, compositor properties, audits |
