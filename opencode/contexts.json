@@ -1,0 +1,76 @@
+{
+  "global": "juninmd",
+  "plugins": {
+    "juninmd-core": [
+      "starting-dev",
+      "finishing-dev",
+      "ci-healing",
+      "homologate",
+      "git-workflow",
+      "requirements-planning",
+      "code-review",
+      "refactoring",
+      "test-engineering",
+      "documentation",
+      "readme-standard",
+      "stack-selection"
+    ],
+    "juninmd-web": [
+      "frontend-engineering",
+      "web-vitals",
+      "frontend-ui-audit",
+      "motion-design"
+    ],
+    "juninmd-mobile": [
+      "react-native-expo",
+      "flutter",
+      "android-native",
+      "ios-engineering",
+      "electron-desktop",
+      "tauri-desktop"
+    ],
+    "juninmd-creative": [
+      "threejs",
+      "3d-models",
+      "goldsrc-modding",
+      "motion-video",
+      "local-dubbing"
+    ],
+    "juninmd-backend": [
+      "backend-systems",
+      "typescript",
+      "python-engineering",
+      "rust-engineering",
+      "go-engineering",
+      "dotnet-engineering",
+      "auth-and-identity",
+      "data-engineering",
+      "software-architecture",
+      "package-management",
+      "tooling-dev",
+      "bot-engineering"
+    ],
+    "juninmd-devops": [
+      "cloud-devops",
+      "observability",
+      "product-analytics",
+      "performance-engineering",
+      "ci-speed",
+      "finops-cost",
+      "security-ops",
+      "release-autoupdate"
+    ],
+    "juninmd-ai": [
+      "agent-engineering",
+      "mcp-server",
+      "ai-evals",
+      "agent-orchestration",
+      "skill-authoring",
+      "web-research",
+      "rea",
+      "radar-ia",
+      "peer-benchmark",
+      "x-post-reading"
+    ]
+  }
+}

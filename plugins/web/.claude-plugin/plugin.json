@@ -1,7 +1,7 @@
 {
   "name": "juninmd-web",
-  "displayName": "JuninMD Web & Mobile",
-  "description": "Frontend, mobile, desktop, and design engineering: React, Next.js, Vite, Tailwind, Web Vitals, React Native, Flutter, Android, iOS Swift, Tauri, motion, and 3D.",
+  "displayName": "JuninMD Web UI",
+  "description": "For web interfaces: React, Next.js, Vite, Tailwind, WCAG, LCP/INP/CLS, Lighthouse, UI audits, and motion with springs and reduced-motion paths.",
   "version": "1.47.0",
   "author": {
     "name": "Antonio Junior",
@@ -14,15 +14,10 @@
     "frontend",
     "react",
     "nextjs",
+    "tailwind",
+    "accessibility",
     "web-vitals",
-    "react-native",
-    "flutter",
-    "android",
-    "ios",
-    "swift",
-    "tauri",
-    "electron",
-    "animation",
-    "threejs"
+    "lighthouse",
+    "motion"
   ]
 }

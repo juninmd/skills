@@ -1,7 +1,7 @@
 {
   "name": "juninmd-backend",
   "displayName": "JuninMD Backend & Data",
-  "description": "Backend services, APIs, auth, databases, and architecture: Node, Python, Rust, Go, .NET, package management, tooling, and modding.",
+  "description": "For services and data: NestJS/FastAPI, TypeScript, Python, Rust, Go, .NET, OAuth/OIDC, PostgreSQL, architecture, pnpm/uv, CLIs, and scheduled bots.",
   "version": "1.47.0",
   "author": {
     "name": "Antonio Junior",
@@ -22,7 +22,6 @@
     "rust",
     "go",
     "dotnet",
-    "packages",
-    "cli"
+    "packages"
   ]
 }

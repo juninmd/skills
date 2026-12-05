@@ -187,3 +187,30 @@ export function loadCatalog(agentsRoot) {
 
   return { skills, agents };
 }
+
+// Filters the catalog for the plugin ids in `options.plugins`. Empty means the
+// global plugin; a context id narrows it to that context's skills.
+export function selectSkills(skills, contexts, requested) {
+  const globalName = contexts?.global ?? "juninmd";
+  // Accept both contexts.json ({ global, plugins }) and a bare plugin map.
+  const plugins = contexts?.plugins && typeof contexts.plugins === "object" ? contexts.plugins : contexts ?? {};
+  const raw = requested == null ? [] : Array.isArray(requested) ? requested : [requested];
+  const ids = raw.map((value) => String(value).trim().replace(/@skills$/, "")).filter(Boolean);
+  if (ids.length === 0) return skills;
+  if (ids.every((id) => id === globalName)) return skills;
+
+  const selected = new Set();
+  let hasContext = false;
+  for (const id of ids) {
+    if (id === globalName) continue;
+    if (!Object.hasOwn(plugins, id)) {
+      throw new Error(`Unknown plugin '${id}'; use ${[globalName, ...Object.keys(plugins)].join(", ")}.`);
+    }
+    hasContext = true;
+    for (const skill of plugins[id]) selected.add(skill);
+  }
+  if (ids.includes(globalName) && hasContext) {
+    throw new Error(`'${globalName}' is the global plugin and cannot be combined with context plugins; pick global XOR context.`);
+  }
+  return skills.filter((skill) => selected.has(skill.id));
+}
