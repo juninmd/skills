@@ -68,7 +68,7 @@ function validateClaudeMarketplace(root, manifest, errors) {
 }
 
 function relativeFiles(dir) {
-  return walkFiles([dir], {}).map((file) => path.relative(dir, file).split(path.sep).join("/"));
+  return walkFiles([dir], { skip: ["__pycache__"] }).map((file) => path.relative(dir, file).split(path.sep).join("/"));
 }
 
 function compareSkillTree(sourceDir, targetDir, label, errors) {
