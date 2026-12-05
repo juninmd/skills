@@ -29,6 +29,22 @@
       {
         "prompt": "Replace these unverified type assertions with real narrowing and a schema",
         "top_k": 3
+      },
+      {
+        "prompt": "Migrate our tsconfig off baseUrl and moduleResolution node before TypeScript 7",
+        "top_k": 3
+      },
+      {
+        "prompt": "Upgrade this repo from TypeScript 6 to TypeScript 7 and keep typescript-eslint working",
+        "top_k": 3
+      },
+      {
+        "prompt": "Our CI type-check takes four minutes, try the native TypeScript compiler",
+        "top_k": 3
+      },
+      {
+        "prompt": "Type these React component props in TypeScript to accept every native button attribute",
+        "top_k": 3
       }
     ],
     "negative": [
