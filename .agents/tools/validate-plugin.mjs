@@ -1,12 +1,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { PLUGIN_CONTEXTS, validatePartition } from "./generate-plugins.mjs";
+import { loadPluginConfig, renderPluginTable, validatePartition } from "./generate-plugins.mjs";
+import { checkTable } from "./plugin-tables.mjs";
 import { walkFiles } from "./walk-files.mjs";
 
 const SHARED_FIELDS = ["version", "description", "license"];
 // Components a consumer's Claude Code would auto-apply; this plugin ships skills only.
 const FORBIDDEN_AT_PLUGIN_ROOT = ["settings.json", ".mcp.json", ".lsp.json", "hooks"];
+const ANTIGRAVITY_SCHEMA = "https://antigravity.google/schemas/v1/plugin.json";
 
 function readJson(file, label, errors) {
   if (!fs.existsSync(file)) {
@@ -68,7 +70,7 @@ function validateClaudeMarketplace(root, manifest, errors) {
 }
 
 function relativeFiles(dir) {
-  return walkFiles([dir], {}).map((file) => path.relative(dir, file).split(path.sep).join("/"));
+  return walkFiles([dir], { skip: ["__pycache__"] }).map((file) => path.relative(dir, file).split(path.sep).join("/"));
 }
 
 function compareSkillTree(sourceDir, targetDir, label, errors) {
@@ -85,7 +87,7 @@ function compareSkillTree(sourceDir, targetDir, label, errors) {
 }
 
 // Generated packaging is only trustworthy when it reproduces: a skill rename in
-// .agents that skips PLUGIN_CONTEXTS leaves plugins/ shipping retired skills.
+// .agents that skips the YAML leaves plugins/ shipping retired skills.
 export function validateGeneratedPlugins(root, errors) {
   const pluginsRoot = path.join(root, "plugins");
   const sourceSkills = path.join(root, ".agents", "skills");
@@ -95,13 +97,17 @@ export function validateGeneratedPlugins(root, errors) {
     fs.existsSync(sourceSkills) &&
     fs.readdirSync(sourceSkills, { withFileTypes: true }).some((entry) => entry.isDirectory());
   if (!fs.existsSync(pluginsRoot) || !catalogued) return;
+  let config;
   try {
-    validatePartition(root);
+    config = loadPluginConfig(root);
+    validatePartition(root, config.contexts);
   } catch (error) {
     errors.push(error.message);
     return;
   }
-
+  const contexts = config.contexts;
+  const count = Object.values(contexts).reduce((total, context) => total + context.skills.length, 0);
+  const globalDescription = config.global.description.replaceAll("{count}", String(count));
   const marketplace = readJson(
     path.join(root, ".claude-plugin", "marketplace.json"),
     ".claude-plugin/marketplace.json",
@@ -114,12 +120,10 @@ export function validateGeneratedPlugins(root, errors) {
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name);
   for (const key of generated) {
-    if (!(key in PLUGIN_CONTEXTS)) {
-      errors.push(`plugins/${key}/ is not a PLUGIN_CONTEXTS key; run pnpm run plugins:generate`);
-    }
+    if (!(key in contexts)) errors.push(`plugins/${key}/ is not a plugins.yaml context; run pnpm run plugins:generate`);
   }
 
-  for (const [key, context] of Object.entries(PLUGIN_CONTEXTS)) {
+  for (const [key, context] of Object.entries(contexts)) {
     const pluginManifest = readJson(
       path.join(pluginsRoot, key, ".claude-plugin", "plugin.json"),
       `plugins/${key}/.claude-plugin/plugin.json`,
@@ -135,6 +139,25 @@ export function validateGeneratedPlugins(root, errors) {
         errors.push(`plugins/${key}/.claude-plugin/plugin.json 'keywords' are stale; run pnpm run plugins:generate`);
       }
     }
+    const antigravity = readJson(
+      path.join(pluginsRoot, key, ".antigravity-plugin", "plugin.json"),
+      `plugins/${key}/.antigravity-plugin/plugin.json`,
+      errors,
+    );
+    if (antigravity) {
+      const expected = {
+        $schema: ANTIGRAVITY_SCHEMA,
+        name: context.name,
+        displayName: context.displayName,
+        version: pluginManifest?.version,
+        description: context.description,
+      };
+      for (const [field, value] of Object.entries(expected)) {
+        if (antigravity[field] !== value) {
+          errors.push(`plugins/${key}/.antigravity-plugin/plugin.json '${field}' is stale; run pnpm run plugins:generate`);
+        }
+      }
+    }
     const marketEntry = marketplacePlugins.find((entry) => entry?.name === context.name);
     if (!marketEntry) {
       errors.push(`marketplace.json is missing '${context.name}'; run pnpm run plugins:generate`);
@@ -148,7 +171,7 @@ export function validateGeneratedPlugins(root, errors) {
       : [];
     for (const skill of present) {
       if (!context.skills.includes(skill)) {
-        errors.push(`plugins/${key}/skills/${skill} is not in PLUGIN_CONTEXTS; run pnpm run plugins:generate`);
+        errors.push(`plugins/${key}/skills/${skill} is not in plugins.yaml; run pnpm run plugins:generate`);
       }
     }
     for (const skill of context.skills) {
@@ -159,6 +182,90 @@ export function validateGeneratedPlugins(root, errors) {
       }
       compareSkillTree(path.join(root, ".agents", "skills", skill), target, `plugins/${key}/skills/${skill}`, errors);
     }
+  }
+
+  validateCodexMarketplace(root, config, marketplace, errors);
+  validateGlobalManifests(root, config, globalDescription, marketplace, errors);
+  validateOpencodeContexts(root, config, errors);
+  checkTable(root, path.join(root, "README.md"), renderPluginTable(config, count), errors);
+  checkTable(root, path.join(root, "docs", "getting-started.md"), renderPluginTable(config, count), errors);
+}
+
+function validateCodexMarketplace(root, config, marketplace, errors) {
+  const codex = readJson(path.join(root, ".agents", "plugins", "marketplace.json"), ".agents/plugins/marketplace.json", errors);
+  if (!codex) return;
+  if (codex.name !== config.marketplace.name) errors.push(".agents/plugins/marketplace.json 'name' is stale; run pnpm run plugins:generate");
+  if (codex.interface?.displayName !== config.global.displayName) {
+    errors.push(".agents/plugins/marketplace.json 'interface.displayName' is stale; run pnpm run plugins:generate");
+  }
+  const entries = Array.isArray(codex.plugins) ? codex.plugins : [];
+  const claudeEntries = Array.isArray(marketplace?.plugins) ? marketplace.plugins : [];
+  if (entries.length !== claudeEntries.length) {
+    errors.push(".agents/plugins/marketplace.json plugin count differs from marketplace.json; run pnpm run plugins:generate");
+  }
+  for (const claudeEntry of claudeEntries) {
+    const entry = entries.find((candidate) => candidate?.name === claudeEntry.name);
+    if (!entry) {
+      errors.push(`.agents/plugins/marketplace.json is missing '${claudeEntry.name}'; run pnpm run plugins:generate`);
+      continue;
+    }
+    const source = typeof entry.source === "string" ? entry.source : entry.source?.path;
+    if (source !== claudeEntry.source) {
+      errors.push(`.agents/plugins/marketplace.json path for '${claudeEntry.name}' differs from marketplace.json; run pnpm run plugins:generate`);
+    }
+  }
+  for (const entry of entries) {
+    if (!claudeEntries.some((claudeEntry) => claudeEntry.name === entry?.name)) {
+      errors.push(`.agents/plugins/marketplace.json has extra '${entry?.name}'; run pnpm run plugins:generate`);
+    }
+  }
+}
+
+function validateGlobalManifests(root, config, globalDescription, marketplace, errors) {
+  const globalManifest = readJson(path.join(root, ".agents", ".claude-plugin", "plugin.json"), ".agents/.claude-plugin/plugin.json", errors);
+  if (globalManifest) {
+    if (globalManifest.displayName !== config.global.displayName) {
+      errors.push(".agents/.claude-plugin/plugin.json 'displayName' is stale; run pnpm run plugins:generate");
+    }
+    if (globalManifest.description !== globalDescription) {
+      errors.push(".agents/.claude-plugin/plugin.json 'description' is stale; run pnpm run plugins:generate");
+    }
+    if (JSON.stringify(globalManifest.keywords) !== JSON.stringify(config.global.keywords)) {
+      errors.push(".agents/.claude-plugin/plugin.json 'keywords' are stale; run pnpm run plugins:generate");
+    }
+  }
+  const rootManifest = readJson(path.join(root, "plugin.json"), "plugin.json", errors);
+  if (rootManifest && rootManifest.description !== globalDescription) {
+    errors.push("plugin.json 'description' differs from the global plugin description; run pnpm run plugins:generate");
+  }
+  const globalEntry = marketplace?.plugins?.find((entry) => entry?.name === config.global.name);
+  if (globalEntry && globalEntry.description !== globalDescription) {
+    errors.push(`marketplace.json description for '${config.global.name}' is stale; run pnpm run plugins:generate`);
+  }
+  const antigravity = readJson(path.join(root, ".agents", ".antigravity-plugin", "plugin.json"), ".agents/.antigravity-plugin/plugin.json", errors);
+  if (antigravity) {
+    const expected = {
+      $schema: ANTIGRAVITY_SCHEMA,
+      name: config.global.name,
+      displayName: config.global.displayName,
+      version: rootManifest?.version,
+      description: globalDescription,
+    };
+    for (const [field, value] of Object.entries(expected)) {
+      if (antigravity[field] !== value) errors.push(`.agents/.antigravity-plugin/plugin.json '${field}' is stale; run pnpm run plugins:generate`);
+    }
+  }
+}
+
+function validateOpencodeContexts(root, config, errors) {
+  const contexts = readJson(path.join(root, "opencode", "contexts.json"), "opencode/contexts.json", errors);
+  if (!contexts) return;
+  const expected = {
+    global: config.global.name,
+    plugins: Object.fromEntries(Object.values(config.contexts).map((context) => [context.name, context.skills])),
+  };
+  if (JSON.stringify(contexts) !== JSON.stringify(expected)) {
+    errors.push("opencode/contexts.json is stale; run pnpm run plugins:generate");
   }
 }
 

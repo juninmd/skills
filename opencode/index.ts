@@ -1,22 +1,32 @@
 // OpenCode plugin that registers this repository's skills and the read-only
 // review agent from one checkout, so `plugins` in opencode.json replaces the
 // symlink install for OpenCode. The catalog stays the single source of truth;
-// nothing is copied or generated.
+// nothing is copied or generated at load time.
 //
-// Install (global config, one method per client):
-//   { "plugins": ["/absolute/path/to/skills"] }
+// Install (one method per client):
+//   { "plugins": ["/absolute/path/to/skills"] }                          // global: every skill
+//   { "plugins": [{ "package": "github:juninmd/skills",
+//                   "options": { "plugins": ["juninmd-web"] } }] }       // one or more contexts
 // or `opencode plugin add github:juninmd/skills`.
+//
+// `options.plugins` takes context ids from opencode/contexts.json (`juninmd-web`
+// or `juninmd-web@skills`); empty means the global plugin. Global XOR context:
+// combining `juninmd` with a context throws instead of loading skills twice.
 
+import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { Plugin, Skill } from "@opencode/plugin";
-import { loadCatalog } from "./catalog.mjs";
+import { loadCatalog, selectSkills } from "./catalog.mjs";
 
 const AGENTS_ROOT = fileURLToPath(new URL("../.agents/", import.meta.url));
+const CONTEXTS = JSON.parse(fs.readFileSync(new URL("./contexts.json", import.meta.url), "utf8"));
 
 export default Plugin.define({
   id: "juninmd.skills",
   async setup(ctx) {
-    const { skills, agents } = loadCatalog(AGENTS_ROOT);
+    const catalog = loadCatalog(AGENTS_ROOT);
+    const skills = selectSkills(catalog.skills, CONTEXTS, ctx.options?.plugins);
+    const { agents } = catalog;
 
     await ctx.skill.transform((editor) => {
       for (const skill of skills) {

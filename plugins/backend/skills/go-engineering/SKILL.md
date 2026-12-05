@@ -10,7 +10,7 @@ description: |
 
 A Go service with no leaked goroutines. Done means: `go test -race -count=1 ./...` is green and the failure path ran.
 
-**Not this skill:** Rust (`rust-engineering`), .NET (`dotnet-engineering`), Bun, Node, or Python services (`backend-systems`), measured bottlenecks (`performance-engineering`), or choosing the language (`stack-selection`).
+**Not this skill:** Rust (`rust-engineering`), .NET (`dotnet-engineering`), Bun, Node, or Python services (`backend-systems`), Python libraries and language work (`python-engineering`), measured bottlenecks (`performance-engineering`), or choosing the language (`stack-selection`).
 
 ## Preflight
 

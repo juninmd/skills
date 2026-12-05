@@ -41,6 +41,7 @@ The catalog contains 57 domain skills. They are intentionally broader than singl
 | `peer-benchmark` | gap reviews and prior-art sweeps |
 | `performance-engineering` | Rust flamegraph, Node/Bun/TS/WebAssembly profiling, k6 load test, N+1, memory leaks, idle CPU polling loops, benchmark noise, deep source sweeps |
 | `product-analytics` | tracking plans, server-side outcome events, identity merging, power calculations, sample ratio mismatch, and guardrails |
+| `python-engineering` | pyright strict, ruff rules, TaskGroup, PyO3/maturin, GPU torch |
 | `radar-ia` | daily/weekly AI radar digests |
 | `rea` | rea-agents setup, MCP readiness, native decompilation/xrefs, JS/Electron ASAR/IPC analysis, .NET assemblies, and browser observations |
 | `react-native-expo` | Build and review React Native apps on Expo: Expo Router navigation, permissions, EAS builds, Reanimated 4, FlashList, expo-image, offline state |

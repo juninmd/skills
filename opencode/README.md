@@ -25,6 +25,22 @@ Or install the repository as a package, which writes the same entry:
 opencode plugin add github:juninmd/skills
 ```
 
+### Context options
+
+`options.plugins` takes context ids from `opencode/contexts.json`: `juninmd-core`, `juninmd-web`, `juninmd-mobile`, `juninmd-creative`, `juninmd-backend`, `juninmd-devops`, `juninmd-ai` (an `@skills` suffix is allowed). Combine contexts freely. An absent or empty list means the global plugin, and `juninmd` cannot be combined with a context.
+
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugins": [
+    {
+      "package": "github:juninmd/skills",
+      "options": { "plugins": ["juninmd-web", "juninmd-backend"] }
+    }
+  ]
+}
+```
+
 Pick one install method per client. The symlink install (`node .agents/tools/install.mjs opencode`) links skills, the review agent, and `~/.config/opencode/AGENTS.md`; the plugin registers the same skills and agent but cannot add the operating instructions, so keep the symlink install when you want those.
 
 ## Verify

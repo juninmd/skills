@@ -1,0 +1,186 @@
+# Source of truth for every plugin this repository ships.
+#
+# generate-plugins.mjs reads this file and writes plugins/, both marketplaces,
+# the global manifests, opencode/contexts.json, and the README/docs tables.
+# validate-plugin.mjs fails when any generated file drifts from it.
+marketplace:
+  name: skills
+  description: "JuninMD engineering skills for Claude Code, Codex, Antigravity, and OpenCode."
+global:
+  name: juninmd
+  displayName: JuninMD All Skills
+  description: "For one install that covers everything: all {count} skills from the seven context plugins (workflow, web, mobile, creative, backend, DevOps, AI). Install it instead of them, never with them."
+  keywords:
+    - skills
+    - engineering
+    - claude-code
+    - codex
+    - antigravity
+    - opencode
+    - agents
+contexts:
+  core:
+    name: juninmd-core
+    displayName: JuninMD Core Workflow
+    description: "For planning, implementation, review, and delivery: AGENTS.md onboarding, PRDs, git worktrees, code review, refactoring, Vitest/pytest, CI healing, docs, and stack picks."
+    keywords:
+      - workflow
+      - planning
+      - code-review
+      - refactoring
+      - git
+      - testing
+      - ci
+      - documentation
+    skills:
+      - starting-dev
+      - finishing-dev
+      - ci-healing
+      - homologate
+      - git-workflow
+      - requirements-planning
+      - code-review
+      - refactoring
+      - test-engineering
+      - documentation
+      - readme-standard
+      - stack-selection
+  web:
+    name: juninmd-web
+    displayName: JuninMD Web UI
+    description: "For web interfaces: React, Next.js, Vite, Tailwind, WCAG, LCP/INP/CLS, Lighthouse, UI audits, and motion with springs and reduced-motion paths."
+    keywords:
+      - frontend
+      - react
+      - nextjs
+      - tailwind
+      - accessibility
+      - web-vitals
+      - lighthouse
+      - motion
+    skills:
+      - frontend-engineering
+      - web-vitals
+      - frontend-ui-audit
+      - motion-design
+  mobile:
+    name: juninmd-mobile
+    displayName: JuninMD Mobile & Desktop
+    description: "For mobile and desktop apps: React Native/Expo, Flutter, Kotlin Compose, Swift/SwiftUI, Electron IPC, and Tauri 2 commands and capabilities."
+    keywords:
+      - mobile
+      - react-native
+      - expo
+      - flutter
+      - android
+      - ios
+      - swift
+      - electron
+      - tauri
+    skills:
+      - react-native-expo
+      - flutter
+      - android-native
+      - ios-engineering
+      - electron-desktop
+      - tauri-desktop
+  creative:
+    name: juninmd-creative
+    displayName: JuninMD Creative & 3D
+    description: "For 3D and media work: Three.js/R3F scenes, Blender/VRM/GLB assets, GoldSrc maps and AMX Mod X, frame-by-frame video, and Qwen3-TTS dubbing."
+    keywords:
+      - threejs
+      - 3d-models
+      - blender
+      - vrm
+      - goldsrc
+      - motion-video
+      - ffmpeg
+      - dubbing
+    skills:
+      - threejs
+      - 3d-models
+      - goldsrc-modding
+      - motion-video
+      - local-dubbing
+  backend:
+    name: juninmd-backend
+    displayName: JuninMD Backend & Data
+    description: "For services and data: NestJS/FastAPI, TypeScript, Python, Rust, Go, .NET, OAuth/OIDC, PostgreSQL, architecture, pnpm/uv, CLIs, and scheduled bots."
+    keywords:
+      - backend
+      - api
+      - auth
+      - database
+      - sql
+      - architecture
+      - typescript
+      - python
+      - rust
+      - go
+      - dotnet
+      - packages
+    skills:
+      - backend-systems
+      - typescript
+      - python-engineering
+      - rust-engineering
+      - go-engineering
+      - dotnet-engineering
+      - auth-and-identity
+      - data-engineering
+      - software-architecture
+      - package-management
+      - tooling-dev
+      - bot-engineering
+  devops:
+    name: juninmd-devops
+    displayName: JuninMD Cloud & DevOps
+    description: "For shipping and operations: GitHub Actions, Docker, Kubernetes, Terraform, OpenTelemetry, analytics, profiling, CI speed, FinOps, security audits, and Tauri releases."
+    keywords:
+      - cloud
+      - devops
+      - kubernetes
+      - k3s
+      - docker
+      - ci-cd
+      - observability
+      - analytics
+      - performance
+      - finops
+      - security
+    skills:
+      - cloud-devops
+      - observability
+      - product-analytics
+      - performance-engineering
+      - ci-speed
+      - finops-cost
+      - security-ops
+      - release-autoupdate
+      - k3s-environment
+  ai:
+    name: juninmd-ai
+    displayName: JuninMD AI & Research
+    description: "For agents and research: MCP servers, evals, subagent orchestration, SKILL.md authoring, live web research, REA reverse engineering, AI radar, peer benchmarks, and X posts."
+    keywords:
+      - ai
+      - agents
+      - mcp
+      - evals
+      - subagents
+      - skills
+      - research
+      - radar
+      - benchmark
+    skills:
+      - agent-engineering
+      - mcp-server
+      - ai-evals
+      - agent-orchestration
+      - skill-authoring
+      - web-research
+      - rea
+      - radar-ia
+      - peer-benchmark
+      - x-post-reading

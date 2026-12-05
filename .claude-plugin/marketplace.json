@@ -1,6 +1,6 @@
 {
   "name": "skills",
-  "description": "JuninMD engineering skills for Claude Code.",
+  "description": "JuninMD engineering skills for Claude Code, Codex, Antigravity, and OpenCode.",
   "owner": {
     "name": "Antonio Junior",
     "url": "https://github.com/juninmd"
@@ -9,38 +9,50 @@
     {
       "name": "juninmd",
       "source": "./.agents",
-      "description": "Complete bundle: all 57 production-grade engineering skills.",
-      "version": "1.46.0"
+      "description": "For one install that covers everything: all 57 skills from the seven context plugins (workflow, web, mobile, creative, backend, DevOps, AI). Install it instead of them, never with them.",
+      "version": "2.0.1"
     },
     {
       "name": "juninmd-core",
       "source": "./plugins/core",
-      "description": "Core software development lifecycle: planning, onboarding, git, review, refactoring, testing, CI healing, and documentation.",
-      "version": "1.46.0"
+      "description": "For planning, implementation, review, and delivery: AGENTS.md onboarding, PRDs, git worktrees, code review, refactoring, Vitest/pytest, CI healing, docs, and stack picks.",
+      "version": "2.0.1"
     },
     {
       "name": "juninmd-web",
       "source": "./plugins/web",
-      "description": "Frontend, mobile, desktop, and design engineering: React, Next.js, Vite, Tailwind, Web Vitals, React Native, Flutter, Android, iOS Swift, Tauri, motion, and 3D.",
-      "version": "1.46.0"
+      "description": "For web interfaces: React, Next.js, Vite, Tailwind, WCAG, LCP/INP/CLS, Lighthouse, UI audits, and motion with springs and reduced-motion paths.",
+      "version": "2.0.1"
+    },
+    {
+      "name": "juninmd-mobile",
+      "source": "./plugins/mobile",
+      "description": "For mobile and desktop apps: React Native/Expo, Flutter, Kotlin Compose, Swift/SwiftUI, Electron IPC, and Tauri 2 commands and capabilities.",
+      "version": "2.0.1"
+    },
+    {
+      "name": "juninmd-creative",
+      "source": "./plugins/creative",
+      "description": "For 3D and media work: Three.js/R3F scenes, Blender/VRM/GLB assets, GoldSrc maps and AMX Mod X, frame-by-frame video, and Qwen3-TTS dubbing.",
+      "version": "2.0.1"
     },
     {
       "name": "juninmd-backend",
       "source": "./plugins/backend",
-      "description": "Backend services, APIs, auth, databases, and architecture: Node, Rust, Go, .NET, package management, tooling, and modding.",
-      "version": "1.46.0"
+      "description": "For services and data: NestJS/FastAPI, TypeScript, Python, Rust, Go, .NET, OAuth/OIDC, PostgreSQL, architecture, pnpm/uv, CLIs, and scheduled bots.",
+      "version": "2.0.1"
     },
     {
       "name": "juninmd-devops",
       "source": "./plugins/devops",
-      "description": "Cloud infrastructure, CI/CD, containers, observability, product analytics, performance, FinOps, automated releases, and security.",
-      "version": "1.46.0"
+      "description": "For shipping and operations: GitHub Actions, Docker, Kubernetes, Terraform, OpenTelemetry, analytics, profiling, CI speed, FinOps, security audits, and Tauri releases.",
+      "version": "2.0.1"
     },
     {
       "name": "juninmd-ai",
       "source": "./plugins/ai",
-      "description": "AI agent architecture, MCP servers, AI evals, subagent orchestration, skill authoring, research, local dubbing, and AI radar.",
-      "version": "1.46.0"
+      "description": "For agents and research: MCP servers, evals, subagent orchestration, SKILL.md authoring, live web research, REA reverse engineering, AI radar, peer benchmarks, and X posts.",
+      "version": "2.0.1"
     }
   ]
 }

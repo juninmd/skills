@@ -1,8 +1,8 @@
 {
   "name": "juninmd-core",
   "displayName": "JuninMD Core Workflow",
-  "description": "Core software development lifecycle: planning, onboarding, git, review, refactoring, testing, CI healing, and documentation.",
-  "version": "1.46.0",
+  "description": "For planning, implementation, review, and delivery: AGENTS.md onboarding, PRDs, git worktrees, code review, refactoring, Vitest/pytest, CI healing, docs, and stack picks.",
+  "version": "2.0.1",
   "author": {
     "name": "Antonio Junior",
     "url": "https://github.com/juninmd"

@@ -1,28 +1,38 @@
 // Install this repo into Claude Code, Codex, Antigravity (agy), opencode, Cursor, and Copilot CLI via symlinks, so
 // every client reads the canonical source and picks up edits without a reinstall.
-// Claude skill links are skipped (and removed) while the juninmd Claude Code plugin is installed.
-//   node .agents/tools/install.mjs [claude|codex|agy|opencode|cursor|copilot|all]... [--dry-run] [--no-config]
+// Instruction and command files are links; mutable client config (Codex config.toml, Claude settings.json) is merged
+// into a real file with a marked block or a key-path sidecar, so the client can write its own state without touching
+// the checkout. Claude skill links are skipped (and removed) while any plugin from this marketplace is installed.
+//   node .agents/tools/install.mjs [claude|codex|agy|opencode|cursor|copilot|all]... [flags: --plugin <id> --list-plugins --check --dry-run --no-config --uninstall-config]
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { isPluginInstalled, pluginId, unlinkRepoSkills } from "./claude-plugin-guard.mjs";
+import {
+  conflicts,
+  installedRepoPlugins,
+  marketplacePluginIds,
+  repoSkillLinks,
+  unlinkRepoSkills,
+} from "./claude-plugin-guard.mjs";
+import { loadPluginConfig } from "./generate-plugins.mjs";
+import { link } from "./link-files.mjs";
+import { checkClientConfigs, mergeClientConfig, uninstallClientConfigs } from "./merge-client-config.mjs";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const AGENTS_ROOT = path.join(REPO, ".agents");
 const SKILLS_ROOT = path.join(AGENTS_ROOT, "skills");
 const HOME = os.homedir();
+const ENV = process.env;
+const CODEX_HOME = ENV.CODEX_HOME || path.join(HOME, ".codex");
 const INSTRUCTIONS = path.join(AGENTS_ROOT, "AGENTS.md");
 const WINDOWS = process.platform === "win32";
-
-// skills: where each skill directory is linked; files: [link, target] for instruction and config files.
+const CONFIG = loadPluginConfig(REPO);
+// skills: where each skill directory is linked; files: [link, target] for instruction files.
 const CLIENTS = {
   claude: {
     skills: path.join(HOME, ".claude", "skills"),
-    files: [
-      [path.join(HOME, ".claude", "CLAUDE.md"), INSTRUCTIONS],
-      [path.join(HOME, ".claude", "settings.json"), path.join(AGENTS_ROOT, "clients", "claude", "settings.json")],
-    ],
+    files: [[path.join(HOME, ".claude", "CLAUDE.md"), INSTRUCTIONS]],
     // Slash commands and subagents: each .md in the source dir is linked into the target dir.
     dirs: [
       [path.join(HOME, ".claude", "commands"), path.join(AGENTS_ROOT, "clients", "claude", "commands")],
@@ -30,11 +40,8 @@ const CLIENTS = {
     ],
   },
   codex: {
-    skills: path.join(HOME, ".codex", "skills"),
-    files: [
-      [path.join(HOME, ".codex", "AGENTS.md"), INSTRUCTIONS],
-      [path.join(HOME, ".codex", "config.toml"), path.join(AGENTS_ROOT, "clients", "codex", "config.toml")],
-    ],
+    skills: path.join(CODEX_HOME, "skills"),
+    files: [[path.join(CODEX_HOME, "AGENTS.md"), INSTRUCTIONS]],
   },
   agy: {
     skills: path.join(HOME, ".gemini", "config", "skills"),
@@ -55,55 +62,53 @@ export function listSkills(root = SKILLS_ROOT) {
   return fs.readdirSync(root).filter((name) => fs.existsSync(path.join(root, name, "SKILL.md"))).sort();
 }
 
-// Claude Code and Gemini read `@path` imports, so an import stub tracks the repo like a symlink would.
-const importStub = (target) => `@${target.replace(/\\/g, "/")}\n`;
-
-function linkState(link, target) {
-  let stat;
-  try { stat = fs.lstatSync(link); } catch { return "missing"; }
-  if (stat.isSymbolicLink()) {
-    return path.resolve(path.dirname(link), fs.readlinkSync(link)) === path.resolve(target) ? "ok" : "stale";
-  }
-  if (stat.isFile() && fs.readFileSync(link, "utf8") === importStub(target)) return "ok";
-  return "real";
+function pluginRows() {
+  const total = Object.values(CONFIG.contexts).reduce((count, context) => count + context.skills.length, 0);
+  return [
+    {
+      id: `${CONFIG.global.name}@${CONFIG.marketplace.name}`,
+      displayName: CONFIG.global.displayName,
+      count: `All ${total} skills`,
+      description: CONFIG.global.description.replaceAll("{count}", String(total)),
+      skills: listSkills(),
+      global: true,
+    },
+    ...Object.entries(CONFIG.contexts).map(([key, context]) => ({
+      id: `${context.name}@${CONFIG.marketplace.name}`,
+      displayName: context.displayName,
+      count: String(context.skills.length),
+      description: context.description,
+      skills: context.skills,
+      key,
+      global: false,
+    })),
+  ];
 }
 
-function backupName(file) {
-  const stamp = new Date().toISOString().replace(/[-:]/g, "").replace(/\..+/, "").replace("T", "-");
-  return `${file}.bak-${stamp}`;
-}
-
-// Only Claude Code and Gemini honor `@path` imports; Codex AGENTS.md has no include syntax.
-const IMPORT_CAPABLE = new Set(["CLAUDE.md", "GEMINI.md"]);
-
-function link(linkPath, target, kind, dryRun, log) {
-  const link = linkPath;
-  const state = linkState(link, target);
-  if (state === "ok") return log(`ok      ${link}`);
-  let backup;
-  if (state === "real") {
-    backup = backupName(link);
-    log(`backup  ${link} -> ${backup}`);
-    if (!dryRun) fs.renameSync(link, backup);
-  } else if (state === "stale") {
-    log(`relink  ${link}`);
-    if (!dryRun) fs.rmSync(link, { recursive: false, force: true });
-  } else {
-    log(`link    ${link} -> ${target}`);
-  }
-  if (dryRun) return;
-  fs.mkdirSync(path.dirname(link), { recursive: true });
-  try {
-    // Junctions need no privilege on Windows; file symlinks need Developer Mode or an elevated shell.
-    fs.symlinkSync(target, link, kind === "dir" ? (WINDOWS ? "junction" : "dir") : "file");
-  } catch (error) {
-    if (error.code === "EPERM" && IMPORT_CAPABLE.has(path.basename(link))) {
-      fs.writeFileSync(link, importStub(target));
-      return log(`import  ${link} (symlink denied; wrote an @import stub instead)`);
+// Resolves `juninmd`, `juninmd-web`, `juninmd-web@skills`, or the key `web`.
+function resolveSelection(requested) {
+  if (!requested.length) return { global: true, skills: listSkills() };
+  const contexts = new Map(Object.entries(CONFIG.contexts).flatMap(([key, context]) => [
+    [key, context],
+    [context.name, context],
+  ]));
+  const selected = new Set();
+  let global = false;
+  const valid = [CONFIG.global.name, ...Object.values(CONFIG.contexts).map((context) => context.name)];
+  for (const raw of requested) {
+    const id = raw.trim().replace(/@skills$/, "");
+    if (id === CONFIG.global.name) {
+      global = true;
+      continue;
     }
-    if (backup) fs.renameSync(backup, link); // leave the client exactly as it was
-    throw error;
+    const context = contexts.get(id);
+    if (!context) throw new Error(`Unknown plugin '${raw}'; use ${valid.join(", ")}.`);
+    for (const skill of context.skills) selected.add(skill);
   }
+  if (global && selected.size > 0) {
+    throw new Error(`'${CONFIG.global.name}' is the global plugin and cannot be combined with context plugins; pick global XOR context.`);
+  }
+  return { global, skills: global ? listSkills() : [...selected] };
 }
 
 function pruneStale(skillsDir, dryRun, log) {
@@ -119,8 +124,10 @@ function pruneStale(skillsDir, dryRun, log) {
   }
 }
 
-export function install(clients, { dryRun = false, config = true, log = console.log } = {}) {
-  const skills = listSkills();
+export function install(clients, { dryRun = false, config = true, requested = [], log = console.log } = {}) {
+  const allSkills = listSkills();
+  const selection = resolveSelection(requested);
+  const stale = allSkills.filter((name) => !selection.skills.includes(name));
   const failures = [];
   const viaPlugin = [];
   for (const client of clients) {
@@ -128,13 +135,15 @@ export function install(clients, { dryRun = false, config = true, log = console.
     if (!spec) throw new Error(`Unknown client '${client}'; use ${Object.keys(CLIENTS).join(", ")} or all`);
     log(`# ${client}`);
     pruneStale(spec.skills, dryRun, log);
-    const id = client === "claude" ? pluginId(REPO) : undefined;
-    if (id && isPluginInstalled(HOME, id)) {
+    const installed = client === "claude" ? installedRepoPlugins(HOME, REPO, ENV) : { claude: [] };
+    if (installed.claude.length > 0) {
       viaPlugin.push(client);
-      unlinkRepoSkills(spec.skills, SKILLS_ROOT, skills, { dryRun, log });
-      log(`skip    skill links: plugin ${id} is installed (claude plugin uninstall ${id} to switch back)`);
+      unlinkRepoSkills(spec.skills, SKILLS_ROOT, allSkills, { dryRun, log });
+      log(`skip    skill links: ${installed.claude.join(", ")} installed (claude plugin uninstall ${installed.claude[0]} to switch back)`);
     } else {
-      for (const name of skills) link(path.join(spec.skills, name), path.join(SKILLS_ROOT, name), "dir", dryRun, log);
+      // Switching contexts converges: remove repo links outside the selection first.
+      unlinkRepoSkills(spec.skills, SKILLS_ROOT, stale, { dryRun, log });
+      for (const name of selection.skills) link(path.join(spec.skills, name), path.join(SKILLS_ROOT, name), "dir", dryRun, log);
     }
     for (const [targetDir, sourceDir] of spec.dirs ?? []) {
       if (!fs.existsSync(sourceDir)) continue;
@@ -154,22 +163,93 @@ export function install(clients, { dryRun = false, config = true, log = console.
         failures.push(`${target}: ${error.message}`);
       }
     }
+    if (config) {
+      try {
+        mergeClientConfig(client, { home: HOME, env: ENV, dryRun, log });
+      } catch (error) {
+        failures.push(`${client} config: ${error.message}`);
+      }
+    }
   }
-  return { skills: skills.length, failures, viaPlugin };
+  return { skills: selection.skills.length, failures, viaPlugin };
 }
 
-const KNOWN_OPTIONS = ["--dry-run", "--no-config"];
+export function check({ log = console.log } = {}) {
+  const ids = marketplacePluginIds(REPO);
+  const installed = installedRepoPlugins(HOME, REPO, ENV);
+  const problems = conflicts(installed, ids);
+  problems.push(...checkClientConfigs({ home: HOME, env: ENV }));
+  const pluginSkills = installed.claude.flatMap((id) => {
+    const name = id.split("@")[0];
+    if (name === CONFIG.global.name) return listSkills();
+    return Object.values(CONFIG.contexts).find((context) => context.name === name)?.skills ?? [];
+  });
+  for (const [client, spec] of Object.entries(CLIENTS)) {
+    const plugins = client in installed ? (Array.isArray(installed[client]) ? installed[client] : []) : [];
+    const links = repoSkillLinks(spec.skills, SKILLS_ROOT);
+    log(`${client} plugins: ${plugins.length ? plugins.join(", ") : "none"}`);
+    log(`${client} repo skills: ${links.length ? `${links.length} linked` : "none"}`);
+    const duplicates = links.filter((name) => pluginSkills.includes(name));
+    if (client === "claude" && duplicates.length > 0) {
+      problems.push(
+        `Claude Code: ${installed.claude.join(", ")} installed and ${duplicates.length} repo skill link(s) load the same skills; remove one install method.`,
+      );
+    }
+  }
+  for (const message of problems) log(`conflict  ${message}`);
+  return problems;
+}
+
+const KNOWN_OPTIONS = ["--dry-run", "--no-config", "--list-plugins", "--check", "--uninstall-config"];
+
+// Positional clients plus every --plugin id; parse once so a flag value is never read as a client.
+function parseArgs(args) {
+  const positionals = [];
+  const requested = [];
+  const options = new Set();
+  const split = (value) => value.split(",").map((id) => id.trim()).filter(Boolean);
+  for (let index = 0; index < args.length; index += 1) {
+    const arg = args[index];
+    if (arg === "--plugin") {
+      const value = args[index + 1];
+      if (!value || value.startsWith("--")) throw new Error("--plugin needs a plugin id, for example juninmd-web.");
+      requested.push(...split(value));
+      index += 1;
+    } else if (arg.startsWith("--plugin=")) {
+      requested.push(...split(arg.slice("--plugin=".length)));
+    } else if (arg.startsWith("--")) {
+      options.add(arg);
+    } else {
+      positionals.push(arg);
+    }
+  }
+  return { positionals, requested, options };
+}
+
+function printPlugins(log = console.log) {
+  for (const row of pluginRows()) {
+    log(`${row.id.padEnd(26)} ${row.displayName.padEnd(26)} ${row.count.padEnd(16)} ${row.description}`);
+  }
+}
 
 function main() {
   const args = process.argv.slice(2);
   const dryRun = args.includes("--dry-run");
   const config = !args.includes("--no-config");
-  const named = args.filter((arg) => !arg.startsWith("--"));
-  const clients = !named.length || named.includes("all") ? Object.keys(CLIENTS) : named;
+  let parsed;
+  try {
+    parsed = parseArgs(args);
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 2;
+    return;
+  }
+  const { positionals, requested, options } = parsed;
+  const clients = !positionals.length || positionals.includes("all") ? Object.keys(CLIENTS) : positionals;
   // Reject typos before any write: `--dryrun` must never fall through to a real install.
-  const unknownOption = args.find((arg) => arg.startsWith("--") && !KNOWN_OPTIONS.includes(arg));
+  const unknownOption = [...options].find((option) => !KNOWN_OPTIONS.includes(option));
   if (unknownOption) {
-    console.error(`Unknown option '${unknownOption}'; use ${KNOWN_OPTIONS.join(" or ")}.`);
+    console.error(`Unknown option '${unknownOption}'; use ${[...KNOWN_OPTIONS, "--plugin <id>"].join(" or ")}.`);
     process.exitCode = 1;
     return;
   }
@@ -179,19 +259,40 @@ function main() {
     process.exitCode = 1;
     return;
   }
+  if (args.includes("--list-plugins")) return printPlugins();
+  if (args.includes("--check")) {
+    process.exitCode = check().length ? 1 : 0;
+    return;
+  }
+  if (args.includes("--uninstall-config")) {
+    try {
+      uninstallClientConfigs(clients, { home: HOME, env: ENV, dryRun, log: console.log });
+    } catch (error) {
+      console.error(error.message);
+      process.exitCode = 2;
+    }
+    return;
+  }
   try {
-    const { skills, failures, viaPlugin } = install(clients, { dryRun, config });
+    resolveSelection(requested);
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 2;
+    return;
+  }
+  try {
+    const { skills, failures, viaPlugin } = install(clients, { dryRun, config, requested });
     const linked = clients.filter((client) => !viaPlugin.includes(client));
     if (linked.length) console.log(`${dryRun ? "Planned" : "Linked"} ${skills} skills into ${linked.join(", ")}.`);
-    if (viaPlugin.length) console.log(`${viaPlugin.join(", ")}: skills come from the Claude Code plugin; no skill links kept.`);
+    if (viaPlugin.length) console.log(`${viaPlugin.join(", ")}: skills come from a Claude Code plugin; no skill links kept.`);
     if (failures.length) {
       console.error(failures.map((line) => `FAILED  ${line}`).join("\n"));
-      if (WINDOWS) console.error("File symlinks on Windows need Developer Mode or an elevated shell; rerun there to link the config files.");
+      if (WINDOWS) console.error("File symlinks on Windows need Developer Mode or an elevated shell; rerun there to link the instruction files.");
       process.exitCode = 1;
     }
   } catch (error) {
     console.error(error.message);
-    process.exitCode = 1;
+    process.exitCode = 2;
   }
 }
 

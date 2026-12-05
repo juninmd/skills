@@ -1,0 +1,57 @@
+{
+  "skill_name": "python-engineering",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Make this pytest suite faster and parametrize the duplicated cases",
+        "top_k": 3
+      },
+      {
+        "prompt": "Migrate this package to pyright strict without 400 errors at once",
+        "top_k": 3
+      },
+      {
+        "prompt": "Use asyncio TaskGroup and timeouts instead of gather in this CLI",
+        "top_k": 3
+      },
+      {
+        "prompt": "Install the CUDA build of torch with uv and fit the model on a 16 GB GPU",
+        "top_k": 3
+      },
+      {
+        "prompt": "Design the exception hierarchy and logging for this Python library",
+        "top_k": 3
+      },
+      {
+        "prompt": "Wrap this hot loop with PyO3 and maturin",
+        "top_k": 3
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Create a FastAPI endpoint with Pydantic v2 validation and dependency injection",
+        "owner": "backend-systems"
+      },
+      {
+        "prompt": "Migrate this project to uv and fix the lockfile",
+        "owner": "package-management"
+      },
+      {
+        "prompt": "Configure Ruff in pyproject.toml",
+        "owner": "package-management"
+      },
+      {
+        "prompt": "Profile this slow service with a flamegraph and fix the benchmark regression",
+        "owner": "performance-engineering"
+      },
+      {
+        "prompt": "Should we choose Python or Go for a new service",
+        "owner": "stack-selection"
+      },
+      {
+        "prompt": "Fix this Rust service borrow error",
+        "owner": "rust-engineering"
+      }
+    ]
+  }
+}
