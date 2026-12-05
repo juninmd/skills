@@ -2,6 +2,6 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "juninmd-web",
   "displayName": "JuninMD Web UI",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "description": "For web interfaces: React, Next.js, Vite, Tailwind, WCAG, LCP/INP/CLS, Lighthouse, UI audits, and motion with springs and reduced-motion paths."
 }
