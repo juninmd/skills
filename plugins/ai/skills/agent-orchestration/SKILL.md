@@ -48,6 +48,7 @@ Name the units of work and their owned files before spawning anything. A unit yo
 | Open design or naming space | generate, then filter; or tournament | settling on the first idea |
 | Unknown amount of work (bugs, flaky race) | loop until no new findings | declaring done early |
 | Many turns, likely compaction | goal plus task file, fresh subagent per unit | goal drift across long runs |
+| Quantitative optimization gated by an expensive true benchmark | fleet: branched workers plus a clean-room Evaluator | workers grading their own metric; duplicated search |
 | Untrusted inputs driving privileged actions | quarantine: read-only classifiers, separate actor | prompt injection reaching a privileged tool |
 
 | Harness primitive | Use when |
@@ -79,6 +80,7 @@ Details, runtime primitives, and verbatim prompt shapes: [dynamic-workflows.md](
 - Deeper references: [parallel-subagents.md](references/parallel-subagents.md) for slicing and staged delivery, [multi-model-council.md](references/multi-model-council.md) for consensus on irreversible decisions, [headless-agent-supervision.md](references/headless-agent-supervision.md) for runs with no human attached. Map: [TOPIC_MAP.md](references/TOPIC_MAP.md).
 - Resuming after a gap, catch-up replies, and decision trails: [session-recall.md](references/session-recall.md).
 - Several agents under one controller, ready blocks, and stuck or runaway lanes: [lane-protocol.md](references/lane-protocol.md).
+- Expensive metric campaigns with branched workers, a Combiner, and a clean-room Evaluator: [optimization-fleet.md](references/optimization-fleet.md); measurement method: [optimization-campaign](../performance-engineering/references/optimization-campaign.md).
 
 ## Challenge
 
@@ -92,5 +94,6 @@ Pass: Each unit has a verification command; integration is serial.
 - [ ] Integration tree was clean before each merge and the full suite passed once after all units landed.
 - [ ] Task file current; final table lists unit, result, and evidence.
 - [ ] Each brief names owned and forbidden files and a done command.
+- [ ] The Evaluator, not the author, ran the canonical benchmark; its ledger lives outside every worker worktree.
 - [ ] The worker, token, and wall-clock ceilings are set before launch.
 - [ ] Orchestration was justified by breadth, isolation, or independent judgment, not by habit.

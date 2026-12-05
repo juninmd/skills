@@ -11,3 +11,4 @@ Read only the files needed for the current task.
 | `headless-agent-supervision.md` | An unattended headless run needs a supervisor for auth expiry, quota 429s, stalls, or crash classification: [headless-agent-supervision](headless-agent-supervision.md) |
 | `session-recall.md` | Resuming after a gap, writing a catch-up with pending decisions, or keeping an audit trail of a long run's decisions: [session-recall](session-recall.md) |
 | [`lane-protocol.md`](lane-protocol.md) | Controller and lane ready blocks, runaway signals, and stop-and-rotate |
+| [`optimization-fleet.md`](optimization-fleet.md) | Quantitative optimization gated by an expensive true benchmark: Router/Orchestrator/Workers/Combiner roles, clean-room Evaluator, append-only ledger, worktrees, model economics |

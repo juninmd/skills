@@ -21,6 +21,18 @@
       {
         "prompt": "Keep a headless agent run alive through auth expiry and quota 429s",
         "top_k": 3
+      },
+      {
+        "prompt": "Orchestrate concurrent subagents in isolated workspaces with an independent evaluator and a combiner",
+        "top_k": 3
+      },
+      {
+        "prompt": "Fan out optimization subagents as a fleet and verify each benchmark claim with an evaluator",
+        "top_k": 3
+      },
+      {
+        "prompt": "Run a worktree-per-worker workflow where an independent evaluator grades the combiner's merges",
+        "top_k": 3
       }
     ],
     "negative": [
