@@ -20,5 +20,5 @@ Read only the file for the current task.
 | [upgrade-plans.yaml](../templates/upgrade-plans.yaml) | Pinned server and agent upgrade plans |
 | [sysctl-k3s.conf](../templates/sysctl-k3s.conf) | Runtime networking sysctls (`90-k3s.conf`) |
 | [sysctl-kubelet.conf](../templates/sysctl-kubelet.conf) | Kubelet sysctls required by `protect-kernel-defaults` |
-| [fail2ban-jail.local](../templates/fail2ban-jail.local) | SSH jail override |
+| [fail2ban-jail.example](../templates/fail2ban-jail.example) | SSH jail override |
 | [host-prep.sh](../templates/host-prep.sh) | Idempotent host preparation |

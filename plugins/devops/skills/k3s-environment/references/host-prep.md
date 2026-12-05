@@ -86,7 +86,7 @@ Install the package and write `/etc/fail2ban/jail.local`; never edit `jail.conf`
 ```bash
 sudo apt-get update
 sudo apt-get install -y fail2ban
-sudo install -m 0644 templates/fail2ban-jail.local /etc/fail2ban/jail.local
+sudo install -m 0644 templates/fail2ban-jail.example /etc/fail2ban/jail.local
 sudo systemctl enable --now fail2ban
 sudo fail2ban-client status sshd
 ```
