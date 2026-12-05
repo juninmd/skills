@@ -5,15 +5,15 @@
 [![Validate](https://github.com/juninmd/skills/actions/workflows/validate.yml/badge.svg)](https://github.com/juninmd/skills/actions/workflows/validate.yml)
 [![Security Scan](https://github.com/juninmd/skills/actions/workflows/security.yml/badge.svg)](https://github.com/juninmd/skills/actions/workflows/security.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
-[![Claude Code plugin](https://img.shields.io/badge/Claude_Code-plugin-8b5cf6.svg)](#plugins-claude-code-codex-antigravity-opencode)
+[![Claude Code plugin](https://img.shields.io/badge/Claude_Code-plugin-8b5cf6.svg)](#plugin-install)
 [![Agent Skills Spec](https://img.shields.io/badge/spec-Agent_Skills-black.svg)](https://agentskills.io)
 [![MCP Standard](https://img.shields.io/badge/MCP-standard-10b981.svg)](https://modelcontextprotocol.io)
 
-**57 skills · enterprise operating instructions**
+**58 skills · seven context plugins · one validation gate**
 
-*Production engineering workflows for AI coding assistants: discover intent, execute surgical changes, and prove with reproducible evidence.*
+*Production engineering workflows for AI coding assistants: route by description, execute a surgical procedure, stop with reproducible evidence.*
 
-[🧭 Skill catalog](#skill-catalog) · [🚀 Get started](#get-started) · [🤖 Multi-agent ecosystem](#autonomous-multi-agent-ecosystem) · [📐 Lifecycle](#where-each-skill-fits-in-the-cycle) · [📜 Standards](#specifications-and-standards) · [🛡️ Quality checks](#quality-checks) · [🤝 Contributing](#contributing)
+[🧭 Catalog](#skill-catalog) · [🚀 Install](#get-started) · [🧩 Contexts](#context-plugins) · [🛠️ Develop](#development) · [🤝 Contributing](#contributing) · [📚 Docs](#documentation)
 
 <br/>
 
@@ -25,23 +25,19 @@ git clone https://github.com/juninmd/skills && cd skills && node .agents/tools/i
 
 </div>
 
----
+> **A catalog of engineering procedures, not a prompt dump.** Each skill keeps a short workflow and loads deeper references only when the task needs them. The repository ships the validators that keep descriptions honest, so an assistant can pick the right domain without being told its name.
 
-## From request to evidence
+## What it is
 
-<div align="center">
-  <img src="./docs/public/images/progressive-disclosure.svg" alt="Progressive disclosure architecture comparing monolithic prompts with lightweight on-demand procedures" width="100%" />
-</div>
+A catalog of 58 engineering skills and shared operating instructions for AI coding assistants: Claude Code, Codex, Antigravity, OpenCode, Cursor, and Copilot CLI. It is for engineers who want an assistant to follow a domain workflow and stop with evidence instead of improvising.
 
-```mermaid
-flowchart LR
-    R([Request]) --> D["Discover<br/>a short description<br/>selects the domain"]
-    D --> E["Execute<br/>workflow plus the<br/>references it needs"]
-    E --> V["Verify<br/>commands, failure cases,<br/>stop conditions"]
-    V --> P([Evidence])
-```
+- **58 domain skills** under `.agents/skills/`, routed by a one-line description.
+- **Seven context plugins plus a global bundle** under `plugins/`, generated from [`.agents/plugins.yaml`](.agents/plugins.yaml).
+- **A symlink installer** (`.agents/tools/install.mjs`) that links one checkout into six clients.
+- **Validators** in `.agents/tools/`: frontmatter, catalog, token budgets, routing evals, approved domains, links, and the documentation site.
+- **A documentation site** built with VitePress from `docs/`.
 
-Each skill covers a whole domain instead of a single trick. Its main workflow stays short; detailed procedures live beside it in `references/` and load only when the task needs them.
+## Why this repository
 
 <table>
 <tr>
@@ -69,19 +65,15 @@ Workflows end in a check you run: a test, a smoke command, or an explicit stop c
 </tr>
 </table>
 
-## What it is
+```mermaid
+flowchart LR
+    R([Request]) --> D["Discover<br/>a short description<br/>selects the domain"]
+    D --> E["Execute<br/>workflow plus the<br/>references it needs"]
+    E --> V["Verify<br/>commands, failure cases,<br/>stop conditions"]
+    V --> P([Evidence])
+```
 
-A catalog of 57 engineering skills plus shared operating instructions for AI coding assistants (Claude Code, Codex, Antigravity, opencode, Cursor, Copilot CLI). It is for engineers who want an assistant to follow a domain workflow and stop with evidence instead of improvising. Each skill is a short `SKILL.md` with deeper procedures in `references/`, and the repository ships the validators that keep that contract honest.
-
-### Features
-
-- **57 domain skills** under `.agents/skills/`, routed by a one-line description.
-- **Symlink installer** (`.agents/tools/install.mjs`) that links one checkout into six clients.
-- **Plugins for four clients**: one global bundle and seven context bundles, listed in `.claude-plugin/marketplace.json` and the Codex marketplace.
-- **Validators** in `.agents/tools/`: frontmatter, catalog, token budgets, routing evals, approved domains, and links.
-- **Documentation site** built with VitePress from `docs/`.
-
-![Documentation site home page rendered from docs/, showing the hero, three feature cards, quick setup, and example routing](docs/screenshot.png)
+Each skill covers a whole domain instead of a single trick. Its main workflow stays short; detailed procedures live beside it in `references/` and load only when the task needs them. Every skill body opens with a **Not this skill** line naming the neighbors that own the work it does not, so a routing mistake is easy to spot.
 
 ## Get started
 
@@ -91,52 +83,34 @@ Pick **one** install method per client.
 
 | Method | Clients | Stays in sync with the repo | Includes operating instructions |
 |---|---|---|---|
-| [Symlink install](#symlink-install) | Claude Code, Codex, Antigravity, opencode, Cursor, Copilot CLI | yes for skills and instructions; configs on rerun | instructions (client configs are merged into real files; Cursor and Copilot CLI: skills only) |
-| [Plugins](#plugins-claude-code-codex-antigravity-opencode) | Claude Code, Codex, Antigravity, OpenCode | after `marketplace update` and reinstall (OpenCode: live) | — |
-| [OpenCode plugin](#opencode-plugin) | opencode | yes, live (reads the checkout) | — |
-| [Skills CLI](#skills-cli) | any client the CLI supports | no, files are copied | no |
+| [Plugins](#plugin-install) | Claude Code, Codex, Antigravity, OpenCode | after `marketplace update` and reinstall (OpenCode: live) | — |
+| [Symlink installer](#symlink-installer) | Claude Code, Codex, Antigravity, OpenCode, Cursor, Copilot CLI | yes for skills and instructions; configs on rerun | instructions (client configs are merged into real files; Cursor and Copilot CLI: skills only) |
+| [Skills CLI](#copy-with-the-skills-cli) | any client the CLI supports | no, files are copied | no |
 
-### Symlink install
+### Context plugins
 
-One canonical checkout, linked into every client. Edits in the repo are live everywhere; nothing is copied.
+Version 2 splits the catalog into one global bundle and seven focused contexts. Every generated plugin contains only the skills in its context; the global bundle contains all 58. Install the global bundle **or** one or more contexts, never both in the same client.
 
-```bash
-git clone https://github.com/juninmd/skills && cd skills
-node .agents/tools/install.mjs --dry-run   # show the plan
-node .agents/tools/install.mjs all         # or: claude | codex | agy | opencode | cursor | copilot
+| Context | Plugin id | Skills |
+|---|---|---|
+| Core workflow | `juninmd-core` | 12 |
+| Web UI | `juninmd-web` | 4 |
+| Mobile & desktop | `juninmd-mobile` | 6 |
+| Creative & 3D | `juninmd-creative` | 5 |
+| Backend & data | `juninmd-backend` | 12 |
+| Cloud & DevOps | `juninmd-devops` | 9 |
+| AI & research | `juninmd-ai` | 10 |
+| **Global** | `juninmd` | **58** |
+
+```mermaid
+flowchart TD
+    A["Pick one method per client"] --> B{"Global or contexts?"}
+    B -->|juninmd| C["All 58 skills"]
+    B -->|one or more of the seven| D["Only the selected contexts"]
+    C -. "never both" .-> D
 ```
 
-| Client | Skills | Instructions | Config |
-|---|---|---|---|
-| Claude Code | `~/.claude/skills/<name>` | `~/.claude/CLAUDE.md` | merged into `~/.claude/settings.json`, plus `~/.claude/commands/` and `~/.claude/agents/` |
-| Codex | `~/.codex/skills/<name>` or `$CODEX_HOME/skills/<name>` | `~/.codex/AGENTS.md` or `$CODEX_HOME/AGENTS.md` | merged into `~/.codex/config.toml` (`$CODEX_HOME/config.toml` when set) |
-| Antigravity (agy) | `~/.gemini/config/skills/<name>` | `~/.gemini/GEMINI.md` | — |
-| opencode | `~/.config/opencode/skills/<name>` | `~/.config/opencode/AGENTS.md` | `~/.config/opencode/agents/<name>.md` |
-| Cursor | `~/.cursor/skills/<name>` | — | — |
-| Copilot CLI | `~/.copilot/skills/<name>` | — | — |
-
-> [!NOTE]
-> Instruction files link to [`.agents/AGENTS.md`](.agents/AGENTS.md); existing real files are renamed to `*.bak-<timestamp>` first. Codex `config.toml` and Claude `settings.json` are never symlinked: the installer merges the repo template into the real file (a marked `juninmd-skills managed config` block for TOML, an installer-recorded key-path sidecar for JSON) and omits keys and tables you already have, so the client can write its own plugin and project state without touching the checkout. `--no-config` skips both config merges. After a symlink install, run `node .agents/tools/install.mjs --uninstall-config` to remove only the managed config; skills and instructions are left alone.
-
-<details>
-<summary><b>What the installer changes, and Windows specifics</b></summary>
-
-<br/>
-
-- Configs are tuned for low token use: collapsed skill listings, bounded tool output, 1h prompt cache, auto-compact.
-- Codex `[plugins.*]` and `[projects.*]` tables stay in your user portion; the installer never copies or manages them.
-- Links to retired skills are pruned on every run.
-- On Windows, skill directories become junctions, which need no privilege. File links need Developer Mode or an elevated shell. Without either, `CLAUDE.md` and `GEMINI.md` get a one-line `@path` import stub that tracks the repo the same way. Config merge writes a regular file, so it works without symlink privileges.
-
-</details>
-
-### Claude Code slash commands and subagents
-
-The Claude Code install also links six commands, `/spec`, `/plan`, `/build`, `/test`, `/review` and `/ship`, and two read-only subagents, `code-reviewer` and `security-auditor`, from [`.agents/clients/claude/`](.agents/clients/claude/). `/review` runs two passes (spec, then quality) and prefers the subagents so each pass starts with fresh context. The commands do not name skills; routing still picks them by description.
-
-### Plugins (Claude Code, Codex, Antigravity, OpenCode)
-
-Every client reads the same generated plugins: one directory per context under `plugins/`, listed in [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) for Claude Code and in [`.agents/plugins/marketplace.json`](.agents/plugins/marketplace.json) for Codex (which also accepts the Claude file). Antigravity installs a plugin directory straight from its GitHub URL, and OpenCode loads the repository as one package filtered by `options.plugins`. Install the global bundle **or** one or more context plugins, never both in the same client.
+The table below is generated from `.agents/plugins.yaml`; do not edit it by hand.
 
 <!-- plugins:table:start -->
 | Plugin | Name | Skills | What's inside |
@@ -159,6 +133,8 @@ claude plugin install juninmd-web@skills
 claude plugin install juninmd@skills          # global alternative
 claude plugin marketplace update skills
 ```
+
+Claude Code copies plugins into `~/.claude/plugins/cache`, so run `claude plugin marketplace update skills` and reinstall to pick up repository edits. Updates follow the default branch unpinned: read the diff before updating.
 
 **Codex**
 
@@ -183,7 +159,7 @@ agy plugin list
 opencode plugin add github:juninmd/skills     # global: all skills
 ```
 
-Contexts use the object form, with the ids from `opencode/contexts.json` in `options.plugins`:
+Contexts use the object form, with the ids from `opencode/contexts.json` in `options.plugins`. An absent or empty list means the global plugin, and `juninmd` cannot be combined with a context.
 
 ```jsonc
 // ~/.config/opencode/opencode.json
@@ -198,69 +174,94 @@ Contexts use the object form, with the ids from `opencode/contexts.json` in `opt
 }
 ```
 
-**Symlink installer**
-
 ```bash
-node .agents/tools/install.mjs --list-plugins
-node .agents/tools/install.mjs codex --plugin juninmd-web
-node .agents/tools/install.mjs --check
-```
-
-Global XOR context per client: `juninmd` alone covers every skill, while context plugins combine freely. Use one install method per client. While any plugin from this marketplace is installed, `install.mjs claude` removes the skill links that point into this repo and skips creating new ones, so no skill loads twice. To switch back, run `claude plugin uninstall juninmd-web@skills`, then `node .agents/tools/install.mjs claude`. The [plugin migration guide](docs/plugins-v2-migration.md) lists what moved in 2.0.0.
-
-> [!IMPORTANT]
-> Claude Code copies plugins into `~/.claude/plugins/cache`. To pick up repo edits, run `claude plugin marketplace update skills` and reinstall. Updates follow the default branch unpinned, so read the diff before updating.
-
-### OpenCode plugin
-
-[`opencode/`](opencode/README.md) is an OpenCode v2 plugin. On load it registers every skill under `.agents/skills/` and the read-only review agent from `.agents/clients/opencode/agents/`, so OpenCode needs no symlinks and edits in the checkout apply on `/reload`.
-
-```jsonc
-// ~/.config/opencode/opencode.json
-{
-  "$schema": "https://opencode.ai/config.json",
-  "plugins": ["/absolute/path/to/skills"]
-}
-```
-
-```bash
-opencode plugin add github:juninmd/skills   # or install the repository as a package
 opencode debug agents                       # code-review is registered as a subagent
 ```
 
-The plugin cannot add operating instructions; run `node .agents/tools/install.mjs opencode` when you also want `~/.config/opencode/AGENTS.md`. When both methods register the same id, only one copy loads, so you can migrate without unpicking links.
+### Symlink installer
 
-### Skills CLI
+One canonical checkout, linked into every client. Edits in the repository are live everywhere; nothing is copied.
+
+```bash
+git clone https://github.com/juninmd/skills && cd skills
+node .agents/tools/install.mjs --dry-run   # show the plan
+node .agents/tools/install.mjs all         # or: claude | codex | agy | opencode | cursor | copilot
+```
+
+| Client | Skills | Instructions | Config |
+|---|---|---|---|
+| Claude Code | `~/.claude/skills/<name>` | `~/.claude/CLAUDE.md` | merged into `~/.claude/settings.json`, plus `~/.claude/commands/` and `~/.claude/agents/` |
+| Codex | `~/.codex/skills/<name>` or `$CODEX_HOME/skills/<name>` | `~/.codex/AGENTS.md` or `$CODEX_HOME/AGENTS.md` | merged into `~/.codex/config.toml` (`$CODEX_HOME/config.toml` when set) |
+| Antigravity (agy) | `~/.gemini/config/skills/<name>` | `~/.gemini/GEMINI.md` | — |
+| OpenCode | `~/.config/opencode/skills/<name>` | `~/.config/opencode/AGENTS.md` | `~/.config/opencode/agents/<name>.md` |
+| Cursor | `~/.cursor/skills/<name>` | — | — |
+| Copilot CLI | `~/.copilot/skills/<name>` | — | — |
+
+The installer also selects a plugin context instead of the whole catalog. Contexts combine; the global bundle cannot be mixed with one.
+
+```bash
+node .agents/tools/install.mjs --list-plugins                 # ids, names, and counts
+node .agents/tools/install.mjs codex --plugin juninmd-web     # one context
+node .agents/tools/install.mjs claude --plugin juninmd-web,juninmd-backend
+node .agents/tools/install.mjs --check                        # installed plugins, linked skills, conflicts
+node .agents/tools/install.mjs --uninstall-config             # remove only the managed client config
+```
+
+| Flag | Effect |
+|---|---|
+| `--dry-run` | Print the plan without writing (always start here) |
+| `--plugin <id>` | Install one context, or a comma-separated list of contexts |
+| `--list-plugins` | Print plugin ids, display names, counts, and descriptions |
+| `--check` | Report installed plugins, repo skill links, and duplicate-install conflicts |
+| `--no-config` | Link skills and instructions without merging client config |
+| `--uninstall-config` | Remove only the managed config; skills and instructions stay |
+
+> [!NOTE]
+> Codex `config.toml` and Claude `settings.json` are never symlinked. The installer merges its template into the real file: TOML keys live between `# BEGIN juninmd-skills managed config` and `# END juninmd-skills managed config`, and JSON key paths are tracked in a sidecar. Keys and tables you already have are left alone, so `codex plugin add` and Claude's own writes keep their state.
+
+```toml
+# ~/.codex/config.toml
+# BEGIN juninmd-skills managed config
+# ... installer-managed keys ...
+# END juninmd-skills managed config
+```
+
+Existing instruction files are renamed to `*.bak-<timestamp>` before linking, and links to retired skills are pruned on every run. `--no-config` skips both config merges. The installer has no `--help` flag: unknown `--` flags are rejected, and with no client named it targets all six.
+
+<details>
+<summary><b>What the installer changes, and Windows specifics</b></summary>
+
+<br/>
+
+- Configs are tuned for low token use: collapsed skill listings, bounded tool output, 1h prompt cache, auto-compact.
+- Codex `[plugins.*]` and `[projects.*]` tables stay in your user portion; the installer never copies or manages them.
+- On Windows, skill directories become junctions, which need no privilege. File links need Developer Mode or an elevated shell. Without either, `CLAUDE.md` and `GEMINI.md` get a one-line `@path` import stub that tracks the repository; config merge writes a regular file, so it works without symlink privileges.
+
+</details>
+
+### Copy with the Skills CLI
 
 ```bash
 npx skills add juninmd/skills --list                    # inspect the catalog
 npx skills add juninmd/skills --skill backend-systems   # copy one domain
 ```
 
-The CLI copies files; it does not track the repo or install the repository operating instructions.
+The CLI copies files; it does not track the repository or install the operating instructions.
 
-### Usage examples
+> [!IMPORTANT]
+> Use one install method per client. While any plugin from this marketplace is installed, `install.mjs claude` removes the skill links that point into this repository and skips creating new ones, so no skill loads twice. To switch back, run `claude plugin uninstall juninmd-web@skills`, then `node .agents/tools/install.mjs claude`.
 
-The installer honors `HOME` and `CODEX_HOME` (Codex config defaults to `$HOME/.codex`). Its flags are `--dry-run`, `--no-config`, `--uninstall-config`, `--check`, `--list-plugins`, and `--plugin <id>`. A dated capture from 2026-10-23 lives in [`docs/terminal.txt`](docs/terminal.txt); the counts and the client behavior it shows are from that date.
+## Usage
 
-```bash
-# 1. Preview the links for one client; nothing is written
-node .agents/tools/install.mjs --dry-run opencode
-# ... one "link" line per skill, then the instruction links, then the config merge
-# Planned 57 skills into opencode.
+Skills activate from their frontmatter description or explicitly by name. A request usually crosses several domains, and each workflow ends by naming the one that owns the next step.
 
-# 2. Validate every skill's frontmatter and required sections
-pnpm run skills:validate
-# 57 skills valid.
-
-# 3. Confirm the README and docs catalog match the skill descriptions
-pnpm run catalog:check
-# README skill catalog is current.
+```text
+/starting-dev           # clarify a request, map a repository, plan slices
+/frontend-engineering   # implement or review a web UI
+/cloud-devops           # change CI, containers, Helm, or IaC
+/code-review            # adversarial review of a diff or plan
+/finishing-dev          # review, fix, and open the PR
 ```
-
-The installer has no `--help` flag: unknown `--` flags are rejected, and with no client named it targets all six. Always start with `--dry-run`.
-
-## Pick a starting point
 
 | | Your task | Start with |
 |---|---|---|
@@ -272,105 +273,22 @@ The installer has no `--help` flag: unknown `--` flags are rejected, and with no
 | 🔐 | Audit credentials and trust boundaries | [security-ops](.agents/skills/security-ops/SKILL.md) |
 | 🚢 | Ship a finished branch as a PR | [finishing-dev](.agents/skills/finishing-dev/SKILL.md) |
 
-## Consolidated skill ownership
+Real output from this checkout:
 
-Review and security work belongs to `code-review` and `security-ops`; planning belongs to `requirements-planning`; repository orientation and implementation execution belong to `starting-dev`. See the [custom-agent migration map](docs/migration-agents-to-skills.md) for the complete mapping.
+```bash
+# Preview the links for one client; nothing is written
+node .agents/tools/install.mjs --dry-run opencode
+# ... one "link" line per skill, then the instruction links, then the config merge
+# Planned 58 skills into opencode.
 
-### Enterprise operating guardrails
+# Validate every skill's frontmatter and required sections
+pnpm run skills:validate
+# 58 skills valid.
 
-All skills operate under four non-negotiable hats with explicit veto priority:
-
-1. **SecOps (Veto)**: Zero secrets in git/logs, least-privilege tokens, OWASP Top 10 defenses, supply chain integrity.
-2. **QA (Proof)**: Every behavior change requires a failing reproduction before patching; flaky tests are treated as broken.
-3. **DevOps (Ship)**: Every deployable change includes a rollback plan, health check, and passing automated pipeline.
-4. **SWE (Build)**: Surgical diffs, no N+1 queries, bounded loops, paginated responses, and SOLID principles.
-
-## Where each skill fits in the cycle
-
-<details>
-<summary><b>Open the lifecycle map: which domain owns each stage</b></summary>
-
-
-You never invoke a skill by name: a one-line description routes the request. What
-follows is *when* each domain owns the work, so you can tell whether the right one
-picked up the task, and name it yourself when it did not.
-
-<div align="center">
-  <img src="./docs/public/images/skills-workflow-pipeline.svg" alt="The 7-stage engineering lifecycle from decide, frame, build, prove, review, ship, to operate" width="100%" />
-</div>
-
-```mermaid
-flowchart LR
-    A["1 · Decide<br/>stack-selection<br/>software-architecture"] --> B["2 · Frame<br/>requirements-planning<br/>starting-dev · web-research"]
-    B --> C["3 · Build<br/>backend · packages · frontend<br/>mobile · ios · data · tooling"]
-    C --> D["4 · Prove<br/>test-engineering<br/>performance-engineering"]
-    D --> E["5 · Review<br/>code-review<br/>security-ops"]
-    E --> F["6 · Ship<br/>finishing-dev<br/>git-workflow · cloud-devops · release-autoupdate"]
-    F --> G["7 · Operate<br/>observability<br/>documentation"]
-    G -->|regression, incident, next ask| B
+# Confirm the README and docs catalog match the skill descriptions
+pnpm run catalog:check
+# README skill catalog is current.
 ```
-
-| Stage | You are about to | Skill | It leaves behind |
-|---|---|---|---|
-| **1 · Decide** | Pick a language, runtime, framework, database, or replace a dependency | [`stack-selection`](.agents/skills/stack-selection/SKILL.md) | The pick, the rejected alternative, and the condition that reverses it |
-| | Draw module boundaries, a domain model, or an ADR | [`software-architecture`](.agents/skills/software-architecture/SKILL.md) | Boundaries and dependency directions |
-| **2 · Frame** | Turn a vague ask into acceptance criteria, a PRD, a finish line, or vertical slices | [`requirements-planning`](.agents/skills/requirements-planning/SKILL.md) | Criteria you can test against |
-| | Onboard to an unfamiliar repo, write AGENTS.md, run the research-prototype-plan loop | [`starting-dev`](.agents/skills/starting-dev/SKILL.md) | A map of the codebase and a plan |
-| | Verify a claim, a version, or prior art before committing to it | [`web-research`](.agents/skills/web-research/SKILL.md) | Cited, dated evidence |
-| **3 · Build** | Write a service, endpoint, or background job | [`backend-systems`](.agents/skills/backend-systems/SKILL.md) | Working code and its contract |
-| | Add, upgrade, or migrate packages, lockfiles, pnpm workspaces, or uv projects | [`package-management`](.agents/skills/package-management/SKILL.md) | A reproducible install and a clean lockfile |
-| | Write web UI, components, or layout | [`frontend-engineering`](.agents/skills/frontend-engineering/SKILL.md) | An accessible, state-complete interface |
-| | Write a React Native or Expo screen | [`react-native-expo`](.agents/skills/react-native-expo/SKILL.md) | A screen that survives lifecycle and permissions |
-| | Write a Flutter screen or feature | [`flutter`](.agents/skills/flutter/SKILL.md) | Predictable rebuilds and a profiled release build |
-| | Write native Android in Kotlin and Compose | [`android-native`](.agents/skills/android-native/SKILL.md) | A release build that passes Play vitals |
-| | Write Swift, SwiftUI, UIKit, Metal, or WidgetKit code | [`ios-engineering`](.agents/skills/ios-engineering/SKILL.md) | Native code that follows the platform guidelines |
-| | Write queries, schema, or migrations | [`data-engineering`](.agents/skills/data-engineering/SKILL.md) | A reversible migration and a checked query plan |
-| | Build a CLI, generator, or internal automation | [`tooling-dev`](.agents/skills/tooling-dev/SKILL.md) | A non-interactive tool with honest exit codes |
-| | Build agents, MCP servers, or their system prompts | [`agent-engineering`](.agents/skills/agent-engineering/SKILL.md) | Tool schemas, bounded loops, and a failure matrix |
-| | Fan work out to subagents, verify their claims, or run a long unattended task | [`agent-orchestration`](.agents/skills/agent-orchestration/SKILL.md) | Per-unit evidence and a task file |
-| | Write, split, or tune a skill and its routing evals | [`skill-authoring`](.agents/skills/skill-authoring/SKILL.md) | A skill that wins its own prompts |
-| **4 · Prove** | Add or repair tests, eliminate a flake | [`test-engineering`](.agents/skills/test-engineering/SKILL.md) | A test that fails for the right reason |
-| | Chase latency, memory, Core Web Vitals, or spend | [`performance-engineering`](.agents/skills/performance-engineering/SKILL.md) | Before and after against a budget |
-| **5 · Review** | Review a diff adversarially, or simplify working code | [`code-review`](.agents/skills/code-review/SKILL.md) | Findings with file, line, and impact |
-| | Audit secrets, permissions, dependencies, trust boundaries | [`security-ops`](.agents/skills/security-ops/SKILL.md) | The threat surface and the safer fix |
-| **6 · Ship** | Prepare and open the pull request with its evidence | [`finishing-dev`](.agents/skills/finishing-dev/SKILL.md) | A PR body carrying screenshots and payloads |
-| | Rebase, recover a commit, resolve a conflict, tag a release | [`git-workflow`](.agents/skills/git-workflow/SKILL.md) | A verified remote SHA |
-| | CI, containers, infrastructure, rollout | [`cloud-devops`](.agents/skills/cloud-devops/SKILL.md) | A pipeline and a rollback path |
-| | Multi-platform releases, artifact signing, updater manifests | [`release-autoupdate`](.agents/skills/release-autoupdate/SKILL.md) | Signed binaries and updater manifest |
-| **7 · Operate** | Instrument, read a trace, diagnose an incident | [`observability`](.agents/skills/observability/SKILL.md) | Log, metric, alert, runbook |
-| | Write the README, diagram, or API reference the change requires | [`documentation`](.agents/skills/documentation/SKILL.md) | Docs that match the shipped behavior |
-
-Seven skills sit outside the cycle and load whenever their subject appears:
-[`radar-ia`](.agents/skills/radar-ia/SKILL.md) for AI ecosystem digests,
-[`bot-engineering`](.agents/skills/bot-engineering/SKILL.md) for scheduled scraper and notification bots,
-[`3d-models`](.agents/skills/3d-models/SKILL.md) and [`threejs`](.agents/skills/threejs/SKILL.md)
-for 3D assets and scenes, [`goldsrc-modding`](.agents/skills/goldsrc-modding/SKILL.md),
-[`motion-video`](.agents/skills/motion-video/SKILL.md) for code-rendered motion graphics,
-and [`local-dubbing`](.agents/skills/local-dubbing/SKILL.md) for local Qwen3-TTS voice dubbing.
-
-Every skill body opens with a **Not this skill** line naming the neighbors that own
-the work it does not. When a handoff is wrong, that line is where to look first.
-
-### One request, end to end
-
-```text
-"I need a screen showing each customer's orders"
-  starting-dev           who reads it, what counts as an order, what success is
-  stack-selection        TanStack Query is already here; no new dependency
-  data-engineering       index on (customer_id, created_at), query plan checked
-  backend-systems        GET /v1/customers/:id/orders, paginated, validated at the edge
-  frontend-engineering   loading, empty, error, and offline states
-  test-engineering       a test that fails without the index and passes with it
-  code-review            defects and contract regressions
-  security-ops           can one customer read another one's orders?
-  finishing-dev          a PR with a screenshot per state and the endpoint payload
-  observability          a latency metric and an alert on the new endpoint
-```
-
-Each step is a handoff the skills make themselves: a workflow ends by naming the
-domain that owns what comes next. You keep writing prose.
-
-</details>
 
 ## Skill catalog
 
@@ -437,172 +355,131 @@ domain that owns what comes next. You keep writing prose.
 | `x-post-reading` | post URLs/ids, recent profile posts, engagement counts, quoted posts, long-form notes, and replies |
 <!-- skill-catalog:end -->
 
-### Architectural domain guide
+## How the skills work
 
-Skills in this repository are organized into six engineering pillars, each designed to solve distinct concerns with surgical isolation and zero overlap:
+A skill is a short procedure plus the references a task may need. The catalog is generated from frontmatter, so the README and the docs tables cannot drift from the source.
 
-#### 1. Architecture, Strategy & Tech Selection
-- [`stack-selection`](.agents/skills/stack-selection/SKILL.md): Evaluates runtime tradeoffs (e.g. Bun vs Node, NestJS vs FastAPI, Biome vs ESLint) before code exists. Leaves behind the chosen pick, the rejected alternative, and the exact reversal condition.
-- [`software-architecture`](.agents/skills/software-architecture/SKILL.md): Enforces clean domain boundaries, dependency inversion, and architectural decision records (ADRs). Leaves behind module boundaries and dependency direction maps.
-- [`requirements-planning`](.agents/skills/requirements-planning/SKILL.md): Deconstructs vague requests into testable acceptance criteria, PRDs, and vertical slices.
-- [`starting-dev`](.agents/skills/starting-dev/SKILL.md): Onboards assistants to unfamiliar repositories, creates project instruction files, and sets up worktrees.
-- [`web-research`](.agents/skills/web-research/SKILL.md): Conducts resilient multi-source searches and verifies library releases, documentation, and migration guides before committing changes.
-
-#### 2. Fullstack & Systems Engineering
-- [`backend-systems`](.agents/skills/backend-systems/SKILL.md): Designs robust APIs, NestJS modules, FastAPI routes, OpenAPI contracts, and cache invalidation strategies without N+1 queries.
-- [`rust-engineering`](.agents/skills/rust-engineering/SKILL.md): Builds and fixes Rust services and libraries: ownership, idiomatic APIs, typed errors, unsafe with Miri, Tokio limits and shutdown, clippy and cargo gates.
-- [`go-engineering`](.agents/skills/go-engineering/SKILL.md): Builds and fixes Go services: goroutine lifecycle, race detection, timeouts, graceful shutdown.
-- [`dotnet-engineering`](.agents/skills/dotnet-engineering/SKILL.md): Builds and fixes .NET services: cancellation, DI lifetimes, EF Core queries, xUnit.
-- [`frontend-engineering`](.agents/skills/frontend-engineering/SKILL.md): Crafts modern web user interfaces in React, Next.js, and Tailwind with complete state handling (loading, empty, error) and strict WCAG accessibility.
-- [`motion-design`](.agents/skills/motion-design/SKILL.md): Designs, audits, and tunes web UI motion: duration budgets, springs, gestures, compositor-only animation, and reduced-motion paths.
-- [`data-engineering`](.agents/skills/data-engineering/SKILL.md): Manages PostgreSQL and MySQL schemas, zero-downtime DDL, reversible migrations, query optimization, and point-in-time recovery.
-- [`react-native-expo`](.agents/skills/react-native-expo/SKILL.md): Builds React Native apps on Expo with Expo Router, EAS, and state-matrix checks on hardware.
-- [`flutter`](.agents/skills/flutter/SKILL.md): Builds Flutter apps with cheap rebuilds, Riverpod or Bloc, GoRouter, and profile-mode checks.
-- [`android-native`](.agents/skills/android-native/SKILL.md): Builds native Android apps in Kotlin and Compose with edge-to-edge, ANR, and Play vitals checks.
-- [`ios-engineering`](.agents/skills/ios-engineering/SKILL.md): Implements native Swift, SwiftUI, UIKit, Metal, and WidgetKit apps matching Apple's Human Interface Guidelines.
-- [`tooling-dev`](.agents/skills/tooling-dev/SKILL.md): Develops non-interactive developer CLI tools, code generators, and automation scripts with honest exit codes.
-- [`package-management`](.agents/skills/package-management/SKILL.md): Maintains clean pnpm catalogs, uv lockfiles, and peer dependency trees.
-
-#### 3. Quality Assurance, Performance & Observability
-- [`test-engineering`](.agents/skills/test-engineering/SKILL.md): Mandates reproducing bugs before touching code, quarantines flaky tests, and asserts business invariants across Vitest, pytest, and Playwright.
-- [`performance-engineering`](.agents/skills/performance-engineering/SKILL.md): Diagnoses latency bottlenecks, memory leaks, and Core Web Vitals using open-loop load testing and rigorous before/after budgets.
-- [`web-vitals`](.agents/skills/web-vitals/SKILL.md): Fixes field-measured Core Web Vitals (LCP, INP, CLS), Lighthouse audits, RUM/CrUX field data, and TTFB regressions.
-- [`finops-cost`](.agents/skills/finops-cost/SKILL.md): Attributes and cuts cloud, Kubernetes, and LLM token spend per unit with rightsizing and prompt caching.
-- [`product-analytics`](.agents/skills/product-analytics/SKILL.md): Instruments product events, funnels, telemetry schemas, and A/B experiments.
-- [`ci-speed`](.agents/skills/ci-speed/SKILL.md): Speeds up GitHub Actions CI from its own run history, with an exact before/after verdict and a by-name check that no test was lost (TypeScript script, Node 22.18+).
-- [`observability`](.agents/skills/observability/SKILL.md): Instruments applications with OpenTelemetry semantic conventions, tail-sampled traces, metrics, alerts, and SLO error budgets.
-- [`documentation`](.agents/skills/documentation/SKILL.md): Produces clear Diátaxis-structured technical documentation, verified diagrams, and OpenAPI contracts.
-
-#### 4. Security, Adversarial Review & Autonomous Delivery
-- [`code-review`](.agents/skills/code-review/SKILL.md): Acts as an adversary on every diff, hunting boundary errors, regressions, and dead code using structured severity rankings (Blocker, Major, Minor, Nit).
-- [`security-ops`](.agents/skills/security-ops/SKILL.md): Audits trust boundaries, validates inputs, eliminates secret leaks, and enforces OWASP Top 10 security standards.
-- [`finishing-dev`](.agents/skills/finishing-dev/SKILL.md): Validates full test suites, gathers screenshots and payload evidence, and opens comprehensive pull requests.
-- [`readme-standard`](.agents/skills/readme-standard/SKILL.md): Creates or audits a README to one standard: hero image, badges, screenshots, fixed section order.
-- [`homologate`](.agents/skills/homologate/SKILL.md): Proves a change on its real running target with evidence from the receiving end.
-- [`git-workflow`](.agents/skills/git-workflow/SKILL.md): Operates advanced Git workflows: branch isolation, worktrees, bisect, reflog recovery, and signed conventional commits.
-- [`refactoring`](.agents/skills/refactoring/SKILL.md): Refactors legacy modules, writes characterization tests, simplifies working code, and removes proven dead code safely.
-- [`auth-and-identity`](.agents/skills/auth-and-identity/SKILL.md): Designs and implements OAuth 2.1, OIDC, Passkeys/WebAuthn, JWT vs opaque sessions, token rotation, RBAC/ABAC, and multi-tenant isolation.
-- [`cloud-devops`](.agents/skills/cloud-devops/SKILL.md): Configures hardened GitHub Actions, Dockerfiles, Kubernetes manifests, and Terraform IaC with explicit rollback plans.
-- [`release-autoupdate`](.agents/skills/release-autoupdate/SKILL.md): Automates multi-platform desktop/CLI releases with minisign artifact signing and in-app updater manifests.
-
-#### 5. AI Runtimes, Context & Multi-Agent Loops
-- [`agent-engineering`](.agents/skills/agent-engineering/SKILL.md): Engineers agent runtimes, tool schemas, fail-closed hook guards, step/token boundaries, and prompt-injection defenses.
-- [`agent-orchestration`](.agents/skills/agent-orchestration/SKILL.md): Coordinates parallel subagent fan-outs, tournament validations, model councils, and long-running headless loops.
-- [`skill-authoring`](.agents/skills/skill-authoring/SKILL.md): Authors, splits, and tunes agent skills with progressive-disclosure references and offline lexical evaluation benchmarks.
-- [`mcp-server`](.agents/skills/mcp-server/SKILL.md): Builds, hardens, and tests Model Context Protocol (MCP) servers over stdio and Streamable HTTP with OAuth 2.1 and Origin checks.
-- [`ai-evals`](.agents/skills/ai-evals/SKILL.md): Builds and runs AI evaluation suites, golden datasets, rubrics, LLM-as-a-judge checks, and LLM gateway conformance tests.
-- [`electron-desktop`](.agents/skills/electron-desktop/SKILL.md): Designs, secures, and optimizes Electron multi-process desktop apps with contextIsolation, preload bridges, and IPC contracts.
-- [`radar-ia`](.agents/skills/radar-ia/SKILL.md): Sweeps trending AI engineering releases, research papers, and tool changelogs into curated digests.
-- [`x-post-reading`](.agents/skills/x-post-reading/SKILL.md): Reads public X posts, profiles, and threads without an account or API key.
-- [`peer-benchmark`](.agents/skills/peer-benchmark/SKILL.md): Runs gap reviews and prior-art sweeps against peer skill repositories.
-
-#### 6. Specialized Systems & Creative Automation
-- [`3d-models`](.agents/skills/3d-models/SKILL.md): Prepares, cleans, and converts VRM avatars, Blender assets, and blendshapes.
-- [`threejs`](.agents/skills/threejs/SKILL.md): Builds interactive WebGL/WebGPU 3D model viewers and GPU-optimized scenes.
-- [`motion-video`](.agents/skills/motion-video/SKILL.md): Generates programmatic motion-graphics videos via frame-by-frame HTML/CSS rendering.
-- [`bot-engineering`](.agents/skills/bot-engineering/SKILL.md): Builds reliable scheduled scrapers, monitors, and Telegram/Discord notification bots with backoff and deduplication.
-- [`local-dubbing`](.agents/skills/local-dubbing/SKILL.md): Generates local AI dubbing and actor voice clones with Qwen3-TTS.
-- [`rea`](.agents/skills/rea/SKILL.md): Reverse engineers binaries, Electron apps, and .NET assemblies with the REA toolchain.
-- [`goldsrc-modding`](.agents/skills/goldsrc-modding/SKILL.md): Compiles Valve 220 maps, BSP lumps, and AMX Mod X Pawn plugins.
-
-### Anatomy of a skill (The House Contract)
-
-Every skill adheres to a strict, standardized anatomy designed for predictable execution:
-
-```
+```text
 .agents/skills/<name>/
-├── SKILL.md             # Discovery metadata, preflight, core workflow, stop rules
-└── references/          # Deep procedures loaded only when a specific subtask triggers
-    ├── TOPIC_MAP.md     # One-hop directory of procedures
-    └── <procedure>.md   # Surgical commands, checklists, and code snippets
+├── SKILL.md             # discovery metadata, preflight, workflow, stop rules
+└── references/          # deep procedures loaded only when a subtask triggers
+    ├── TOPIC_MAP.md     # one-hop directory of procedures
+    └── <procedure>.md   # commands, checklists, and code snippets
 ```
 
-| Section | Purpose & Operational Guarantee |
+| Section | What it guarantees |
 |---|---|
-| `## Preflight` | Probes host OS, runtime version, and working tree before making any changes. |
-| `## Workflow` | Numbered sequential steps; every step produces tangible progress. |
-| `## Decision Table` | Explicit conditions mapping detected system states to exact operational branches. |
-| `## Real Command Blocks` | Real, non-interactive shell commands bounded by timeouts and quiet flags. |
-| `## Stop Rules` | Hard circuit breakers: halts after 3 consecutive errors to prevent hallucination thrashing. |
-| `## Rules` | Non-negotiable boundaries: zero secrets, surgical patches, bounded loops, fail-closed guards. |
-| `## Checklist` | Verifiable binary criteria that prove completion before handoff. |
+| `## Preflight` | Probes the host OS, runtime version, and working tree before changing anything. |
+| `## Workflow` | Numbered steps; each one produces tangible progress. |
+| `## Decision Table` | Maps detected states to exact operational branches. |
+| `## Real Command Blocks` | Non-interactive commands bounded by timeouts and quiet flags. |
+| `## Stop Rules` | Circuit breakers, including halting after repeated failures instead of thrashing. |
+| `## Rules` | Non-negotiable boundaries: no secrets, surgical patches, bounded loops, fail-closed guards. |
+| `## Checklist` | Binary criteria that prove completion before handoff. |
 
-## Beyond skills
+All skills operate under four hats with explicit veto priority: **SecOps** (no secrets, least privilege), **QA** (a failing reproduction before a fix), **DevOps** (rollback and a green pipeline), and **SWE** (surgical diffs, no N+1, paginated lists). The full operating contract is in [`.agents/AGENTS.md`](.agents/AGENTS.md).
 
-| Resource | Purpose |
-|---|---|
-| [Shared operating instructions](.agents/AGENTS.md) | Hats, confirmation table, rules, validation gates, and the final report format |
-| [Client configs](.agents/clients/) | Token-optimized `settings.json` (Claude Code) and `config.toml` (Codex) |
-| [Repository contract](./AGENTS.md) | How to maintain and validate this catalog |
+### Lifecycle map
 
-## Specifications and standards
+```mermaid
+flowchart LR
+    A["1 · Decide<br/>stack-selection<br/>software-architecture"] --> B["2 · Frame<br/>requirements-planning<br/>starting-dev · web-research"]
+    B --> C["3 · Build<br/>backend · packages · frontend<br/>mobile · ios · data · tooling"]
+    C --> D["4 · Prove<br/>test-engineering<br/>performance-engineering"]
+    D --> E["5 · Review<br/>code-review<br/>security-ops"]
+    E --> F["6 · Ship<br/>finishing-dev<br/>git-workflow · cloud-devops · release-autoupdate"]
+    F --> G["7 · Operate<br/>observability<br/>documentation"]
+    G -->|regression, incident, next ask| B
+```
 
-<details>
-<summary><b>Open the specifications this repository follows</b></summary>
+Seven skills sit outside the cycle and load whenever their subject appears: [`radar-ia`](.agents/skills/radar-ia/SKILL.md) for AI ecosystem digests, [`bot-engineering`](.agents/skills/bot-engineering/SKILL.md) for scheduled scraper and notification bots, [`3d-models`](.agents/skills/3d-models/SKILL.md) and [`threejs`](.agents/skills/threejs/SKILL.md) for 3D assets and scenes, [`goldsrc-modding`](.agents/skills/goldsrc-modding/SKILL.md) for GoldSrc maps and AMX Mod X, [`motion-video`](.agents/skills/motion-video/SKILL.md) for code-rendered motion graphics, and [`local-dubbing`](.agents/skills/local-dubbing/SKILL.md) for local Qwen3-TTS voice dubbing.
 
+## Development
 
-This repository strictly conforms to official agent engineering specifications:
+Requires Node.js 18+ and pnpm `>=10.34.5 <11`.
 
-| Specification | Standard / Authority | Implementation in this repository |
-|---|---|---|
-| **Agent Skills** | [agentskills.io](https://agentskills.io) | Strict frontmatter schema (`name`, `description`, `metadata`, `compatibility`), progressive disclosure, and house structure (`Preflight`, `Workflow`, `Rules`, `Checklist`). |
-| **Agent Hooks** | Claude Code & Runtime Hooks | Lifecycle interceptors (`PreToolUse` blocks on exit code 2, a JSON `deny`, or a JSON `continue: false`, so guards exit 2 on every error path; `PostToolUse` sanitization), deterministic barriers, and scoped tool matchers. |
-| **Model Context Protocol** | [modelcontextprotocol.io](https://modelcontextprotocol.io) | Typed JSON schemas for tools, URI-identified resources, structured prompts, and fail-closed circuit breakers. |
+```bash
+pnpm install --frozen-lockfile   # dependencies for the validators and docs site
+pnpm run validate                # every gate listed below, run locally
+pnpm run docs:build              # build the VitePress site from docs/
+pnpm run plugins:generate        # regenerate plugin manifests, marketplaces, and tables
+pnpm run catalog:generate        # regenerate the README and docs catalog tables
+```
 
-</details>
+CI runs the same gates with `CI=true pnpm run validate`, plus `pnpm run dependencies:check`, the official `agentskills` validator per skill, `pnpm run docs:build`, and `pnpm run pr:check` on pull requests.
 
-## Quality checks
+### Validation
 
-From a checkout with Node.js and pnpm available:
+Run the full gate before opening a pull request:
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm run validate
-pnpm run docs:build
+CI=true pnpm run validate
 ```
-
-Dependency and install-policy changes also require `pnpm run dependencies:check`. See the [dependency protection policy](docs/dependency-policy.md) for exact-version publication age, advisory coverage, upgrade compatibility, and the repository's CI controls.
 
 | Check | Evidence it provides |
 |---|---|
 | Structure | Valid frontmatter, skill names, required sections, and local references |
+| Maturity | Each skill has a purpose, a gate per step, and a challenge |
 | Catalog | README and docs tables match the skill descriptions |
 | Budgets | Descriptions and skill bodies stay within the configured limits |
 | Routing | Offline lexical ranking of positive and negative prompts |
 | Retired names | No skill or instruction still hands off to a merged skill by its old name |
 | Approved domains | Every http(s) host a skill cites is listed, with a reason, in [`.agents/approved-domains.toml`](.agents/approved-domains.toml) |
+| Instructions | No instruction file names a skill directly |
 | Documentation | Spelling, relative links, and a buildable documentation site |
+| Plugin manifests | Generated plugins, marketplaces, and `opencode/contexts.json` match `.agents/plugins.yaml` |
 | Validator tests | Regression checks for the validation tools |
+
+Inspect routing and budget detail with `pnpm run evals` and `pnpm run tokens:report`. Dependency or install-policy changes also require `pnpm run dependencies:check`; the [dependency policy](docs/dependency-policy.md) lists the controls.
 
 > [!WARNING]
 > Passing checks are necessary, but they do not prove assistant behavior. Routing uses a deterministic lexical scorer and does not run the target assistants. Exercise representative tasks in each client before claiming compatibility.
 
-### CI workflows
+### Release
 
-| Workflow | Trigger | What it gates |
-|---|---|---|
-| [`validate.yml`](.github/workflows/validate.yml) | pull requests and pushes to `main`/`master` | cspell and link checks on Markdown, `pnpm run dependencies:check`, `pnpm run validate`, the official `agentskills` validator per skill, `pnpm run docs:build`, and `pnpm run pr:check` on PRs |
-| [`security.yml`](.github/workflows/security.yml) | pushes to `main`/`master` | Gitleaks scan through the shared `juninmd/base-actions` reusable workflow |
-| [`dependency-audit.yml`](.github/workflows/dependency-audit.yml) | daily at 08:17 UTC and manual | `pnpm run dependencies:check` (publication age plus `pnpm audit`) |
-| [`release.yml`](.github/workflows/release.yml) | pushes to `master` and manual | dependency check and `pnpm run validate`, then `node .agents/tools/semantic-release.mjs` |
+Releases are automatic on `master`. [`release.yml`](.github/workflows/release.yml) validates the repository, then runs [`semantic-release.mjs`](.agents/tools/semantic-release.mjs), which reads commits since the last `v*` tag and bumps the version:
 
-Inspect detailed reports with `pnpm run evals` and `pnpm run tokens:report`. Budget limits live in the validation tools rather than in a duplicated table here.
+| Commit since the last tag | Bump |
+|---|---|
+| `fix:`, `perf:` | patch |
+| `feat:` | minor |
+| `feat!:`, `fix!:` with a `BREAKING CHANGE:` footer | major |
 
-## Practice review
-
-The October 2026 review of current primary sources, with the change list and open follow-ups, lives in [docs/practice-review-2026-10.md](docs/practice-review-2026-10.md).
-
-The plan to give every skill a purpose, a gate per step, and a challenge is in [docs/skill-maximization-plan.md](docs/skill-maximization-plan.md); `pnpm run skills:maturity` reports progress.
+The script updates `package.json`, `plugin.json`, every marketplace entry, and the per-context plugin manifests, then tags `vX.Y.Z`, pushes the commit and tag atomically, and creates a GitHub Release. Commits containing `[skip ci]` are ignored, so the release commit does not trigger another release. Use `feat!:` (and a breaking-change explanation in the body) for a major; never force-push or rewrite a published tag.
 
 ## Contributing
 
 1. Edit the owning domain under `.agents/skills/<name>/`.
 2. Keep the main workflow actionable; link specialist procedures from `references/`. Naming a sibling skill is optional; naming a retired skill is an error.
 3. When merging or renaming, add the old name to `.agents/retired-skills.json`, then update callers, reference maps, eval owners, agents, and installation examples.
-4. Add realistic positive prompts and negative prompts with their correct owner. Preserve failing cases when fixing descriptions.
-5. Regenerate the catalog with `pnpm run catalog:generate`, then run the quality checks above.
+4. Add realistic positive and negative prompts with their correct owner to `.agents/evals/<name>.json`. Preserve failing cases when fixing descriptions.
+5. Run `pnpm run catalog:generate` and `pnpm run plugins:generate`, then `CI=true pnpm run validate`.
 
-Keep one canonical skill tree. Client adapters link or package that source without creating independently maintained copies.
+Commit messages follow Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`); the subject says what changed and the body says why. Keep one concern per commit and one canonical skill tree: client adapters link or package the source without creating independently maintained copies. The repository contract is in [`AGENTS.md`](AGENTS.md), and skill authoring guidance is in [`skill-authoring`](.agents/skills/skill-authoring/SKILL.md) and the [skill tiers proposal](docs/skill-tiers-and-stacks-proposal.md).
+
+## Documentation
+
+| Document | What's inside |
+|---|---|
+| 📖 [Getting started](docs/getting-started.md) | Install paths, plugin commands, frontmatter, and validation |
+| 🧩 [Plugin migration](docs/plugins-v2-migration.md) | The 2.0.0 context split and how to move installs |
+| 🛠️ [Repository contract](AGENTS.md) | How to maintain and validate this catalog |
+| 🧭 [Lifecycle and ownership](docs/migration-agents-to-skills.md) | The custom-agent to skill map |
+| 🔐 [Dependency policy](docs/dependency-policy.md) | Publication age, advisories, and upgrade controls |
+| 📊 [Practice review](docs/practice-review-2026-10.md) | October 2026 primary-source review and open follow-ups |
+
+![Documentation site home page rendered from docs/, showing the hero, three feature cards, quick setup, and example routing](docs/screenshot.png)
+
+The VitePress site in `docs/` is built with `pnpm run docs:build` and published from the same sources.
+
+## Known limitations
+
+- Routing evals are an offline lexical approximation; they do not execute a model or a client.
+- Plugin updates follow the default branch unpinned. Read the diff before updating a client.
+- Claude Code copies plugins into a cache, so edits need `claude plugin marketplace update skills` and a reinstall.
+- A plugin cannot add operating instructions; use the symlink installer when you also want the client instruction file.
+- The installer has no `--help`; start with `--dry-run` and check flags against this README.
 
 ## License
 
