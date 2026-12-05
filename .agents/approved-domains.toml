@@ -101,7 +101,7 @@
 "torph.lochie.me" = "Torph text morphing, library homepage cited by the vendored pick-ui-library reference"
 "trojansource.codes" = "Trojan Source (CVE-2021-42574) disclosure"
 "uploads.github.com" = "fetched: GitHub user-attachments asset upload endpoint"
-"v2.tauri.app" = "Tauri WebDriver testing documentation"
+"v2.tauri.app" = "Tauri v2 documentation: WebDriver testing, Vite integration, capabilities and ACL, file-system plugin, v1 migration, calling Rust, and release versions, cited by tauri-desktop"
 "virtuoso.dev" = "React Virtuoso virtualization, library homepage cited by the vendored pick-ui-library reference"
 "web.dev" = "Google's Web Vitals thresholds and guidance (LCP, INP, CLS)"
 "webstatus.dev" = "Web Platform Status (Baseline), cited for checking feature availability before adoption"

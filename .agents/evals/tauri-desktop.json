@@ -5,13 +5,18 @@
       { "prompt": "Write a #[tauri::command] that returns a typed error and shares state through State and a Mutex", "top_k": 1 },
       { "prompt": "Restrict our Tauri 2 capabilities and fs permission scopes to the app data folder for the main window", "top_k": 1 },
       { "prompt": "Add a strict CSP to tauri.conf.json and stream download progress to the frontend with a Channel", "top_k": 1 },
-      { "prompt": "Unit test our Tauri commands with tauri::test mock_builder and get_ipc_response", "top_k": 1 }
+      { "prompt": "Unit test our Tauri commands with tauri::test mock_builder and get_ipc_response", "top_k": 1 },
+      { "prompt": "Configure tauri.conf.json and Vite so the Tauri dev server and HMR work on an iOS device", "top_k": 3 },
+      { "prompt": "Add the Tauri fs plugin and scope it to the app data directory", "top_k": 3 },
+      { "prompt": "Port this Tauri 1 allowlist config to v2 capabilities", "top_k": 3 },
+      { "prompt": "Create the Tauri 2 lib.rs and main.rs command layout in src-tauri", "top_k": 3 }
     ],
     "negative": [
       { "prompt": "Harden our Electron BrowserWindow with contextIsolation and a safe preload contextBridge", "owner": "electron-desktop" },
       { "prompt": "Set up signed installers, latest.json and the in-app updater for our Tauri app", "owner": "release-autoupdate" },
       { "prompt": "Should a new desktop app use Tauri or Electron?", "owner": "stack-selection" },
-      { "prompt": "Fix this Rust borrow error in our axum backend service", "owner": "rust-engineering" }
+      { "prompt": "Fix this Rust borrow error in our axum backend service", "owner": "rust-engineering" },
+      { "prompt": "Reduce the bundle size of a Vite React single-page app", "owner": "frontend-engineering" }
     ]
   }
 }

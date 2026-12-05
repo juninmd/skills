@@ -21,11 +21,13 @@ rg -n 'invoke_handler|generate_handler|\.manage\(|AppManifest' src-tauri | head 
 rg -n '"csp"|withGlobalTauri|freezePrototype|dangerousRemoteDomainIpcAccess' src-tauri/tauri.conf.json
 ```
 
+Run `rustc --version` and `cargo tauri --version` before adding plugins: the `fs` plugin needs Rust 1.94 or newer. Layout, Vite wiring, and plugin scopes are in [frontend-and-setup.md](references/frontend-and-setup.md).
+
 Tauri 1 markers (`allowlist`, `tauri::api`, `@tauri-apps/api/tauri`) mean a v1 app: stop and plan the v2 migration first. Wide grants (`fs:default` with `$HOME/**`, `shell:allow-execute` without args, `"csp": null`, a `remote` capability on `*`) are P0 findings.
 
 ## Workflow
 
-1. Decide the owner for each capability: Rust command, official plugin (scoped), or frontend only. Default to a Rust command with a typed signature over a broad plugin permission.
+1. Confirm the `src-tauri/src/lib.rs` layout and Vite wiring against [frontend-and-setup.md](references/frontend-and-setup.md), then decide the owner for each capability: Rust command, official plugin (scoped), or frontend only. Default to a Rust command with a typed signature over a broad plugin permission.
 2. Write the command: `#[tauri::command]`, owned arguments, `Result<T, AppError>` with a `Serialize` error enum, no `unwrap()`. Register it once in `generate_handler!`. See [commands-and-state.md](references/commands-and-state.md).
 3. Share state with `.manage()` and `State<'_, T>`: `std::sync::Mutex` for short sync sections, `tokio::sync::Mutex` only when a guard crosses an `.await`. Never block the main thread: use `async` commands or `spawn_blocking`.
 4. Stream progress with `Channel<T>` per call; use events only for app-wide broadcasts.
@@ -47,6 +49,9 @@ Tauri 1 markers (`allowlist`, `tauri::api`, `@tauri-apps/api/tauri`) mean a v1 a
 | Secrets and tokens | OS keychain via the `keyring` crate, read in Rust | `localStorage`, `tauri.conf.json`, frontend env vars |
 | Cross-window broadcast | `app.emit` with a typed payload | Polling from each window |
 | Typed TS bindings | `tauri-specta` (check the Tauri 2 compatible version) or hand-written wrappers | Untyped `invoke('name', {...})` scattered in components |
+| Add a plugin | `pnpm tauri add fs`, then grant `fs:allow-read-text-file` in the window capability | Installing the crate without a capability grant |
+| Project layout | `src-tauri/src/lib.rs` `run()` plus a thin `main.rs` calling `app_lib::run()` | Logic in `main.rs` or a command at the crate root |
+| Migrating a v1 app | `pnpm tauri migrate` on a clean branch, then a per-window permission review | Hand-porting `allowlist` to `core:default` |
 
 ## Stop
 
@@ -59,7 +64,8 @@ Tauri 1 markers (`allowlist`, `tauri::api`, `@tauri-apps/api/tauri`) mean a v1 a
 ## Rules
 
 - Rust snake_case arguments arrive as camelCase keys from JS; a mismatch fails at runtime, so cover each command with an IPC test.
-- Define commands in a module, never at the crate root: a root command cannot be `pub` and breaks `crate::cmd` paths in tests. Register `module::cmd`.
+- Define commands in a module: a root command cannot be `pub` and breaks `crate::cmd` paths in tests, while a module command must be `pub`; names are unique because JS calls the bare name. Register `module::cmd`.
+- An installed plugin is inert until a capability grants its permission; add the specific `fs:allow-*` or `fs:default` to the window that needs it and scope it.
 - Async commands with borrowed arguments (`&str`, `State<'_, T>`) must return `Result`.
 - Validate on arrival in Rust even when the capability already restricts the command; capabilities gate who may call, not what they send.
 - Resolve paths with `app.path()` (`app_data_dir`, `app_config_dir`); never hardcode `C:\` or `/home`.
@@ -77,6 +83,7 @@ Pass: A scoped command writes only inside the chosen path via the dialog plugin,
 - [ ] `cargo tauri info` shows Tauri 2 and the toolchain; no v1 APIs remain.
 - [ ] Each window label has exactly one capability file with scoped permissions and no unused plugin.
 - [ ] `AppManifest::commands` lists the commands the webview may call.
+- [ ] Each plugin in `src-tauri/Cargo.toml` is registered in the Builder and granted by a scoped capability.
 - [ ] CSP is set; `withGlobalTauri` is off; no remote origin holds IPC access.
 - [ ] Every command returns a typed, serializable error and has an IPC test, including one rejected input.
 - [ ] No blocking call runs on the main thread; long work uses `async`, `spawn_blocking`, or a `Channel`.
