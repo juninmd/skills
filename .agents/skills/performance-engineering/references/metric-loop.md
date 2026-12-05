@@ -1,6 +1,8 @@
 
 # Metric Loop
 
+When the true Verify takes minutes or hours, switch to [optimization-campaign](optimization-campaign.md) instead of running it every iteration.
+
 ## Preflight
 ```bash
 git rev-parse --git-dir && git status --porcelain   # the loop commits every iteration; start clean; commit per iteration only when the user authorized this loop to commit, otherwise keep each trial as an uncommitted diff and revert with `git restore`

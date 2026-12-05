@@ -35,6 +35,7 @@ Write the target before any change: metric, percentile (p50/p95/p99, RPS, RSS, b
 | **Fix** | One named symptom ("endpoint p95 is 2 s") | Workflow on that target |
 | **Deep sweep** | "Speed up this project", "find every win" | Deep Sweep below, then Workflow per candidate |
 | **Guard** | A win to keep | Benchmark/budget regression guard, or [metric-loop](references/metric-loop.md) |
+| **Campaign** | True benchmark too slow to run every iteration | [optimization-campaign](references/optimization-campaign.md): contract, yardstick, two-loop search, clean-room eval; cheap Verify stays [metric-loop](references/metric-loop.md) |
 
 ## Workflow
 
@@ -98,6 +99,7 @@ you checked and found fine.
 - Node, Python, and SQL profiling by layer: [profiling-playbook.md](references/profiling-playbook.md).
 - Fix patterns (caching, batching, N+1, pools, load tests): [optimization-patterns.md](references/optimization-patterns.md).
 - USE/RED, percentiles, noise floor, and bias guards: [measurement-methodology.md](references/measurement-methodology.md).
+- Expensive true benchmarks, yardstick fidelity (Kendall tau), and clean-room evaluation: [optimization-campaign.md](references/optimization-campaign.md).
 - Worked case studies: [real-world-cases.md](references/real-world-cases.md).
 
 ## Stop
@@ -114,6 +116,7 @@ you checked and found fine.
 - Fix the access pattern before adding a cache. Never introduce an unbounded cache, buffer, or queue.
 - Route architectural bottlenecks to `software-architecture`, production alerts to `observability`, Core Web Vitals to `web-vitals`, cloud/token spend to `finops-cost`, CI runner speed to `ci-speed`, and general test suites to `test-engineering`.
 - Load tests never hit production without explicit approval; test with production-sized data.
+- When a true evaluation costs minutes to hours, never let the author grade its own edit: screen with a 20x to 50x yardstick, re-test rank fidelity, and grade in a clean room ([optimization-campaign](references/optimization-campaign.md)).
 - Vet any new dependency (allocator, native addon) for CVEs, license, and maintenance.
 
 ## Challenge
@@ -128,4 +131,5 @@ Pass: Same command in independent processes; a budget guard added.
 - [ ] Profile taken; one change per cycle aimed at the top hotspot.
 - [ ] Output verified identical (tests or checksum) and delta beats variance (otherwise reverted).
 - [ ] Regression guard added (benchmark, budget, or query-count test) and repo gates green.
+- [ ] Campaign promotions have a clean-room ledger row with a median true score, not a worker's yardstick claim.
 - [ ] Report lists before/after numbers, ruled-out attempts, and remaining ranked opportunities.
