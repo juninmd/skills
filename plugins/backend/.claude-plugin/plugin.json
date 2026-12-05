@@ -2,7 +2,7 @@
   "name": "juninmd-backend",
   "displayName": "JuninMD Backend & Data",
   "description": "For services and data: NestJS/FastAPI, TypeScript, Python, Rust, Go, .NET, OAuth/OIDC, PostgreSQL, architecture, pnpm/uv, CLIs, and scheduled bots.",
-  "version": "1.47.0",
+  "version": "2.0.0",
   "author": {
     "name": "Antonio Junior",
     "url": "https://github.com/juninmd"
