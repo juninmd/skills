@@ -58,7 +58,8 @@
       "ci-speed",
       "finops-cost",
       "security-ops",
-      "release-autoupdate"
+      "release-autoupdate",
+      "k3s-environment"
     ],
     "juninmd-ai": [
       "agent-engineering",

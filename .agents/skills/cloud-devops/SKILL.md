@@ -10,7 +10,7 @@ description: |
 
 A pipeline and rollout with a rollback. Done means: the running image digest equals the built artifact.
 
-**Not this skill:** speeding up CI runner minutes (`ci-speed`), production logs/metrics/incidents (`observability`), CVE/secret audits (`security-ops`), live cluster acceptance evidence (`homologate`), shell scripting (`tooling-dev`), or application code (its domain skill).
+**Not this skill:** speeding up CI runner minutes (`ci-speed`), production logs/metrics/incidents (`observability`), CVE/secret audits (`security-ops`), live cluster acceptance evidence (`homologate`), shell scripting (`tooling-dev`), k3s host and cluster bootstrap (`k3s-environment`), or application code (its domain skill).
 
 ## Preflight
 

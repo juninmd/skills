@@ -141,6 +141,7 @@ contexts:
       - cloud
       - devops
       - kubernetes
+      - k3s
       - docker
       - ci-cd
       - observability
@@ -157,6 +158,7 @@ contexts:
       - finops-cost
       - security-ops
       - release-autoupdate
+      - k3s-environment
   ai:
     name: juninmd-ai
     displayName: JuninMD AI & Research

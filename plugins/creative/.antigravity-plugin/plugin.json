@@ -2,6 +2,6 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "juninmd-creative",
   "displayName": "JuninMD Creative & 3D",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "For 3D and media work: Three.js/R3F scenes, Blender/VRM/GLB assets, GoldSrc maps and AMX Mod X, frame-by-frame video, and Qwen3-TTS dubbing."
 }
