@@ -1,0 +1,7 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "juninmd-core",
+  "displayName": "JuninMD Core Workflow",
+  "version": "2.0.1",
+  "description": "For planning, implementation, review, and delivery: AGENTS.md onboarding, PRDs, git worktrees, code review, refactoring, Vitest/pytest, CI healing, docs, and stack picks."
+}

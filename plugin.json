@@ -1,7 +1,7 @@
 {
   "name": "juninmd-skills",
-  "description": "Production-grade engineering skills for AI coding assistants.",
-  "version": "1.46.0",
+  "description": "For one install that covers everything: all 58 skills from the seven context plugins (workflow, web, mobile, creative, backend, DevOps, AI). Install it instead of them, never with them.",
+  "version": "2.0.1",
   "author": {
     "name": "Antonio Junior",
     "url": "https://github.com/juninmd"

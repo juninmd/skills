@@ -1,140 +1,45 @@
+// Generates every plugin artifact this repository ships from `.agents/plugins.yaml`.
+//
+// The YAML is the only hand-edited definition: the Claude and Codex marketplaces,
+// the per-context manifests, the global manifests, opencode/contexts.json, and the
+// README/docs tables are all outputs. `--check` reports drift without writing.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { loadPluginConfig } from "./plugin-config.mjs";
+import { replaceTable } from "./plugin-tables.mjs";
+import { walkFiles } from "./walk-files.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const AGENTS_ROOT = path.join(REPO_ROOT, ".agents");
-const SKILLS_ROOT = path.join(AGENTS_ROOT, "skills");
-const PLUGINS_DIR = path.join(REPO_ROOT, "plugins");
+const ANTIGRAVITY_SCHEMA = "https://antigravity.google/schemas/v1/plugin.json";
 
-export const PLUGIN_CONTEXTS = {
-  core: {
-    name: "juninmd-core",
-    displayName: "JuninMD Core Workflow",
-    description: "Core software development lifecycle: planning, onboarding, git, review, refactoring, testing, CI healing, and documentation.",
-    keywords: ["workflow", "planning", "code-review", "refactoring", "git", "testing", "ci", "documentation"],
-    skills: [
-      "starting-dev",
-      "finishing-dev",
-      "ci-healing",
-      "homologate",
-      "git-workflow",
-      "requirements-planning",
-      "code-review",
-      "refactoring",
-      "test-engineering",
-      "documentation",
-      "readme-standard",
-    ],
-  },
-  web: {
-    name: "juninmd-web",
-    displayName: "JuninMD Web & Mobile",
-    description: "Frontend, mobile, desktop, and design engineering: React, Next.js, Vite, Tailwind, Web Vitals, React Native, Flutter, Android, iOS Swift, Tauri, motion, and 3D.",
-    keywords: ["frontend", "react", "nextjs", "web-vitals", "react-native", "flutter", "android", "ios", "swift", "tauri", "electron", "animation", "threejs"],
-    skills: [
-      "frontend-engineering",
-      "web-vitals",
-      "frontend-ui-audit",
-      "motion-design",
-      "react-native-expo",
-      "flutter",
-      "android-native",
-      "ios-engineering",
-      "electron-desktop",
-      "tauri-desktop",
-      "stack-selection",
-      "motion-video",
-      "threejs",
-      "3d-models",
-    ],
-  },
-  backend: {
-    name: "juninmd-backend",
-    displayName: "JuninMD Backend & Data",
-    description: "Backend services, APIs, auth, databases, and architecture: Node, Rust, Go, .NET, package management, tooling, and modding.",
-    keywords: ["backend", "api", "auth", "database", "sql", "architecture", "typescript", "rust", "go", "dotnet", "packages", "cli"],
-    skills: [
-      "backend-systems",
-      "typescript",
-      "rust-engineering",
-      "go-engineering",
-      "dotnet-engineering",
-      "auth-and-identity",
-      "data-engineering",
-      "software-architecture",
-      "package-management",
-      "tooling-dev",
-      "bot-engineering",
-      "goldsrc-modding",
-    ],
-  },
-  devops: {
-    name: "juninmd-devops",
-    displayName: "JuninMD Cloud & DevOps",
-    description: "Cloud infrastructure, CI/CD, containers, observability, product analytics, performance, FinOps, automated releases, and security.",
-    keywords: ["cloud", "devops", "kubernetes", "docker", "ci-cd", "observability", "finops", "security", "performance"],
-    skills: [
-      "cloud-devops",
-      "observability",
-      "product-analytics",
-      "performance-engineering",
-      "ci-speed",
-      "finops-cost",
-      "security-ops",
-      "release-autoupdate",
-    ],
-  },
-  ai: {
-    name: "juninmd-ai",
-    displayName: "JuninMD AI & Agents",
-    description: "AI agent architecture, MCP servers, AI evals, subagent orchestration, skill authoring, research, local dubbing, and AI radar.",
-    keywords: ["ai", "agents", "mcp", "evals", "subagents", "skills", "radar", "llm", "dubbing"],
-    skills: [
-      "agent-engineering",
-      "mcp-server",
-      "ai-evals",
-      "agent-orchestration",
-      "skill-authoring",
-      "web-research",
-      "rea",
-      "radar-ia",
-      "peer-benchmark",
-      "x-post-reading",
-      "local-dubbing",
-    ],
-  },
-};
+export { loadPluginConfig } from "./plugin-config.mjs";
 
 function copyDirectory(src, dest) {
   fs.mkdirSync(dest, { recursive: true });
   for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
+    if (entry.name === "__pycache__") continue; // interpreter cache, never shipped
     const srcPath = path.join(src, entry.name);
     const destPath = path.join(dest, entry.name);
-    if (entry.isDirectory()) {
-      copyDirectory(srcPath, destPath);
-    } else {
-      fs.copyFileSync(srcPath, destPath);
-    }
+    if (entry.isDirectory()) copyDirectory(srcPath, destPath);
+    else fs.copyFileSync(srcPath, destPath);
   }
 }
 
 // The partition must match the skills on disk exactly: a rename that lands in
 // `.agents/skills` without a context here used to ship stale `plugins/` output.
-export function validatePartition(root = REPO_ROOT, contexts = PLUGIN_CONTEXTS) {
+export function validatePartition(root = REPO_ROOT, contexts = loadPluginConfig(root).contexts) {
   const skillsRoot = path.join(root, ".agents", "skills");
   const available = new Set(
     fs
       .readdirSync(skillsRoot, { withFileTypes: true })
-      .filter((entry) => entry.isDirectory())
+      .filter((entry) => entry.isDirectory() && entry.name !== "__pycache__")
       .map((entry) => entry.name),
   );
   const assigned = new Map();
   for (const [key, context] of Object.entries(contexts)) {
     for (const skill of context.skills) {
-      if (!available.has(skill)) {
-        throw new Error(`Context '${key}' references non-existent skill: ${skill}`);
-      }
+      if (!available.has(skill)) throw new Error(`Context '${key}' references non-existent skill: ${skill}`);
       if (assigned.has(skill)) {
         const owner = assigned.get(skill);
         throw new Error(
@@ -147,18 +52,43 @@ export function validatePartition(root = REPO_ROOT, contexts = PLUGIN_CONTEXTS) 
     }
   }
   const missing = [...available].filter((skill) => !assigned.has(skill));
-  if (missing.length > 0) {
-    throw new Error(`Skills not mapped to any plugin context: ${missing.join(", ")}`);
-  }
+  if (missing.length > 0) throw new Error(`Skills not mapped to any plugin context: ${missing.join(", ")}`);
   return assigned.size;
 }
 
-export function generatePlugins(root = REPO_ROOT) {
-  const totalMappedSkills = validatePartition(root);
+export function renderPluginTable(config, count) {
+  const global = config.global;
+  const rows = [
+    `| \`${global.name}@${config.marketplace.name}\` | ${global.displayName} | All ${count} skills | ${global.description.replaceAll("{count}", String(count))} |`,
+  ];
+  for (const context of Object.values(config.contexts)) {
+    const skills = context.skills.map((skill) => `\`${skill}\``).join(", ");
+    rows.push(`| \`${context.name}@${config.marketplace.name}\` | ${context.displayName} | ${context.skills.length} | ${context.description}<br>Skills: ${skills} |`);
+  }
+  return ["| Plugin | Name | Skills | What's inside |", "|---|---|---|---|", ...rows].join("\n");
+}
+
+export function generatePlugins(root = REPO_ROOT, { check = false, log = console.log } = {}) {
+  const config = loadPluginConfig(root);
+  const contexts = config.contexts;
+  const total = validatePartition(root, contexts);
   const rootManifest = JSON.parse(fs.readFileSync(path.join(root, "plugin.json"), "utf8"));
-  const version = rootManifest.version;
-  const license = rootManifest.license;
-  const author = rootManifest.author;
+  const { version, author, homepage, repository, license } = rootManifest;
+  const globalDescription = config.global.description.replaceAll("{count}", String(total));
+  const changes = [];
+
+  const emit = (file, content) => {
+    const absolute = path.isAbsolute(file) ? file : path.join(root, file);
+    const relative = path.relative(root, absolute).split(path.sep).join("/");
+    const expected = Buffer.isBuffer(content) ? content : Buffer.from(content, "utf8");
+    if (check) {
+      if (!fs.existsSync(absolute) || !fs.readFileSync(absolute).equals(expected)) changes.push(relative);
+      return;
+    }
+    fs.mkdirSync(path.dirname(absolute), { recursive: true });
+    fs.writeFileSync(absolute, expected);
+  };
+  const emitJson = (file, value) => emit(file, `${JSON.stringify(value, null, 2)}\n`);
 
   const pluginsDir = path.join(root, "plugins");
   const resolvedRoot = path.resolve(root);
@@ -166,68 +96,146 @@ export function generatePlugins(root = REPO_ROOT) {
   if (!resolvedPlugins.startsWith(`${resolvedRoot}${path.sep}`)) {
     throw new Error(`Refusing to remove generated plugins outside the provided root: ${resolvedPlugins}`);
   }
-  fs.rmSync(resolvedPlugins, { recursive: true, force: true });
-  fs.mkdirSync(pluginsDir, { recursive: true });
-
-  const marketplacePlugins = [
-    {
-      name: "juninmd",
-      source: "./.agents",
-      description: `Complete bundle: all ${totalMappedSkills} production-grade engineering skills.`,
-      version,
-    },
-  ];
-
-  for (const [key, ctx] of Object.entries(PLUGIN_CONTEXTS)) {
-    const contextDir = path.join(pluginsDir, key);
-    const claudeDir = path.join(contextDir, ".claude-plugin");
-    const skillsDest = path.join(contextDir, "skills");
-
-    fs.mkdirSync(claudeDir, { recursive: true });
-    fs.mkdirSync(skillsDest, { recursive: true });
-
-    // 1. Copy designated skills
-    for (const skill of ctx.skills) {
-      copyDirectory(path.join(root, ".agents", "skills", skill), path.join(skillsDest, skill));
-    }
-
-    // 2. Write plugin.json for the context
-    const pluginJson = {
-      name: ctx.name,
-      displayName: ctx.displayName,
-      description: ctx.description,
-      version,
-      author,
-      homepage: rootManifest.homepage,
-      repository: rootManifest.repository,
-      license,
-      keywords: ctx.keywords,
-    };
-    fs.writeFileSync(
-      path.join(claudeDir, "plugin.json"),
-      JSON.stringify(pluginJson, null, 2) + "\n"
-    );
-
-    // 3. Register in marketplace
-    marketplacePlugins.push({
-      name: ctx.name,
-      source: `./plugins/${key}`,
-      description: ctx.description,
-      version,
-    });
+  if (!check) {
+    fs.rmSync(resolvedPlugins, { recursive: true, force: true });
+    fs.mkdirSync(pluginsDir, { recursive: true });
   }
 
-  // Write updated marketplace.json
+  const marketplacePlugins = [
+    { name: config.global.name, source: "./.agents", description: globalDescription, version },
+  ];
+  const codexPlugins = [
+    {
+      name: config.global.name,
+      source: { source: "local", path: "./.agents" },
+      policy: { installation: "AVAILABLE", authentication: "ON_INSTALL" },
+      category: "Coding",
+    },
+  ];
+  const opencodePlugins = {};
+
+  for (const [key, context] of Object.entries(contexts)) {
+    const contextDir = path.join(pluginsDir, key);
+    const skillsDest = path.join(contextDir, "skills");
+    if (!check) {
+      fs.mkdirSync(path.join(contextDir, ".claude-plugin"), { recursive: true });
+      fs.mkdirSync(skillsDest, { recursive: true });
+    }
+    for (const skill of context.skills) {
+      const source = path.join(root, ".agents", "skills", skill);
+      if (check) {
+        const target = path.join(skillsDest, skill);
+        for (const file of walkFiles([source], { skip: ["__pycache__"] })) {
+          const relative = path.relative(source, file);
+          emit(path.join(target, relative), fs.readFileSync(file));
+        }
+      } else {
+        copyDirectory(source, path.join(skillsDest, skill));
+      }
+    }
+
+    emitJson(path.join(contextDir, ".claude-plugin", "plugin.json"), {
+      name: context.name,
+      displayName: context.displayName,
+      description: context.description,
+      version,
+      author,
+      homepage,
+      repository,
+      license,
+      keywords: context.keywords,
+    });
+    emitJson(path.join(contextDir, ".antigravity-plugin", "plugin.json"), {
+      $schema: ANTIGRAVITY_SCHEMA,
+      name: context.name,
+      displayName: context.displayName,
+      version,
+      description: context.description,
+    });
+
+    marketplacePlugins.push({ name: context.name, source: `./plugins/${key}`, description: context.description, version });
+    codexPlugins.push({
+      name: context.name,
+      source: { source: "local", path: `./plugins/${key}` },
+      policy: { installation: "AVAILABLE", authentication: "ON_INSTALL" },
+      category: "Coding",
+    });
+    opencodePlugins[context.name] = context.skills;
+  }
+
+  // Claude Code and Codex both read this marketplace; string sources stay portable.
   const marketplacePath = path.join(root, ".claude-plugin", "marketplace.json");
   const marketplace = JSON.parse(fs.readFileSync(marketplacePath, "utf8"));
+  marketplace.name = config.marketplace.name;
+  marketplace.description = config.marketplace.description;
   marketplace.plugins = marketplacePlugins;
-  fs.writeFileSync(marketplacePath, JSON.stringify(marketplace, null, 2) + "\n");
+  emitJson(marketplacePath, marketplace);
 
-  console.log(
-    `Generated ${Object.keys(PLUGIN_CONTEXTS).length} contextual plugins (${totalMappedSkills} skills partitioned) alongside master 'juninmd' bundle.`,
+  // Codex resolves source.path against the repository root, not against .agents/plugins/.
+  emitJson(path.join(root, ".agents", "plugins", "marketplace.json"), {
+    name: config.marketplace.name,
+    interface: { displayName: config.global.displayName },
+    plugins: codexPlugins,
+  });
+
+  // The global plugin lives in .agents, so its manifest mirrors the bundle as well.
+  const globalManifestPath = path.join(root, ".agents", ".claude-plugin", "plugin.json");
+  const globalManifest = JSON.parse(fs.readFileSync(globalManifestPath, "utf8"));
+  globalManifest.displayName = config.global.displayName;
+  globalManifest.description = globalDescription;
+  globalManifest.keywords = config.global.keywords;
+  emitJson(globalManifestPath, globalManifest);
+  emitJson(path.join(root, ".agents", ".antigravity-plugin", "plugin.json"), {
+    $schema: ANTIGRAVITY_SCHEMA,
+    name: config.global.name,
+    displayName: config.global.displayName,
+    version,
+    description: globalDescription,
+  });
+
+  rootManifest.description = globalDescription;
+  emitJson(path.join(root, "plugin.json"), rootManifest);
+
+  // Generated so the OpenCode plugin needs no YAML parser at runtime.
+  emitJson(path.join(root, "opencode", "contexts.json"), { global: config.global.name, plugins: opencodePlugins });
+
+  const table = renderPluginTable(config, total);
+  replaceTable(path.join(root, "README.md"), table, emit);
+  replaceTable(path.join(root, "docs", "getting-started.md"), table, emit);
+
+  if (check) {
+    // Any file present under plugins/ that generation would not write is drift.
+    const generated = new Set(
+      Object.keys(contexts).flatMap((key) =>
+        [
+          ...contexts[key].skills.flatMap((skill) => {
+            const source = path.join(root, ".agents", "skills", skill);
+            return walkFiles([source], { skip: ["__pycache__"] }).map((file) =>
+              `plugins/${key}/skills/${skill}/${path.relative(source, file).split(path.sep).join("/")}`,
+            );
+          }),
+          `plugins/${key}/.claude-plugin/plugin.json`,
+          `plugins/${key}/.antigravity-plugin/plugin.json`,
+        ],
+      ),
+    );
+    for (const file of walkFiles([pluginsDir], { skip: ["__pycache__"] })) {
+      const relative = path.relative(root, file).split(path.sep).join("/");
+      if (!generated.has(relative) && !changes.includes(relative)) changes.push(relative);
+    }
+    for (const relative of changes.sort()) log(`changed  ${relative}`);
+    if (!changes.length) log("Plugin artifacts are current.");
+    return { total, changes };
+  }
+
+  log(
+    `Generated ${Object.keys(contexts).length} contextual plugins (${total} skills partitioned) alongside the '${config.global.name}' bundle.`,
   );
+  return { total, changes };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  generatePlugins();
+  const check = process.argv.includes("--check");
+  const { changes } = generatePlugins(REPO_ROOT, { check });
+  if (check && changes.length) process.exitCode = 1;
 }

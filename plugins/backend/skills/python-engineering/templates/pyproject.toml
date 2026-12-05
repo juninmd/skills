@@ -1,0 +1,63 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "example-lib"
+version = "0.1.0"
+description = "Example library built from the python-engineering template"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+authors = [{ name = "Example Maintainers" }]
+dependencies = ["pydantic>=2.14,<3"]
+
+[dependency-groups]
+dev = [
+  "pytest>=9.2,<10",
+  "pytest-cov>=7.1,<8",
+  "pytest-asyncio>=1.5,<2",
+  "pyright>=1.1.414,<2",
+  "ruff>=0.17.6,<1",
+]
+
+[project.scripts]
+example-lib = "example_lib.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/example_lib"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "ASYNC", "S", "RUF", "PT", "C4", "PERF", "TC"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+
+[tool.pyright]
+typeCheckingMode = "strict"
+include = ["src", "tests"]
+venvPath = "."
+venv = ".venv"
+
+[tool.pytest]
+minversion = "9.0"
+addopts = ["-ra", "--strict-config"]
+testpaths = ["tests"]
+filterwarnings = ["error"]
+strict_markers = true
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = ["slow: long-running test"]
+
+[tool.coverage.run]
+branch = true
+source = ["example_lib"]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 85

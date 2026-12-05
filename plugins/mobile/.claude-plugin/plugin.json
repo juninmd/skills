@@ -1,0 +1,24 @@
+{
+  "name": "juninmd-mobile",
+  "displayName": "JuninMD Mobile & Desktop",
+  "description": "For mobile and desktop apps: React Native/Expo, Flutter, Kotlin Compose, Swift/SwiftUI, Electron IPC, and Tauri 2 commands and capabilities.",
+  "version": "2.0.1",
+  "author": {
+    "name": "Antonio Junior",
+    "url": "https://github.com/juninmd"
+  },
+  "homepage": "https://github.com/juninmd/skills",
+  "repository": "https://github.com/juninmd/skills",
+  "license": "MIT",
+  "keywords": [
+    "mobile",
+    "react-native",
+    "expo",
+    "flutter",
+    "android",
+    "ios",
+    "swift",
+    "electron",
+    "tauri"
+  ]
+}

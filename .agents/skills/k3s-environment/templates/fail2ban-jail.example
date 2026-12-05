@@ -1,0 +1,12 @@
+# /etc/fail2ban/jail.local
+# Never edit jail.conf; this file overrides package defaults and survives upgrades.
+[DEFAULT]
+bantime = 1h
+bantime.increment = true
+findtime = 10m
+maxretry = 5
+ignoreip = 127.0.0.1/8 ::1 10.0.1.10 10.42.0.0/16 10.43.0.0/16 203.0.113.10
+
+[sshd]
+enabled = true
+backend = systemd

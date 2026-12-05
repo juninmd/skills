@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { loadCatalog, parseFrontmatter, readAgent, readSkill } from "./catalog.mjs";
+import { loadCatalog, parseFrontmatter, readAgent, readSkill, selectSkills } from "./catalog.mjs";
 import { parseSkillDocument } from "../.agents/tools/skill-metadata.mjs";
 
 const AGENTS_ROOT = fileURLToPath(new URL("../.agents/", import.meta.url));
@@ -91,4 +91,31 @@ test("reads agent defaults without a permissions list", () => {
   assert.equal(agent.system, "Review the change.");
   assert.equal(agent.permissions, undefined);
   fs.rmSync(directory, { recursive: true, force: true });
+});
+
+const CONTEXTS = {
+  global: "juninmd",
+  plugins: { "juninmd-web": ["alpha", "beta"], "juninmd-core": ["gamma"] },
+};
+const SKILLS = ["alpha", "beta", "gamma", "delta"].map((id) => ({ id }));
+const selected = (requested) => selectSkills(SKILLS, CONTEXTS, requested).map((skill) => skill.id);
+
+test("selectSkills keeps every skill for the global plugin or no options", () => {
+  assert.deepEqual(selected(undefined), ["alpha", "beta", "gamma", "delta"]);
+  assert.deepEqual(selected([]), ["alpha", "beta", "gamma", "delta"]);
+  assert.deepEqual(selected(["juninmd"]), ["alpha", "beta", "gamma", "delta"]);
+});
+
+test("selectSkills narrows to one context and combines contexts", () => {
+  assert.deepEqual(selected(["juninmd-web"]), ["alpha", "beta"]);
+  assert.deepEqual(selected(["juninmd-web@skills", "juninmd-core"]), ["alpha", "beta", "gamma"]);
+});
+
+test("selectSkills accepts a bare plugin map as well as contexts.json", () => {
+  assert.deepEqual(selectSkills(SKILLS, CONTEXTS.plugins, ["juninmd-core"]).map((skill) => skill.id), ["gamma"]);
+});
+
+test("selectSkills rejects unknown ids and the global plugin mixed with a context", () => {
+  assert.throws(() => selected(["juninmd-nope"]), /Unknown plugin 'juninmd-nope'.*juninmd-web/);
+  assert.throws(() => selected(["juninmd", "juninmd-web"]), /global plugin and cannot be combined/);
 });

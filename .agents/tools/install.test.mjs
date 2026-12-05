@@ -6,11 +6,16 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { listSkills } from "./install.mjs";
+import { loadPluginConfig } from "./generate-plugins.mjs";
 
 const TOOLS = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(TOOLS, "../..");
 const INSTALLER = path.join(TOOLS, "install.mjs");
 const CLIENTS = ["claude", "codex", "agy", "opencode", "cursor", "copilot"];
+const CONFIG = loadPluginConfig(REPO);
+const WEB = CONFIG.contexts.web;
+const MOBILE = CONFIG.contexts.mobile;
+const WEB_ONLY = WEB.skills.filter((skill) => !MOBILE.skills.includes(skill));
 // Where each client keeps its skill links, relative to HOME.
 const SKILL_DIRS = {
   claude: ".claude/skills",
@@ -20,12 +25,11 @@ const SKILL_DIRS = {
   cursor: ".cursor/skills",
   copilot: ".copilot/skills",
 };
-// Config links and the canonical file each one must resolve to.
+// Instruction and command links and the canonical file each one must resolve to.
+// Codex config.toml and Claude settings.json are merged into real files, tested below.
 const CONFIG_LINKS = {
   ".claude/CLAUDE.md": ".agents/AGENTS.md",
-  ".claude/settings.json": ".agents/clients/claude/settings.json",
   ".codex/AGENTS.md": ".agents/AGENTS.md",
-  ".codex/config.toml": ".agents/clients/codex/config.toml",
   ".gemini/GEMINI.md": ".agents/AGENTS.md",
   ".claude/commands/review.md": ".agents/clients/claude/commands/review.md",
   ".claude/commands/ship.md": ".agents/clients/claude/commands/ship.md",
@@ -36,7 +40,7 @@ const CONFIG_LINKS = {
 };
 const SKIP_LINKS = process.platform === "win32" && "file symlinks need Developer Mode on Windows";
 // Lines that mean the installer touched the filesystem; "ok" lines do not.
-const CHANGE = /^(link|relink|backup|import|prune)\s/m;
+const CHANGE = /^(link|relink|backup|import|prune|merge|migrate|symlink)\s/m;
 
 // install.mjs reads its targets from os.homedir() at load time, so each run gets its own HOME.
 function withHome(fn) {
@@ -50,7 +54,7 @@ function withHome(fn) {
 
 function run(home, args) {
   const result = spawnSync(process.execPath, [INSTALLER, ...args], {
-    env: { ...process.env, HOME: home, USERPROFILE: home },
+    env: { ...process.env, HOME: home, USERPROFILE: home, CODEX_HOME: path.join(home, ".codex") },
     encoding: "utf8",
   });
   return { status: result.status, out: `${result.stdout}${result.stderr}` };
@@ -90,7 +94,7 @@ test("an unknown client after a valid one writes nothing", () =>
     assert.deepEqual(fs.readdirSync(home), []);
   }));
 
-test("a real run links every skill and config file to the canonical source", { skip: SKIP_LINKS }, () =>
+test("a real run links skills and instructions and merges client config", { skip: SKIP_LINKS }, () =>
   withHome((home) => {
     const { status, out } = run(home, CLIENTS);
     assert.equal(status, 0, out);
@@ -103,6 +107,13 @@ test("a real run links every skill and config file to the canonical source", { s
     for (const [link, source] of Object.entries(CONFIG_LINKS)) {
       assert.equal(linkTarget(path.join(home, link)), path.join(REPO, source), link);
     }
+    const codexConfig = path.join(home, ".codex", "config.toml");
+    assert.equal(fs.lstatSync(codexConfig).isSymbolicLink(), false);
+    assert.match(fs.readFileSync(codexConfig, "utf8"), /^# BEGIN juninmd-skills managed config$/m);
+    assert.doesNotMatch(fs.readFileSync(codexConfig, "utf8"), /^\[plugins\./m);
+    const claudeSettings = path.join(home, ".claude", "settings.json");
+    assert.equal(fs.lstatSync(claudeSettings).isSymbolicLink(), false);
+    assert.ok(fs.existsSync(`${claudeSettings}.juninmd-managed.json`));
   }));
 
 test("a second run changes nothing", { skip: SKIP_LINKS }, () =>
@@ -124,4 +135,91 @@ test("an existing real file is moved aside, never overwritten", { skip: SKIP_LIN
     assert.equal(backups.length, 1);
     assert.equal(fs.readFileSync(path.join(path.dirname(claudeMd), backups[0]), "utf8"), "my own notes\n");
     assert.equal(linkTarget(claudeMd), path.join(REPO, ".agents/AGENTS.md"));
+  }));
+
+function linkedSkills(home, client) {
+  const dir = path.join(home, SKILL_DIRS[client]);
+  return fs.existsSync(dir) ? fs.readdirSync(dir).sort() : [];
+}
+
+function writeClaudeRegistry(home, plugins) {
+  const file = path.join(home, ".claude", "plugins", "installed_plugins.json");
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify({ version: 2, plugins }));
+}
+
+test("--list-plugins prints each id, name, count, and description", () =>
+  withHome((home) => {
+    const { status, out } = run(home, ["--list-plugins"]);
+    assert.equal(status, 0, out);
+    assert.match(out, /juninmd@skills\s+JuninMD All Skills\s+All \d+ skills/);
+    assert.match(out, new RegExp(`juninmd-web@skills\\s+${WEB.displayName}\\s+${WEB.skills.length}\\s+`));
+    assert.deepEqual(fs.readdirSync(home), []);
+  }));
+
+test("--plugin links only the selected context", { skip: SKIP_LINKS }, () =>
+  withHome((home) => {
+    const { status, out } = run(home, ["claude", "--plugin", "web"]);
+    assert.equal(status, 0, out);
+    assert.deepEqual(linkedSkills(home, "claude"), [...WEB.skills].sort());
+  }));
+
+test("--plugin accepts the full id with the @skills suffix", { skip: SKIP_LINKS }, () =>
+  withHome((home) => {
+    const { status, out } = run(home, ["codex", "--plugin", `${WEB.name}@skills`]);
+    assert.equal(status, 0, out);
+    assert.deepEqual(linkedSkills(home, "codex"), [...WEB.skills].sort());
+  }));
+
+test("switching contexts removes the previous context links", { skip: SKIP_LINKS }, () =>
+  withHome((home) => {
+    assert.equal(run(home, ["claude", "--plugin", "web"]).status, 0);
+    const { status, out } = run(home, ["claude", "--plugin", "mobile"]);
+    assert.equal(status, 0, out);
+    const linked = linkedSkills(home, "claude");
+    assert.deepEqual(linked, [...MOBILE.skills].sort());
+    for (const stale of WEB_ONLY) assert.ok(!linked.includes(stale), `${stale} should have been unlinked`);
+  }));
+
+test("global and context plugin ids are rejected together", () =>
+  withHome((home) => {
+    const { status, out } = run(home, ["claude", "--plugin", "juninmd", "--plugin", "juninmd-web"]);
+    assert.equal(status, 2);
+    assert.match(out, /global plugin and cannot be combined/);
+    assert.deepEqual(fs.readdirSync(home), []);
+  }));
+
+test("an unknown plugin id exits 2 and lists the valid ids", () =>
+  withHome((home) => {
+    const { status, out } = run(home, ["claude", "--plugin", "nope"]);
+    assert.equal(status, 2);
+    assert.match(out, /Unknown plugin 'nope'/);
+    assert.match(out, /juninmd-web/);
+    assert.deepEqual(fs.readdirSync(home), []);
+  }));
+
+test("--check exits 0 when no repo plugin or link is installed", () =>
+  withHome((home) => {
+    const { status, out } = run(home, ["--check"]);
+    assert.equal(status, 0, out);
+    assert.match(out, /^claude plugins: none$/m);
+    assert.match(out, /^codex repo skills: none$/m);
+    assert.deepEqual(fs.readdirSync(home), []);
+  }));
+
+test("--check exits 1 when global and context plugins are installed in one client", () =>
+  withHome((home) => {
+    writeClaudeRegistry(home, { "juninmd@skills": [{ scope: "user" }], "juninmd-web@skills": [{ scope: "user" }] });
+    const { status, out } = run(home, ["--check"]);
+    assert.equal(status, 1);
+    assert.match(out, /conflict\s+Claude Code/);
+  }));
+
+test("--check exits 1 when a Claude plugin and repo skill links coexist", { skip: SKIP_LINKS }, () =>
+  withHome((home) => {
+    assert.equal(run(home, ["claude", "--plugin", "web"]).status, 0);
+    writeClaudeRegistry(home, { "juninmd-web@skills": [{ scope: "user" }] });
+    const { status, out } = run(home, ["--check"]);
+    assert.equal(status, 1);
+    assert.match(out, /installed and \d+ repo skill link\(s\) load the same skills/);
   }));

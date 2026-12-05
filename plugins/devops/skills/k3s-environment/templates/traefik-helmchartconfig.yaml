@@ -1,0 +1,13 @@
+# Customises the packaged Traefik chart without editing its manifest.
+# Chart v40 and later moved the Service type from service.type to service.spec.type;
+# the old key is silently ignored and the Service falls back to LoadBalancer.
+apiVersion: helm.cattle.io/v1
+kind: HelmChartConfig
+metadata:
+  name: traefik
+  namespace: kube-system
+spec:
+  valuesContent: |-
+    service:
+      spec:
+        type: LoadBalancer

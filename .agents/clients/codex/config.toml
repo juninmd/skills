@@ -1,5 +1,9 @@
-# Codex CLI config. Installed by `pnpm run install:clients codex` as a symlink at ~/.codex/config.toml.
-# Codex appends [projects.*] trust entries and hook state to this file on first use; keep them out of commits.
+# Codex CLI config template. `pnpm run install:clients codex` merges these keys into a
+# managed block in the real ~/.codex/config.toml (or $CODEX_HOME/config.toml); it is never a symlink.
+# Codex appends [projects.*] trust entries, [plugins.*] state, and hook state to the real file;
+# those runtime tables stay outside the block and are never merged from this template.
+# Recommended plugins live in your own portion: `codex plugin add github@openai-curated`.
+# (github@openai-curated-remote is the disabled alternative; neither is managed here.)
 
 model = "gpt-6-astra"
 model_reasoning_effort = "medium"
@@ -31,12 +35,6 @@ context_management = true
 [notice]
 fast_default_opt_out = true
 hide_rate_limit_model_nudge = true
-
-[plugins."github@openai-curated"]
-enabled = true
-
-[plugins."github@openai-curated-remote"]
-enabled = false
 
 [shell_environment_policy]
 inherit = "core"

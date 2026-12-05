@@ -5,11 +5,11 @@
 [![Validate](https://github.com/juninmd/skills/actions/workflows/validate.yml/badge.svg)](https://github.com/juninmd/skills/actions/workflows/validate.yml)
 [![Security Scan](https://github.com/juninmd/skills/actions/workflows/security.yml/badge.svg)](https://github.com/juninmd/skills/actions/workflows/security.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
-[![Claude Code plugin](https://img.shields.io/badge/Claude_Code-plugin-8b5cf6.svg)](#claude-code-plugin)
+[![Claude Code plugin](https://img.shields.io/badge/Claude_Code-plugin-8b5cf6.svg)](#plugins-claude-code-codex-antigravity-opencode)
 [![Agent Skills Spec](https://img.shields.io/badge/spec-Agent_Skills-black.svg)](https://agentskills.io)
 [![MCP Standard](https://img.shields.io/badge/MCP-standard-10b981.svg)](https://modelcontextprotocol.io)
 
-**56 skills · enterprise operating instructions**
+**57 skills · enterprise operating instructions**
 
 *Production engineering workflows for AI coding assistants: discover intent, execute surgical changes, and prove with reproducible evidence.*
 
@@ -71,13 +71,13 @@ Workflows end in a check you run: a test, a smoke command, or an explicit stop c
 
 ## What it is
 
-A catalog of 55 engineering skills plus shared operating instructions for AI coding assistants (Claude Code, Codex, Antigravity, opencode, Cursor, Copilot CLI). It is for engineers who want an assistant to follow a domain workflow and stop with evidence instead of improvising. Each skill is a short `SKILL.md` with deeper procedures in `references/`, and the repository ships the validators that keep that contract honest.
+A catalog of 57 engineering skills plus shared operating instructions for AI coding assistants (Claude Code, Codex, Antigravity, opencode, Cursor, Copilot CLI). It is for engineers who want an assistant to follow a domain workflow and stop with evidence instead of improvising. Each skill is a short `SKILL.md` with deeper procedures in `references/`, and the repository ships the validators that keep that contract honest.
 
 ### Features
 
-- **56 domain skills** under `.agents/skills/`, routed by a one-line description.
+- **57 domain skills** under `.agents/skills/`, routed by a one-line description.
 - **Symlink installer** (`.agents/tools/install.mjs`) that links one checkout into six clients.
-- **Claude Code plugins**: one full bundle and five domain bundles, listed in `.claude-plugin/marketplace.json`.
+- **Plugins for four clients**: one global bundle and seven context bundles, listed in `.claude-plugin/marketplace.json` and the Codex marketplace.
 - **Validators** in `.agents/tools/`: frontmatter, catalog, token budgets, routing evals, approved domains, and links.
 - **Documentation site** built with VitePress from `docs/`.
 
@@ -91,8 +91,8 @@ Pick **one** install method per client.
 
 | Method | Clients | Stays in sync with the repo | Includes operating instructions |
 |---|---|---|---|
-| [Symlink install](#symlink-install) | Claude Code, Codex, Antigravity, opencode, Cursor, Copilot CLI | yes, live | instructions and configs (Cursor and Copilot CLI: skills only) |
-| [Claude Code plugin](#claude-code-plugin) | Claude Code | after `marketplace update` and reinstall | — |
+| [Symlink install](#symlink-install) | Claude Code, Codex, Antigravity, opencode, Cursor, Copilot CLI | yes for skills and instructions; configs on rerun | instructions (client configs are merged into real files; Cursor and Copilot CLI: skills only) |
+| [Plugins](#plugins-claude-code-codex-antigravity-opencode) | Claude Code, Codex, Antigravity, OpenCode | after `marketplace update` and reinstall (OpenCode: live) | — |
 | [OpenCode plugin](#opencode-plugin) | opencode | yes, live (reads the checkout) | — |
 | [Skills CLI](#skills-cli) | any client the CLI supports | no, files are copied | no |
 
@@ -108,15 +108,15 @@ node .agents/tools/install.mjs all         # or: claude | codex | agy | opencode
 
 | Client | Skills | Instructions | Config |
 |---|---|---|---|
-| Claude Code | `~/.claude/skills/<name>` | `~/.claude/CLAUDE.md` | `~/.claude/settings.json`, plus `~/.claude/commands/` and `~/.claude/agents/` |
-| Codex | `~/.codex/skills/<name>` | `~/.codex/AGENTS.md` | `~/.codex/config.toml` |
+| Claude Code | `~/.claude/skills/<name>` | `~/.claude/CLAUDE.md` | merged into `~/.claude/settings.json`, plus `~/.claude/commands/` and `~/.claude/agents/` |
+| Codex | `~/.codex/skills/<name>` or `$CODEX_HOME/skills/<name>` | `~/.codex/AGENTS.md` or `$CODEX_HOME/AGENTS.md` | merged into `~/.codex/config.toml` (`$CODEX_HOME/config.toml` when set) |
 | Antigravity (agy) | `~/.gemini/config/skills/<name>` | `~/.gemini/GEMINI.md` | — |
 | opencode | `~/.config/opencode/skills/<name>` | `~/.config/opencode/AGENTS.md` | `~/.config/opencode/agents/<name>.md` |
 | Cursor | `~/.cursor/skills/<name>` | — | — |
 | Copilot CLI | `~/.copilot/skills/<name>` | — | — |
 
 > [!NOTE]
-> Instruction files link to [`.agents/AGENTS.md`](.agents/AGENTS.md); configs link to [`.agents/clients/`](.agents/clients/), tuned for low token use. Existing real files are renamed to `*.bak-<timestamp>` first. Pass `--no-config` to link skills and instructions only.
+> Instruction files link to [`.agents/AGENTS.md`](.agents/AGENTS.md); existing real files are renamed to `*.bak-<timestamp>` first. Codex `config.toml` and Claude `settings.json` are never symlinked: the installer merges the repo template into the real file (a marked `juninmd-skills managed config` block for TOML, an installer-recorded key-path sidecar for JSON) and omits keys and tables you already have, so the client can write its own plugin and project state without touching the checkout. `--no-config` skips both config merges. After a symlink install, run `node .agents/tools/install.mjs --uninstall-config` to remove only the managed config; skills and instructions are left alone.
 
 <details>
 <summary><b>What the installer changes, and Windows specifics</b></summary>
@@ -124,8 +124,9 @@ node .agents/tools/install.mjs all         # or: claude | codex | agy | opencode
 <br/>
 
 - Configs are tuned for low token use: collapsed skill listings, bounded tool output, 1h prompt cache, auto-compact.
+- Codex `[plugins.*]` and `[projects.*]` tables stay in your user portion; the installer never copies or manages them.
 - Links to retired skills are pruned on every run.
-- On Windows, skill directories become junctions, which need no privilege. File links need Developer Mode or an elevated shell. Without either, `CLAUDE.md` and `GEMINI.md` get a one-line `@path` import stub that tracks the repo the same way, and the config files are left untouched until you rerun elevated.
+- On Windows, skill directories become junctions, which need no privilege. File links need Developer Mode or an elevated shell. Without either, `CLAUDE.md` and `GEMINI.md` get a one-line `@path` import stub that tracks the repo the same way. Config merge writes a regular file, so it works without symlink privileges.
 
 </details>
 
@@ -133,36 +134,82 @@ node .agents/tools/install.mjs all         # or: claude | codex | agy | opencode
 
 The Claude Code install also links six commands, `/spec`, `/plan`, `/build`, `/test`, `/review` and `/ship`, and two read-only subagents, `code-reviewer` and `security-auditor`, from [`.agents/clients/claude/`](.agents/clients/claude/). `/review` runs two passes (spec, then quality) and prefers the subagents so each pass starts with fresh context. The commands do not name skills; routing still picks them by description.
 
-### Claude Code plugins
+### Plugins (Claude Code, Codex, Antigravity, OpenCode)
 
-Install either the full bundle or only the domains you need from the [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) marketplace:
+Every client reads the same generated plugins: one directory per context under `plugins/`, listed in [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) for Claude Code and in [`.agents/plugins/marketplace.json`](.agents/plugins/marketplace.json) for Codex (which also accepts the Claude file). Antigravity installs a plugin directory straight from its GitHub URL, and OpenCode loads the repository as one package filtered by `options.plugins`. Install the global bundle **or** one or more context plugins, never both in the same client.
 
-| Plugin | Context & Scope | Included Skills |
-|---|---|---|
-| `juninmd@skills` | **Complete Bundle** | All 56 skills |
-| `juninmd-core@skills` | **Core Lifecycle & Quality** | `starting-dev`, `finishing-dev`, `ci-healing`, `homologate`, `git-workflow`, `requirements-planning`, `code-review`, `refactoring`, `test-engineering`, `documentation`, `readme-standard` |
-| `juninmd-web@skills` | **Frontend & Mobile** | `frontend-engineering`, `web-vitals`, `frontend-ui-audit`, `motion-design`, `react-native-expo`, `flutter`, `android-native`, `ios-engineering`, `electron-desktop`, `tauri-desktop`, `stack-selection`, `motion-video`, `threejs`, `3d-models` |
-| `juninmd-backend@skills` | **Backend, Data & Architecture** | `backend-systems`, `typescript`, `rust-engineering`, `go-engineering`, `dotnet-engineering`, `auth-and-identity`, `data-engineering`, `software-architecture`, `package-management`, `tooling-dev`, `bot-engineering`, `goldsrc-modding` |
-| `juninmd-devops@skills` | **Cloud, DevOps & Security** | `cloud-devops`, `observability`, `product-analytics`, `performance-engineering`, `ci-speed`, `finops-cost`, `security-ops`, `release-autoupdate` |
-| `juninmd-ai@skills` | **AI Agents & Ecosystem** | `agent-engineering`, `mcp-server`, `ai-evals`, `agent-orchestration`, `skill-authoring`, `web-research`, `rea`, `radar-ia`, `peer-benchmark`, `x-post-reading`, `local-dubbing` |
+<!-- plugins:table:start -->
+| Plugin | Name | Skills | What's inside |
+|---|---|---|---|
+| `juninmd@skills` | JuninMD All Skills | All 58 skills | For one install that covers everything: all 58 skills from the seven context plugins (workflow, web, mobile, creative, backend, DevOps, AI). Install it instead of them, never with them. |
+| `juninmd-core@skills` | JuninMD Core Workflow | 12 | For planning, implementation, review, and delivery: AGENTS.md onboarding, PRDs, git worktrees, code review, refactoring, Vitest/pytest, CI healing, docs, and stack picks.<br>Skills: `starting-dev`, `finishing-dev`, `ci-healing`, `homologate`, `git-workflow`, `requirements-planning`, `code-review`, `refactoring`, `test-engineering`, `documentation`, `readme-standard`, `stack-selection` |
+| `juninmd-web@skills` | JuninMD Web UI | 4 | For web interfaces: React, Next.js, Vite, Tailwind, WCAG, LCP/INP/CLS, Lighthouse, UI audits, and motion with springs and reduced-motion paths.<br>Skills: `frontend-engineering`, `web-vitals`, `frontend-ui-audit`, `motion-design` |
+| `juninmd-mobile@skills` | JuninMD Mobile & Desktop | 6 | For mobile and desktop apps: React Native/Expo, Flutter, Kotlin Compose, Swift/SwiftUI, Electron IPC, and Tauri 2 commands and capabilities.<br>Skills: `react-native-expo`, `flutter`, `android-native`, `ios-engineering`, `electron-desktop`, `tauri-desktop` |
+| `juninmd-creative@skills` | JuninMD Creative & 3D | 5 | For 3D and media work: Three.js/R3F scenes, Blender/VRM/GLB assets, GoldSrc maps and AMX Mod X, frame-by-frame video, and Qwen3-TTS dubbing.<br>Skills: `threejs`, `3d-models`, `goldsrc-modding`, `motion-video`, `local-dubbing` |
+| `juninmd-backend@skills` | JuninMD Backend & Data | 12 | For services and data: NestJS/FastAPI, TypeScript, Python, Rust, Go, .NET, OAuth/OIDC, PostgreSQL, architecture, pnpm/uv, CLIs, and scheduled bots.<br>Skills: `backend-systems`, `typescript`, `python-engineering`, `rust-engineering`, `go-engineering`, `dotnet-engineering`, `auth-and-identity`, `data-engineering`, `software-architecture`, `package-management`, `tooling-dev`, `bot-engineering` |
+| `juninmd-devops@skills` | JuninMD Cloud & DevOps | 9 | For shipping and operations: GitHub Actions, Docker, Kubernetes, Terraform, OpenTelemetry, analytics, profiling, CI speed, FinOps, security audits, and Tauri releases.<br>Skills: `cloud-devops`, `observability`, `product-analytics`, `performance-engineering`, `ci-speed`, `finops-cost`, `security-ops`, `release-autoupdate`, `k3s-environment` |
+| `juninmd-ai@skills` | JuninMD AI & Research | 10 | For agents and research: MCP servers, evals, subagent orchestration, SKILL.md authoring, live web research, REA reverse engineering, AI radar, peer benchmarks, and X posts.<br>Skills: `agent-engineering`, `mcp-server`, `ai-evals`, `agent-orchestration`, `skill-authoring`, `web-research`, `rea`, `radar-ia`, `peer-benchmark`, `x-post-reading` |
+<!-- plugins:table:end -->
+
+**Claude Code**
 
 ```bash
-claude plugin marketplace add juninmd/skills            # or a local checkout path
-
-# Install the full bundle:
-claude plugin install juninmd@skills                    # --scope user | project | local
-
-# Or install targeted contextual plugins:
+claude plugin marketplace add juninmd/skills
 claude plugin install juninmd-web@skills
-claude plugin install juninmd-devops@skills
-
-claude plugin details juninmd@skills                    # inventory and always-on token cost
+claude plugin install juninmd@skills          # global alternative
+claude plugin marketplace update skills
 ```
+
+**Codex**
+
+```bash
+codex plugin marketplace add juninmd/skills
+codex plugin list
+codex plugin add juninmd-web@skills
+codex plugin marketplace upgrade skills
+```
+
+**Antigravity CLI (agy)**
+
+```bash
+agy plugin install https://github.com/juninmd/skills/tree/master/plugins/web
+agy plugin install https://github.com/juninmd/skills/tree/master/.agents      # global
+agy plugin list
+```
+
+**OpenCode 2**
+
+```bash
+opencode plugin add github:juninmd/skills     # global: all skills
+```
+
+Contexts use the object form, with the ids from `opencode/contexts.json` in `options.plugins`:
+
+```jsonc
+// ~/.config/opencode/opencode.json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugins": [
+    {
+      "package": "github:juninmd/skills",
+      "options": { "plugins": ["juninmd-web", "juninmd-backend"] }
+    }
+  ]
+}
+```
+
+**Symlink installer**
+
+```bash
+node .agents/tools/install.mjs --list-plugins
+node .agents/tools/install.mjs codex --plugin juninmd-web
+node .agents/tools/install.mjs --check
+```
+
+Global XOR context per client: `juninmd` alone covers every skill, while context plugins combine freely. Use one install method per client. While any plugin from this marketplace is installed, `install.mjs claude` removes the skill links that point into this repo and skips creating new ones, so no skill loads twice. To switch back, run `claude plugin uninstall juninmd-web@skills`, then `node .agents/tools/install.mjs claude`. The [plugin migration guide](docs/plugins-v2-migration.md) lists what moved in 2.0.0.
 
 > [!IMPORTANT]
 > Claude Code copies plugins into `~/.claude/plugins/cache`. To pick up repo edits, run `claude plugin marketplace update skills` and reinstall. Updates follow the default branch unpinned, so read the diff before updating.
-
-Claude Code uses one install method at a time. While `juninmd@skills` is installed, `install.mjs claude` removes the skill links that point into this repo and skips creating new ones, so no skill loads twice. To switch back, run `claude plugin uninstall juninmd@skills`, then `node .agents/tools/install.mjs claude`.
 
 ### OpenCode plugin
 
@@ -194,24 +241,24 @@ The CLI copies files; it does not track the repo or install the repository opera
 
 ### Usage examples
 
-The installer reads no environment variables. Its only flags are `--dry-run` and `--no-config`. A dated capture from 2026-10-23 lives in [`docs/terminal.txt`](docs/terminal.txt); the counts and the client behavior it shows are from that date.
+The installer honors `HOME` and `CODEX_HOME` (Codex config defaults to `$HOME/.codex`). Its flags are `--dry-run`, `--no-config`, `--uninstall-config`, `--check`, `--list-plugins`, and `--plugin <id>`. A dated capture from 2026-10-23 lives in [`docs/terminal.txt`](docs/terminal.txt); the counts and the client behavior it shows are from that date.
 
 ```bash
 # 1. Preview the links for one client; nothing is written
 node .agents/tools/install.mjs --dry-run opencode
-# ... one "link" line per skill, then the instruction and config links
-# Planned 56 skills into opencode.
+# ... one "link" line per skill, then the instruction links, then the config merge
+# Planned 57 skills into opencode.
 
 # 2. Validate every skill's frontmatter and required sections
 pnpm run skills:validate
-# 56 skills valid.
+# 57 skills valid.
 
 # 3. Confirm the README and docs catalog match the skill descriptions
 pnpm run catalog:check
 # README skill catalog is current.
 ```
 
-The installer has no `--help` flag: unknown `--` flags are ignored, and with no client named it targets all four. Always start with `--dry-run`.
+The installer has no `--help` flag: unknown `--` flags are rejected, and with no client named it targets all six. Always start with `--dry-run`.
 
 ## Pick a starting point
 
@@ -356,6 +403,7 @@ domain that owns what comes next. You keep writing prose.
 | `goldsrc-modding` | Valve 220 .map geometry, ZHLT/VHLT compiles, BSP30 lumps, CS 1.6 entities, and Pawn (.sma/.amxx) natives, forwards, precache, and crashes |
 | `homologate` | live or staging acceptance, deployed-version checks, real triggers, and Proven/Failed/Unproven verdicts |
 | `ios-engineering` | Swift 6 concurrency, SwiftUI, UIKit, Metal, WidgetKit, VoiceOver, XCTest, URLSession, xcodebuild, and PrivacyInfo |
+| `k3s-environment` | k3s host, ingress, TLS, and backup lifecycle |
 | `local-dubbing` | reference audio prep, dialogue translation, pronunciation checks, original-versus-synthetic comparison, and multi-character manifest planning |
 | `mcp-server` | task-shaped tool schemas, annotations, outputSchema, stdio and Streamable HTTP transports, OAuth 2.1 and Origin hardening, pagination, and protocol-client testing |
 | `motion-design` | easing/duration budgets, springs, enter/exit, gestures, reduced motion, compositor properties, audits |
@@ -365,6 +413,7 @@ domain that owns what comes next. You keep writing prose.
 | `peer-benchmark` | gap reviews and prior-art sweeps |
 | `performance-engineering` | Rust flamegraph, Node/Bun/TS/WebAssembly profiling, k6 load test, N+1, memory leaks, idle CPU polling loops, benchmark noise, deep source sweeps |
 | `product-analytics` | tracking plans, server-side outcome events, identity merging, power calculations, sample ratio mismatch, and guardrails |
+| `python-engineering` | pyright strict, ruff rules, TaskGroup, PyO3/maturin, GPU torch |
 | `radar-ia` | daily/weekly AI radar digests |
 | `rea` | rea-agents setup, MCP readiness, native decompilation/xrefs, JS/Electron ASAR/IPC analysis, .NET assemblies, and browser observations |
 | `react-native-expo` | Build and review React Native apps on Expo: Expo Router navigation, permissions, EAS builds, Reanimated 4, FlashList, expo-image, offline state |
