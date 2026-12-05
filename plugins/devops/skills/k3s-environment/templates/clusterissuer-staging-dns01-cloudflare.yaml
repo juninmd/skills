@@ -1,0 +1,22 @@
+# Staging ACME issuer that works without inbound port 80 and does not depend on
+# the VM's public IP. Create the token Secret with kubectl, never in this file.
+# email is optional. Let's Encrypt rejects reserved contact domains such as
+# example.com. Set email to a mailbox you monitor, or omit the field as here.
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: letsencrypt-staging
+spec:
+  acme:
+    server: https://acme-staging-v02.api.letsencrypt.org/directory
+    privateKeySecretRef:
+      name: letsencrypt-staging-account-key
+    solvers:
+      - dns01:
+          cloudflare:
+            apiTokenSecretRef:
+              name: cloudflare-api-token-secret
+              key: api-token
+        selector:
+          dnsZones:
+            - example.com

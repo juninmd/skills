@@ -1,0 +1,53 @@
+{
+  "skill_name": "k3s-environment",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Set up k3s on my VM with Traefik, cert-manager and Let's Encrypt",
+        "top_k": 3
+      },
+      {
+        "prompt": "My VM public IP changed and certificates stopped renewing on k3s",
+        "top_k": 3
+      },
+      {
+        "prompt": "Configure k3s etcd snapshots to S3 and test a restore",
+        "top_k": 3
+      },
+      {
+        "prompt": "Harden a single-node k3s install and keep fail2ban for SSH",
+        "top_k": 3
+      },
+      {
+        "prompt": "Upgrade k3s with system-upgrade-controller without skipping a minor",
+        "top_k": 3
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Write a Terraform module for the VPC and run terraform plan before apply",
+        "owner": "cloud-devops"
+      },
+      {
+        "prompt": "Add a Helm chart and canary rollout for the production deployment",
+        "owner": "cloud-devops"
+      },
+      {
+        "prompt": "Write a GitHub Actions workflow to build and deploy containers to Kubernetes",
+        "owner": "cloud-devops"
+      },
+      {
+        "prompt": "Scan the container images for CVEs and check the repository for leaked API keys",
+        "owner": "security-ops"
+      },
+      {
+        "prompt": "Set up Prometheus metrics, Grafana dashboards, and alerts for production",
+        "owner": "observability"
+      },
+      {
+        "prompt": "Cut Kubernetes spend by rightsizing CPU requests from the billing report",
+        "owner": "finops-cost"
+      }
+    ]
+  }
+}

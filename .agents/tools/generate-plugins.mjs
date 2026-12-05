@@ -73,9 +73,10 @@ export const PLUGIN_CONTEXTS = {
     name: "juninmd-devops",
     displayName: "JuninMD Cloud & DevOps",
     description: "Cloud infrastructure, CI/CD, containers, observability, product analytics, performance, FinOps, automated releases, and security.",
-    keywords: ["cloud", "devops", "kubernetes", "docker", "ci-cd", "observability", "finops", "security", "performance"],
+    keywords: ["cloud", "devops", "kubernetes", "k3s", "docker", "ci-cd", "observability", "finops", "security", "performance"],
     skills: [
       "cloud-devops",
+      "k3s-environment",
       "observability",
       "product-analytics",
       "performance-engineering",

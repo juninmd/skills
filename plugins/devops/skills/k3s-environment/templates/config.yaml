@@ -1,0 +1,29 @@
+# /etc/rancher/k3s/config.yaml
+# Single-server install with embedded etcd. Create this file before running the
+# installer. Do not add a token here; the server generates one on first start.
+write-kubeconfig-mode: "0600"
+
+# The DNS name is the stable identity. An IP SAN breaks when the public IP moves.
+tls-san:
+  - k3s.example.com
+
+node-name: k3s-1
+node-ip: 10.0.1.10
+
+# Converts the default SQLite datastore to embedded etcd and enables snapshots.
+cluster-init: true
+secrets-encryption: true
+
+etcd-snapshot-schedule-cron: "0 */12 * * *"
+etcd-snapshot-retention: 5
+etcd-snapshot-compress: true
+etcd-snapshot-dir: /var/lib/rancher/k3s/server/db/snapshots
+
+# Leave node-external-ip unset on a NAT VM whose public IP changes. Set it only
+# when the public address is configured on this VM's interface.
+#
+# Keep ServiceLB for the packaged Traefik LoadBalancer. If another load balancer
+# replaces it, add the AddOns to disable on every server:
+# disable:
+#   - servicelb
+#   - traefik
