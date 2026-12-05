@@ -40,27 +40,81 @@ opencode debug agents                       # code-review is registered as a sub
 
 The plugin does not add operating instructions; run `node .agents/tools/install.mjs opencode` when you also want `~/.config/opencode/AGENTS.md`.
 
-## Claude Code plugins
+## Plugins
 
-Install either the full bundle or only the domains you need from the [`.claude-plugin/marketplace.json`](../.claude-plugin/marketplace.json) marketplace:
+Every client reads the same generated catalogs: `.claude-plugin/marketplace.json` (Claude Code and Codex), `.agents/plugins/marketplace.json` (Codex), and one directory per context under `plugins/`.
 
-- `juninmd@skills`: Full bundle (all 57 skills).
-- `juninmd-core@skills`: Core workflow, requirements, review, testing, documentation.
-- `juninmd-web@skills`: Frontend, mobile, iOS, design tokens, motion, 3D.
-- `juninmd-backend@skills`: Backend, database, architecture, packaging, CLI tooling.
-- `juninmd-devops@skills`: Cloud infrastructure, CI/CD, observability, security.
-- `juninmd-ai@skills`: Agent engineering, orchestration, skill authoring, AI radar.
+<!-- plugins:table:start -->
+| Plugin | Name | Skills | What's inside |
+|---|---|---|---|
+| `juninmd@skills` | JuninMD All Skills | All 57 skills | For one install that covers everything: all 57 skills from the seven context plugins (workflow, web, mobile, creative, backend, DevOps, AI). Install it instead of them, never with them. |
+| `juninmd-core@skills` | JuninMD Core Workflow | 12 | For planning, implementation, review, and delivery: AGENTS.md onboarding, PRDs, git worktrees, code review, refactoring, Vitest/pytest, CI healing, docs, and stack picks.<br>Skills: `starting-dev`, `finishing-dev`, `ci-healing`, `homologate`, `git-workflow`, `requirements-planning`, `code-review`, `refactoring`, `test-engineering`, `documentation`, `readme-standard`, `stack-selection` |
+| `juninmd-web@skills` | JuninMD Web UI | 4 | For web interfaces: React, Next.js, Vite, Tailwind, WCAG, LCP/INP/CLS, Lighthouse, UI audits, and motion with springs and reduced-motion paths.<br>Skills: `frontend-engineering`, `web-vitals`, `frontend-ui-audit`, `motion-design` |
+| `juninmd-mobile@skills` | JuninMD Mobile & Desktop | 6 | For mobile and desktop apps: React Native/Expo, Flutter, Kotlin Compose, Swift/SwiftUI, Electron IPC, and Tauri 2 commands and capabilities.<br>Skills: `react-native-expo`, `flutter`, `android-native`, `ios-engineering`, `electron-desktop`, `tauri-desktop` |
+| `juninmd-creative@skills` | JuninMD Creative & 3D | 5 | For 3D and media work: Three.js/R3F scenes, Blender/VRM/GLB assets, GoldSrc maps and AMX Mod X, frame-by-frame video, and Qwen3-TTS dubbing.<br>Skills: `threejs`, `3d-models`, `goldsrc-modding`, `motion-video`, `local-dubbing` |
+| `juninmd-backend@skills` | JuninMD Backend & Data | 12 | For services and data: NestJS/FastAPI, TypeScript, Python, Rust, Go, .NET, OAuth/OIDC, PostgreSQL, architecture, pnpm/uv, CLIs, and scheduled bots.<br>Skills: `backend-systems`, `typescript`, `python-engineering`, `rust-engineering`, `go-engineering`, `dotnet-engineering`, `auth-and-identity`, `data-engineering`, `software-architecture`, `package-management`, `tooling-dev`, `bot-engineering` |
+| `juninmd-devops@skills` | JuninMD Cloud & DevOps | 8 | For shipping and operations: GitHub Actions, Docker, Kubernetes, Terraform, OpenTelemetry, analytics, profiling, CI speed, FinOps, security audits, and Tauri releases.<br>Skills: `cloud-devops`, `observability`, `product-analytics`, `performance-engineering`, `ci-speed`, `finops-cost`, `security-ops`, `release-autoupdate` |
+| `juninmd-ai@skills` | JuninMD AI & Research | 10 | For agents and research: MCP servers, evals, subagent orchestration, SKILL.md authoring, live web research, REA reverse engineering, AI radar, peer benchmarks, and X posts.<br>Skills: `agent-engineering`, `mcp-server`, `ai-evals`, `agent-orchestration`, `skill-authoring`, `web-research`, `rea`, `radar-ia`, `peer-benchmark`, `x-post-reading` |
+<!-- plugins:table:end -->
+
+Install the global bundle **or** one or more context plugins, never both in the same client.
+
+### Claude Code
 
 ```bash
-claude plugin marketplace add juninmd/skills            # or a local checkout path
-
-# Install full bundle or targeted contexts:
-claude plugin install juninmd@skills                    # --scope user | project | local
+claude plugin marketplace add juninmd/skills
 claude plugin install juninmd-web@skills
-claude plugin details juninmd@skills                    # inventory and always-on token cost
+claude plugin install juninmd@skills          # global alternative
+claude plugin marketplace update skills
 ```
 
-Claude Code copies plugins into `~/.claude/plugins/cache`, so run `claude plugin marketplace update skills` and reinstall to pick up repo edits. Updates follow the default branch unpinned: read the diff before updating. Claude Code uses one install method at a time: while a plugin from this repo is installed, `install.mjs claude` removes the skill links that point into this repo and skips creating new ones, so no skill loads twice. To switch back, run `claude plugin uninstall <plugin>`, then `node .agents/tools/install.mjs claude`.
+### Codex
+
+```bash
+codex plugin marketplace add juninmd/skills
+codex plugin list
+codex plugin add juninmd-web@skills
+codex plugin marketplace upgrade skills
+```
+
+### Antigravity CLI (agy)
+
+```bash
+agy plugin install https://github.com/juninmd/skills/tree/master/plugins/web
+agy plugin install https://github.com/juninmd/skills/tree/master/.agents      # global
+agy plugin list
+```
+
+### OpenCode 2
+
+```bash
+opencode plugin add github:juninmd/skills     # global: all skills
+```
+
+Contexts use the object form, with the ids from `opencode/contexts.json` in `options.plugins`:
+
+```jsonc
+// ~/.config/opencode/opencode.json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugins": [
+    {
+      "package": "github:juninmd/skills",
+      "options": { "plugins": ["juninmd-web", "juninmd-backend"] }
+    }
+  ]
+}
+```
+
+### Symlink installer
+
+```bash
+node .agents/tools/install.mjs --list-plugins
+node .agents/tools/install.mjs codex --plugin juninmd-web
+node .agents/tools/install.mjs --check
+```
+
+Claude Code copies plugins into `~/.claude/plugins/cache`, so run `claude plugin marketplace update skills` and reinstall to pick up repo edits. Updates follow the default branch unpinned: read the diff before updating. One install method per client: while a plugin from this repo is installed, `install.mjs claude` removes the skill links that point into this repo and skips creating new ones, so no skill loads twice. To switch back, run `claude plugin uninstall <plugin>`, then `node .agents/tools/install.mjs claude`. The [plugin migration guide](./plugins-v2-migration.md) lists the 2.0.0 moves.
 
 ## Install by copy
 

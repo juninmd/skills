@@ -1,0 +1,23 @@
+{
+  "name": "juninmd-creative",
+  "displayName": "JuninMD Creative & 3D",
+  "description": "For 3D and media work: Three.js/R3F scenes, Blender/VRM/GLB assets, GoldSrc maps and AMX Mod X, frame-by-frame video, and Qwen3-TTS dubbing.",
+  "version": "1.47.0",
+  "author": {
+    "name": "Antonio Junior",
+    "url": "https://github.com/juninmd"
+  },
+  "homepage": "https://github.com/juninmd/skills",
+  "repository": "https://github.com/juninmd/skills",
+  "license": "MIT",
+  "keywords": [
+    "threejs",
+    "3d-models",
+    "blender",
+    "vrm",
+    "goldsrc",
+    "motion-video",
+    "ffmpeg",
+    "dubbing"
+  ]
+}

@@ -3,10 +3,13 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { generatePlugins, PLUGIN_CONTEXTS } from "./generate-plugins.mjs";
+import { fileURLToPath } from "node:url";
+import YAML from "yaml";
+import { generatePlugins, loadPluginConfig } from "./generate-plugins.mjs";
 import { validatePlugin } from "./validate-plugin.mjs";
 
 const manifest = { name: "sample-skills", description: "Sample plugin.", version: "1.2.3", license: "MIT", skills: ".agents/skills" };
+const CONFIG = loadPluginConfig(path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../.."));
 
 function createRepo({ source = "./.agents", claude = {}, entry = {}, extraPlugins = [] } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "plugin-validator-"));
@@ -109,14 +112,16 @@ function repoWithGeneratedPlugins() {
     path.join(root, ".agents", ".claude-plugin", "plugin.json"),
     JSON.stringify({ name: "juninmd", description: manifest.description, version: manifest.version, license: manifest.license })
   );
-  for (const context of Object.values(PLUGIN_CONTEXTS)) {
+  fs.mkdirSync(path.join(root, ".agents"), { recursive: true });
+  fs.writeFileSync(path.join(root, ".agents", "plugins.yaml"), YAML.stringify(CONFIG));
+  for (const context of Object.values(CONFIG.contexts)) {
     for (const skill of context.skills) {
       const dir = path.join(root, ".agents", "skills", skill, "references");
       fs.mkdirSync(dir, { recursive: true });
       fs.writeFileSync(path.join(dir, "procedure.md"), `canonical ${skill}`);
     }
   }
-  generatePlugins(root);
+  generatePlugins(root, { log: () => {} });
   return root;
 }
 
@@ -133,15 +138,15 @@ test("a generated skill that drifted from .agents fails", () => {
 test("a generated skill that no context maps fails", () => {
   const root = repoWithGeneratedPlugins();
   fs.mkdirSync(path.join(root, "plugins", "core", "skills", "ghost"), { recursive: true });
-  assert.match(validatePlugin(root).join("\n"), /plugins\/core\/skills\/ghost is not in PLUGIN_CONTEXTS/);
+  assert.match(validatePlugin(root).join("\n"), /plugins\/core\/skills\/ghost is not in plugins\.yaml/);
 });
 
 test("a context skill missing from the generated plugins fails", () => {
   const root = repoWithGeneratedPlugins();
-  fs.rmSync(path.join(root, "plugins", "web", "skills", "threejs"), { recursive: true });
-  assert.match(validatePlugin(root).join("\n"), /plugins\/web\/skills\/threejs is missing/);
+  fs.rmSync(path.join(root, "plugins", "web", "skills", "frontend-engineering"), { recursive: true });
+  assert.match(validatePlugin(root).join("\n"), /plugins\/web\/skills\/frontend-engineering is missing/);
 });
-test("a generated manifest whose description drifted from PLUGIN_CONTEXTS fails", () => {
+test("a generated manifest whose description drifted from plugins.yaml fails", () => {
   const root = repoWithGeneratedPlugins();
   const file = path.join(root, "plugins", "web", ".claude-plugin", "plugin.json");
   const manifest = JSON.parse(fs.readFileSync(file, "utf8"));
@@ -149,7 +154,7 @@ test("a generated manifest whose description drifted from PLUGIN_CONTEXTS fails"
   assert.match(validatePlugin(root).join("\n"), /plugins\/web\/\.claude-plugin\/plugin\.json 'description' is stale/);
 });
 
-test("a marketplace entry whose description drifted from PLUGIN_CONTEXTS fails", () => {
+test("a marketplace entry whose description drifted from plugins.yaml fails", () => {
   const root = repoWithGeneratedPlugins();
   const file = path.join(root, ".claude-plugin", "marketplace.json");
   const market = JSON.parse(fs.readFileSync(file, "utf8"));
@@ -160,14 +165,53 @@ test("a marketplace entry whose description drifted from PLUGIN_CONTEXTS fails",
   assert.match(validatePlugin(root).join("\n"), /marketplace\.json description for 'juninmd-web' is stale/);
 });
 
-test("a generated context directory that is no longer a PLUGIN_CONTEXTS key fails", () => {
+test("a generated context directory that is no longer a plugins.yaml key fails", () => {
   const root = repoWithGeneratedPlugins();
   fs.mkdirSync(path.join(root, "plugins", "legacy", "skills"), { recursive: true });
-  assert.match(validatePlugin(root).join("\n"), /plugins\/legacy\/ is not a PLUGIN_CONTEXTS key/);
+  assert.match(validatePlugin(root).join("\n"), /plugins\/legacy\/ is not a plugins\.yaml context/);
 });
 
 test("a repository without a catalog skips the generated-tree comparison", () => {
   const root = createRepo();
   fs.mkdirSync(path.join(root, "plugins", "core", "skills", "stale"), { recursive: true });
   assert.deepEqual(validatePlugin(root), []);
+});
+
+test("an Antigravity manifest that drifted from plugins.yaml fails", () => {
+  const root = repoWithGeneratedPlugins();
+  const file = path.join(root, "plugins", "web", ".antigravity-plugin", "plugin.json");
+  const manifest = JSON.parse(fs.readFileSync(file, "utf8"));
+  fs.writeFileSync(file, JSON.stringify({ ...manifest, displayName: "stale" }));
+  assert.match(validatePlugin(root).join("\n"), /plugins\/web\/\.antigravity-plugin\/plugin\.json 'displayName' is stale/);
+});
+
+test("a Codex marketplace path that differs from the Claude marketplace fails", () => {
+  const root = repoWithGeneratedPlugins();
+  const file = path.join(root, ".agents", "plugins", "marketplace.json");
+  const codex = JSON.parse(fs.readFileSync(file, "utf8"));
+  codex.plugins = codex.plugins.map((entry) => (entry.name === "juninmd-web" ? { ...entry, source: { source: "local", path: "./elsewhere" } } : entry));
+  fs.writeFileSync(file, JSON.stringify(codex));
+  assert.match(validatePlugin(root).join("\n"), /\.agents\/plugins\/marketplace\.json path for 'juninmd-web' differs/);
+});
+
+test("opencode/contexts.json that drifted from plugins.yaml fails", () => {
+  const root = repoWithGeneratedPlugins();
+  const file = path.join(root, "opencode", "contexts.json");
+  const contexts = JSON.parse(fs.readFileSync(file, "utf8"));
+  contexts.plugins[CONFIG.contexts.web.name] = ["frontend-engineering"];
+  fs.writeFileSync(file, JSON.stringify(contexts));
+  assert.match(validatePlugin(root).join("\n"), /opencode\/contexts\.json is stale/);
+});
+
+test("README and docs tables must match the generator output", () => {
+  const root = repoWithGeneratedPlugins();
+  const markers = "<!-- plugins:table:start -->\n<!-- plugins:table:end -->\n";
+  for (const file of ["README.md", "docs/getting-started.md"]) {
+    fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
+    fs.writeFileSync(path.join(root, file), `# sample\n\n${markers}`);
+  }
+  generatePlugins(root, { log: () => {} });
+  assert.deepEqual(validatePlugin(root), []);
+  fs.writeFileSync(path.join(root, "README.md"), `# sample\n\n${markers}`);
+  assert.match(validatePlugin(root).join("\n"), /README\.md plugins table is stale/);
 });

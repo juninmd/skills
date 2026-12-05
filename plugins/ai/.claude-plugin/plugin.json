@@ -1,7 +1,7 @@
 {
   "name": "juninmd-ai",
-  "displayName": "JuninMD AI & Agents",
-  "description": "AI agent architecture, MCP servers, AI evals, subagent orchestration, skill authoring, research, local dubbing, and AI radar.",
+  "displayName": "JuninMD AI & Research",
+  "description": "For agents and research: MCP servers, evals, subagent orchestration, SKILL.md authoring, live web research, REA reverse engineering, AI radar, peer benchmarks, and X posts.",
   "version": "1.47.0",
   "author": {
     "name": "Antonio Junior",
@@ -17,8 +17,8 @@
     "evals",
     "subagents",
     "skills",
+    "research",
     "radar",
-    "llm",
-    "dubbing"
+    "benchmark"
   ]
 }

@@ -1,7 +1,7 @@
 {
   "name": "juninmd-devops",
   "displayName": "JuninMD Cloud & DevOps",
-  "description": "Cloud infrastructure, CI/CD, containers, observability, product analytics, performance, FinOps, automated releases, and security.",
+  "description": "For shipping and operations: GitHub Actions, Docker, Kubernetes, Terraform, OpenTelemetry, analytics, profiling, CI speed, FinOps, security audits, and Tauri releases.",
   "version": "1.47.0",
   "author": {
     "name": "Antonio Junior",
@@ -17,8 +17,9 @@
     "docker",
     "ci-cd",
     "observability",
+    "analytics",
+    "performance",
     "finops",
-    "security",
-    "performance"
+    "security"
   ]
 }

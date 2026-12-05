@@ -4,9 +4,13 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { generatePlugins, PLUGIN_CONTEXTS, validatePartition } from "./generate-plugins.mjs";
+import YAML from "yaml";
+import { generatePlugins, loadPluginConfig, renderPluginTable, validatePartition } from "./generate-plugins.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const CONFIG = loadPluginConfig(REPO_ROOT);
+const CONTEXTS = CONFIG.contexts;
+const TOTAL = Object.values(CONTEXTS).reduce((count, context) => count + context.skills.length, 0);
 
 function skillRootWith(skills, contexts) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "plugins-partition-"));
@@ -14,9 +18,13 @@ function skillRootWith(skills, contexts) {
   return { root, contexts };
 }
 
+function writeConfig(root, config = CONFIG) {
+  fs.mkdirSync(path.join(root, ".agents"), { recursive: true });
+  fs.writeFileSync(path.join(root, ".agents", "plugins.yaml"), YAML.stringify(config));
+}
+
 test("the partition covers every skill in the repository exactly once", () => {
-  const total = Object.values(PLUGIN_CONTEXTS).reduce((count, context) => count + context.skills.length, 0);
-  assert.equal(validatePartition(REPO_ROOT), total);
+  assert.equal(validatePartition(REPO_ROOT), TOTAL);
 });
 
 test("a skill that no context maps fails the partition", (t) => {
@@ -37,58 +45,125 @@ test("a context naming a skill that does not exist fails the partition", (t) => 
   assert.throws(() => validatePartition(root, contexts), /references non-existent skill: absent/);
 });
 
-test("the README plugin table lists exactly the partitioned skills", () => {
-  const readme = fs.readFileSync(path.join(REPO_ROOT, "README.md"), "utf8");
-  const total = Object.values(PLUGIN_CONTEXTS).reduce((count, context) => count + context.skills.length, 0);
-  const lines = readme.split(/\r?\n/);
-  const bundle = lines.find((line) => line.includes("`juninmd@skills`"));
-  assert.ok(bundle, "README is missing the juninmd@skills table row");
-  assert.ok(bundle.includes(`All ${total} skills`), `README must state the bundle size: All ${total} skills`);
-  for (const context of Object.values(PLUGIN_CONTEXTS)) {
+test("the partition ignores an interpreter cache directory", (t) => {
+  const { root, contexts } = skillRootWith(["known"], { a: { skills: ["known"] } });
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(root, ".agents", "skills", "__pycache__"));
+  assert.equal(validatePartition(root, contexts), 1);
+});
+
+test("a YAML with duplicate plugin names is rejected", (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "plugins-config-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const config = structuredClone(CONFIG);
+  config.contexts.web.name = config.contexts.core.name;
+  writeConfig(root, config);
+  fs.mkdirSync(path.join(root, ".agents", "skills"), { recursive: true });
+  assert.throws(() => loadPluginConfig(root), /plugin name 'juninmd-core' is used twice/);
+});
+
+test("a plugin name outside the juninmd namespace is rejected", (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "plugins-config-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const config = structuredClone(CONFIG);
+  config.contexts.ai.name = "acme-ai";
+  writeConfig(root, config);
+  assert.throws(() => loadPluginConfig(root), /must match/);
+});
+
+test("the rendered table lists the bundle first and every context with its count", () => {
+  const table = renderPluginTable(CONFIG, TOTAL);
+  const lines = table.split("\n");
+  assert.match(lines[2], /`juninmd@skills`/);
+  assert.match(lines[2], new RegExp(`All ${TOTAL} skills`));
+  for (const context of Object.values(CONTEXTS)) {
     const row = lines.find((line) => line.includes(`\`${context.name}@skills\``));
-    assert.ok(row, `README is missing the ${context.name} table row`);
+    assert.ok(row, `table is missing ${context.name}`);
     const listed = [...row.matchAll(/`([a-z0-9-]+)`/g)].map((match) => match[1]).filter((name) => name !== context.name);
-    assert.deepEqual(listed.sort(), [...context.skills].sort(), `README row for ${context.name} is stale`);
+    assert.deepEqual(listed.sort(), [...context.skills].sort(), `table row for ${context.name} is stale`);
   }
 });
 
+test("the README plugin table matches the generator output", () => {
+  const readme = fs.readFileSync(path.join(REPO_ROOT, "README.md"), "utf8");
+  const block = readme.split("<!-- plugins:table:start -->")[1]?.split("<!-- plugins:table:end -->")[0];
+  assert.ok(block, "README is missing the generated plugins table markers");
+  assert.equal(block.trim(), renderPluginTable(CONFIG, TOTAL).trim());
+});
+
 test("contextual plugin definitions map skills only", () => {
-  for (const [name, context] of Object.entries(PLUGIN_CONTEXTS)) {
+  for (const [name, context] of Object.entries(CONTEXTS)) {
     assert.ok(context.skills.length > 0, `${name} must map at least one skill`);
     assert.equal("agents" in context, false, `${name} must not map retired agent roles`);
   }
 });
 
-test("regeneration replaces legacy roles with canonical skills in every context", (t) => {
+function generatedRepo() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "skills-plugin-generation-"));
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  fs.writeFileSync(path.join(root, "plugin.json"), JSON.stringify({ version: "1.1.0", license: "MIT" }));
+  writeConfig(root);
+  fs.writeFileSync(path.join(root, "plugin.json"), JSON.stringify({ version: "1.1.0", license: "MIT", description: "old" }));
   fs.mkdirSync(path.join(root, ".claude-plugin"));
-  fs.writeFileSync(path.join(root, ".claude-plugin", "marketplace.json"), "{}");
-  for (const [contextName, context] of Object.entries(PLUGIN_CONTEXTS)) {
-    const legacy = path.join(root, "plugins", contextName, "agents");
-    fs.mkdirSync(legacy, { recursive: true });
-    fs.writeFileSync(path.join(legacy, "retired.agent.md"), "retired role");
+  fs.writeFileSync(path.join(root, ".claude-plugin", "marketplace.json"), JSON.stringify({ owner: { name: "Owner" } }));
+  fs.mkdirSync(path.join(root, ".agents", ".claude-plugin"), { recursive: true });
+  fs.writeFileSync(
+    path.join(root, ".agents", ".claude-plugin", "plugin.json"),
+    JSON.stringify({ name: "juninmd", version: "1.1.0", license: "MIT" }),
+  );
+  for (const context of Object.values(CONTEXTS)) {
     for (const skill of context.skills) {
       const source = path.join(root, ".agents", "skills", skill, "references");
       fs.mkdirSync(source, { recursive: true });
       fs.writeFileSync(path.join(source, "procedure.md"), `canonical ${skill}`);
     }
   }
-  generatePlugins(root);
-  for (const [contextName, context] of Object.entries(PLUGIN_CONTEXTS)) {
+  return root;
+}
+
+test("regeneration replaces legacy roles and writes every manifest", (t) => {
+  const root = generatedRepo();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  for (const contextName of Object.keys(CONTEXTS)) {
+    const legacy = path.join(root, "plugins", contextName, "agents");
+    fs.mkdirSync(legacy, { recursive: true });
+    fs.writeFileSync(path.join(legacy, "retired.agent.md"), "retired role");
+  }
+  generatePlugins(root, { log: () => {} });
+  for (const [contextName, context] of Object.entries(CONTEXTS)) {
     const output = path.join(root, "plugins", contextName);
     assert.equal(fs.existsSync(path.join(output, "agents")), false);
     const manifest = JSON.parse(fs.readFileSync(path.join(output, ".claude-plugin", "plugin.json"), "utf8"));
     assert.equal(manifest.version, "1.1.0");
+    assert.equal(manifest.displayName, context.displayName);
+    const antigravity = JSON.parse(fs.readFileSync(path.join(output, ".antigravity-plugin", "plugin.json"), "utf8"));
+    assert.equal(antigravity.name, context.name);
+    assert.equal(antigravity.$schema, "https://antigravity.google/schemas/v1/plugin.json");
     for (const skill of context.skills) {
       assert.equal(fs.readFileSync(path.join(output, "skills", skill, "references", "procedure.md"), "utf8"), `canonical ${skill}`);
     }
   }
   const marketplace = JSON.parse(fs.readFileSync(path.join(root, ".claude-plugin", "marketplace.json"), "utf8"));
-  assert.equal(marketplace.plugins.length, Object.keys(PLUGIN_CONTEXTS).length + 1);
+  assert.equal(marketplace.plugins.length, Object.keys(CONTEXTS).length + 1);
   assert.ok(marketplace.plugins.every((entry) => entry.version === "1.1.0"));
-  assert.doesNotMatch(marketplace.plugins[0].description, /agents/i);
+  assert.equal(marketplace.plugins[0].description, CONFIG.global.description.replaceAll("{count}", String(TOTAL)));
+  const codex = JSON.parse(fs.readFileSync(path.join(root, ".agents", "plugins", "marketplace.json"), "utf8"));
+  assert.equal(codex.plugins[0].source.path, "./.agents");
+  assert.equal(codex.plugins.length, marketplace.plugins.length);
+  const opencode = JSON.parse(fs.readFileSync(path.join(root, "opencode", "contexts.json"), "utf8"));
+  assert.equal(opencode.global, "juninmd");
+  assert.deepEqual(opencode.plugins[CONFIG.contexts.web.name], CONFIG.contexts.web.skills);
+});
+
+test("--check reports drift and writes nothing", (t) => {
+  const root = generatedRepo();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  generatePlugins(root, { log: () => {} });
+  assert.deepEqual(generatePlugins(root, { check: true, log: () => {} }).changes, []);
+  fs.appendFileSync(path.join(root, "plugins", "core", "skills", "starting-dev", "references", "procedure.md"), "drift");
+  fs.writeFileSync(path.join(root, "plugins", "core", "stray.md"), "stray");
+  const changed = generatePlugins(root, { check: true, log: () => {} }).changes;
+  assert.ok(changed.includes("plugins/core/skills/starting-dev/references/procedure.md"));
+  assert.ok(changed.includes("plugins/core/stray.md"));
+  assert.equal(fs.readFileSync(path.join(root, "plugins", "core", "stray.md"), "utf8"), "stray");
 });
 
 test("a duplicate inside one context names that context, not itself", (t) => {
@@ -98,14 +173,8 @@ test("a duplicate inside one context names that context, not itself", (t) => {
 });
 
 test("an invalid partition aborts before plugins/ is deleted", (t) => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "plugins-order-"));
+  const root = generatedRepo();
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  fs.writeFileSync(path.join(root, "plugin.json"), JSON.stringify({ version: "1.1.0", license: "MIT" }));
-  fs.mkdirSync(path.join(root, ".claude-plugin"));
-  fs.writeFileSync(path.join(root, ".claude-plugin", "marketplace.json"), "{}");
-  for (const context of Object.values(PLUGIN_CONTEXTS)) {
-    for (const skill of context.skills) fs.mkdirSync(path.join(root, ".agents", "skills", skill), { recursive: true });
-  }
   fs.mkdirSync(path.join(root, ".agents", "skills", "orphan"), { recursive: true });
   fs.mkdirSync(path.join(root, "plugins", "core"), { recursive: true });
   fs.writeFileSync(path.join(root, "plugins", "core", "marker.txt"), "previous generation");
