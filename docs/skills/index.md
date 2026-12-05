@@ -47,7 +47,7 @@ The catalog contains 56 domain skills. They are intentionally broader than singl
 | `refactoring` | legacy discovery, characterization tests, seams, strangler migrations, and post-refactor follow-up |
 | `release-autoupdate` | Tauri 2 desktop releases and in-app auto-updates: audit a repo against the baseline, draft-first signed matrix builds, a verified latest |
 | `requirements-planning` | interviews, acceptance criteria, PRDs, specs, agent briefs, vertical slices, and triage |
-| `rust-engineering` | Build and fix Rust services and libraries: ownership and borrow errors, Result and thiserror, Tokio fan-out, timeouts, graceful shutdown, clippy and cargo gates, Axum or Tonic handlers |
+| `rust-engineering` | Build, review, fix Rust services and libraries: ownership and borrow errors, idiomatic APIs, unsafe blocks, Result and thiserror, Tokio fan-out, timeouts, shutdown, clippy, Axum or Tonic |
 | `security-ops` | CVE scans, end-to-end vulnerability audits, provenance, pen tests, least privilege, LGPD/GDPR, vetting third-party MCP servers/plugins (prompt injection, data exfiltration, unpinned npx) |
 | `skill-authoring` | SKILL.md authoring, gotchas sections, progressive-disclosure references, scripts/assets, splitting straddling skills, and deciding if a task deserves a skill |
 | `software-architecture` | module boundaries, ubiquitous language, CONTEXT.md glossaries, repo layout, ADRs, and import cycles |

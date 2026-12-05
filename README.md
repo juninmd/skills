@@ -372,7 +372,7 @@ domain that owns what comes next. You keep writing prose.
 | `refactoring` | legacy discovery, characterization tests, seams, strangler migrations, and post-refactor follow-up |
 | `release-autoupdate` | Tauri 2 desktop releases and in-app auto-updates: audit a repo against the baseline, draft-first signed matrix builds, a verified latest |
 | `requirements-planning` | interviews, acceptance criteria, PRDs, specs, agent briefs, vertical slices, and triage |
-| `rust-engineering` | Build and fix Rust services and libraries: ownership and borrow errors, Result and thiserror, Tokio fan-out, timeouts, graceful shutdown, clippy and cargo gates, Axum or Tonic handlers |
+| `rust-engineering` | Build, review, fix Rust services and libraries: ownership and borrow errors, idiomatic APIs, unsafe blocks, Result and thiserror, Tokio fan-out, timeouts, shutdown, clippy, Axum or Tonic |
 | `security-ops` | CVE scans, end-to-end vulnerability audits, provenance, pen tests, least privilege, LGPD/GDPR, vetting third-party MCP servers/plugins (prompt injection, data exfiltration, unpinned npx) |
 | `skill-authoring` | SKILL.md authoring, gotchas sections, progressive-disclosure references, scripts/assets, splitting straddling skills, and deciding if a task deserves a skill |
 | `software-architecture` | module boundaries, ubiquitous language, CONTEXT.md glossaries, repo layout, ADRs, and import cycles |
@@ -401,7 +401,7 @@ Skills in this repository are organized into six engineering pillars, each desig
 
 #### 2. Fullstack & Systems Engineering
 - [`backend-systems`](.agents/skills/backend-systems/SKILL.md): Designs robust APIs, NestJS modules, FastAPI routes, OpenAPI contracts, and cache invalidation strategies without N+1 queries.
-- [`rust-engineering`](.agents/skills/rust-engineering/SKILL.md): Builds and fixes Rust services: ownership, typed errors, Tokio limits and shutdown, clippy and cargo gates.
+- [`rust-engineering`](.agents/skills/rust-engineering/SKILL.md): Builds and fixes Rust services and libraries: ownership, idiomatic APIs, typed errors, unsafe with Miri, Tokio limits and shutdown, clippy and cargo gates.
 - [`go-engineering`](.agents/skills/go-engineering/SKILL.md): Builds and fixes Go services: goroutine lifecycle, race detection, timeouts, graceful shutdown.
 - [`dotnet-engineering`](.agents/skills/dotnet-engineering/SKILL.md): Builds and fixes .NET services: cancellation, DI lifetimes, EF Core queries, xUnit.
 - [`frontend-engineering`](.agents/skills/frontend-engineering/SKILL.md): Crafts modern web user interfaces in React, Next.js, and Tailwind with complete state handling (loading, empty, error) and strict WCAG accessibility.

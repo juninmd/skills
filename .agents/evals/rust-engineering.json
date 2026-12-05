@@ -13,6 +13,14 @@
       {
         "prompt": "Replace unwrap with thiserror error types in our Axum handlers",
         "top_k": 1
+      },
+      {
+        "prompt": "Refactor this Rust library API to take &str and &[u8] instead of String and Vec, add a newtype for the user id, and run clippy",
+        "top_k": 1
+      },
+      {
+        "prompt": "Add a small unsafe block to this Rust crate with a SAFETY comment, run clippy, and check it with Miri",
+        "top_k": 1
       }
     ],
     "negative": [

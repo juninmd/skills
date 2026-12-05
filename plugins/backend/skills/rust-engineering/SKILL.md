@@ -1,7 +1,7 @@
 ---
 name: rust-engineering
 description: |
-  Build and fix Rust services and libraries: ownership and borrow errors, Result and thiserror, Tokio fan-out, timeouts, graceful shutdown, clippy and cargo gates, Axum or Tonic handlers. Trigger on 'fix this Rust borrow error', 'tokio task leak', 'clippy fails', 'cargo build is slow'. Not go-engineering, dotnet-engineering, or tauri-desktop.
+  Build, review, fix Rust services and libraries: ownership and borrow errors, idiomatic APIs, unsafe blocks, Result and thiserror, Tokio fan-out, timeouts, shutdown, clippy, Axum or Tonic. Trigger on 'fix this Rust borrow error', 'tokio task leak', 'clippy fails', 'idiomatic Rust', 'unsafe block'. Not go-engineering, dotnet-engineering, tauri-desktop, or performance-engineering.
 ---
 
 # Rust Engineering
@@ -42,6 +42,9 @@ Keep the repo's edition, runtime, and web framework. Cap build parallelism with 
 | Background work | `JoinSet` plus token | Fire-and-forget `spawn` |
 | Library error | `thiserror` enum | `Box<dyn Error>` in public API |
 | Binary entry error | `anyhow` with `.context` | `unwrap()` |
+| Parameter only read or mutated in place | `&str`, `&[T]`, `&mut T` | Owned `String`/`Vec<T>` to dodge a borrow |
+| Distinct IDs or units | Newtype `struct UserId(u64)` | Bare `u64`/`usize` passed together |
+| `unsafe` needed | Safe wrapper, `// SAFETY:`, Miri | Uncommented `unsafe` or a blanket ban |
 | Lint you disagree with | Fix, or narrow `#[allow]` with a reason | Crate-wide `#![allow(clippy::all)]` |
 
 ## Gates
@@ -58,13 +61,13 @@ Commit `Cargo.lock` for binaries and services; CI builds with `--locked`.
 
 ## Reference Routing
 
-Open [TOPIC_MAP.md](references/TOPIC_MAP.md) and read only the file for the current task. Pre-edit traps for Tokio, Axum, and Tonic: [rust-best-practices.md](references/rust-best-practices.md).
+Open [TOPIC_MAP.md](references/TOPIC_MAP.md) and read only the file for the current task. Pre-edit traps for Tokio, Axum, and Tonic: [rust-best-practices.md](references/rust-best-practices.md). When writing or reviewing idiomatic APIs, clones, newtypes, iterators, unsafe/Miri, or clippy/proptest/docs hygiene: [idiomatic-rust.md](references/idiomatic-rust.md).
 
 ## Stop
 
 - A gate fails or the toolchain is missing: report it before claiming done.
 - A task, handle, or channel has no cancel or drain path.
-- A fix needs `unsafe`, a `Mutex` held across `.await`, or a blanket `#[allow]`.
+- New `unsafe` arrives without a `// SAFETY:` comment and a Miri (or documented-exception) plan, a `Mutex` is held across `.await`, or a blanket `#[allow]` is added.
 - The change would migrate the framework or runtime.
 
 ## Rules
@@ -73,6 +76,7 @@ Open [TOPIC_MAP.md](references/TOPIC_MAP.md) and read only the file for the curr
 - Never block inside `async fn`; offload with `spawn_blocking`.
 - Wrap every external call in a deadline.
 - Treat `panic!` as a bug, not control flow, and make sure a handler panic cannot poison shared locks.
+- Every new `unsafe` block has a `// SAFETY:` comment and a Miri run or documented exception.
 - Hand profiling to `performance-engineering` and dependency audits to `security-ops`.
 
 ## Challenge
