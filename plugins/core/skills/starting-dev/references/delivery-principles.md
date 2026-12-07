@@ -19,4 +19,4 @@ Caution and simplicity rules plus worked lifecycle cases. Open during plan and i
 | Vague product request | Convert to outcome, users, non-goals, constraints, success checks, release risk. Ask only what changes implementation. Slice so the first increment proves the riskiest assumption. |
 | Implementation plan | One verification command or artifact per step. Include migration, rollback, observability, feature flag, and support impact when relevant. Explicit dependencies; no parallel work across one ownership boundary. |
 | Issue or PR breakdown | Issues around independently testable behavior, not file areas. Acceptance criteria and validation commands in each. Sequencing, blockers, and shared fixtures up front. |
-| Finish work | Hand off to `finishing-dev`. No commit, push, merge, rebase, or branch cleanup without explicit confirmation. |
+| Finish work | Hand off to `finishing-dev`. Commit and push directly, without asking; merge, rebase, and branch cleanup need explicit confirmation. |
