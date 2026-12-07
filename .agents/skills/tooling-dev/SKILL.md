@@ -1,7 +1,7 @@
 ---
 name: tooling-dev
 description: |
-  Build and maintain CLIs, shell scripts, developer automation, and code generators: args, exit codes, TTY/piping, config discovery, signals, strict shell safety, and packaging. Trigger on 'build a CLI', 'write a script', 'wrong exit code', 'port in use'. Not backend-systems, cloud-devops (CI/infra), agent-engineering, or git-workflow.
+  Build and maintain CLIs, shell scripts, developer automation, and code generators: args, exit codes, TTY/piping, config discovery, signals, strict shell safety, and packaging. Trigger on 'build a CLI', 'write a script', 'wrong exit code', 'port 8080 already in use', 'which process is listening'. Not backend-systems, cloud-devops (CI/infra), agent-engineering, or git-workflow.
 ---
 
 # Tooling Development
