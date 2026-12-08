@@ -19,7 +19,8 @@
       "frontend-engineering",
       "web-vitals",
       "frontend-ui-audit",
-      "motion-design"
+      "motion-design",
+      "design-focus"
     ],
     "juninmd-mobile": [
       "react-native-expo",

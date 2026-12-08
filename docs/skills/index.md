@@ -18,6 +18,7 @@ The catalog contains 57 domain skills. They are intentionally broader than singl
 | `cloud-devops` | GitHub Actions workflow syntax and OIDC, Dockerfiles, Terraform, Helm, canary/feature-flag rollouts, and sync drift |
 | `code-review` | adversarial review, sibling bug variants, and review feedback |
 | `data-engineering` | PostgreSQL, MySQL, zero-downtime DDL, query plans, indexes, PITR backups, and pandas profiling |
+| `design-focus` | Subtractive product-design pass in the Steve Jobs spirit: candid verdict, one idea per view, fewer boxes and badges, before/after shots |
 | `documentation` | docs verification, runbooks, ADRs, guides, Mermaid, ASCII, code snippet images, PDF/DOCX, OpenAPI |
 | `dotnet-engineering` | Build and fix  |
 | `electron-desktop` | multi-process boundaries, contextIsolation, sandbox, preload contextBridge, IPC contracts, renderer services, and native performance |
