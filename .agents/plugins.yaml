@@ -63,6 +63,7 @@ contexts:
       - web-vitals
       - frontend-ui-audit
       - motion-design
+      - design-focus
   mobile:
     name: juninmd-mobile
     displayName: JuninMD Mobile & Desktop

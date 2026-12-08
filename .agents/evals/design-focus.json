@@ -1,0 +1,41 @@
+{
+  "skill_name": "design-focus",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "If you were Steve Jobs, would you like this design? Redesign the screens the way he would want and send before and after screenshots",
+        "top_k": 3
+      },
+      {
+        "prompt": "Declutter this dashboard the way Steve Jobs would: fewer boxes and badges, one question per view, and a candid verdict",
+        "top_k": 3
+      },
+      {
+        "prompt": "Make the app feel Apple-clean and premium: remove boxes inside boxes, glow buttons and badge soup, keep one accent",
+        "top_k": 3
+      },
+      {
+        "prompt": "Give me a candid verdict on whether this UI is focused enough and simplify every screen with before and after captures",
+        "top_k": 3
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Audit this React card: the poster is stretched and long file names break the layout",
+        "owner": "frontend-ui-audit"
+      },
+      {
+        "prompt": "Add an ease-out spring animation to the dialog with a reduced motion fallback",
+        "owner": "motion-design"
+      },
+      {
+        "prompt": "Improve LCP and fix CLS on the landing page",
+        "owner": "web-vitals"
+      },
+      {
+        "prompt": "Fix the React hydration mismatch in our Next.js app",
+        "owner": "frontend-engineering"
+      }
+    ]
+  }
+}
