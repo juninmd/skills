@@ -9,6 +9,7 @@ Open only the procedure matching the current subtask. These are files, not stand
 | [incremental-delivery.md](incremental-delivery.md) | Split a feature into independently verifiable vertical slices |
 | [out-of-scope.md](out-of-scope.md) | Check and record rejected feature requests before triaging a similar new one |
 | [requirements-clarification.md](requirements-clarification.md) | Resolve open product and acceptance decisions in frontier rounds with recommended answers |
+| [restate-goal.md](restate-goal.md) | Restate a non-trivial goal, success check, scope, and assumptions in 3–5 lines before acting; proceed or ask according to interactive/headless mode |
 | [spec-templates.md](spec-templates.md) | Choose the compact plan, PRD, or handoff plan template and validation checklists |
 | [spec-workflow.md](spec-workflow.md) | Develop requirements into an actionable specification and verified slice plan |
 | [to-issues-process.md](to-issues-process.md) | Convert accepted scope into independently verifiable backlog issues |
