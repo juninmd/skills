@@ -2,7 +2,7 @@
   "name": "juninmd-web",
   "displayName": "JuninMD Web UI",
   "description": "For web interfaces: React, Next.js, Vite, Tailwind, WCAG, LCP/INP/CLS, Lighthouse, UI audits, and motion with springs and reduced-motion paths.",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "author": {
     "name": "Antonio Junior",
     "url": "https://github.com/juninmd"
