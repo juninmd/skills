@@ -2,6 +2,6 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "juninmd",
   "displayName": "JuninMD All Skills",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "For one install that covers everything: all 59 skills from the seven context plugins (workflow, web, mobile, creative, backend, DevOps, AI). Install it instead of them, never with them."
 }

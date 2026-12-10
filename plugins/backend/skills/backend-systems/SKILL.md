@@ -44,6 +44,7 @@ Commands below are templates: use existing script names, environment, and packag
 - Bun and Node implementation: [backend-node.md](references/backend-node.md); inspect Bun's [Node compatibility](https://bun.sh/docs/runtime/nodejs-compat) before assuming parity. Use [NestJS](references/nestjs-best-practices.md) only for that framework.
 - Python services: [backend-python.md](references/backend-python.md); [FastAPI](references/fastapi-best-practices.md) for Pydantic and dependency lifetimes.
 - Circuit breakers, bulkheads, and at-least-once delivery with dedup for service-to-service calls: [resilience-patterns.md](references/resilience-patterns.md).
+- Turning a broad backend ask into a few named design obligations with acceptance checks: [design-vocabulary.md](references/design-vocabulary.md).
 - Rust, Go, and .NET services: `rust-engineering`, `go-engineering`, `dotnet-engineering`. Toolchain/package managers: `package-management`.
 - TypeScript shapes, strict flags, casts, and boundary parsing: `typescript`.
 - All other backend references: [Reference Map](references/TOPIC_MAP.md).

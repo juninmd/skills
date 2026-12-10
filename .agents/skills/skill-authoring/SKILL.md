@@ -29,6 +29,8 @@ Name the decision an agent gets wrong today without this skill, and the prompt t
 6. Move depth into `references/` behind a map that says when to open each file; ship helper `scripts/` and static `assets/` (templates, schemas) instead of asking the model to rebuild boilerplate.
 7. Validate with `scripts/check-skill.mjs` (plus any host-repo validator), then run a behavioral trial (with and without the skill) and, for a description change, a held-out trigger eval ([skill-evals.md](references/skill-evals.md)). Grow the gotchas section from each observed failure.
 
+Repository-wide agent-facing prose audit, executable replacements, and blinded ablation: [prose-audit.md](references/prose-audit.md).
+
 ## Choose the Mechanism
 
 | Need | Mechanism | Why |

@@ -49,6 +49,8 @@ Audit every plan before handing it off and fix gaps in place:
 ## Reference Routing
 Use [TOPIC_MAP.md](references/TOPIC_MAP.md) to select the exact clarification, grill-me, spec, slicing, brief, or triage procedure.
 
+Pre-action alignment on a non-trivial request in 3–5 lines, without a blanket confirmation wait: [restate-goal.md](references/restate-goal.md).
+
 ## Gotchas
 - Turn fuzzy checks ("make it faster", "users love it") into observable metrics or proxies before writing criteria.
 - Account for pre-existing state (legacy rows, old configs) explicitly; omitting it ships incidents.
