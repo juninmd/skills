@@ -4,7 +4,7 @@ Best practices for building autonomous agents with structured prompts and tool c
 
 ## 1. System Prompts & Personas
 - **Clarity:** Use objective, concise prompts; avoid generic fillers.
-- **Constraints:** Define negative constraints (what the agent MUST NOT do).
+- **Constraints:** Define negative constraints (what the agent must not do) with when and why they apply.
 - **Format:** State output requirements (e.g., "Output JSON only") explicitly.
 
 ## 2. Tool Calling (Function Calling)
@@ -20,8 +20,8 @@ Best practices for building autonomous agents with structured prompts and tool c
 - **Retrieval:** Give the agent search tools (grep, glob, a docs index) so it builds its own context; add a RAG pre-fetch only where search cannot reach, such as a corpus outside the workspace.
 
 ## 4. Architecture Patterns
-- **ReAct:** Thought -> Action -> Observation loop.
-- **Routing:** Use small models to route to specialized agents.
+- **Agent loop:** action -> observation; leave reasoning to the model, with no scripted "Thought" step or think tool.
+- **Delegation:** one agent loading context on demand first; add sub-agents when work splits by the context each part needs, not by fixed org-chart roles, and never make delegation mandatory.
 - **HITL:** Require human approval for destructive tool calls.
 
 ## 5. Security & Testing
@@ -41,6 +41,16 @@ A cache hit needs a byte-identical prefix, so order and stability decide cost an
 | Side calls (compaction, summaries, forks) reuse the parent's exact system prompt, tools, and context | a fork with "slightly different" parameters pays full price |
 
 Track cache-hit rate per session as a production metric and alert on drops like an availability incident.
+
+## 7. Harness Fit
+Structure that helped an older model can cap a newer one ([agent harness guidance](https://claude.dev/blog/unhobbling-agent-harnesses/)). Re-run evals on score and cost at every model upgrade.
+
+| Concern | Do |
+|---|---|
+| Verification | check finished work against completion criteria in code; return the specific failure to the model; cap retries |
+| Tools | general ones with simple interfaces (shell, SQL); keep a narrow tool only where it enforces a boundary or testing shows it helps |
+| Resource signals | show the real time and token limits and say whether to finish fast or use them; hard limits stay as backstops |
+| Unattended runs | give the model a tool to report problems: missing file, failing credential, a tool that fails silently |
 
 ## References
 - [Model Context Protocol (MCP)](https://modelcontextprotocol.io/)

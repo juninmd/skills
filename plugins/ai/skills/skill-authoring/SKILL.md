@@ -46,7 +46,7 @@ Repository-wide agent-facing prose audit, executable replacements, and blinded a
 ## Gotchas
 - A description that names a domain ("helps with databases") never wins against one that names triggers ("slow query, missing index, lock contention").
 - Instructions that contradict another context layer (system prompt, CLAUDE.md, a sibling skill) cost reasoning on every turn and resolve unpredictably. Grep for the opposite rule before adding one.
-- "Think hard", "think step by step", or "show your reasoning" lines are dead weight for models that already reason adaptively; delete them.
+- "Think hard", "think step by step", or "show your reasoning" lines are dead weight for models that already reason adaptively; delete them. The same goes for "double-check your work" and IMPORTANT/CRITICAL boosters ([skill-patterns.md](references/skill-patterns.md)).
 - Long example blocks anchor the model on the example. A well-shaped interface (an enum of states plus one rule) constrains better than three worked samples.
 - Editing an eval prompt so it routes correctly deletes the signal and keeps the bug; fix the description instead.
 
