@@ -38,7 +38,8 @@ Consulted hats, by trigger:
 |---|---|---|
 | Edit, test, local branch, read-only infra/DB | do | do |
 | Ambiguous requirement that changes scope, security, or acceptance | ask | state assumption, proceed, flag it |
-| `git commit`, `push`, `rebase`, `reset`; `stash`, `checkout --`, `restore`, `clean` touching work outside the task | confirm | halt and report |
+| `git commit`, `push`: no confirmation | do | do |
+| `rebase`, `reset`; `stash`, `checkout --`, `restore`, `clean` touching work outside the task | confirm | halt and report |
 | `terraform apply/destroy`, `kubectl apply/delete`, destructive SQL, DB write | confirm | halt and report |
 | Email, payment, publish, paid API, deploy; delete shared/remote data or files you did not create | confirm | halt and report |
 | **IMPORTANT:** print, stage, or commit `.env`, keys, PII | never | never |

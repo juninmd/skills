@@ -5,7 +5,7 @@ Engineering skills and the validators that check them. Skills are routed by thei
 - Done means `pnpm run validate` passes. Rules a validator enforces are not restated here; read the validator.
 - Do not raise a budget or lower a threshold to make a change pass. Explain a deliberate change to the quality contract in the PR.
 - A skill merge is complete only when the new owner can run every advertised task; a correct description cannot repair an obsolete workflow.
-- Do not commit or push unless asked.
+- Commits and pushes go out directly, without asking for confirmation.
 
 <!-- base-actions-main-policy -->
 ## GitHub Actions — padrão obrigatório (@main)
