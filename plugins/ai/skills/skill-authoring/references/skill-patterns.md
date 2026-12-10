@@ -54,6 +54,19 @@ Opinionated safety that should apply only while a skill is active, such as block
 - Drop "think carefully" style instructions; current models already adapt reasoning depth.
 - Verification rubrics belong in references loaded by the verifying step, not in the always-loaded body.
 
+## Over-Constraint to Remove
+Scaffolding written for an older model costs tokens on a newer one ([agent harness guidance](https://claude.dev/blog/unhobbling-agent-harnesses/)).
+
+| Found in a prompt | Replace with |
+|---|---|
+| "Double-check your work", re-verify after each action, a reviewer on every step | completion criteria, checked once on the finished work |
+| IMPORTANT, CRITICAL, MUST, "be extra careful" to force effort | the plain rule with its condition and reason; raise the `effort` setting if work looks shallow |
+| "Write out your reasoning", think tools, brainstorm tags | nothing; a request to expose reasoning can be declined |
+| A fixed step list where order does not matter | goal, reason, and completion criteria |
+| "Always delegate X to the Y agent" | when delegation pays off; the model decides |
+
+Severity labels that rank findings and hard technical constraints are data, not boosters; keep them. In Claude Code, `/doctor prompt-audit` audits instruction files and skills; measure score and cost before and after.
+
 ## Lightweight Skill Evals
 Lexical routing evals (`run-evals.mjs`) prove the description wins its prompts, not that the body changes behavior or that a model selects the skill. The with/without behavioral trial and the held-out trigger eval live in [skill-evals.md](skill-evals.md).
 
@@ -64,5 +77,6 @@ Lexical routing evals (`run-evals.mjs`) prove the description wins its prompts, 
 ## Checklist
 - [ ] Skill sits in one category; a straddler was split along the category line.
 - [ ] Gotchas section holds concrete, observed traps.
+- [ ] No booster words, verification rituals, or mandatory delegation.
 - [ ] No "think hard" or "show your reasoning" phrasing; no rule that contradicts another layer.
 - [ ] Persistent state, if any, lives outside the skill folder; personal config is asked for, not hard-coded.

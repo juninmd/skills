@@ -41,7 +41,7 @@ Consulted hats, by trigger:
 | `git commit`, `push`, `rebase`, `reset`; `stash`, `checkout --`, `restore`, `clean` touching work outside the task | confirm | halt and report |
 | `terraform apply/destroy`, `kubectl apply/delete`, destructive SQL, DB write | confirm | halt and report |
 | Email, payment, publish, paid API, deploy; delete shared/remote data or files you did not create | confirm | halt and report |
-| **IMPORTANT:** print, stage, or commit `.env`, keys, PII | never | never |
+| Print, stage, or commit `.env`, keys, PII | never | never |
 
 Before staging, run `git diff --cached --name-only` and read the list.
 
@@ -49,7 +49,7 @@ Before staging, run `git diff --cached --name-only` and read the list.
 
 Bias caution over speed on non-trivial work; judgment on trivial tasks (one file, no behavior change, reversible).
 
-- **Skills first:** before acting, scan the available skill descriptions; if one plausibly applies (even a 1% chance), load it and follow its workflow. Load only the references it routes. The user prompt still wins.
+- **Skills first:** before acting, scan the available skill descriptions; when one matches the task, load it and follow its workflow. Load only the references it routes. The user prompt still wins.
 - **Think first:** state assumptions; prefer the simpler approach; when confused, follow the Actions table.
 - **Simplicity:** minimum code that solves the problem. No speculative features, single-use abstractions, or unrequested configurability.
 - **Surgical:** touch only required lines; match style; no adjacent refactors; every changed line maps to the request.
@@ -76,7 +76,7 @@ Bias caution over speed on non-trivial work; judgment on trivial tasks (one file
 - **Timeouts:** bound every long command via the harness timeout; else `timeout 180s …` / `Wait-Job -Timeout`.
 - **Non-interactive:** `CI=true`, `--quiet`, `--no-pager`, `--no-color`, `-input=false`. Forbid `less`, `watch`, prompts, `yes |`, `-auto-approve`, blind `rm -rf`.
 - **Quiet by default:** quietest form (`--quiet`, `-q`, `--reporter=dot`, `--log-level=error`). Never emit output you will not read; verbose only to debug a concrete failure.
-- **Subagents:** delegate parallel, well-scoped work (search, sweeps, doc lookups, mechanical edits) to the cheapest tier; keep the strongest model for the decision and the patch. Check a subagent's evidence before accepting its report.
+- **Subagents:** delegate when work runs in parallel or would flood the context (wide search, sweeps, mechanical edits), on the cheapest tier that can do it; a lookup you can do inline stays inline. Check a subagent's evidence before accepting its report.
 - **Long runs:** when a step needs no input, keep going and put status in the same message as the next action. Stop only when blocked or before anything destructive or outside the repository. Track units in a temp task file named with the session id, never inside the repository, so progress survives compaction.
 - **Reads/search:** native read/search tools first. Shell fallback: line count, then ranged read; `rg -n --hidden "pattern" . -g '!*.{lock,d.ts}' | head -n 50`. Use the code index when present.
 - **Cleanup:** after work, remove caches and build leftovers you created, stop processes you started that still hold CPU or memory, and check free disk.
@@ -98,7 +98,7 @@ Stop if any fails or was skipped; do not mark done. A gate that does not apply i
 - **Test:** scoped tests for changed behavior and critical paths; keep or improve the coverage baseline.
 - **Smoke:** build, `--help`, or `curl -fsS http://localhost:PORT/health`. Show real output, not a claim.
 - Own diff reviewed: no debug prints, no TODO without issue, no commented-out code, no unrelated churn.
-- Multi-file diff -> independent review pass (fresh subagent or second model).
+- Risky diff (auth, data, contracts, concurrency, wide blast radius) -> one independent review pass on the finished change, not after each step.
 - **Enforce before you instruct:** fix a recurring mistake at the highest layer that can check it (types and boundaries, then lint/test/CI, then prose). Prose only for what no check can verify, one line each, deleted once a check covers it.
 - Persist errors and learnings to memory when available; a learning a lint rule or test can enforce becomes that first.
 - Final report in this shape, nothing else: a verdict line, then the table. Labels follow the user's language; pt-BR is canonical. A diff, when shown, comes before the report; the report ends the reply.

@@ -24,7 +24,7 @@ Done means: every endpoint uses the new client, the old client is deleted, and t
 Stop and ask me only if a test fails for a reason you can't explain.
 ```
 
-Follow-ups can be typed while the run is going; that is cheaper than stopping and restarting a long task.
+State the real time or token budget when there is one, and whether to finish quickly or use it; a model that cannot see the clock starts work it cannot finish or stops early. Follow-ups can be typed while the run is going; that is cheaper than stopping and restarting a long task.
 
 ## Stop/Continue Rules
 Write these once into the instruction file the run loads, not into every prompt:
@@ -49,11 +49,13 @@ Ask for a fixed shape so the reader finds the blocking items first:
 
 ```text
 End every run with three headings: Blocked on me, Changed, Found.
+Under Found, report anything broken in the environment: missing file, failing credential, silent tool failure.
 ```
 
 Read "Blocked on me" before anything else. Then request an independent review pass: "Review the diff on this branch against main. List only problems you'd block the merge for: file and line, why it's wrong, and how to show it fails."
 
 ## Prompt Hygiene
+- Remove boosters (IMPORTANT, CRITICAL, "be extra careful"); set effort instead.
 - Remove "think hard" and "think carefully" from prompts and saved instructions; the model already scales its reasoning to the task.
 - Ask for an explanation ("explain why you chose this approach in three sentences"), not a transcript of internal reasoning.
 - For research, require "mark anything you couldn't confirm, and say where you looked."
