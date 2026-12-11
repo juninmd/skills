@@ -29,9 +29,9 @@
     "dependencies:audit": "pnpm audit --ignore=GHSA-fc5q-39xc-vjpf",
     "dependencies:check": "pnpm run dependencies:age && pnpm run dependencies:audit",
     "validate": "pnpm run plugin:validate && pnpm run skills:validate && pnpm run skills:maturity:check && pnpm run catalog:check && pnpm run domains:check && pnpm run instructions:check && pnpm run docs:inventory && pnpm run tokens:check && pnpm run evals:check && pnpm run spell && pnpm run links && pnpm run opencode:test && pnpm run test:validators",
-    "docs:dev": "npx vitepress dev docs",
-    "docs:build": "npx vitepress build docs",
-    "docs:preview": "npx vitepress preview docs",
+    "docs:dev": "pnpm exec vitepress dev docs",
+    "docs:build": "pnpm exec vitepress build docs",
+    "docs:preview": "pnpm exec vitepress preview docs",
     "spell": "cspell --config cspell.json --no-progress README.md \"docs/**/*.md\" .agents/AGENTS.md \".agents/skills/**/*.md\" \"opencode/**/*.md\"",
     "links": "node .agents/tools/check-links.mjs",
     "install:clients": "node .agents/tools/install.mjs",
@@ -45,7 +45,7 @@
     "yaml": "^2.9.1"
   },
   "engines": {
-    "node": ">=18.0.0",
+    "node": ">=20.0.0",
     "pnpm": ">=10.34.5 <11"
   },
   "pnpm": {

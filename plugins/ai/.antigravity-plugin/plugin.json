@@ -2,6 +2,6 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "juninmd-ai",
   "displayName": "JuninMD AI & Research",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "description": "For agents and research: MCP servers, evals, subagent orchestration, SKILL.md authoring, live web research, REA reverse engineering, AI radar, peer benchmarks, and X posts."
 }

@@ -10,7 +10,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { walkFiles } from "./walk-files.mjs";
 
-export const DOMAIN_ROOTS = [".agents/skills"];
+// Skills are the source; README/docs are hand-written and plugins/ is generated
+// from the skills but is what clients actually install — all of it is gated (#91).
+export const DOMAIN_ROOTS = [".agents/skills", "README.md", "docs", "plugins"];
 export const ALLOWLIST_FILE = ".agents/approved-domains.toml";
 export const SECTIONS = new Set(["approved", "placeholders"]);
 
@@ -129,7 +131,7 @@ function main() {
     console.error(errors.map((error) => `ERROR: ${error}`).join("\n"));
     process.exit(1);
   }
-  console.log(`${files.length} skill files, ${hosts} approved hosts, no unapproved domains.`);
+  console.log(`${files.length} files, ${hosts} approved hosts, no unapproved domains.`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) main();

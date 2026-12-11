@@ -2,6 +2,6 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "juninmd-devops",
   "displayName": "JuninMD Cloud & DevOps",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "description": "For shipping and operations: GitHub Actions, Docker, Kubernetes, Terraform, OpenTelemetry, analytics, profiling, CI speed, FinOps, security audits, and Tauri releases."
 }

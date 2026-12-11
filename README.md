@@ -408,6 +408,8 @@ pnpm run catalog:generate        # regenerate the README and docs catalog tables
 
 CI runs the same gates with `CI=true pnpm run validate`, plus `pnpm run dependencies:check`, the official `agentskills` validator per skill, `pnpm run docs:build`, and `pnpm run pr:check` on pull requests.
 
+The dependency-age gate (`pnpm run dependencies:age`, part of `dependencies:check`) enforces the `minimumReleaseAge` cooldown declared in `pnpm-workspace.yaml` (1440 minutes = 24h): every locked release must be at least that old and match the registry integrity. It fetches registry metadata once per package name (retrying transient 429/5xx failures; concurrency via `CHECK_DEPENDENCY_AGE_CONCURRENCY`), honors a `registry=` from `.npmrc`/`pnpm-workspace.yaml`, and `--json` writes `dependency-age-report.json` with the failures. See [docs/dependency-policy.md](docs/dependency-policy.md).
+
 ### Validation
 
 Run the full gate before opening a pull request:
