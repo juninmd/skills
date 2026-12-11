@@ -23,10 +23,6 @@
       {
         "prompt": "Fix the Expo EAS build and Reanimated worklet crash",
         "owner": "react-native-expo"
-      },
-      {
-        "prompt": "Review this SwiftUI view for retain cycles",
-        "owner": "ios-engineering"
       }
     ]
   }

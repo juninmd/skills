@@ -115,10 +115,10 @@ The table below is generated from `.agents/plugins.yaml`; do not edit it by hand
 <!-- plugins:table:start -->
 | Plugin | Name | Skills | What's inside |
 |---|---|---|---|
-| `juninmd@skills` | JuninMD All Skills | All 59 skills | For one install that covers everything: all 59 skills from the seven context plugins (workflow, web, mobile, creative, backend, DevOps, AI). Install it instead of them, never with them. |
+| `juninmd@skills` | JuninMD All Skills | All 58 skills | For one install that covers everything: all 58 skills from the seven context plugins (workflow, web, mobile, creative, backend, DevOps, AI). Install it instead of them, never with them. |
 | `juninmd-core@skills` | JuninMD Core Workflow | 12 | For planning, implementation, review, and delivery: AGENTS.md onboarding, PRDs, git worktrees, code review, refactoring, Vitest/pytest, CI healing, docs, and stack picks.<br>Skills: `starting-dev`, `finishing-dev`, `ci-healing`, `homologate`, `git-workflow`, `requirements-planning`, `code-review`, `refactoring`, `test-engineering`, `documentation`, `readme-standard`, `stack-selection` |
 | `juninmd-web@skills` | JuninMD Web UI | 5 | For web interfaces: React, Next.js, Vite, Tailwind, WCAG, LCP/INP/CLS, Lighthouse, UI audits, and motion with springs and reduced-motion paths.<br>Skills: `frontend-engineering`, `web-vitals`, `frontend-ui-audit`, `motion-design`, `design-focus` |
-| `juninmd-mobile@skills` | JuninMD Mobile & Desktop | 6 | For mobile and desktop apps: React Native/Expo, Flutter, Kotlin Compose, Swift/SwiftUI, Electron IPC, and Tauri 2 commands and capabilities.<br>Skills: `react-native-expo`, `flutter`, `android-native`, `ios-engineering`, `electron-desktop`, `tauri-desktop` |
+| `juninmd-mobile@skills` | JuninMD Mobile & Desktop | 5 | For mobile and desktop apps: React Native/Expo, Flutter, Kotlin Compose, Electron IPC, and Tauri 2 commands and capabilities.<br>Skills: `react-native-expo`, `flutter`, `android-native`, `electron-desktop`, `tauri-desktop` |
 | `juninmd-creative@skills` | JuninMD Creative & 3D | 5 | For 3D and media work: Three.js/R3F scenes, Blender/VRM/GLB assets, GoldSrc maps and AMX Mod X, frame-by-frame video, and Qwen3-TTS dubbing.<br>Skills: `threejs`, `3d-models`, `goldsrc-modding`, `motion-video`, `local-dubbing` |
 | `juninmd-backend@skills` | JuninMD Backend & Data | 12 | For services and data: NestJS/FastAPI, TypeScript, Python, Rust, Go, .NET, OAuth/OIDC, PostgreSQL, architecture, pnpm/uv, CLIs, and scheduled bots.<br>Skills: `backend-systems`, `typescript`, `python-engineering`, `rust-engineering`, `go-engineering`, `dotnet-engineering`, `auth-and-identity`, `data-engineering`, `software-architecture`, `package-management`, `tooling-dev`, `bot-engineering` |
 | `juninmd-devops@skills` | JuninMD Cloud & DevOps | 9 | For shipping and operations: GitHub Actions, Docker, Kubernetes, Terraform, OpenTelemetry, analytics, profiling, CI speed, FinOps, security audits, and Tauri releases.<br>Skills: `cloud-devops`, `observability`, `product-analytics`, `performance-engineering`, `ci-speed`, `finops-cost`, `security-ops`, `release-autoupdate`, `k3s-environment` |
@@ -297,13 +297,13 @@ pnpm run catalog:check
 |---|---|
 | `3d-models` | Blender cleanup, VRM 0.x/1.0 conversion, VRoid exports, GLB/glTF/FBX prep, MToon, ARKit blendshapes, SpringBone colliders, and Blender MCP |
 | `agent-engineering` | bounded loops, strict tool schemas, prompt-injection defense, tool guards, prompt caching, and context pruning |
-| `agent-orchestration` | fan-out subagents, isolated workspaces, dynamic workflows, adversarial verification, model councils, and headless runs past auth/quota expiry |
+| `agent-orchestration` | fan-out subagents, isolated workspaces, dynamic workflows, adversarial verification, model councils, and headless runs through auth/quota expiry |
 | `ai-evals` | golden eval sets, rubrics, LLM-as-a-judge calibration, RAG/agent regression gates, and tool-calling gateway probes |
 | `android-native` | Build and review native Android apps in Kotlin and Jetpack Compose: Gradle flavors, edge-to-edge, predictive back, Play vitals, ANR, runtime permission prompts, adaptive layouts, tests |
 | `auth-and-identity` | OAuth 2.1, OIDC, Passkeys/WebAuthn, JWT vs opaque sessions, token rotation, RBAC/ABAC, and multi-tenant isolation |
 | `backend-systems` | NestJS, FastAPI, DI, DTO validation, OpenAPI contracts, async concurrency, and Redis caching |
 | `bot-engineering` | dedupe/seen-state, backoff, keyless endpoints, scheduling, Telegram/Discord/WhatsApp delivery, and LLM steps |
-| `ci-healing` | Watch GitHub Actions on an open PR and heal failing jobs: classify, fix, push, and rerun until green |
+| `ci-healing` | Watch GitHub Actions on an open PR and heal failing jobs: read the failed step, classify, fix, push, rerun, and report until green |
 | `ci-speed` | slow CI waits, cold caches, flaky CI job reruns from CI history, and wasted push rounds |
 | `cloud-devops` | GitHub Actions workflow syntax and OIDC, Dockerfiles, Terraform, Helm, canary/feature-flag rollouts, and sync drift |
 | `code-review` | adversarial review, sibling bug variants, and review feedback |
@@ -321,7 +321,6 @@ pnpm run catalog:check
 | `go-engineering` | Build and fix Go services: goroutine leaks, data races, context cancellation, http |
 | `goldsrc-modding` | Valve 220 .map geometry, ZHLT/VHLT compiles, BSP30 lumps, CS 1.6 entities, and Pawn (.sma/.amxx) natives, forwards, precache, and crashes |
 | `homologate` | live or staging acceptance, deployed-version checks, real triggers, and Proven/Failed/Unproven verdicts |
-| `ios-engineering` | Swift 6 concurrency, SwiftUI, UIKit, Metal, WidgetKit and Lock Screen widgets, VoiceOver, XCTest, URLSession, xcodebuild, and PrivacyInfo |
 | `k3s-environment` | k3s host, ingress, TLS, and backup lifecycle |
 | `local-dubbing` | reference audio prep, dialogue translation, pronunciation checks, original-versus-synthetic comparison, and multi-character manifest planning |
 | `mcp-server` | task-shaped tool schemas, annotations, outputSchema, stdio and Streamable HTTP transports, OAuth 2.1 and Origin hardening, pagination, and protocol-client testing |
@@ -385,7 +384,7 @@ All skills operate under four hats with explicit veto priority: **SecOps** (no s
 ```mermaid
 flowchart LR
     A["1 · Decide<br/>stack-selection<br/>software-architecture"] --> B["2 · Frame<br/>requirements-planning<br/>starting-dev · web-research"]
-    B --> C["3 · Build<br/>backend · packages · frontend<br/>mobile · ios · data · tooling"]
+    B --> C["3 · Build<br/>backend · packages · frontend<br/>mobile · data · tooling"]
     C --> D["4 · Prove<br/>test-engineering<br/>performance-engineering"]
     D --> E["5 · Review<br/>code-review<br/>security-ops"]
     E --> F["6 · Ship<br/>finishing-dev<br/>git-workflow · cloud-devops · release-autoupdate"]

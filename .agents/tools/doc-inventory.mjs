@@ -28,6 +28,8 @@ export function inventory(cwd = process.cwd()) {
     .split("\0")
     .filter((file) => file && !file.startsWith("plugins/"));
   return files
+    // Unstaged deletions remain in the Git index but are absent from the inventory.
+    .filter((file) => fs.existsSync(path.join(cwd, file)))
     .map((file) => ({ file, kind: classify(file), bytes: fs.statSync(path.join(cwd, file)).size }))
     .sort((a, b) => b.bytes - a.bytes);
 }

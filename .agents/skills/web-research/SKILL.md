@@ -1,7 +1,7 @@
 ---
 name: web-research
 description: |
-  Live web research, scraping, and claim verification. Use for multi-source search, HTML tables, library versions, breaking changes before upgrade, changelogs, and citations. Trigger on 'what is the latest version', 'look this up', 'verify this claim', 'what song is this', 'identify this clip soundtrack'. Not radar-ia, peer-benchmark, or x-post-reading.
+  Conduct live web research, scraping, and claim verification. Use for multi-source search, HTML tables, library versions, breaking changes before upgrade, changelogs, and citations. Trigger on 'what is the latest version', 'look this up', 'verify this claim', 'what song is this', 'identify the soundtrack in this clip'. Not radar-ia, peer-benchmark, or x-post-reading.
 ---
 
 # Web Research

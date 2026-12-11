@@ -1,7 +1,7 @@
 ---
 name: ci-healing
 description: |
-  Watch GitHub Actions on an open PR and heal failing jobs: classify, fix, push, and rerun until green. Trigger on 'ci is red', 'fix the failing checks', 'watch this PR until green'. Not ci-speed (run history, cost), test-engineering (flaky test repair), finishing-dev (PR delivery), cloud-devops (workflow design), or observability (incidents).
+  Watch GitHub Actions on an open PR and heal failing jobs: read the failed step, classify, fix, push, rerun, and report until green. Trigger on 'ci is red', 'fix the failing checks', 'watch this PR until green'. Not ci-speed (run history, cost), test-engineering (flaky test repair), finishing-dev (PR delivery), cloud-devops (workflow design), or observability (incidents).
 ---
 
 # CI Healing

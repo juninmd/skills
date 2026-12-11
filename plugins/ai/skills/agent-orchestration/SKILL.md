@@ -1,7 +1,7 @@
 ---
 name: agent-orchestration
 description: |
-  Coordinate multi-agent work and unattended runs. Use for fan-out subagents, isolated workspaces, dynamic workflows, adversarial verification, model councils, and headless runs past auth/quota expiry. Trigger on 'use subagents', 'use a workflow', 'verify each claim', 'run this overnight', 'keep the headless run alive'. Not agent-engineering or observability.
+  Coordinate multi-agent work and unattended runs. Use for fan-out subagents, isolated workspaces, dynamic workflows, adversarial verification, model councils, and headless runs through auth/quota expiry. Trigger on 'use subagents', 'use a workflow', 'verify each claim', 'run this overnight', 'keep the headless run alive'. Not agent-engineering or observability.
 ---
 
 # Agent Orchestration

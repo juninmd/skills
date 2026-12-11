@@ -25,10 +25,6 @@
         "owner": "android-native"
       },
       {
-        "prompt": "Review this SwiftUI view for optional-safety and weak self capture",
-        "owner": "ios-engineering"
-      },
-      {
         "prompt": "Fix the React hydration mismatch in our Next.js app",
         "owner": "frontend-engineering"
       }

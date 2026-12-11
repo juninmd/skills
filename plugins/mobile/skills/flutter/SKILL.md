@@ -10,7 +10,7 @@ description: |
 
 A Flutter app with predictable rebuilds. Done means: `flutter analyze` is clean and a release build held 60 fps on a device in profile mode.
 
-**Not this skill:** React Native (`react-native-expo`), Kotlin or Compose and Play vitals (`android-native`), native Swift (`ios-engineering`), or backend APIs (`backend-systems`).
+**Not this skill:** React Native (`react-native-expo`), Kotlin or Compose and Play vitals (`android-native`), or backend APIs (`backend-systems`).
 
 ## Preflight
 

@@ -1,7 +1,7 @@
 ---
 name: android-native
 description: |
-  Build and review native Android apps in Kotlin and Jetpack Compose: Gradle flavors, edge-to-edge, predictive back, Play vitals, ANR, runtime permission prompts, adaptive layouts, tests. Trigger on 'Compose', 'Gradle build fails', 'ANR', 'R8 rules', 'targetSdk'. Not flutter, react-native-expo, or ios-engineering.
+  Build and review native Android apps in Kotlin and Jetpack Compose: Gradle flavors, edge-to-edge, predictive back, Play vitals, ANR, runtime permission prompts, adaptive layouts, tests. Trigger on 'Compose', 'Gradle build fails', 'ANR', 'R8 rules', 'targetSdk'. Not flutter or react-native-expo.
 ---
 
 # Android Native
@@ -10,7 +10,7 @@ description: |
 
 A Kotlin and Compose app that passes Play vitals. Done means: `assembleRelease` ran on a device and ANR, startup, and process-death checks passed.
 
-**Not this skill:** Flutter (`flutter`), React Native (`react-native-expo`), native Apple apps (`ios-engineering`), or backend APIs (`backend-systems`).
+**Not this skill:** Flutter (`flutter`), React Native (`react-native-expo`), or backend APIs (`backend-systems`).
 
 ## Preflight
 

@@ -1,7 +1,7 @@
 ---
 name: motion-design
 description: |
-  Design, audit, and tune web UI motion. Use for easing/duration budgets, springs, enter/exit, gestures, reduced motion, compositor properties, audits. Trigger on 'add an ease-out animation', 'this feels janky', 'audit our motion', 'make the sheet draggable'. Not motion-video, frontend-engineering, threejs, react-native-expo, ios-engineering, web-vitals.
+  Design, audit, and tune web UI motion. Use for easing/duration budgets, springs, enter/exit, gestures, reduced motion, compositor properties, audits. Trigger on 'add an ease-out animation', 'this feels janky', 'audit our motion', 'make the sheet draggable'. Not motion-video, frontend-engineering, threejs, react-native-expo, or web-vitals.
 ---
 
 # Motion Design
@@ -12,7 +12,7 @@ Motion within budget. Done means: interruption and reduced-motion paths were tes
 
 Motion explains a state change; it never decorates. Every animation needs a stated job, a duration budget, and a reduced-motion path.
 
-**Not this skill:** building the page or its states (`frontend-engineering`), rendering video files (`motion-video`), 3D scenes (`threejs`), native mobile motion (`react-native-expo`, `flutter`, `android-native`, `ios-engineering`), Core Web Vitals (`web-vitals`).
+**Not this skill:** building the page or its states (`frontend-engineering`), rendering video files (`motion-video`), 3D scenes (`threejs`), native mobile motion (`react-native-expo`, `flutter`, `android-native`), Core Web Vitals (`web-vitals`).
 
 ## Preflight
 ```bash
