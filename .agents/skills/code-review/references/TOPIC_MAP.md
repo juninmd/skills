@@ -4,6 +4,7 @@ Open only the procedure matching the current subtask. These are files, not stand
 
 | Reference | When to open |
 |---|---|
+| [change-diagram.md](change-diagram.md) | Draw the flow a change alters as a Mermaid diagram: choose the type, size, and when to omit |
 | [code-smells.md](code-smells.md) | Spot cross-file architectural smells (feature envy, shotgun surgery, primitive obsession, divergent change) during review |
 | [expert-review.md](expert-review.md) | Investigate candidate defects, apply severity scale, and run the spec pass against the issue or plan |
 | [real-world-cases.md](real-world-cases.md) | Compare concrete review examples and failure patterns |
