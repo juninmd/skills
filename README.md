@@ -297,13 +297,13 @@ pnpm run catalog:check
 |---|---|
 | `3d-models` | Blender cleanup, VRM 0.x/1.0 conversion, VRoid exports, GLB/glTF/FBX prep, MToon, ARKit blendshapes, SpringBone colliders, and Blender MCP |
 | `agent-engineering` | bounded loops, strict tool schemas, prompt-injection defense, tool guards, prompt caching, and context pruning |
-| `agent-orchestration` | fan-out subagents, isolated workspaces, dynamic workflows, adversarial verification, model councils, and headless runs through auth/quota expiry |
+| `agent-orchestration` | fan-out subagents, isolated workspaces, dynamic workflows, adversarial verification, model councils, and headless runs past auth/quota expiry |
 | `ai-evals` | golden eval sets, rubrics, LLM-as-a-judge calibration, RAG/agent regression gates, and tool-calling gateway probes |
 | `android-native` | Build and review native Android apps in Kotlin and Jetpack Compose: Gradle flavors, edge-to-edge, predictive back, Play vitals, ANR, runtime permission prompts, adaptive layouts, tests |
 | `auth-and-identity` | OAuth 2.1, OIDC, Passkeys/WebAuthn, JWT vs opaque sessions, token rotation, RBAC/ABAC, and multi-tenant isolation |
 | `backend-systems` | NestJS, FastAPI, DI, DTO validation, OpenAPI contracts, async concurrency, and Redis caching |
 | `bot-engineering` | dedupe/seen-state, backoff, keyless endpoints, scheduling, Telegram/Discord/WhatsApp delivery, and LLM steps |
-| `ci-healing` | Watch GitHub Actions on an open PR and heal failing jobs: read the failed step, classify, fix, push, rerun, and report until green |
+| `ci-healing` | Watch GitHub Actions on an open PR and heal failing jobs: classify, fix, push, and rerun until green |
 | `ci-speed` | slow CI waits, cold caches, flaky CI job reruns from CI history, and wasted push rounds |
 | `cloud-devops` | GitHub Actions workflow syntax and OIDC, Dockerfiles, Terraform, Helm, canary/feature-flag rollouts, and sync drift |
 | `code-review` | adversarial review, sibling bug variants, and review feedback |
@@ -321,7 +321,7 @@ pnpm run catalog:check
 | `go-engineering` | Build and fix Go services: goroutine leaks, data races, context cancellation, http |
 | `goldsrc-modding` | Valve 220 .map geometry, ZHLT/VHLT compiles, BSP30 lumps, CS 1.6 entities, and Pawn (.sma/.amxx) natives, forwards, precache, and crashes |
 | `homologate` | live or staging acceptance, deployed-version checks, real triggers, and Proven/Failed/Unproven verdicts |
-| `ios-engineering` | Swift 6 concurrency, SwiftUI, UIKit, Metal, WidgetKit timelines and Lock Screen widgets, VoiceOver, XCTest, URLSession, xcodebuild, and PrivacyInfo |
+| `ios-engineering` | Swift 6 concurrency, SwiftUI, UIKit, Metal, WidgetKit and Lock Screen widgets, VoiceOver, XCTest, URLSession, xcodebuild, and PrivacyInfo |
 | `k3s-environment` | k3s host, ingress, TLS, and backup lifecycle |
 | `local-dubbing` | reference audio prep, dialogue translation, pronunciation checks, original-versus-synthetic comparison, and multi-character manifest planning |
 | `mcp-server` | task-shaped tool schemas, annotations, outputSchema, stdio and Streamable HTTP transports, OAuth 2.1 and Origin hardening, pagination, and protocol-client testing |

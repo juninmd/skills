@@ -1,7 +1,7 @@
 ---
 name: ios-engineering
 description: |
-  Build and review native Apple apps against Apple HIG. Use for Swift 6 concurrency, SwiftUI, UIKit, Metal, WidgetKit timelines and Lock Screen widgets, VoiceOver, XCTest, URLSession, xcodebuild, and PrivacyInfo. Trigger on 'SwiftUI view', 'Swift 6 concurrency', 'xcodebuild', 'PrivacyInfo', 'retain cycle', 'Metal shader'. Not react-native-expo, frontend-engineering, or threejs.
+  Build and review native Apple apps against the HIG. Use for Swift 6 concurrency, SwiftUI, UIKit, Metal, WidgetKit and Lock Screen widgets, VoiceOver, XCTest, URLSession, xcodebuild, and PrivacyInfo. Trigger on 'SwiftUI view', 'Swift 6 concurrency', 'xcodebuild', 'PrivacyInfo', 'retain cycle', 'Metal shader'. Not react-native-expo, frontend-engineering, or threejs.
 ---
 
 # iOS Engineering

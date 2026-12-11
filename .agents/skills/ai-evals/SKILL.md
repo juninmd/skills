@@ -26,7 +26,7 @@ Confirm the evaluation target (prompt, RAG pipeline, agent trajectory, or LLM ga
 
 1. Curate a versioned golden dataset from real production failure modes and edge cases; include inputs, expected invariants or reference answers, and metadata tags (never train or tune prompts on the held-out test split).
 2. Layer graders cheapest-first: deterministic assertions (JSON schema, citations, tool call presence, regex/code checks) before semantic or LLM-as-a-judge scoring.
-3. For LLM-as-a-judge graders, write binary or small-scale rubrics with concrete pass/fail anchors, calibrate judge agreement against human labels on a sample, and pin the judge model and temperature (`0`).
+3. For LLM-as-a-judge graders, write binary or small-scale rubrics with concrete pass/fail anchors, calibrate against human labels, read every judge-human disagreement, hold out 20-50 unseen examples, and pin the judge model and temperature (`0`).
 4. For RAG and agent evals, separate retrieval quality (recall@k, context relevance) from generation quality (faithfulness, grounding) and trajectory checks (tool choice, step budget).
 5. For LLM gateway conformance sweeps, pre-filter out embedding/rerank and deny-listed models, bound `max_tokens` and concurrency, and flag tool calls emitted as prose as `malformed`.
 6. Persist one structured JSON record per case/model, compare pass rates and latency/cost deltas against baseline, and fail CI on statistically meaningful regressions.
@@ -47,6 +47,7 @@ Confirm the evaluation target (prompt, RAG pipeline, agent trajectory, or LLM ga
 - Probe retry policy, cost guards, and per-model JSON record schema: [references/probe-contract.md](references/probe-contract.md)
 - Paid evals that must change a decision: preregistered bars, judge family, and priced pilot: [references/preregistered-eval.md](references/preregistered-eval.md)
 - Before trusting or reporting a benchmark/eval number, read full pass/fail/borderline traces and check grader isolation, harness fit, and network policy: [references/trace-reading.md](references/trace-reading.md)
+- Production trace error analysis, failure-mode tallying, harness-first fixes, and judge calibration on held-out examples: [error-analysis-loop.md](references/error-analysis-loop.md)
 - Full index: [Reference Map](references/TOPIC_MAP.md)
 
 ## Stop
