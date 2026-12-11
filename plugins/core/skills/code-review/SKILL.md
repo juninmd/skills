@@ -24,14 +24,15 @@ git diff --cached --stat
 git log -5 --oneline
 ```
 
-Use `git diff BASE...HEAD` for committed candidates and inspect relevant untracked files separately. To trace callers of a changed symbol, run `rg -n -w '<changed-symbol>'` excluding lockfiles and build dirs.
+When the caller supplies the diff or a base ref, use it as given: shallow clones have no merge base, so `BASE...HEAD` fails there; use `git diff BASE HEAD` against the pinned base ref. Use `git diff BASE...HEAD` for committed candidates and inspect relevant untracked files separately. To trace callers of a changed symbol, run `rg -n -w '<changed-symbol>'` excluding lockfiles and build dirs.
 
 ## Workflow
 1. **Context pass.** Read the full diff, immediate callers, exports, tests, and config. Separate introduced regressions from pre-existing defects; proximity is not causality.
 2. **Spec pass.** Compare the diff against the originating issue, PR description, or plan for missing, partial, wrong, or unrequested behavior ([expert review](references/expert-review.md)). Quote the spec line per finding, or state "no spec available".
 3. **Failure-path trace.** Trace reachable failure conditions across inputs, state transitions, concurrency, cancellation, idempotency, error handling, compatibility, and resource bounds. For dependency upgrades, compare locked old vs new versions against official changelogs and check callers for behavioral breaks.
 4. **Verify and sweep.** Confirm suspected defects via a concrete code path or reproduction. Once a real defect pattern is confirmed, sweep sibling call sites with [variant analysis](references/variant-analysis.md).
-5. **Report findings first.** Order by severity (`Blocker`, `Major`, `Minor`, `Nit` per [expert review](references/expert-review.md)). Each finding names `file:line`, trigger, consequence, evidence, and minimal correction. Verdict is `APPROVE` (no Blocker, no unresolved Major), `REQUEST_CHANGES`, or `COMMENT`. On zero findings, state "no actionable defects", list scope and verification limits, and stop — never pad with pre-existing nits.
+5. **Map the change.** For a non-trivial behavior change, draw its flow as one Mermaid diagram ([change diagram](references/change-diagram.md)); omit it for trivial diffs.
+6. **Report findings first.** Order by severity (`Blocker`, `Major`, `Minor`, `Nit` per [expert review](references/expert-review.md)). Each finding names `file:line`, trigger, consequence, evidence, and minimal correction. Verdict is `APPROVE` (no Blocker, no unresolved Major), `REQUEST_CHANGES`, or `COMMENT`. On zero findings, state "no actionable defects", list scope and verification limits, and stop — never pad with pre-existing nits.
 
 ```markdown
 # Code Review: <candidate>
@@ -44,9 +45,13 @@ Use `git diff BASE...HEAD` for committed candidates and inspect relevant untrack
 - **[path:line]** Finding and impact
 ## Spec
 - **[missing|partial|wrong|unrequested]** "quoted spec line" -> `path:line` or absent
+## Change Flow
+<optional Mermaid diagram, at most 15 nodes>
 ## Summary
 **Total Issues**: <measured>  **Verdict**: <status>
 ```
+
+When the caller dictates an output schema (for example JSON), keep its fields and put the diagram in its `diagram` field, or omit it if none exists. The diagram never replaces findings.
 
 ## Evidence and Action
 
@@ -83,6 +88,7 @@ Use [TOPIC_MAP.md](references/TOPIC_MAP.md) to pick the procedure for the curren
 ## Rules
 - Never modify repository files during a review; hand fixes to the owning domain skill and cleanup to `refactoring`.
 - Every finding must state a reachable trigger and concrete consequence; linter-owned style issues are `Nit` at most.
+- Skip generated files and lockfiles; review their source of truth instead.
 - Never approve tests weakened merely to fit changed behavior or removed safeguards.
 - Visual inspection from screenshots is triage; contrast, ARIA, and focus claims require automated assertions (e.g., axe or ARIA snapshots).
 
@@ -106,4 +112,5 @@ Pass: Each Blocker or Major names file:line and a failing case; sibling defects 
 - [ ] Spec pass completed with quoted lines (or "no spec available" stated).
 - [ ] Every finding cites `file:line`, reachable trigger, consequence, and evidence.
 - [ ] Subagent diff traps and sibling defect variants checked where applicable.
+- [ ] Change diagram drawn for non-trivial changes (valid Mermaid, changed behavior only) or deliberately omitted.
 - [ ] Security findings routed to `security-ops`; cleanup requests routed to `refactoring`; verification limits stated.
