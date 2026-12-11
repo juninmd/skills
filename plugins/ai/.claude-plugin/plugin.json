@@ -2,7 +2,7 @@
   "name": "juninmd-ai",
   "displayName": "JuninMD AI & Research",
   "description": "For agents and research: MCP servers, evals, subagent orchestration, SKILL.md authoring, live web research, REA reverse engineering, AI radar, peer benchmarks, and X posts.",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "author": {
     "name": "Antonio Junior",
     "url": "https://github.com/juninmd"
