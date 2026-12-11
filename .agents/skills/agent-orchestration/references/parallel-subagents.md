@@ -5,6 +5,7 @@
 
 - Preflight
 - What Actually Parallelizes
+- When Delegation Pays and How to Cut It
 - Workflow
 - The Brief Each Worker Gets
 - Staged Delivery with Checkpoints
@@ -43,6 +44,24 @@ Count the overlap before spawning anything; one shared file turns concurrency in
 | Refactor plus its call sites | **no** | Step two needs step one's output |
 | Exploratory debugging | **no** | Each finding changes the next question |
 | Anything whose slices you cannot name yet | **no** | Cut the work first, then decide |
+
+## When Delegation Pays and How to Cut It
+
+Source: [Dex Horthy on Anthropic's multi-agent research guidance](https://x.com/dexhorthy/status/2130921299858067953) and [Jesse Vincent (@obra)](https://x.com/obra/status/2130790208027402374), with Vincent's [model-capabilities post](https://blog.fsck.com/2026/12/09/model-capabilities/).
+
+- Delegate when it is worth it, not by rule. Avoid mandatory delegation.
+- Divide work by the context each unit needs.
+- Avoid fixed subagent roles based on job titles or an org chart.
+
+### Choose the Worker's Model
+
+Do not rely on the orchestrator's trained-in model knowledge. Agents pick from what they knew at training time and are usually wrong: they do not know models trained at the same time or released after them.
+
+Check a current source such as Vincent's [model-capabilities guide](https://primeradiant.com/model-capabilities) ([agent-readable Markdown](https://primeradiant.com/model-capabilities/capabilities.md)) or the harness's current model list.
+
+The guide summarizes what each model is good at and is built from public evals and benchmarks.
+
+Name the chosen model and why it fits in the worker's brief.
 
 ## Workflow
 1. Name every slice, its owned files, and what blocks it. Slices form a task graph, not a list; the **frontier** is what nothing blocks, and only the frontier launches.

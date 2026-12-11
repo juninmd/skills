@@ -1,7 +1,7 @@
 ---
 name: react-native-expo
 description: |
-  Build and review React Native apps on Expo: Expo Router navigation, permissions, EAS builds, Reanimated 4, FlashList, expo-image, offline state. Trigger on 'React Native', 'Expo Router', 'EAS build', 'Reanimated worklet', 'expo-doctor'. Not flutter, android-native, or ios-engineering.
+  Build and review React Native apps on Expo: Expo Router navigation, permissions, EAS builds, Reanimated 4, FlashList, expo-image, offline state. Trigger on 'React Native', 'Expo Router', 'EAS build', 'Reanimated worklet', 'expo-doctor'. Not flutter or android-native.
 ---
 
 # React Native and Expo
@@ -10,7 +10,7 @@ description: |
 
 An Expo app that survives the OS. Done means: a release build ran on a physical device through the state matrix.
 
-**Not this skill:** Flutter (`flutter`), Kotlin or Compose (`android-native`), native Swift (`ios-engineering`), web UI (`frontend-engineering`), or backend APIs (`backend-systems`).
+**Not this skill:** Flutter (`flutter`), Kotlin or Compose (`android-native`), web UI (`frontend-engineering`), or backend APIs (`backend-systems`).
 
 ## Preflight
 

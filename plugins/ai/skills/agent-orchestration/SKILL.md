@@ -72,6 +72,7 @@ Details, runtime primitives, and verbatim prompt shapes: [dynamic-workflows.md](
 - A destructive or outward-facing step (delete, force-push, deploy, publish) is next in an unattended run. Stop and ask.
 
 ## Rules
+- Delegate when breadth, isolation, or independent judgment pays for it; split by the context each unit needs, never by fixed org-chart roles; pick worker models from a current capability source, not training-time memory — see [parallel-subagents.md](references/parallel-subagents.md).
 - A worker sees none of the others' context; every fact it needs is in its brief or reachable from the repo.
 - The verifier is never the author: use a fresh agent, and a different model when self-preference is the risk.
 - Keep the task list in a file updated as units land; it survives compaction and shows progress at a glance.

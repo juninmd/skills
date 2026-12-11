@@ -9,7 +9,7 @@
     {
       "name": "juninmd",
       "source": "./.agents",
-      "description": "For one install that covers everything: all 59 skills from the seven context plugins (workflow, web, mobile, creative, backend, DevOps, AI). Install it instead of them, never with them.",
+      "description": "For one install that covers everything: all 58 skills from the seven context plugins (workflow, web, mobile, creative, backend, DevOps, AI). Install it instead of them, never with them.",
       "version": "2.4.0"
     },
     {
@@ -27,7 +27,7 @@
     {
       "name": "juninmd-mobile",
       "source": "./plugins/mobile",
-      "description": "For mobile and desktop apps: React Native/Expo, Flutter, Kotlin Compose, Swift/SwiftUI, Electron IPC, and Tauri 2 commands and capabilities.",
+      "description": "For mobile and desktop apps: React Native/Expo, Flutter, Kotlin Compose, Electron IPC, and Tauri 2 commands and capabilities.",
       "version": "2.4.0"
     },
     {

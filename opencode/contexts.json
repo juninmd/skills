@@ -26,7 +26,6 @@
       "react-native-expo",
       "flutter",
       "android-native",
-      "ios-engineering",
       "electron-desktop",
       "tauri-desktop"
     ],

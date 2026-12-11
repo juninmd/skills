@@ -44,7 +44,6 @@ Order inside this phase: `requirements-planning` turns the ask into criteria, `s
 | React Native and Expo apps | `react-native-expo` |
 | Flutter apps | `flutter` |
 | Native Android: Kotlin, Compose, Gradle | `android-native` |
-| Swift, SwiftUI, UIKit, Metal, WidgetKit | `ios-engineering` |
 | Three.js and React Three Fiber scenes | `threejs` |
 | VRM, VRoid, and Blender asset preparation | `3d-models` |
 | Counter-Strike 1.6 maps and AMX Mod X plugins | `goldsrc-modding` |

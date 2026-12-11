@@ -3,5 +3,5 @@
   "name": "juninmd-mobile",
   "displayName": "JuninMD Mobile & Desktop",
   "version": "2.4.0",
-  "description": "For mobile and desktop apps: React Native/Expo, Flutter, Kotlin Compose, Swift/SwiftUI, Electron IPC, and Tauri 2 commands and capabilities."
+  "description": "For mobile and desktop apps: React Native/Expo, Flutter, Kotlin Compose, Electron IPC, and Tauri 2 commands and capabilities."
 }
