@@ -155,8 +155,10 @@ export function validateSkill(skillDirectory) {
   }
 
   const allowedTools = metadata["allowed-tools"];
-  if (allowedTools !== undefined && !Array.isArray(allowedTools) && typeof allowedTools !== "string") {
-    errors.push(`${skillName}: allowed-tools must be a string or a list of tool names`);
+  // The Agent Skills spec defines allowed-tools as one space-separated string; a YAML
+  // list loads in Claude Code but not in every client.
+  if (allowedTools !== undefined && typeof allowedTools !== "string") {
+    errors.push(`${skillName}: allowed-tools must be a space-separated string of tool names`);
   }
 
   // The house structure. Each of these is the difference between a procedure an

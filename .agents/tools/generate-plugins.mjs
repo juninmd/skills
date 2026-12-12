@@ -151,6 +151,9 @@ export function generatePlugins(root = REPO_ROOT, { check = false, log = console
       displayName: context.displayName,
       version,
       description: context.description,
+      author,
+      homepage,
+      license,
     });
 
     marketplacePlugins.push({ name: context.name, source: `./plugins/${key}`, description: context.description, version });
@@ -191,6 +194,9 @@ export function generatePlugins(root = REPO_ROOT, { check = false, log = console
     displayName: config.global.displayName,
     version,
     description: globalDescription,
+    author,
+    homepage,
+    license,
   });
 
   rootManifest.description = globalDescription;
