@@ -28,6 +28,14 @@ Use a fresh isolated review directory, without credentials or untrusted local Gi
 
 Prose is the attack surface, not just the code. In an agent extension, an instruction is an executable.
 
+## Client Gates Help, They Do Not Decide
+Agent clients now ship their own supply-chain checks: Codex verifies signed plugin archives before it installs them, and the Vercel `skills` CLI can block an install on its audit result and records the exact commit of each skill in its lockfile. Use them, and keep reading the source.
+
+- A valid signature proves who published the archive, not that its contents are safe. Read the signed version the same way as an unsigned one.
+- Commit the skills lockfile, so a reinstall gets the commit you read and a bump shows up as a diff in review.
+- A "Safe" verdict from a skill scanner means none of its rules matched. Scanners miss instructions written in plain prose and payloads fetched at runtime, so a clean scan never replaces the Workflow below.
+- When a gate and your own reading disagree, the stricter answer wins.
+
 ## Workflow
 1. Decide the least privilege it would need **before** reading how it works. That is the yardstick everything else is measured against.
 2. Pin a commit or tag and read the whole thing there. Never vet a moving reference; what you read is not what installs.
@@ -61,6 +69,7 @@ Prose is the attack surface, not just the code. In an agent extension, an instru
 - [ ] Execution and exfiltration surface swept, every hit read in context.
 - [ ] Prose reviewed as agent instructions; no concealment or bypass directives.
 - [ ] Requested permissions justified against the yardstick, excess rejected.
+- [ ] Client signature and audit gates on, skills lockfile committed, scanner verdict treated as one input.
 - [ ] Installed pinned, in a revocable scope, first run observed.
 - [ ] Re-vet on bump is the diff, and it is actually scheduled.
 

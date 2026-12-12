@@ -16,6 +16,7 @@ import {
   unlinkRepoSkills,
 } from "./claude-plugin-guard.mjs";
 import { loadPluginConfig } from "./generate-plugins.mjs";
+import { readSkill } from "./skill-metadata.mjs";
 import { link } from "./link-files.mjs";
 import { checkClientConfigs, mergeClientConfig, uninstallClientConfigs } from "./merge-client-config.mjs";
 
@@ -57,6 +58,18 @@ const CLIENTS = {
   cursor: { skills: path.join(HOME, ".cursor", "skills"), files: [] },
   copilot: { skills: path.join(HOME, ".copilot", "skills"), files: [] },
 };
+
+// Codex fits every skill description into a fixed slice of the context and cuts
+// the rest (openai/codex#24299), so a large selection loses each description's
+// trailing "Trigger on" and "Not ..." routing cues.
+export const CODEX_DESCRIPTION_BUDGET = 5440;
+
+export function codexBudgetNote(skills, root = SKILLS_ROOT) {
+  const chars = skills.reduce((sum, name) => sum + String(readSkill(path.join(root, name)).metadata.description ?? "").trim().length, 0);
+  if (chars <= CODEX_DESCRIPTION_BUDGET) return null;
+  const perSkill = Math.floor(CODEX_DESCRIPTION_BUDGET / skills.length);
+  return `note    codex: ${skills.length} skills carry ${chars} description characters; Codex may cut each to about ${perSkill}. Prefer a context plugin (--plugin core, web, ...).`;
+}
 
 export function listSkills(root = SKILLS_ROOT) {
   return fs.readdirSync(root).filter((name) => fs.existsSync(path.join(root, name, "SKILL.md"))).sort();
@@ -135,6 +148,10 @@ export function install(clients, { dryRun = false, config = true, requested = []
     if (!spec) throw new Error(`Unknown client '${client}'; use ${Object.keys(CLIENTS).join(", ")} or all`);
     log(`# ${client}`);
     pruneStale(spec.skills, dryRun, log);
+    if (client === "codex") {
+      const note = codexBudgetNote(selection.skills);
+      if (note) log(note);
+    }
     const installed = client === "claude" ? installedRepoPlugins(HOME, REPO, ENV) : { claude: [] };
     if (installed.claude.length > 0) {
       viaPlugin.push(client);

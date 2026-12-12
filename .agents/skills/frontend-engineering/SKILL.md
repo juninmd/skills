@@ -1,7 +1,7 @@
 ---
 name: frontend-engineering
 description: |
-  Build, design, and review web UIs, component systems, and responsive CSS layouts. Use for React, Next.js, Vite, Tailwind, WCAG, i18n/RTL, anti-slop styling, UI states, masonry. Trigger on 'build this page', 'fix the hydration error', 'make it accessible', 'this UI looks generic'. Not motion-design, web-vitals, threejs, react-native-expo, stack-selection.
+  Build, design, and review web UIs, component systems, and responsive CSS layouts. Use for React, Next.js, Vite, Tailwind, WCAG, i18n/RTL, anti-slop styling, UI states, frontend builds, masonry. Trigger on 'build this page', 'fix the hydration error', 'make it accessible', 'this UI looks generic'. Not motion-design, web-vitals, threejs, react-native-expo, stack-selection.
 ---
 
 # Frontend Engineering

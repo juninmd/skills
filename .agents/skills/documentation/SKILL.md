@@ -1,7 +1,7 @@
 ---
 name: documentation
 description: |
-  Author and verify docs, diagrams, and office files. Use for docs verification, runbooks, ADRs, guides, Mermaid, ASCII, code snippet images, PDF/DOCX, OpenAPI. Trigger on 'document this', 'write a runbook', 'draw a diagram', 'generate a PDF', 'are these docs still true'. Not readme-standard, starting-dev, finishing-dev, agent-engineering, git-workflow.
+  Author and verify docs, diagrams, and office files. Use for docs verification, runbooks, ADRs, guides, Mermaid, ASCII figures for PRs, code snippet images, PDF/DOCX, OpenAPI. Trigger on 'document this', 'write a runbook', 'draw a diagram', 'generate a PDF', 'are these docs still true'. Not readme-standard, starting-dev, finishing-dev, agent-engineering, git-workflow.
 ---
 
 # Documentation
