@@ -4,12 +4,14 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import {
   analyzeCommits,
   bumpVersion,
   formatSemver,
   getCommitsSinceTag,
   getLatestTag,
+  manifestPaths,
   parseSemver,
   planRelease,
   updateManifests,
@@ -88,6 +90,52 @@ test("updateManifests updates all plugin files including sub-plugin manifests an
   } finally {
     fs.rmSync(tempDir, { recursive: true, force: true });
   }
+});
+
+test("updateManifests bumps Antigravity manifests next to the Claude ones", () => {
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "plugin-test-"));
+  try {
+    const manifests = [
+      [".agents", ".antigravity-plugin", "plugin.json"],
+      ["plugins", "core", ".claude-plugin", "plugin.json"],
+      ["plugins", "core", ".antigravity-plugin", "plugin.json"],
+      ["plugins", "web", ".antigravity-plugin", "plugin.json"],
+    ];
+    fs.writeFileSync(path.join(tempDir, "package.json"), JSON.stringify({ version: "2.5.0" }));
+    for (const parts of manifests) {
+      fs.mkdirSync(path.join(tempDir, ...parts.slice(0, -1)), { recursive: true });
+      fs.writeFileSync(
+        path.join(tempDir, ...parts),
+        JSON.stringify({ $schema: "https://antigravity.google/schemas/v1/plugin.json", name: "x", version: "2.5.0" })
+      );
+    }
+
+    const updated = updateManifests(tempDir, "2.5.2");
+    assert.equal(updated.length, 1 + manifests.length);
+    for (const parts of manifests) {
+      const data = JSON.parse(fs.readFileSync(path.join(tempDir, ...parts), "utf8"));
+      assert.equal(data.version, "2.5.2", parts.join("/"));
+      assert.equal(data.$schema, "https://antigravity.google/schemas/v1/plugin.json");
+    }
+  } finally {
+    fs.rmSync(tempDir, { recursive: true, force: true });
+  }
+});
+
+test("manifestPaths covers every versioned plugin.json the repository ships", () => {
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
+  const covered = new Set(manifestPaths(root).map((file) => path.relative(root, file)));
+  const shipped = [path.join(".agents", ".claude-plugin", "plugin.json")];
+  for (const base of [".agents", ...fs.readdirSync(path.join(root, "plugins")).map((key) => path.join("plugins", key))]) {
+    const dir = path.join(root, base);
+    if (!fs.statSync(dir).isDirectory()) continue;
+    for (const entry of fs.readdirSync(dir)) {
+      const file = path.join(base, entry, "plugin.json");
+      if (!entry.startsWith(".") || !fs.existsSync(path.join(root, file))) continue;
+      if (JSON.parse(fs.readFileSync(path.join(root, file), "utf8")).version !== undefined) shipped.push(file);
+    }
+  }
+  for (const file of shipped) assert.ok(covered.has(file), `${file} is not bumped by the release`);
 });
 
 test("integration: BREAKING CHANGE footer in commit body results in major bump", () => {
