@@ -54,24 +54,38 @@ export function bumpVersion(currentVersion, bumpType) {
   return currentVersion;
 }
 
+// Every client manifest dir whose plugin.json carries a version. validate-plugin.mjs
+// requires each of them to match plugin.json, so a release must bump them all.
+export const CLIENT_MANIFEST_DIRS = [".claude-plugin", ".antigravity-plugin"];
+
+function setJsonVersion(file, newVersion, updated) {
+  if (!fs.existsSync(file)) return;
+  const data = JSON.parse(fs.readFileSync(file, "utf8"));
+  data.version = newVersion;
+  fs.writeFileSync(file, JSON.stringify(data, null, 2) + "\n");
+  updated.push(file);
+}
+
+export function manifestPaths(root) {
+  const files = [path.join(root, "package.json"), path.join(root, "plugin.json")];
+  for (const dir of CLIENT_MANIFEST_DIRS) {
+    files.push(path.join(root, ".agents", dir, "plugin.json"));
+  }
+  const pluginsDir = path.join(root, "plugins");
+  if (fs.existsSync(pluginsDir)) {
+    for (const category of fs.readdirSync(pluginsDir).sort()) {
+      for (const dir of CLIENT_MANIFEST_DIRS) {
+        files.push(path.join(pluginsDir, category, dir, "plugin.json"));
+      }
+    }
+  }
+  return files.filter((file) => fs.existsSync(file));
+}
+
 export function updateManifests(root, newVersion) {
   const updated = [];
 
-  const pkgPath = path.join(root, "package.json");
-  if (fs.existsSync(pkgPath)) {
-    const pkg = JSON.parse(fs.readFileSync(pkgPath, "utf8"));
-    pkg.version = newVersion;
-    fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + "\n");
-    updated.push(pkgPath);
-  }
-
-  const pluginPath = path.join(root, "plugin.json");
-  if (fs.existsSync(pluginPath)) {
-    const plugin = JSON.parse(fs.readFileSync(pluginPath, "utf8"));
-    plugin.version = newVersion;
-    fs.writeFileSync(pluginPath, JSON.stringify(plugin, null, 2) + "\n");
-    updated.push(pluginPath);
-  }
+  for (const file of manifestPaths(root)) setJsonVersion(file, newVersion, updated);
 
   const marketPath = path.join(root, ".claude-plugin", "marketplace.json");
   if (fs.existsSync(marketPath)) {
@@ -83,27 +97,6 @@ export function updateManifests(root, newVersion) {
     }
     fs.writeFileSync(marketPath, JSON.stringify(market, null, 2) + "\n");
     updated.push(marketPath);
-  }
-
-  const agentPluginPath = path.join(root, ".agents", ".claude-plugin", "plugin.json");
-  if (fs.existsSync(agentPluginPath)) {
-    const agentPlugin = JSON.parse(fs.readFileSync(agentPluginPath, "utf8"));
-    agentPlugin.version = newVersion;
-    fs.writeFileSync(agentPluginPath, JSON.stringify(agentPlugin, null, 2) + "\n");
-    updated.push(agentPluginPath);
-  }
-
-  const pluginsDir = path.join(root, "plugins");
-  if (fs.existsSync(pluginsDir)) {
-    for (const category of fs.readdirSync(pluginsDir)) {
-      const categoryPluginPath = path.join(pluginsDir, category, ".claude-plugin", "plugin.json");
-      if (fs.existsSync(categoryPluginPath)) {
-        const catPlugin = JSON.parse(fs.readFileSync(categoryPluginPath, "utf8"));
-        catPlugin.version = newVersion;
-        fs.writeFileSync(categoryPluginPath, JSON.stringify(catPlugin, null, 2) + "\n");
-        updated.push(categoryPluginPath);
-      }
-    }
   }
 
   return updated;
