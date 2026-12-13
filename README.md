@@ -377,7 +377,7 @@ A skill is a short procedure plus the references a task may need. The catalog is
 | `## Rules` | Non-negotiable boundaries: no secrets, surgical patches, bounded loops, fail-closed guards. |
 | `## Checklist` | Binary criteria that prove completion before handoff. |
 
-All skills operate under four hats with explicit veto priority: **SecOps** (no secrets, least privilege), **QA** (a failing reproduction before a fix), **DevOps** (rollback and a green pipeline), and **SWE** (surgical diffs, no N+1, paginated lists). The full operating contract is in [`.agents/AGENTS.md`](.agents/AGENTS.md).
+The installer links a five-line global instruction file, [`.agents/AGENTS.md`](.agents/AGENTS.md), into each client. It used to ship an 11 KB persona; the [instruction ablation](.agents/ablation/RESULTS.md) found that the longer text scored no better and cost more per run, so the skills carry the domain rules and the global file keeps only what no skill or check covers.
 
 ### Lifecycle map
 
