@@ -45,6 +45,7 @@ Pick the test level from the contract being checked, not from habit.
 | Integration | Real DB, real HTTP boundary, real serialization | One fixture shared across workers, so runs interleave and flake |
 | Contract | A consumer depends on your response shape | Green tests, broken client |
 | Property | An invariant must hold over a whole domain | A weak generator that never reaches the edges |
+| Exploration | A stateful app/UI/game must keep invariants across any action sequence | An LLM picking actions instead of a seeded walk; crashes not saved as replays |
 | Mutation | Assertions look thin | Chasing the score instead of the surviving mutants |
 
 ## Useful Invocations
@@ -79,7 +80,7 @@ If this change cannot fix a flake, never skip or delete it. Leave it running and
 ## Reference Routing
 
 Full index: [Reference Map](references/TOPIC_MAP.md). Open only the file for the current task.
-Also: low-value test sweep in [test-value-audit.md](references/test-value-audit.md); local fakes for third-party services in [local-service-twin.md](references/local-service-twin.md).
+Also: low-value test sweep in [test-value-audit.md](references/test-value-audit.md); local fakes for third-party services in [local-service-twin.md](references/local-service-twin.md); stateful invariant exploration in [invariant-exploration.md](references/invariant-exploration.md).
 
 ## Stop
 
