@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { listSkills } from "./install.mjs";
+import { CODEX_DESCRIPTION_BUDGET, codexBudgetNote, listSkills } from "./install.mjs";
 import { loadPluginConfig } from "./generate-plugins.mjs";
 
 const TOOLS = path.dirname(fileURLToPath(import.meta.url));
@@ -223,3 +223,11 @@ test("--check exits 1 when a Claude plugin and repo skill links coexist", { skip
     assert.equal(status, 1);
     assert.match(out, /installed and \d+ repo skill link\(s\) load the same skills/);
   }));
+
+test("codex budget note fires for the full catalog and stays quiet for a small selection", () => {
+  const full = codexBudgetNote(listSkills());
+  assert.match(full, /^note {4}codex: \d+ skills carry \d+ description characters/);
+  assert.match(full, /--plugin/);
+  assert.equal(codexBudgetNote(["code-review", "git-workflow"]), null);
+  assert.ok(CODEX_DESCRIPTION_BUDGET > 0);
+});

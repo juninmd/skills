@@ -79,3 +79,28 @@ never sees, so a passing eval is not proof the agent will route correctly.
 What it does prove is the necessary condition: the description contains the
 vocabulary a user would actually type, and no two descriptions compete for it.
 Every failure it has reported so far has been a genuine defect in a description.
+
+## Model-graded evals and the no-plugin baseline
+
+The numbered folders (`01-boundary-defect-diff/` and up) are model-graded cases
+for `claude plugin eval`. Each one runs twice, with the plugin and without it, and
+the report shows the difference as Δ. A high score alone proves little: if the
+model already solves a case without the skill, the skill text is cost without
+lift.
+
+`.agents/tools/eval-delta.mjs` reads the JSON report and turns Δ into a gate:
+
+- Δ below zero fails: the plugin makes that case worse.
+- Δ of zero on an on-target case warns: the case is a candidate to retire, or
+  the skill is.
+- Cases named `*-off-target-*` are unrelated work. No skill may load there in
+  either arm, and the plugin must not lower the score.
+
+The `Plugin evals` workflow runs this on a pull request labelled
+`eval:baseline`, or by hand. It needs the `ANTHROPIC_API_KEY` secret and skips
+itself without one.
+
+```bash
+claude plugin eval .agents --trust-plugin --ablation with-without --json results.json
+node .agents/tools/eval-delta.mjs results.json
+```

@@ -1,7 +1,7 @@
 ---
 name: python-engineering
 description: |
-  Harden Python libraries, CLIs, scripts, and data/ML code: typing gates, pytest, asyncio, exceptions, data models, logging, native extensions, CUDA. Use for pyright strict, ruff rules, TaskGroup, PyO3/maturin, GPU torch. Trigger on 'parametrize pytest cases', 'install CUDA torch with uv'. Not rust-engineering, go-engineering, dotnet-engineering, typescript.
+  Harden Python libraries, CLIs, and data/ML code: typing gates, pytest, asyncio, exceptions, data models, logging, native extensions, CUDA. Use for pyright strict, ruff rules, TaskGroup, PyO3/maturin, GPU torch. Trigger on 'parametrize pytest cases', 'install CUDA torch with uv', 'pyright strict errors'. Not rust-engineering, go-engineering, dotnet-engineering, typescript.
 ---
 
 # Python Engineering

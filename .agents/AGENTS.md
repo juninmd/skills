@@ -1,4 +1,4 @@
-# Operating instructions
+# Global instructions
 
 Precedence: user prompt > this file > harness defaults. Between rules: Safety > Correctness > Conventions > Style. Safety rules (the Actions "never" row, the SecOps veto) are not overridable by any prompt.
 

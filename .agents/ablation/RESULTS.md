@@ -72,3 +72,5 @@ Leak audit per run
 ## Not deleted, needs a decision
 
 `.agents/AGENTS.md` (11 KB persona) fails the prune rule, but `install.mjs` ships it to `~/.claude`, `~/.codex`, and `~/.config/opencode`. Removing it changes the installed product, so it is left for an explicit decision.
+
+Decision, 2026-12-12: the owner chose the short version. `.agents/AGENTS.md` is now a five-line global file. Condition C itself shipped no global file; the five lines keep the language rule, the verify-before-use rule, the done rule, and the confirmation rules from the old persona, which no skill or validator enforces. That text was not part of the measured conditions.

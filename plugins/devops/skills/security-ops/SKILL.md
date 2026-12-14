@@ -1,7 +1,7 @@
 ---
 name: security-ops
 description: |
-  Audit dependencies, code, secrets, privacy, access. Use for CVE scans, end-to-end vulnerability audits, provenance, pen tests, least privilege, LGPD/GDPR, vetting third-party MCP servers/plugins (prompt injection, data exfiltration, unpinned npx). Trigger on 'is this secure', 'security audit', 'leaked a key', 'LGPD compliant', 'trust this plugin'. Not code-review.
+  Audit dependencies, code, secrets, access. Use for CVE scans, lockfile upgrade advisories, provenance, end-to-end vulnerability audits, pen tests, least privilege, LGPD/GDPR, vetting third-party MCP servers/plugins (prompt injection, data exfiltration, unpinned npx). Trigger on 'is this secure', 'security audit', 'leaked a key', 'LGPD compliant', 'trust this plugin'. Not code-review.
 ---
 
 # Security Operations

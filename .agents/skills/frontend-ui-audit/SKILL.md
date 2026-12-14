@@ -1,7 +1,7 @@
 ---
 name: frontend-ui-audit
 description: |
-  Forensic visual and functional UI audit of screens or cards: browser checks across loading/empty/error/data states, desktop/mobile scroll, sticky overlaps, dead space, ghost styles, hover resize, and layout drift. Trigger on 'audit this UI', 'UI drift', 'homologate the frontend', 'tidy these cards'. Not frontend-engineering, motion-design, web-vitals, or homologate.
+  Forensic visual and functional audit of screens, cards, and components: browser checks across loading/empty/error/data states, mobile scroll, sticky overlaps, dead space, ghost styles, !important overrides, hover jumps, clipped focus rings, layout drift. Trigger on 'audit this UI', 'UI drift', 'homologate the frontend'. Not frontend-engineering, motion-design, web-vitals.
 ---
 
 # Frontend UI Audit

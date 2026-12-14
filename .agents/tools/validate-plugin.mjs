@@ -151,9 +151,13 @@ export function validateGeneratedPlugins(root, errors) {
         displayName: context.displayName,
         version: pluginManifest?.version,
         description: context.description,
+        homepage: pluginManifest?.homepage,
+        license: pluginManifest?.license,
+        author: JSON.stringify(pluginManifest?.author),
       };
       for (const [field, value] of Object.entries(expected)) {
-        if (antigravity[field] !== value) {
+        const actual = field === "author" ? JSON.stringify(antigravity.author) : antigravity[field];
+        if (actual !== value) {
           errors.push(`plugins/${key}/.antigravity-plugin/plugin.json '${field}' is stale; run pnpm run plugins:generate`);
         }
       }
@@ -250,9 +254,13 @@ function validateGlobalManifests(root, config, globalDescription, marketplace, e
       displayName: config.global.displayName,
       version: rootManifest?.version,
       description: globalDescription,
+      homepage: rootManifest?.homepage,
+      license: rootManifest?.license,
+      author: JSON.stringify(rootManifest?.author),
     };
     for (const [field, value] of Object.entries(expected)) {
-      if (antigravity[field] !== value) errors.push(`.agents/.antigravity-plugin/plugin.json '${field}' is stale; run pnpm run plugins:generate`);
+      const actual = field === "author" ? JSON.stringify(antigravity.author) : antigravity[field];
+      if (actual !== value) errors.push(`.agents/.antigravity-plugin/plugin.json '${field}' is stale; run pnpm run plugins:generate`);
     }
   }
 }

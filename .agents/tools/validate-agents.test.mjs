@@ -59,11 +59,16 @@ test("accepts the optional spec frontmatter fields", () => {
   const directory = createSkill(
     validSkill.replace(
       "---\n\n# Sample",
-      'license: MIT\ncompatibility: Requires Node 18\nallowed-tools: [Read, Grep]\nmetadata:\n  owner: platform\n---\n\n# Sample',
+      'license: MIT\ncompatibility: Requires Node 18\nallowed-tools: Read Grep\nmetadata:\n  owner: platform\n---\n\n# Sample',
     ),
     { "references/guide.md": "# Guide\n" },
   );
   assert.deepEqual(validateSkill(directory), []);
+});
+
+test("rejects allowed-tools written as a YAML list", () => {
+  const directory = createSkill(validSkill.replace("---\n\n# Sample", "allowed-tools: [Read, Grep]\n---\n\n# Sample"));
+  assert.ok(validateSkill(directory).some((error) => error.includes("space-separated string")));
 });
 
 test("rejects frontmatter fields outside the spec", () => {
