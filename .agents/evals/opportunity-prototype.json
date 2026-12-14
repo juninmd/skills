@@ -17,6 +17,10 @@
       {
         "prompt": "Quais as próximas melhorias de maior impacto para este projeto? Mostre num protótipo HTML com impacto e esforço",
         "top_k": 3
+      },
+      {
+        "prompt": "Sugira melhorias num protótipo e veja mais oportunidades neste repositório",
+        "top_k": 3
       }
     ],
     "negative": [

@@ -84,6 +84,9 @@ export function stem(token) {
 export function tokenize(text) {
   return String(text)
     .toLowerCase()
+    // Strip diacritics so "homologação" matches "homologacao" instead of splitting at the accent.
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9\s/-]/g, " ")
     .split(/[\s/-]+/)
     .filter((token) => token.length > 2 && !STOP.has(token))

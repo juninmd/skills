@@ -99,6 +99,11 @@ test("tokenize drops stop words and splits hyphenated names", () => {
   assert.deepEqual(tokenize("Use the sql-authoring skill"), ["sql", "author", "skill"]);
 });
 
+test("tokenize strips accents instead of splitting words at them", () => {
+  assert.deepEqual(tokenize("homologação e evidência"), ["homologacao", "evidencia"]);
+  assert.deepEqual(tokenize("revisão de código"), ["revisao", "codigo"]);
+});
+
 test("ranking is deterministic and puts the owning skill first", () => {
   const index = buildIndex(SKILLS);
   const first = rankSkills("Write a window function query in PostgreSQL", index);
