@@ -1,7 +1,7 @@
 ---
 name: opportunity-prototype
 description: |
-  Explore a whole repository (code, docs, issues, PRs, past work) and pitch 3 to 5 ranked improvements in a clickable HTML prototype, changing nothing. Trigger on 'sugira melhorias num protótipo', 'veja mais oportunidades', 'what should we build next'. Not peer-benchmark or requirements-planning.
+  Explore a whole repository (code, docs, issues, PRs) and pitch 3 to 5 ranked improvements in a clickable HTML prototype, changing nothing. Trigger on 'sugira melhorias num protótipo', 'veja mais oportunidades', 'what should we build next'. Not peer-benchmark or requirements-planning.
 license: MIT
 metadata:
   version: "1.0.0"
