@@ -45,6 +45,7 @@ contexts:
       - documentation
       - readme-standard
       - stack-selection
+      - opportunity-prototype
   web:
     name: juninmd-web
     displayName: JuninMD Web UI
