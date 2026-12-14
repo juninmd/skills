@@ -72,9 +72,14 @@ export function checkBudgets(report) {
 function main() {
   const check = process.argv.includes("--check");
   const agentsRoot = path.resolve(
-    process.argv.filter((arg) => arg !== "--check")[2] ?? ".agents",
+    process.argv.slice(2).filter((arg) => !arg.startsWith("--"))[0] ?? ".agents",
   );
   const report = buildReport(agentsRoot);
+
+  if (process.argv.includes("--json")) {
+    console.log(JSON.stringify({ tier1Total: report.tier1Total, budget: TIER1_BUDGET, skills: Object.fromEntries(report.rows.map((row) => [row.name, row.tier1])) }));
+    return;
+  }
 
   const pad = (value, width) => String(value).padStart(width);
   console.log("skill                      tier1  tier2   refs  ref-tokens");

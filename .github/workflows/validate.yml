@@ -49,6 +49,13 @@ jobs:
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Tier-1 token delta
+        if: github.event_name == 'pull_request'
+        run: |
+          git worktree add ../base "origin/${{ github.base_ref }}"
+          node .agents/tools/tokens-report.mjs ../base/.agents --json > "$RUNNER_TEMP/base.json"
+          node .agents/tools/tokens-report.mjs .agents --json > "$RUNNER_TEMP/head.json"
+          node .agents/tools/tokens-delta.mjs "$RUNNER_TEMP/base.json" "$RUNNER_TEMP/head.json" >> "$GITHUB_STEP_SUMMARY"
       - run: pnpm run dependencies:check
       - run: pnpm run validate
 

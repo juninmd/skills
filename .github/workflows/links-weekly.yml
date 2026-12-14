@@ -1,0 +1,40 @@
+name: Links weekly
+on:
+  schedule:
+    - cron: "0 3 * * 0"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  external-links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Check external links
+        id: lychee
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: >-
+            --no-progress
+            --max-retries 2
+            --accept 200,206,429
+            --exclude-path node_modules
+            --output ${{ runner.temp }}/lychee.md
+            README.md
+            "docs/**/*.md"
+            ".agents/skills/**/*.md"
+          fail: false
+      - name: Open or update the broken-links issue
+        if: steps.lychee.outputs.exit_code != 0
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPORT: ${{ runner.temp }}/lychee.md
+        run: |
+          gh label create links-weekly --force --description "Weekly external link report" >/dev/null
+          number=$(gh issue list --label links-weekly --state open --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body-file "$REPORT"
+          else
+            gh issue create --title "Broken external links" --label links-weekly --body-file "$REPORT"
+          fi
