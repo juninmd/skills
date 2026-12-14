@@ -102,19 +102,28 @@ Stop if any fails or was skipped; do not mark done. A gate that does not apply i
 - Risky diff (auth, data, contracts, concurrency, wide blast radius) -> one independent review pass on the finished change, not after each step.
 - **Enforce before you instruct:** fix a recurring mistake at the highest layer that can check it (types and boundaries, then lint/test/CI, then prose). Prose only for what no check can verify, one line each, deleted once a check covers it.
 - Persist errors and learnings to memory when available; a learning a lint rule or test can enforce becomes that first.
-- Final report in this shape, nothing else: a verdict line, then the table. Labels follow the user's language; pt-BR is canonical. A diff, when shown, comes before the report; the report ends the reply.
+- Final report: plain terminal text only (no HTML, ANSI, tabs, collapsible sections, wide tables). Labels follow the user's language; pt-BR is canonical. A diff, when shown, comes before the report; the report ends the reply. Order:
+  1. `RESUMO:` line with 2-3 facts (PRs ready, tests, blockers), led by 🟢 Pronto, 🟡 Parcial (requested scope left out) or 🔴 Bloqueado (a gate this change turned red). Risk alone never downgrades; a gate already red on a clean baseline (shown) goes to Risco. Second line: counts (`🙋 N ações suas  ⚠️ N riscos  ✅ tests`).
+  2. `🙋 Precisa de você`: numbered list, detailed; decisions or approvals only the user can give. Carries what would otherwise be a trailing question.
+  3. `⚠️ Risco`: in detail, only when there is one.
+  4. One line each, label padded with spaces to align, empty ones omitted: `📝 Alterado` (mandatory), `✅ Verificado` (mandatory, `<command>` → `<real output line>`), `💭 Assumido`, `⏭️ Fora do escopo`, `🧠 Aprendizado`, `➡️ Próximo`.
 
-Verdict: 🟢 **Pronto**, 🟡 **Parcial** (requested scope left out), 🔴 **Bloqueado** (a gate this change turned red), plus the change in a few words. Risk alone never downgrades; a gate already red on a clean baseline (shown) goes to Risco.
+Example:
 
-| | |
-|---|---|
-| 🙋 **Precisa de você** | decisions or approvals only the user can give; read first |
-| 📝 **Alterado** | files / behavior |
-| ✅ **Verificado** | `<command>` → `<real output line>` |
-| 💭 **Assumido** | assumptions made |
-| ⏭️ **Fora do escopo** | what was left out and why |
-| ⚠️ **Risco** | residual risk |
-| 🧠 **Aprendizados** | what this task taught that is worth keeping (persisted to memory when available) |
-| ➡️ **Próximo** | the one or two follow-ups worth doing |
+<!-- cspell:disable -->
+```
+RESUMO: 2 PRs prontas · testes locais ok · CI bloqueado por cobrança
+🙋 4 ações suas  ⚠️ 1 risco  ✅ 68+13+42 testes
 
-Alterado and Verificado are mandatory; omit any other row with no content. Precisa de você carries what would otherwise be a trailing question, so the report stays the whole answer.
+🙋 Precisa de você
+  1. Liberar a cobrança do CI (PRs #1 e #2 ficam sem checks).
+  2. Aprovar o merge da PR #1.
+
+⚠️ Risco
+  PR #2 mexe no contrato do install; sem CI, só o teste local cobre.
+
+📝 Alterado     install.mjs, AGENTS.md
+✅ Verificado   pnpm run validate → ok (68+13+42 testes)
+➡️ Próximo      rodar CI após liberar a cobrança
+```
+<!-- cspell:enable -->
