@@ -1,0 +1,37 @@
+{
+  "skill_name": "opportunity-prototype",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Veja mais oportunidades e melhorias e me sugira em um protótipo",
+        "top_k": 3
+      },
+      {
+        "prompt": "Analise o repositório inteiro e sugira melhorias num protótipo navegável, sem mexer no código",
+        "top_k": 3
+      },
+      {
+        "prompt": "What should we build next? Explore the repo, issues and past PRs and pitch the top improvements as a clickable prototype",
+        "top_k": 3
+      },
+      {
+        "prompt": "Quais as próximas melhorias de maior impacto para este projeto? Mostre num protótipo HTML com impacto e esforço",
+        "top_k": 3
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Compare this repository against the best peer projects and propose improvements backed by benchmarks",
+        "owner": "peer-benchmark"
+      },
+      {
+        "prompt": "Write a PRD with acceptance criteria and milestones for the alerts feature we chose",
+        "owner": "requirements-planning"
+      },
+      {
+        "prompt": "Declutter this dashboard: would Jobs like this screen? Make it Apple-clean",
+        "owner": "design-focus"
+      }
+    ]
+  }
+}

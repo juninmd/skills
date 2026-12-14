@@ -13,7 +13,8 @@
       "test-engineering",
       "documentation",
       "readme-standard",
-      "stack-selection"
+      "stack-selection",
+      "opportunity-prototype"
     ],
     "juninmd-web": [
       "frontend-engineering",
