@@ -327,7 +327,7 @@ pnpm run catalog:check
 | `motion-design` | easing/duration budgets, springs, enter/exit, gestures, reduced motion, compositor properties, audits |
 | `motion-video` | reels, shorts, kinetic typography, adding music to renders |
 | `observability` | root-cause debugging, OTel logs/traces, alerting, SLOs, error budgets, postmortems, network triage, log-watch-fix |
-| `opportunity-prototype` | Explore a whole repository (code, docs, issues, PRs, past work) and pitch 3 to 5 ranked improvements in a clickable HTML prototype, changing nothing |
+| `opportunity-prototype` | Explore a whole repository (code, docs, issues, PRs) and pitch 3 to 5 ranked improvements in a clickable HTML prototype, changing nothing |
 | `package-management` | Operate and migrate pnpm (JS/TS) and uv (Python) toolchains: workspaces, catalogs, overrides, patches, pyproject |
 | `peer-benchmark` | gap reviews and prior-art sweeps |
 | `performance-engineering` | Rust flamegraph, Node/Bun/TS/WebAssembly profiling, k6 load test, N+1, memory leaks, idle CPU polling loops, benchmark noise, deep source sweeps |
@@ -347,7 +347,7 @@ pnpm run catalog:check
 | `stack-selection` | TypeScript, Bun vs Node, pnpm, Python uv vs pip, NestJS, FastAPI, Drizzle ORM, Biome, test runner, Scalar vs Swagger, new desktop app: Tauri or Electron, LLM SDK, toasts, adopting/replacing libraries |
 | `starting-dev` | authoring AGENTS.md/CLAUDE.md project instructions, onboarding codebase dependency maps, autonomous dev loop (research, throwaway prototype variants, plan), pending-work checklists, worktrees awaiting PRs, session handoffs (state, evidence, next actions) |
 | `tauri-desktop` | #[tauri::command], State, Channel streaming, capabilities, permission scopes, CSP, mock-runtime IPC tests, webview differences |
-| `test-engineering` | TDD, unit/integration/contract tests, Vitest, pytest, Playwright automation, ephemeral UI capture, flake fixes, coverage |
+| `test-engineering` | TDD, unit/integration tests, Vitest, pytest, Playwright, flake fixes, ephemeral UI capture, coverage |
 | `threejs` | GLTFLoader viewers, lighting, raycasting, WebGPURenderer, TSL shaders, KTX2/Draco, and GPU disposal |
 | `tooling-dev` | Build and maintain CLIs, shell scripts, developer automation, and code generators: args, exit codes, TTY/piping, config discovery, signals, strict shell safety, and packaging |
 | `typescript` | Model TypeScript types and adopt strict mode: discriminated unions, branded ids, exhaustive switches, boundary parsing, and removing type assertions |

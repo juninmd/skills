@@ -1,7 +1,7 @@
 ---
 name: test-engineering
 description: |
-  Design and run test suites, end-to-end browser flows, regression gates, and quiet checks. Use for TDD, unit/integration/contract tests, Vitest, pytest, Playwright automation, ephemeral UI capture, flake fixes, coverage. Trigger on 'write a failing test first', 'this test is flaky', 'add an E2E test'. Not observability, code-review, performance-engineering.
+  Design and run test suites, E2E browser flows, regression gates, quiet checks. Use for TDD, unit/integration tests, Vitest, pytest, Playwright, flake fixes, ephemeral UI capture, coverage. Trigger on 'write a failing test first', 'this test is flaky', 'add an E2E test'. Not observability, code-review, performance-engineering.
 ---
 
 # Test Engineering
