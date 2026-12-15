@@ -86,8 +86,8 @@ permissions: {}                # every job asks for its own
           pr=$(gh api "repos/$REPO/pulls/$PR")
           head=$(jq -r .head.sha <<<"$pr")
           off=$(jq '[.labels[].name] | index("autopilot:off") != null' <<<"$pr")
-          tries=$(gh api "repos/$REPO/pulls/$PR/commits?per_page=100" \
-            --jq '[.[] | select(.commit.message | contains("Autopilot-Run:"))] | length')
+          tries=$(gh api --paginate "repos/$REPO/pulls/$PR/commits?per_page=100" \
+            --jq '.[] | select(.commit.message | contains("Autopilot-Run:")) | .sha' | wc -l)
           if [ "$head" != "$SHA" ] || [ "$off" = true ] || [ "$tries" -ge 2 ]; then
             echo "skip: head=$head off=$off tries=$tries"; echo "go=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
