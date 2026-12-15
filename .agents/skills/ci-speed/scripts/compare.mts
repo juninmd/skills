@@ -1,8 +1,8 @@
 // `compare`: before against after, medians, an exact interval, and one verdict.
 import type { Excluded, Filters } from "./cohort.mts";
-import { durations, loadCacheState, onBase, outsideCohort, runFailed, workflowMatches } from "./cohort.mts";
+import { durations, loadCacheState, NEVER_STARTED, onBase, outsideCohort, runFailed, workflowMatches } from "./cohort.mts";
 import type { Run } from "./runs.mts";
-import { executed, latestJobs, readRuns, runMinutes, ts } from "./runs.mts";
+import { executed, latestJobs, readRuns, runMinutes, runNeverStarted, ts } from "./runs.mts";
 import type { Rate } from "./stats.mts";
 import { die, failsNeeded, failsRose, fmt, median, MIN_RUNS, P95_FIRM, pct, shiftInterval, TAIL_RUNS, tails } from "./stats.mts";
 
@@ -69,7 +69,8 @@ export function cmdCompare(a: CompareOpts): void {
   const excluded: Excluded[] = [];
   const before = durations(rb, a, "before", excluded);
   const after = durations(ra, a, "after", excluded);
-  const inWorkflow = (r: Run) => workflowMatches(r, a.workflow) && (!a.event || r.event === a.event) && onBase(r, a.base);
+  // A run GitHub never started tested nothing: it is neither a pass nor a failure of the change.
+  const inWorkflow = (r: Run) => workflowMatches(r, a.workflow) && (!a.event || r.event === a.event) && onBase(r, a.base) && !runNeverStarted(r);
   const finished = (r: Run) => !["skipped", "neutral", null, undefined].includes(r.conclusion);
   const failRate = (rs: Run[]): Rate => {
     const done = rs.filter(inWorkflow).filter((r) => finished(r) && (r.conclusion !== "cancelled" || runFailed(r)));
@@ -96,6 +97,8 @@ export function cmdCompare(a: CompareOpts): void {
     before_median: median(before), after_median: median(after), before_p95: pct(before, 0.95), after_p95: pct(after, 0.95),
     before_tail: tb, after_tail: ta, p95_provisional: fewer < P95_FIRM, excluded,
     failed_before: fb, failed_after: fa,
+    never_started_before: excluded.filter(([s2, , w]) => s2 === "before" && w === NEVER_STARTED).length,
+    never_started_after: excluded.filter(([s2, , w]) => s2 === "after" && w === NEVER_STARTED).length,
     runner_minutes_median_before: median(mb), runner_minutes_median_after: median(ma),
     runner_minutes_a_day_before: perDay(rb, mb), runner_minutes_a_day_after: perDay(ra, ma),
   };
@@ -144,6 +147,10 @@ export function cmdCompare(a: CompareOpts): void {
   const higher = rate(fa) > rate(fb) && !failsRose(fb, fa) ? " (higher after, within chance: report it)" : "";
   const beyond = need !== null && fa[0] < need ? `; beyond chance from ${need} failed beside these ${fa[1] - fa[0]}` : "";
   console.log(`failed runs: before ${fb[0]} of ${fb[1]}, after ${fa[0]} of ${fa[1]}${higher}${beyond}`);
+  const unstarted = (side: string) => excluded.filter(([s2, , why]) => s2 === side && why === NEVER_STARTED).length;
+  if (unstarted("before") || unstarted("after")) {
+    console.log(`runs that never started, left out of times and failures: before ${unstarted("before")}, after ${unstarted("after")} (read one job's annotations)`);
+  }
   if (mb.length && ma.length && !hidden) {
     console.log(`runner-minutes per run (every job and attempt, cancelled runs included, rounded up per job): median ${median(mb)} before, ${median(ma)} after`);
     const [db, da] = [res.runner_minutes_a_day_before, res.runner_minutes_a_day_after];

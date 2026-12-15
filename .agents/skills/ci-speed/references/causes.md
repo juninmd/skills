@@ -36,12 +36,17 @@ Check each row against the workflow files (`audit` prints candidate lines by row
 | 24 | A hung job runs until the default `timeout-minutes` of 360 | Jobs with no `timeout-minutes`; failed or cancelled jobs far longer than the median; a step silent for most of its time before a timeout is a suspected hang | Workflow shape |
 | 25 | One shard finishes well after the others | Per-shard running time in `split`; per-file test time | Slow tests |
 | 26 | One long job on the slowest path runs serially while runners sit idle | `split` critical path is one job; its test step dominates; waiting share low | Parallelism |
+| 27 | Superseded runs of a whole-state job on the default branch keep going (a secret scan that reads the full history, a `:latest` image build): the newest run covers what the older ones checked | Push-triggered scan or build with no `concurrency`; `audit` row 27; runs of it created minutes apart on the same branch | Workflow shape |
+| 28 | Every image or package in the repository rebuilt on each push when one changed | Several build steps in one job, or a matrix whose legs skip by a step-level `if:` (a leg still takes a runner and bills a minute); `audit` row 28 | Workflow shape |
+| 29 | Jobs that never started: no runner, no steps, failed in seconds | `split` "jobs that never started"; the job's annotation names an Actions budget or spending limit | None in the workflow: a person lifts the limit. Not billed and not a test failure; measure only up to the block |
 
 ## Items for a person
 
 Never fixed by this skill: bigger or different runners, new providers or paid services, repository settings such as a merge queue or the cache cap. List them with the number that motivates each.
 
 ## Ranking
+
+When the goal is runner-minutes (a private repository near its plan's free minutes, a budget that stopped jobs), rank by billed minutes instead of wait: `split` prints them per job and attempt, rounded up as billed. Across many repositories, rank the repositories first by their minutes over the same window (push and pull request runs fetched apart), then the workflows and jobs within the top ones, and read why the costliest runs took long: a long tail of failed or hung runs (rows 18, 24) is fixed differently from a long passing job.
 
 1. Causes observed on the slowest path first; a cause off it saves runner-minutes but no wait.
 2. Within those, the cheapest to prove in one pull request.

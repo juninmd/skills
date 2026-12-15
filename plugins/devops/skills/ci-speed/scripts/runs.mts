@@ -89,10 +89,27 @@ export function slowestJob(run: Run): Job | null {
   return done.reduce((a, b) => ((ts(b.completed_at) ?? 0) > (ts(a.completed_at) ?? 0) ? b : a));
 }
 
+/**
+ * A job GitHub refused before any runner took it: no runner and no steps. An Actions budget,
+ * a spending limit or a startup failure does this; such a job is not billed and tested nothing.
+ * Needs the runner field as `fetch` saves it; a record without one is never counted here.
+ */
+export function neverStarted(j: Job): boolean {
+  if (j.conclusion === "skipped" || j.conclusion === "success") return false;
+  return j.runner_name !== undefined && !j.runner_name && Array.isArray(j.steps) && j.steps.length === 0;
+}
+
+/** Every job of the final attempt was refused before it started (or skipped after one was). */
+export function runNeverStarted(r: Run): boolean {
+  const jobs = latestJobs(r);
+  return jobs.some(neverStarted) && jobs.every((j) => neverStarted(j) || j.conclusion === "skipped");
+}
+
 /** Runner-minutes of one run: every job and attempt rounded up to the minute, as billed. */
 export function runMinutes(r: Run): number {
   let total = 0;
   for (const j of r.jobs ?? []) {
+    if (neverStarted(j)) continue;
     const d = secs(j.started_at, j.completed_at);
     if (d) total += Math.ceil(d / 60);
   }
@@ -101,7 +118,7 @@ export function runMinutes(r: Run): number {
 
 /** A job that ran, not one skipped (a skipped job never gets a runner). */
 export function executed(j: Job): boolean {
-  return j.conclusion !== "skipped" && Boolean(j.started_at);
+  return j.conclusion !== "skipped" && Boolean(j.started_at) && !neverStarted(j);
 }
 
 export const FAILED = ["failure", "timed_out", "startup_failure"];

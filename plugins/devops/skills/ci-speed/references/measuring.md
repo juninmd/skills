@@ -14,6 +14,8 @@
 
 ## Baseline, before any change
 
+If `split` prints jobs that never started (row 29 in [causes.md](causes.md)), end the baseline window before the first of them and say so; while they continue, no after window can fill: print the commands and stop.
+
 Pick the `--created` time before looking, a few hours ago, so every run up to it has finished. Reuse a saved baseline only if its recorded commands fetched this way.
 
 ```bash

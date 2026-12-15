@@ -180,3 +180,71 @@ test("audit maps workflow lines to cause rows and stays quiet on a tuned workflo
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 });
+
+function refused(start, count) {
+  const iso = (t) => new Date(t * 1000).toISOString().replace(/\.\d+Z$/, "Z");
+  return Array.from({ length: count }, (_, i) => {
+    const t0 = start + i * 3600;
+    return JSON.stringify({
+      id: start + i, name: "CI", path: ".github/workflows/ci.yml", event: "pull_request", head_branch: `r${i}`, head_sha: `x${i}`,
+      run_attempt: 1, head_repo: "o/n", conclusion: "failure", created_at: iso(t0), run_started_at: iso(t0), updated_at: iso(t0 + 3),
+      pull_requests: [start + i], pull_request_bases: ["main"],
+      jobs: [{ id: 2, name: "test", run_attempt: 1, conclusion: "failure", created_at: iso(t0), started_at: iso(t0), completed_at: iso(t0 + 3), labels: ["ubuntu-latest"], runner_name: "", steps: [] }],
+    });
+  }).join("\n");
+}
+
+test("jobs that never started are neither minutes nor failures", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "ci-speed-"));
+  try {
+    const b = path.join(tmp, "b.jsonl");
+    const a = path.join(tmp, "a.jsonl");
+    fs.writeFileSync(b, `${runs(1_700_000_000, 12, 600)}\n`);
+    fs.writeFileSync(a, `${runs(1_701_000_000, 12, 400)}\n${refused(1_702_000_000, 12)}\n`);
+    const out = JSON.parse(cli("compare", "--before", b, "--after", a, "--workflow", "CI", "--json").stdout);
+    assert.equal(out.verdict_code, "faster");
+    assert.deepEqual(out.failed_after, [0, 12]);
+    assert.equal(out.never_started_after, 12);
+    const split = cli("split", "--in", a, "--json");
+    assert.equal(split.status, 0, split.stderr);
+    const s = JSON.parse(split.stdout);
+    assert.equal(s.jobs_never_started, 12);
+    assert.equal(s.runs_never_started, 12);
+    assert.equal(s.runner_minutes.failure, 0);
+    assert.match(cli("split", "--in", a).stdout, /jobs that never started .*: 12, 12 whole runs/);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("audit flags an uncached bun install, ungated image builds and a push scan without concurrency", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "ci-speed-"));
+  try {
+    const wf = path.join(tmp, "wf");
+    fs.mkdirSync(wf, { recursive: true });
+    fs.writeFileSync(path.join(wf, "cost.yml"), [
+      "on:", "  push:", "    branches: [main]", "jobs:", "  build:", "    runs-on: ubuntu-latest", "    timeout-minutes: 30", "    steps:",
+      "      - uses: oven-sh/setup-bun@v2", "      - run: bun install",
+      "      - uses: docker/build-push-action@v6", "        with:", "          cache-from: type=gha",
+      "      - uses: docker/build-push-action@v6", "        with:", "          cache-from: type=gha",
+      "  scan:", "    uses: org/actions/.github/workflows/reusable-security-scan.yml@main", "",
+    ].join("\n"));
+    fs.writeFileSync(path.join(wf, "tuned.yml"), [
+      "on:", "  push:", "concurrency:", "  group: scan-${{ github.ref }}", "  cancel-in-progress: true",
+      "jobs:", "  build:", "    runs-on: ubuntu-latest", "    timeout-minutes: 30", "    steps:",
+      "      - uses: oven-sh/setup-bun@v2", "      - uses: actions/cache@v4", "        with:", "          path: ~/.bun/install/cache", "          key: bun",
+      "      - run: gitleaks detect",
+      "  img:", "    needs: build", "    if: needs.build.outputs.cs2 == 'true'", "    runs-on: ubuntu-latest", "    timeout-minutes: 30", "    steps:",
+      "      - uses: docker/build-push-action@v6", "        with:", "          cache-from: type=gha",
+      "      - uses: docker/build-push-action@v6", "        with:", "          cache-from: type=gha", "",
+    ].join("\n"));
+    fs.writeFileSync(path.join(wf, "monthly.yml"), [
+      "on:", "  workflow_dispatch:", "  schedule:", "    # Each push/PR already runs gitleaks in Validate.", "    - cron: '0 9 1 * *'",
+      "jobs:", "  scan:", "    uses: org/actions/.github/workflows/reusable-security-scan.yml@main", "",
+    ].join("\n"));
+    const found = JSON.parse(cli("audit", "--dir", wf, "--json").stdout).map((c) => `${path.basename(c.file)}:${c.line}#${c.row}`);
+    assert.deepEqual(found.sort(), ["cost.yml:1#27", "cost.yml:11#28", "cost.yml:9#22"]);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
