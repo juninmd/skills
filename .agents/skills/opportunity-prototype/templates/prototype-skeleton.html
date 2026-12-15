@@ -41,6 +41,11 @@ code{background:rgb(255 255 255/.07);padding:1px 6px;border-radius:6px;overflow-
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .phone{max-width:360px;margin-inline:auto;border-radius:36px;padding:10px;background:#23284a}
 .scr{border-radius:28px;height:640px;overflow-y:auto;background:var(--bg);padding:14px 12px}
+/* Non-mobile products: browser window, terminal (CLI, library, skill) or API response. */
+.frame{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--glass)}
+.frame .bar{padding:8px 12px;font-size:13px;color:var(--mut);border-bottom:1px solid var(--line)}
+.frame .scr{border-radius:0;height:auto;min-height:320px}
+.frame.term .scr,.frame.api .scr{background:#0f1222;color:#e6e8f5;font:13px/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 .extra{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
 .extra div{background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:16px}
 @media(max-width:860px){.hero,.sug{grid-template-columns:minmax(0,1fr)}.sug:nth-of-type(even) .txt{order:0}.extra{grid-template-columns:minmax(0,1fr)}}
@@ -77,6 +82,7 @@ code{background:rgb(255 255 255/.07);padding:1px 6px;border-radius:6px;overflow-
 </div>
 <div>
 <div class="seg" role="group" aria-label="Comparar"><button type="button" id="s1-a" aria-pressed="false">Hoje</button><button type="button" id="s1-b" aria-pressed="true">Proposta</button></div>
+<!-- Pick the product's frame: .phone below, or <div class="frame win|term|api"><div class="bar">title</div><div class="scr" id="s1-body"></div></div> -->
 <div class="phone"><div class="scr" id="s1-body"></div></div>
 </div>
 </div></section>

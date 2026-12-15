@@ -5,10 +5,10 @@ Objetivo: em pouco tempo, saber o que o produto faz, o que já foi entregue ou p
 ## Produto e código
 
 ```bash
-rg --files -g '!node_modules' -g '!dist' | head -200          # mapa de pastas
-rg -n -g '!node_modules' -e 'app\.(get|post)|router\.|@(Get|Post)\(' | head -40   # rotas
-rg -n -g '!node_modules' -e 'CREATE TABLE|model |@Entity' | head -40            # dados
-rg -n -g '!node_modules' -e 'TODO|FIXME|HACK|XXX' | head -40
+rg --files -g '!node_modules' -g '!dist' "$SCOPE" | head -200   # mapa de pastas
+rg -n -g '!node_modules' -e 'app\.(get|post)|router\.|@(Get|Post)\(' "$SCOPE" | head -40   # rotas
+rg -n -g '!node_modules' -e 'CREATE TABLE|model |@Entity' "$SCOPE" | head -40            # dados
+rg -n -g '!node_modules' -e 'TODO|FIXME|HACK|XXX' "$SCOPE" | head -40
 ```
 
 Leia o README, `docs/`, `AGENTS.md` ou `CLAUDE.md`, o manifesto (`package.json`, `pyproject.toml`, `go.mod`), o `Dockerfile` e os workflows de CI. Anote stack, como roda, quem usa e em qual dispositivo.
@@ -16,12 +16,13 @@ Leia o README, `docs/`, `AGENTS.md` ou `CLAUDE.md`, o manifesto (`package.json`,
 ## Histórico: o que não repetir
 
 ```bash
-git log --since='90 days ago' --pretty='%h %ad %s' --date=short | head -80
+git log --since='90 days ago' --pretty='%h %ad %s' --date=short -- "$SCOPE" | head -80
 gh api 'repos/{owner}/{repo}/pulls?state=all&per_page=50' --jq '.[] | "\(.number) \(.state) \(.merged_at // "-") \(.title)"'
+gh api 'repos/{owner}/{repo}/pulls/{n}/files' --jq '.[].filename'   # com escopo: mantenha só os PRs que tocam $SCOPE
 gh api 'repos/{owner}/{repo}/issues?state=all&per_page=50' --jq '.[] | select(.pull_request|not) | "\(.number) \(.state) \(.title)"'
 ```
 
-`gh api` preenche `{owner}` e `{repo}` a partir do remoto. Some ao histórico o que estiver na memória do projeto, em threads ou conversas anteriores e em listas de pendências (`ROADMAP`, `TODO.md`, rodapés de PR com "próximos passos"). Uma ideia que aparece como pendência proposta e nunca implementada é candidata forte; uma ideia já mesclada sai.
+`gh api` preenche `{owner}` e `{repo}` a partir do remoto; troque `{n}` pelo número do PR. Os PRs de `git log -- "$SCOPE"` (sufixo `(#123)`) já dão a maior parte da lista. Some ao histórico o que estiver na memória do projeto, em threads ou conversas anteriores e em listas de pendências (`ROADMAP`, `TODO.md`, rodapés de PR com "próximos passos"). Uma ideia que aparece como pendência proposta e nunca implementada é candidata forte; uma ideia já mesclada sai.
 
 ## Sinais que viram oportunidade
 

@@ -21,6 +21,14 @@
       {
         "prompt": "Sugira melhorias num protótipo e veja mais oportunidades neste repositório",
         "top_k": 3
+      },
+      {
+        "prompt": "What should we improve in this service? Pitch the top ideas with impact and effort",
+        "top_k": 3
+      },
+      {
+        "prompt": "Sugira melhorias só para a pasta apps/web, sem alterar nada, num protótipo clicável",
+        "top_k": 3
       }
     ],
     "negative": [
@@ -35,6 +43,14 @@
       {
         "prompt": "Declutter this dashboard: would Jobs like this screen? Make it Apple-clean",
         "owner": "design-focus"
+      },
+      {
+        "prompt": "Audit this UI for drift: check loading, empty and error states and mobile scroll",
+        "owner": "frontend-ui-audit"
+      },
+      {
+        "prompt": "Review this diff before I merge: any bugs or missing edge cases?",
+        "owner": "code-review"
       }
     ]
   }
