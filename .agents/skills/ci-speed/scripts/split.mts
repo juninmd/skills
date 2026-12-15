@@ -1,6 +1,6 @@
 // `split`: where the time goes on the slowest path, runner-minutes, reruns that turned green.
 import type { Job, Run } from "./runs.mts";
-import { inc, latestJobs, prKey, readRuns, runMinutes, runWall, secs, slowestJob, ts } from "./runs.mts";
+import { inc, latestJobs, neverStarted, prKey, readRuns, runMinutes, runNeverStarted, runWall, secs, slowestJob, ts } from "./runs.mts";
 import { die, fmt, median, P95_FIRM, pct, tail } from "./stats.mts";
 
 const SETUP_WORDS = ["set up", "setup", "checkout", "cache", "restore", "install", "download", "login", "toolchain", "dependencies", "deps"];
@@ -133,8 +133,13 @@ export function summarize(runs: Run[], setupPattern?: RegExp) {
 
   const mins = { success: 0, failure: 0, cancelled: 0, other: 0 };
   const byLabel = new Map<string, number>();
+  let notStarted = 0;
   for (const r of runs) {
     for (const j of r.jobs ?? []) {
+      if (neverStarted(j)) {
+        notStarted++;
+        continue;
+      }
       const d = secs(j.started_at, j.completed_at);
       if (!d) continue;
       const c = j.conclusion === "timed_out" ? "failure" : j.conclusion;
@@ -161,6 +166,7 @@ export function summarize(runs: Run[], setupPattern?: RegExp) {
     pushes_per_pr_median: median(counts), pushes_per_pr_max: counts.length ? Math.max(...counts) : null,
     catch_up_runs: catchUp.length, catch_up_share: catchUp.reduce((s, r) => s + runMinutes(r), 0) / totalMin,
     catch_up_known: runs.some((r) => r.head_message), rerun_flakes: rerunFlakes(runs),
+    jobs_never_started: notStarted, runs_never_started: runs.filter(runNeverStarted).length,
   };
 }
 
@@ -194,6 +200,10 @@ export function cmdSplit(a: { input: string; workflow?: string; setupPattern?: s
   console.log(`runner-minutes, every job rounded up to the minute: ${m.success + m.failure + m.cancelled + m.other} (passed ${m.success}, failed or timed out ${m.failure}, cancelled ${m.cancelled}, other ${m.other})`);
   console.log(`  in runs that failed, timed out or were cancelled: ${Math.round(100 * o.wasted_share)}%`);
   console.log(`  by runner label (unweighted; price each label to get dollars): ${Object.entries(o.runner_minutes_by_label).sort((x, y) => y[1] - x[1]).map(([k, v]) => `${k} ${v}`).join(", ")}`);
+  if (o.jobs_never_started) {
+    console.log(`jobs that never started (no runner, no steps; not billed, not counted above): ${o.jobs_never_started}, ${o.runs_never_started} whole runs`);
+    console.log("  an Actions budget, a spending limit or a startup failure: read one job's annotations; measure only before it began");
+  }
   console.log(o.pushes_per_pr_max ? `pushes per PR: median ${o.pushes_per_pr_median}, max ${o.pushes_per_pr_max}` : "pushes per PR: no pull-request runs in this file");
   console.log(o.catch_up_known
     ? `catch-up runs, by commit message (rebases can't be seen): ${o.catch_up_runs} runs, ${Math.round(100 * o.catch_up_share)}% of runner-minutes`

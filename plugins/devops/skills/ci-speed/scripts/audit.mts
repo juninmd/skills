@@ -40,6 +40,11 @@ function jobClues(lines: string[], s: number, e: number, add: (i: number, row: n
   const keys = lines.slice(s + 1, e).filter((l) => isCode(l) && indent(l) === own).map((l) => l.trim());
   const reusable = keys.some((k) => k.startsWith("uses:"));
   if (!reusable && !keys.some((k) => k.startsWith("timeout-minutes:"))) add(s, 24, "job without timeout-minutes (default 360)");
+  const code = lines.slice(s, e).map((l, i) => [l, s + i] as const).filter(([l]) => isCode(l));
+  const bun = code.find(([l]) => /uses:\s*oven-sh\/setup-bun@/.test(l));
+  if (bun && !code.some(([l]) => /\.bun\/install\/cache/.test(l))) add(bun[1], 22, "setup-bun has no cache input and nothing caches ~/.bun/install/cache");
+  const builds = code.filter(([l]) => /docker\/build-push-action@|docker (buildx )?build\b/.test(l));
+  if (builds.length > 1 && !code.some(([l]) => /^\s*(-\s+)?if:/.test(l))) add(builds[0][1], 28, `${builds.length} image builds in one job, none gated on what changed`);
   for (let i = s + 1; i < e; i++) {
     if (/^\s*max-parallel:/.test(lines[i])) add(i, 19, "matrix max-parallel caps concurrent jobs");
     if (!/^\s*steps:\s*$/.test(lines[i])) continue;
@@ -69,6 +74,9 @@ export function auditText(file: string, text: string): Clue[] {
     const pr = /\bpull_request(_target)?\b/.test(on);
     if (pr && !head.some((l) => /^concurrency:/.test(l))) add(onAt, 7, "pull_request workflow without a concurrency group");
     if (pr) head.forEach((l, i) => i > onAt && /^\s+paths(-ignore)?:/.test(l) && add(i, 20, "paths filter: a required check would stay pending (review only)"));
+    const push = /^\s*(-\s*)?["']?push["']?\s*:?\s*$|\bpush\b/m.test(on.split("\n").slice(1).join("\n")) || /\bpush\b/.test(lines[onAt]);
+    const scan = lines.some((l) => isCode(l) && /gitleaks|trufflehog|security-scan/i.test(l));
+    if (push && scan && !head.some((l) => /^concurrency:/.test(l))) add(onAt, 27, "push-triggered secret scan without a concurrency group: a newer push's scan covers the older one");
   }
   if (jobsAt < 0) return out;
   const jobs = block(lines, jobsAt);

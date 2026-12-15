@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { Job, Run } from "./runs.mts";
-import { executed, FAILED, latestJobs, runWall, secs } from "./runs.mts";
+import { executed, FAILED, latestJobs, runNeverStarted, runWall, secs } from "./runs.mts";
 
 export interface Filters {
   workflow?: string;
@@ -59,12 +59,15 @@ function failedSomewhere(r: Run, a: Filters): boolean {
 
 export type Excluded = [side: string, id: number, why: string];
 
+export const NEVER_STARTED = "never started: no runner, no steps (Actions budget, spending limit or startup failure)";
+
 export function durations(runs: Run[], a: Filters, side: string, excluded: Excluded[]): number[] {
   const vals: number[] = [];
   const cache = loadCacheState(a);
   for (const r of runs) {
     if (!workflowMatches(r, a.workflow)) continue;
     let why = outsideCohort(r, a, cache);
+    if (!why && runNeverStarted(r)) why = NEVER_STARTED;
     if (!why && r.conclusion !== "success") why = `conclusion ${r.conclusion}`;
     if (!why && failedSomewhere(r, a)) why = "a failed or rerun attempt";
     let d: number | null = null;

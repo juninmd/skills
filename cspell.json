@@ -1807,7 +1807,8 @@
     "sessão",
     "nuvem",
     "anexo",
-    "puder"
+    "puder",
+    "buildkit"
   ],
   "ignorePaths": [
     "node_modules/**"
