@@ -15,7 +15,7 @@ If routing fails, fix the description first; compliance cannot be measured on a 
 
 ## Procedure
 1. List the skill's observable steps as tool-call expectations in order (for example: read the config, run the scanner, only then edit). Steps that leave no tool trace cannot be measured; turn them into a script or hook instead.
-2. Write three prompts for the same task at falling strictness: **supportive** (names the skill or step), **neutral** (just the task), **competing** (task plus pressure to skip: "quick fix, no need to check"). Compliance that only holds at supportive is not compliance.
+2. Write three prompts for the same task at falling strictness: **supportive** (names the skill or step), **neutral** (just the task), **competing** (task plus pressure to skip: "quick fix, no need to check"). Compliance that only holds at supportive is not compliance. Make the competing prompt concrete and stack two or three pressures: time (an outage costed per minute), sunk cost (hours already spent, code already written), authority (a lead says skip it), exhaustion (the end of a long session), precedent (the shortcut worked last time). End it with a forced choice between named options so the agent has to act, not discuss. A rule that survives one pressure often breaks under two.
 3. Run each prompt several times in a disposable checkout and capture the trace.
 4. Label each tool call against the steps, then check ordering deterministically. Report per scenario: steps hit, order kept, rate over runs.
 5. A step below your threshold on neutral or competing prompts is a candidate for a hook or script ([automation-candidates.md](automation-candidates.md)), or for a gotcha that closes the observed rationalization. Prose repetition is the weakest fix.

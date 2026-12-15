@@ -9,6 +9,7 @@
 - Workflow
 - The Brief Each Worker Gets
 - Staged Delivery with Checkpoints
+- Two Gates per Implemented Task
 - Failure Modes Beyond File Overlap
 - Stop
 - Rules
@@ -102,6 +103,15 @@ Reserve this for big, risky changes: stages that depend on each other, a change 
 5. **One review per checkpoint, plus at most two follow-up reviews.** Ask for a follow-up only when the fix changes what was reviewed in substance, or the original concern could not be checked. Needing a third means the brief or the plan is wrong: stop and report.
 6. Commit at the end of every stage that can ship on its own.
 7. Keep the stage-progress file in `<tmpdir>/starting-dev/<session-id>/`, never inside the repository.
+
+## Two Gates per Implemented Task
+
+When workers implement tasks from a written plan, review each returned task twice, in this order:
+
+1. **Spec gate.** A reviewer given only the task text and the diff answers one question: did it do everything asked, and nothing more? Missing items and unrequested additions both fail. Read the diff, not the implementer's summary.
+2. **Quality gate,** only after the spec gate passes: naming, duplication, tests that assert behavior, project conventions. Polishing first wastes review on code the spec gate may send back.
+
+A failed gate returns to the same implementer with the findings; rerun that gate before moving on. An implementer missing context reports BLOCKED and names it; answer with the context instead of letting it guess. Implementers sharing one working tree run one at a time; parallel ones need disjoint worktrees.
 
 ## Failure Modes Beyond File Overlap
 Two workers never touching the same file is not the same as two workers being safe to run together.

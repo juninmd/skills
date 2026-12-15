@@ -8,6 +8,7 @@
 - 4. The server/client boundary (HIGH)
 - 5. Re-renders: derived state and memoization (MEDIUM)
 - 6. Non-urgent updates and hoisting (MEDIUM)
+- 7. Work after the response and cache scope (MEDIUM)
 
 Open this for slow UI, a heavy bundle, or any Server Action. Fix from the top of the priority list down: one removed waterfall outweighs a hundred memoized callbacks. For App Router semantics (caching, revalidation, async request APIs) see [nextjs-app-router](nextjs-app-router.md); for measuring Core Web Vitals hand off to `performance-engineering`.
 
@@ -22,6 +23,7 @@ Open this for slow UI, a heavy bundle, or any Server Action. Fix from the top of
 | HIGH | Pass only the fields the client uses | large RSC payload, whole records in props |
 | MEDIUM | Derive during render; memoize only measured pressure | effect-driven state, `useMemo` everywhere |
 | MEDIUM | Mark non-urgent updates; hoist constants | typing lags while a list re-filters |
+| MEDIUM | Move side work after the response; scope caches to the request or bound them | logging or analytics in the response path; the same query repeated per request |
 
 ## 1. Server Actions are public endpoints (CRITICAL)
 
@@ -193,5 +195,22 @@ const results = useMemo(() => search(index, deferredQuery), [index, deferredQuer
 - Wrap state changes that trigger heavy renders (tab switches, filters) in `startTransition`; read `isPending` from `useTransition` for an inline indicator instead of a blocking spinner.
 - Hoist static JSX, regular expressions, and lookup tables to module scope so they are not rebuilt each render.
 - Validate untrusted input with the project's schema library (for example Zod) at the boundary, once.
+
+## 7. Work after the response and cache scope (MEDIUM)
+
+```ts
+import { after } from 'next/server'
+
+export async function POST(req: Request) {
+  const order = await createOrder(await req.json())
+  after(() => audit.log('order_created', { id: order.id })) // runs once the response is sent
+  return Response.json(order)
+}
+```
+
+- `after` is best-effort: it runs in the same process, is not retried, and stops at the route's `maxDuration`. Work that must complete goes to a queue.
+- Wrap a server data function in React `cache()` to dedupe calls within one request; the cache dies with the request and matches arguments by identity, so pass primitives, not fresh objects.
+- Data reused across requests (config, a slow lookup) needs a bounded cache with a TTL, keyed so one user's data never serves another.
+- Client: `{ passive: true }` on scroll and touch listeners that never call `preventDefault`; `toSorted()` instead of sorting a prop or state array in place; a `Set` or `Map` for repeated membership checks during render.
 
 Adapted in part from vercel-labs/agent-skills/react-best-practices (MIT, © Vercel).

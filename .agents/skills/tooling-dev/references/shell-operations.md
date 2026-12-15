@@ -7,6 +7,7 @@
 - Workflow
 - Strict Preamble
 - Where Strict Mode Does Not Save You
+- Windows Shell Pitfalls
 - Before Anything Destructive
 - Keeping Output Out of Context
 - Reference Routing
@@ -52,6 +53,17 @@ $PSNativeCommandUseErrorActionPreference = $true   # native exe failures throw
 | bash | `local x=$(cmd)` masks `cmd`'s exit status | declare, then assign on a separate line |
 | PowerShell | Native `.exe` failures do not throw on older hosts | test `$LASTEXITCODE` after every call |
 | PowerShell | `-ErrorAction SilentlyContinue` suppresses output but still fails the run | `try { } catch { }` with `-ErrorAction Stop` |
+
+## Windows Shell Pitfalls
+
+| Pitfall | Symptom | Fix |
+|---|---|---|
+| `>` and `Out-File` in Windows PowerShell 5.1 write UTF-16LE | git, Node, or a linter sees NUL bytes or calls the file binary | `Set-Content -Encoding utf8` or `Out-File -Encoding utf8` (5.1 adds a BOM); PowerShell 7 defaults to UTF-8 without BOM |
+| Native output piped through PowerShell is decoded and re-encoded as text (before 7.4) | binary or non-UTF-8 output arrives corrupted | let the tool write the file itself (`-o <file>`), or run the pipe under `cmd /c` |
+| A command path with spaces | `The term 'C:\Program' is not recognized` | call operator: `& "C:\Program Files\Tool\tool.exe" arg` |
+| Arguments PowerShell parses itself (`@`, `{}`, `;`, `,`) | the tool receives something other than what was typed | quote the argument, or put `--%` before the native arguments to pass the rest verbatim (no variable expansion after it) |
+| Paths over 260 characters | `path too long`, or a checkout or dependency install fails deep in the tree | use a short root (`C:\w\repo`) and `git config core.longpaths true`; enabling OS long paths is an admin policy change, so ask |
+| CRLF in shell scripts | `$'\r': command not found` under bash or WSL | `.gitattributes` with `*.sh text eol=lf` |
 
 ## Before Anything Destructive
 An unset variable in a delete path is how `rm -rf /` happens.

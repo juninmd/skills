@@ -58,6 +58,19 @@ Test interdependence (order dependence) is already covered in
 [SKILL.md](../SKILL.md)'s Flake Attribution table — it is the same defect there,
 not a separate one to fix twice.
 
+## Mock Traps, Each with a Gate
+
+Run the gate before writing the double, not in review after it.
+
+| Trap | What goes wrong | Gate |
+|---|---|---|
+| Asserting on the double | The test checks that the mock rendered or was called, so it passes with the real logic deleted | Would this assertion still pass if the unit's body were empty? Then assert on the unit's output instead |
+| Test-only method in production code | A `resetForTests()` or `destroy()` exists only so tests can clean up, and production callers start depending on it | Search for a non-test caller first; with none, move the cleanup into a test helper that uses the public API |
+| Mocking a method whose side effect the test needs | Mocking a slow write also removes the state a later step reads, so the test passes for the wrong reason or fails mysteriously | List the real method's side effects and mark the ones the test depends on; mock one level lower, at the slow I/O, and keep the logic real |
+| Partial payloads | The stub returns only the fields today's code reads; code that later reads another field passes in tests and breaks in production | Build stub data from the real type, schema, or a recorded response, so every required field exists |
+
+When the mock setup outgrows the logic under test, switch to an integration test with a fake.
+
 ## Test Data Builders vs Fixture Files
 
 A static fixture file is fast to write and fine until the tenth test needs the

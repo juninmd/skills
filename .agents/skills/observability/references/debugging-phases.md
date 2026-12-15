@@ -86,6 +86,7 @@ After three refuted candidates, stop generating more: your model of the system i
 Each probe must answer a prediction from Phase 3. Change one variable at a time.
 
 - Divide the failing path at observable boundaries (API → service → store, CI → build → sign) so each split halves the suspect surface. Log what enters and leaves each boundary once, then dig into the boundary where the value first goes wrong.
+- When the failure surfaces deep in the stack (a wrong path, an empty value, a bad argument), trace it backward instead of patching where it shows: find the line that used the bad value, ask which caller passed it, and keep climbing until you reach the code that first produced it. If reading cannot follow the chain, capture a stack trace at the point of use (`console.error(new Error('trace').stack)`, `traceback.print_stack()`) together with the value and the working directory, then rerun. The fix belongs at the origin; a guard at the symptom only waits for the next caller.
 - Prefer a debugger or REPL; one breakpoint beats ten log lines. Otherwise add targeted logs at the boundaries that separate candidates. Never log everything and grep.
 - Give every temporary log a unique prefix such as `[DEBUG-a4f2]` so cleanup is a single search. Temporary logs follow the Phase 0 redaction rules.
 - For slow-but-correct behavior, measure a baseline first (timer, profiler, query plan), then bisect. Optimizing belongs to `performance-engineering`.
@@ -101,6 +102,8 @@ With a proper seam:
 2. Watch it fail. If you forced the failure by mutating code or a fixture, diff against a clean copy to prove the mutation took effect.
 3. Apply the fix and watch the test pass.
 4. Rerun the Phase 1 command on the original scenario, plus one adjacent failure path.
+
+Then ask whether the same bad value can reach the failure point by another route. Where a real route exists, close each layer it crosses: reject the value at the entry point that accepts it, assert the invariant in the domain logic, and guard the place where the damage happens (for example, a test-mode check that refuses to write outside a temp directory). Each layer gets a test proving it rejects the bad value. Skip layers with no real route; a speculative guard is dead code.
 
 A fix you cannot explain is a coincidence. If the symptom vanished and you do not know why, it will come back. Do not call correlation a cause until the loop changes predictably when you change the suspected cause.
 
@@ -126,6 +129,7 @@ Then ask what would have prevented the bug. Architectural changes go to `softwar
 | Thought | Reality |
 |---|---|
 | "It's obviously X, let me just fix it" | With no red loop, a fix is indistinguishable from a coincidence |
+| "I'll add a null check where it crashed" | The bad value came from somewhere; trace it to its origin first |
 | "Quick patch now, investigate later" | The first patch sets the pattern and buries the cause |
 | "It only fails sometimes, so I'll guess" | Raise the repro rate first; a flaky signal confirms nothing |
 | "I'll change these three things together" | One variable per experiment, or the result means nothing |
