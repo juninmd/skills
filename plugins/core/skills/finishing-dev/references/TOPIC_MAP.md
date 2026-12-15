@@ -4,6 +4,7 @@ Open only the procedure matching the current subtask. These are files, not stand
 
 | Reference | When to open |
 |---|---|
+| [audit-ledger.md](audit-ledger.md) | Plan audits from the diff, hunt regressions base vs head, diff contracts with a tool, and write the ledger in the PR body |
 | [git-best-practices.md](git-best-practices.md) | Check staging, hook changes, remote SHA, generated files/lockfiles, squash-vs-merge, and splitting large diffs |
 | [phase-done.md](phase-done.md) | Verify remote CI and report PR readiness without merging; distinguish flaky reruns from real failures |
 | [phase-finalize.md](phase-finalize.md) | Sustained dev loop only: record `evidence.md` (reviews, adjudication, fixes, checks, criteria) in the temp workspace |
