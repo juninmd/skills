@@ -41,6 +41,30 @@ Choose evidence from the actual diff and acceptance criteria. Static presentatio
 5. Keep real credentials, tokens, customer names, and personal data out of screenshots and every frame/audio track of a recording before attaching.
 6. Keep captured CLI output searchable in a fenced text block when text is meaningful. Add screenshots for visual terminal changes and GIFs/videos for applicable interactive or dynamic terminal behavior; text alone cannot prove layout, color, focus, or timing.
 
+### Scripted recordings
+
+`shot-scraper video storyboard.yml`, Simon Willison's Playwright-based CLI, records a WebM from a YAML storyboard. `-o`/`--output` overrides the output file; `--mp4` also writes MP4 via ffmpeg. `shot-scraper video --help` prints the full format with an example, giving an agent enough information to write the storyboard.
+
+Top-level keys include `output`, `url`, `viewport` (`width`, `height`), `cursor`, `wait_for`, `server`, and `scenes`. Each scene has `name`, optional `open`, and `do`: a list of actions such as `click`, `type`, `press`, `wait_for`, `pause`, and `screenshot`.
+
+```yaml
+output: demo.webm
+url: https://shot-scraper.datasette.io/en/stable/
+viewport: { width: 1280, height: 720 }
+cursor: true
+wait_for: "text=Quick start"
+scenes:
+- name: Open installation docs
+  do:
+  - click: ".sidebar-tree a[href='installation.html']"
+  - wait_for: 'h1:has-text("Installation")'
+  - pause: 1
+```
+
+Commit the storyboard so the demo can be re-recorded when the UI changes. Attach recordings with the reviewer-accessible uploaded URLs required above; never use local paths.
+
+**Sources:** [Simon Willison on X](https://x.com/simonw/status/2132277146353860683); [shot-scraper video format](https://shot-scraper.datasette.io/en/stable/video.html); [recording demo](https://datasette.io/videos/day-13-shot-scraper-video).
+
 ### Reviewer-accessible image attachments
 
 Do not paste local paths (`/tmp/...`, `file:///...`) or commit screenshot binaries to the repository. Local paths cannot render in a reviewer's browser, and raw branch URLs (`https://raw.githubusercontent.com/:owner/:repo/:branch/...`) permanently 404 once the feature branch is merged and deleted, as well as failing under authentication proxies on private repositories.

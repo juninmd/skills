@@ -1,6 +1,6 @@
 # Steering Long Runs
 
-Open this when an agent will work for a long stretch with little supervision: a goal run, a loop, a large migration, or an overnight task. Source: [getting the most out of Opus 5.5](https://claude.dev/blog/getting-the-most-out-of-opus-5-5/).
+Open this when an agent will work for a long stretch with little supervision: a goal run, a loop, a large migration, or an overnight task. Sources: [getting the most out of Opus 5.5](https://claude.dev/blog/getting-the-most-out-of-opus-5-5/); [Addy Osmani on X](https://x.com/addyosmani/status/2132737146096353512).
 
 ## Preflight
 ```bash
@@ -37,6 +37,11 @@ deleting data, force-pushing, or changing anything outside this repository.
 
 Keep permission prompts on for destructive commands. The rule tells the model when to ask; the permission prompt is what enforces it.
 
+Project-instruction interrupt-policy example:
+```text
+If it's easy to undo, just make the call and let me know what it was. If you want to change the save format, or merge, ask me first and say what you'd pick. Anything touching the same files, like board physics, stays in the same thread. Commit and push as you go, and leave me a build I can try.
+```
+
 ## Keep State in a File
 
 | File | Holds | Why |
@@ -60,6 +65,16 @@ Read "Blocked on me" before anything else. Then request an independent review pa
 - Ask for an explanation ("explain why you chose this approach in three sentences"), not a transcript of internal reasoning.
 - For research, require "mark anything you couldn't confirm, and say where you looked."
 - For design, list what to avoid instead of naming a vague style.
+
+## Automate the repeat
+Choose the lightest mechanism using [automation candidates](../../skill-authoring/references/automation-candidates.md); it covers recurrence evidence and instruction-line, hook, and command choices. Then escalate repeated misses:
+- Corrected the same issue twice: make a lint rule.
+- A bug got past you: ask which check should have caught it and add that check with the fix.
+- The same prompt keeps recurring: use a scheduled task. In Claude Code:
+```text
+/schedule every night, ride Shred The Halls with every rider in every mode. If anyone gets stuck or a high score doesn't save, open a PR with a repro and a fix. Otherwise stop.
+```
+Generic equivalent: a nightly CI job running the same prompt headless. If the resulting PR is one you would not merge, add what the agent was missing to the scheduled prompt for the next night.
 
 ## When a Request Is Flagged
 Safety classifiers can reroute a flagged message to another model. In Claude Code, switch back with `/model`, edit and resend the message (Esc twice), set auto-switch behavior in `/config`, and report false positives with `/feedback`. Rephrasing to ask for explanations instead of reproduced internal reasoning avoids a common false trigger.

@@ -9,6 +9,9 @@ A prototype is throwaway code that answers one question. The question sets its s
 | What should this look like? | **UI** | Structurally different variants on one existing route, switched by `?variant=` and a dev-only switcher; a new throwaway route only when no host page exists. Send the build to `frontend-engineering` (3D scenes to `threejs`) |
 | Where should this boundary or contract sit? | neither | `software-architecture` |
 
+For a question of taste, ask for an artifact page: "Make an artifact with three cameras for Aurora Woods. Add sliders for anything you had to guess, and a button that copies my choices as a prompt."
+For a brand-new app, ask for a click-through page of the main screens; change it until you like it, then build the real one from that.
+
 If ambiguous and the user is unreachable, follow the surrounding code (backend module: LOGIC; page or component: UI) and state that assumption at the top of the prototype.
 
 1. Name the open decision, the observation that settles it, and the branch. Skip this stage for a dictated approach or a routine bug fix, and record why.
