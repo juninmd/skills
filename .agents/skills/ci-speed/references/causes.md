@@ -1,6 +1,6 @@
 # Known causes of slow or wasteful CI
 
-Check each row against the workflow files and the `split` numbers. A cause counts only when the numbers show it; a clue in "How to see it" is not yet the cause, so confirm it as the row says before ranking. The table says nothing about how common a cause is: check every row. Fix sections are in [fixes.md](fixes.md).
+Check each row against the workflow files (`audit` prints candidate lines by row) and the `split` numbers. A cause counts only when the numbers show it; a clue in "How to see it" is not yet the cause, so confirm it as the row says before ranking. The table says nothing about how common a cause is: check every row. Fix sections are in [fixes.md](fixes.md).
 
 ## Contents
 
@@ -35,6 +35,7 @@ Check each row against the workflow files and the `split` numbers. A cause count
 | 23 | Docker images rebuilt from scratch every run | `docker build` or `build-push-action` with no `cache-from`; layers rebuilt in the logs | Cache |
 | 24 | A hung job runs until the default `timeout-minutes` of 360 | Jobs with no `timeout-minutes`; failed or cancelled jobs far longer than the median; a step silent for most of its time before a timeout is a suspected hang | Workflow shape |
 | 25 | One shard finishes well after the others | Per-shard running time in `split`; per-file test time | Slow tests |
+| 26 | One long job on the slowest path runs serially while runners sit idle | `split` critical path is one job; its test step dominates; waiting share low | Parallelism |
 
 ## Items for a person
 

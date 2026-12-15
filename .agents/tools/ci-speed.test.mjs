@@ -144,3 +144,39 @@ test("compare refuses a run on both sides and a floor below five", () => {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 });
+
+test("audit maps workflow lines to cause rows and stays quiet on a tuned workflow", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "ci-speed-"));
+  try {
+    const wf = path.join(tmp, ".github", "workflows");
+    fs.mkdirSync(wf, { recursive: true });
+    fs.writeFileSync(path.join(wf, "slow.yml"), [
+      "on:", "  pull_request:", "    paths: ['src/**']", "jobs:", "  test:", "    runs-on: ubuntu-latest",
+      "    strategy:", "      max-parallel: 2", "    steps:",
+      "      - uses: actions/checkout@v6", "        with:", "          fetch-depth: 0",
+      "      - uses: actions/setup-python@v6", "        with:", "          python-version: '3.13'",
+      "      - uses: actions/setup-go@v6", "        with:", "          cache: false",
+      "      - run: cargo install cargo-nextest", "      - run: docker build -t app .",
+      "      - run: pytest", "        continue-on-error: true",
+      "  reuse:", "    uses: ./.github/workflows/tuned.yml", "",
+    ].join("\n"));
+    fs.writeFileSync(path.join(wf, "tuned.yaml"), [
+      "on:", "  pull_request:", "  workflow_call:",
+      "concurrency:", "  group: ${{ github.workflow }}-${{ github.ref }}", "  cancel-in-progress: true",
+      "jobs:", "  test:", "    runs-on: ubuntu-latest", "    timeout-minutes: 20", "    steps:",
+      "      - uses: actions/setup-node@v6", "        with:", "          cache: pnpm",
+      "      - uses: docker/build-push-action@v6", "        with:", "          cache-from: type=gha", "",
+    ].join("\n"));
+    const r = cli("audit", "--dir", wf, "--json");
+    assert.equal(r.status, 0, r.stderr);
+    const found = JSON.parse(r.stdout).map((c) => `${path.basename(c.file)}:${c.line}#${c.row}`);
+    assert.deepEqual(found.sort(), [
+      "slow.yml:1#7", "slow.yml:12#9", "slow.yml:13#22", "slow.yml:16#22", "slow.yml:19#10",
+      "slow.yml:20#23", "slow.yml:22#16", "slow.yml:3#20", "slow.yml:5#24", "slow.yml:8#19",
+    ]);
+    assert.match(cli("audit", "--dir", wf).stdout, /clues, not causes/);
+    assert.equal(cli("audit", "--dir", path.join(tmp, "missing")).status, 2);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});

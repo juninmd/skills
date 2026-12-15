@@ -7,6 +7,7 @@
 - Cache
 - Workflow shape
 - Slow tests
+- Parallelism
 - Flaky tests
 - Push guard
 
@@ -18,7 +19,7 @@
    - Key misses the toolchain, tool version, compiler flags, OS or architecture: put each in the key; a dependency cache also keys on the lockfile. A build cache (`GOCACHE`, sccache, `target/`) keyed with a trailing run id or commit plus a `restore-keys` prefix restores the newest one, and grows: prune it, and ask before raising the cap.
    - Parallel jobs share one key: one key per job, for example a job-name prefix.
    - Cache cap evicts entries: stop saving caches nothing restored over the retention window and the workflow's usual cycle.
-   - No cache at all: the setup action's own `cache` input (`cache: pnpm`, `cache: pip`) or `actions/cache`; Docker builds use `cache-from: type=gha` and `cache-to: type=gha,mode=max` with a Buildx builder that supports it.
+   - No cache at all: the setup action's own `cache` input (`cache: pnpm`, `cache: pip`) or `actions/cache`; `setup-go` caches by default and `setup-node` turns npm caching on by itself only when `package.json` `packageManager` names npm; Docker builds use `cache-from: type=gha` and `cache-to: type=gha,mode=max` with a Buildx builder that supports it.
    - Cache costs more than it saves: before caching `node_modules` or anything a package manager can rebuild, compare the whole path (restore, any install still run, save) on hits, partial hits and misses, weighted by frequency, against a filtered or offline install. Keep the faster.
 3. **Never** let a cache hit skip work the job would otherwise do (no "skip tests on cache hit"). Test-result caches are sound only for the same binary, flags, files read and environment.
 4. **Prove it:** the first run after a key change may be cold; count cold and warm runs separately with `--cache-state`, so the fix shows its warm-up cost too.
@@ -53,6 +54,16 @@ List in the pull request every task that ran before and still runs. GitHub round
 4. If one shard lags, balance by recorded durations before adding shards. Check the split has no duplicates: `tests` catches a lost test, not one run twice.
 5. Offer, never add unasked, a per-test time check set from that test's spread on CI; report how often it would have failed past runs.
 6. Run the changed tests, then the whole suite with `tests`. A test that still runs can have stopped checking: run the break-it probe in [measuring.md](measuring.md).
+
+## Parallelism
+
+Only for a job on the slowest path; order by cost, cheapest first. Each step keeps every test by name.
+
+1. **Workers inside the job** before more machines: Slow tests step 3.
+2. **Independent jobs side by side:** jobs without `needs` already start together; drop an edge only as Workflow shape says. Split one long serial job into parallel jobs only when each part's own time exceeds the setup it pays again (a fold in reverse).
+3. **Test shards in a matrix** with the runner's own flag (`--shard=${{ matrix.shard }}/N` in Vitest, Jest 28+ and Playwright; a duration-based plugin elsewhere). Each shard writes its report as an artifact with a unique name; one final job with `if: ${{ !cancelled() }}` downloads all and merges them (`vitest --merge-reports`, `playwright merge-reports`). Keep a required check's name on the final job, run `tests` on the merged report, and check no test runs twice.
+4. **Shard count:** stop adding shards when the slowest shard's setup share passes its test share, or the waiting share rises (runner or plan limit, row 19). Balance by recorded durations before adding one.
+5. **Matrix knobs:** the default `fail-fast: true` cancels the other shards on the first failure (fewer minutes, fewer failures seen); changing it is a person's call. Never lower `max-parallel` to hide a race on a shared resource: fix the race (Flaky tests).
 
 ## Flaky tests
 
