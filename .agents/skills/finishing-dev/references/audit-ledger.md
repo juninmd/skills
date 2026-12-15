@@ -6,7 +6,7 @@ Owned by `finishing-dev`; this file is not a standalone skill. It turns "the app
 node <skill-dir>/scripts/audit-plan.mjs --base origin/BASE        # table; exit 1 on a blocker signal
 node <skill-dir>/scripts/audit-plan.mjs --base origin/BASE --json # same plan for a reviewer brief
 ```
-The planner diffs the merge base against the working tree, untracked files included, and maps paths to audits: regression, smoke, contracts, migrations, dependencies, security, ci-infra, ui, performance, docs. It is a floor, not a ceiling: add a row for any surface you see in the diff that its path patterns miss (a hot loop in a file not named after a queue, an event emitted from a service file). A path match can be N/A, but only with a one-line reason.
+The planner diffs the merge base against the working tree, untracked files included, and maps paths to audits: regression, smoke, contracts, migrations, dependencies, security, ci-infra, ui, performance, docs. It is a floor, not a ceiling: add a row for any surface you see in the diff that its path patterns miss (a hot loop in a file not named after a queue, an event emitted from a service file). A path match can be N/A, but only with a one-line reason. Line signals read only text it can see: untracked files over 1 MB, binaries, and symlinks enter the plan by path alone, and docs are exempt from breakpoint and focused-test rules.
 
 | Signal | Meaning |
 |---|---|

@@ -10,9 +10,9 @@ import { pathToFileURL } from "node:url";
 const MAX_BUFFER = 64 * 1024 * 1024;
 const SHOWN_PATHS = 3;
 
-const DOC = /(^|\/)(docs?)\/|\.(md|mdx|rst|txt|adoc)$/i;
+const DOC = /(^|\/)(docs?)\/|\.(md|mdx|rst|adoc)$/i;
 const TEST = /(^|\/)(tests?|__tests__|spec|e2e)\/|[._-](test|spec)\.[cm]?[jt]sx?$|(^|\/)test_[^/]+\.py$|_test\.(py|go)$/i;
-const SECRET_FILE = /(^|\/)(\.env(\.(?!example|sample|template)[^/]+)?|id_[rd]sa|[^/]+\.(pem|key|p12|pfx))$/i;
+const SECRET_FILE = /(^|\/)(\.env(\.(?!example|sample|template)[^/]+)?|id_(rsa|dsa|ecdsa|ed25519)|[^/]+\.(pem|key|p12|pfx))$/i;
 
 // Ordered audit catalogue: owner skill and the evidence that closes the ledger row.
 export const AUDITS = [
@@ -59,11 +59,12 @@ export function classify(entries) {
   return { audits, signals };
 }
 
+// scope: "test" = test files only (model.fit is not a focused test), "code" = not docs, "any" = every file.
 const LINE_RULES = [
-  { level: "blocker", text: "focused test (only/fit/fdescribe) added", re: /\b(it|test|describe|context)\.only\s*\(|\b(fit|fdescribe)\s*\(/ },
-  { level: "blocker", text: "debugger breakpoint added", re: /^\s*debugger\s*;?\s*$|\bbreakpoint\(\)|pdb\.set_trace\(\)|binding\.pry\b/ },
-  { level: "blocker", text: "merge conflict marker added", re: /^(<{7}|>{7})( |$)/ },
-  { level: "justify", text: "test skipped", re: /\b(it|test|describe)\.skip\s*\(|\b(xit|xdescribe)\s*\(|@pytest\.mark\.skip|#\[ignore\]|\bt\.Skip\(/ },
+  { level: "blocker", scope: "test", text: "focused test (only/fit/fdescribe) added", re: /\b(it|test|describe|context)\.only\s*\(|(?<![.\w])(fit|fdescribe)\s*\(/ },
+  { level: "blocker", scope: "code", text: "debugger breakpoint added", re: /^\s*debugger\s*;?\s*$|\bbreakpoint\(\)|pdb\.set_trace\(\)|binding\.pry\b/ },
+  { level: "blocker", scope: "any", text: "merge conflict marker added", re: /^(<{7}|>{7})( |$)/ },
+  { level: "justify", scope: "test", text: "test skipped", re: /\b(it|test|describe)\.skip\s*\(|\b(xit|xdescribe)\s*\(|@pytest\.mark\.skip|#\[ignore\]|\bt\.Skip\(/ },
 ];
 
 /** diff: unified diff text -> signals for lines the candidate adds */
@@ -74,8 +75,9 @@ export function lineSignals(diff) {
     if (line.startsWith("+++ ")) { file = line.slice(4).replace(/^b\//, ""); continue; }
     if (!line.startsWith("+") || line.startsWith("+++")) continue;
     const added = line.slice(1);
+    const inScope = { test: TEST.test(file), code: !DOC.test(file), any: true };
     for (const rule of LINE_RULES) {
-      if (!rule.re.test(added)) continue;
+      if (!inScope[rule.scope] || !rule.re.test(added)) continue;
       const files = hits.get(rule) ?? new Set();
       hits.set(rule, files.add(file));
     }
@@ -112,7 +114,7 @@ function collect(base) {
   const mergeBase = git(["merge-base", base, "HEAD"]).trim();
   // Diff the merge base against the working tree: commits, staged and unstaged edits together.
   const entries = parseNameStatus(git(["diff", "--name-status", "-z", "-M", mergeBase]));
-  let diff = git(["diff", "--no-color", "-U0", mergeBase]);
+  let diff = git(["-c", "core.quotePath=false", "diff", "--no-color", "-U0", mergeBase]);
   for (const file of git(["ls-files", "--others", "--exclude-standard", "-z"]).split("\0").filter(Boolean)) {
     entries.push({ status: "A", path: file });
     const stat = fs.lstatSync(path.join(root, file));

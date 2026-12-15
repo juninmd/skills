@@ -53,7 +53,12 @@ test("deleting a test or changing code with no test edit must be justified", () 
   assert.match(text, /justify:runtime code changed but no test file/);
 });
 
+test("a requirements pin is runtime: it gets the regression gate, not a docs check", () => {
+  assert.deepEqual(ids([{ status: "M", path: "requirements.txt" }]), ["regression", "smoke", "dependencies"]);
+});
+
 test("a real secret file blocks, its committed example does not", () => {
+  for (const key of ["id_rsa", "home/.ssh/id_ed25519", "id_ecdsa"]) assert.match(signalText(classify([{ status: "A", path: key }]).signals), /blocker:secret-bearing/, key);
   assert.match(signalText(classify([{ status: "A", path: "config/.env.production" }]).signals), /blocker:secret-bearing file/);
   assert.doesNotMatch(signalText(classify([{ status: "A", path: ".env.example" }]).signals), /secret-bearing/);
   assert.doesNotMatch(signalText(classify([{ status: "D", path: "certs/server.pem" }]).signals), /secret-bearing/);
@@ -70,6 +75,10 @@ test("focused tests, breakpoints and conflict markers block; skips need a reason
   assert.match(text, /blocker:merge conflict marker added: src\/b\.py/);
   assert.match(text, /justify:test skipped: src\/a\.test\.ts/);
   assert.match(signalText(lineSignals(`+++ b/x.spec.js\n+${"f"}it('a', () => {})`)), /blocker:focused test/);
+  // Production and docs lines that only look like test markers must not block a PR.
+  assert.equal(lineSignals(`+++ b/src/train.py\n+model.${"f"}it(X, y)\n+  ${ONLY}('not a test file')`).length, 0);
+  assert.equal(lineSignals(`+++ b/tests/test_train.py\n+    model.${"f"}it(X, y)`).length, 0);
+  assert.equal(lineSignals(`+++ b/README.md\n+  ${ONLY}('x')\n+debugger;`).length, 0);
   assert.equal(lineSignals("+  const debuggerEnabled = true;\n+=======\n+ // <<<<<<<< not a marker").length, 0);
 });
 
