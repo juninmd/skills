@@ -74,6 +74,7 @@ Never retry a flaky test; trace it to one source and remove it. A flake with fai
 | Randomness | Fails about 1 run in N | Fixed seed, printed on failure |
 | Async | Fails on a faster or slower machine | Await the observable condition; never sleep |
 | Port or resource | Fails only in parallel | Per-worker port, or mark serial |
+| Leftover artifact | A file, directory, or lock appears after the suite and no test owns it | `node <skill-dir>/scripts/find-polluter.mjs --artifact <path> --files '<glob>' -- <runner> {}` runs each file alone and names the first that leaves it |
 
 If this change cannot fix a flake, never skip or delete it. Leave it running and reporting with an open ticket and named owner per project policy; expiry alone never deletes a test.
 

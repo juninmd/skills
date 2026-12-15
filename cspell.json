@@ -587,6 +587,7 @@
     "LLDB",
     "LOCALAPPDATA",
     "lockfiles",
+    "longpaths",
     "losslessness",
     "loudnorm",
     "LRANGE",
