@@ -32,3 +32,9 @@ Sem Playwright o script roda só as checagens estáticas e imprime `SKIP`: diga 
 ## Entrega
 
 Prefira publicar como página privada (artifact) quando o ambiente oferecer; senão, anexe o arquivo HTML. Nunca publique o protótipo no repositório analisado.
+
+Depois, abra o resultado para o usuário quando o ambiente permitir: no Claude Code com artifacts, abra o artifact publicado e ponha o link na resposta; numa máquina com navegador, abra o arquivo local; numa sessão sem tela (nuvem, CI), só o link ou o anexo.
+
+```bash
+case "$(uname -s)" in Darwin) open "$OUT/index.html" ;; Linux) xdg-open "$OUT/index.html" ;; *) start "" "$OUT/index.html" ;; esac
+```
