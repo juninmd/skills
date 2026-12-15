@@ -1,0 +1,20 @@
+{
+  "skill_name": "ci-autopilot",
+  "trigger": {
+    "positive": [
+      { "prompt": "Set up a self-healing pipeline: a GitHub Actions workflow where an agent fixes failed PR runs on its own", "top_k": 3 },
+      { "prompt": "Install a bot that auto-fixes CI in a workflow without anyone in a session", "top_k": 3 },
+      { "prompt": "Auto-rebase every open PR branch when main moves and resolve simple merge conflicts", "top_k": 3 },
+      { "prompt": "Create a bot that fixes and merges low-risk pull requests automatically by policy", "top_k": 3 },
+      { "prompt": "Unattended autopilot workflow that repairs failed runs, rebases PRs, and enables auto-merge", "top_k": 3 },
+      { "prompt": "When a lockfile or changelog conflicts, have a workflow rebuild it and rebase the PR automatically", "top_k": 3 }
+    ],
+    "negative": [
+      { "prompt": "CI is red on my pull request, find the failing job and fix it", "owner": "ci-healing" },
+      { "prompt": "Watch this PR until all the checks pass", "owner": "ci-healing" },
+      { "prompt": "Resolve the rebase conflict and restore my branch after a bad merge", "owner": "git-workflow" },
+      { "prompt": "CI takes 25 minutes and the cache never hits, make the pipeline faster", "owner": "ci-speed" },
+      { "prompt": "Open the pull request and write the evidence section for the reviewer", "owner": "finishing-dev" }
+    ]
+  }
+}

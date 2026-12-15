@@ -135,7 +135,7 @@ contexts:
   devops:
     name: juninmd-devops
     displayName: JuninMD Cloud & DevOps
-    description: "For shipping and operations: GitHub Actions, Docker, Kubernetes, Terraform, OpenTelemetry, analytics, profiling, CI speed, FinOps, security audits, and Tauri releases."
+    description: "For shipping and operations: GitHub Actions, Docker, Kubernetes, Terraform, OpenTelemetry, analytics, profiling, CI speed, CI autopilot, FinOps, security audits, and Tauri releases."
     keywords:
       - cloud
       - devops
@@ -154,6 +154,7 @@ contexts:
       - product-analytics
       - performance-engineering
       - ci-speed
+      - ci-autopilot
       - finops-cost
       - security-ops
       - release-autoupdate
