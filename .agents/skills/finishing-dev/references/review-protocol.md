@@ -6,7 +6,7 @@ This covers the blind adversarial pair only. Evidence capture and PR description
 
 Provide each reviewer:
 - Exact base and head; for uncommitted candidates, a stable diff/snapshot including relevant untracked files. Reviewers receive paths or artifact references, never secrets.
-- Acceptance criteria, changed paths, related callers/contracts, and current check evidence.
+- Acceptance criteria, changed paths, related callers/contracts, the `audit-plan.mjs --json` output, and current check evidence.
 - Read-only scope, time/output bounds, and explicit permission to inspect relevant surrounding code.
 - Finding format: severity, file/line, reachable trigger, consequence, evidence, and suggested minimal correction.
 

@@ -8,7 +8,7 @@ description: |
 
 ## Purpose
 
-A pull request that merges green with proof. Done means: CI is green, the evidence is real, and the default branch is restored.
+A pull request that merges green with proof that the app still works. Done means: every triggered audit is closed with evidence, CI is green, the evidence is real, and the default branch is restored.
 
 ## The Iron Law
 `NO COMPLETION CLAIM WITHOUT FRESH EVIDENCE FROM THIS SESSION.` A gate that ran before your last edit proves nothing about the current candidate.
@@ -38,17 +38,18 @@ Run `gh` probes only for GitHub remotes (`gh >= 2.30` for `pr checks --json`; fa
 
 ## Workflow
 1. **Scope and gates.** Confirm deliverable, acceptance criteria, merge base, and full candidate (commits since base + staged/unstaged/relevant untracked files). Run repo/CI lint, typecheck, tests, and build/smoke checks. Missing coverage goes to `test-engineering`; branch/history trouble goes to `git-workflow`. If the change ships to a running target and needs live-environment proof, hand off to `homologate`.
-2. **Independent reviews (risk-gated).** Scale subagent fan-out to diff risk:
+2. **Audit ledger and regression hunt.** Run `node <skill-dir>/scripts/audit-plan.mjs --base origin/BASE` and fix every `BLOCKER` it prints. Each planned row (regression, smoke, contracts, migrations, dependencies, security, ci-infra, ui, performance, docs) closes as pass with evidence, N/A with a reason, or blocked, per [audit ledger](references/audit-ledger.md): baseline vs candidate green set, critical-path smoke, and a tool diff of every changed contract. Hand the plan to the reviewers.
+3. **Independent reviews (risk-gated).** Scale subagent fan-out to diff risk:
    - **High-risk** (auth, secrets, permissions, trust boundaries, data migrations, CI/infra, dependency or lockfile changes, public contracts): launch two blind, read-only subagents in parallel on the same immutable candidate — `code-review` (correctness, regressions, contracts, dependency compatibility) and `security-ops` (trust boundaries, secrets, permissions, supply-chain provenance; see [review protocol](references/review-protocol.md)). Keep findings hidden between them until both finish.
    - **Standard** (other production code or config): one blind, read-only `code-review` subagent on the immutable candidate. A second reviewer on every diff raises cost without raising accuracy; escalate to the high-risk pair as soon as the diff touches a high-risk path.
    - **Trivial docs/comments-only** (<= 20 lines, zero executable/config/CI/dependency impact): skip multi-subagent fan-out; run repo checks and verify the diff directly, noting the reduced review scope.
-3. **Adjudicate and re-verify.** Judge every finding against real code. Fix confirmed blocking/substantive defects in scope; record false positives with evidence. Any edit voids prior review for touched paths — re-run affected gates and re-review the final candidate. For sustained dev loop handoffs from `starting-dev`, record `evidence.md` in the temp workspace per [phase-finalize](references/phase-finalize.md).
-4. **Evidence and PR draft.**
+4. **Adjudicate and re-verify.** Judge every finding against real code. Fix confirmed blocking/substantive defects in scope; record false positives with evidence. Any edit voids prior review for touched paths — re-run affected gates and re-review the final candidate. For sustained dev loop handoffs from `starting-dev`, record `evidence.md` in the temp workspace per [phase-finalize](references/phase-finalize.md).
+5. **Evidence and PR draft.**
    - Run an evidence capture pass ([PR evidence](references/pr-evidence.md)) only when applicable (UI/UX, CLI output, or contract payload changes); skip for internal-only refactors and justify why in the PR body. Open every capture and confirm it shows this project's surface (unique hash, final URL returns 200); a missing, invented, or copied screenshot from another app is a blocker. In headless CLI sessions where GitHub `user-attachments` upload is unavailable, attach assets via an authorized store/release or keep local captures ready and flag the manual UI drag-and-drop step as a blocker before marking ready — never invent URLs or paste local disk paths.
    - Draft branch name, PR title, and body from the final diff per [PR title and branch standard](references/pr-title-and-branch-standard.md), starting from `.github/pull_request_template.md` when present. Every claim must trace to a diff line; exclude secrets and raw logs.
-5. **Publish within authorization.** Stage only reviewed files, verify `git diff --cached --check` and [git best practices](references/git-best-practices.md), commit, push, and open/update the PR (passing `--body-file`). Confirm the pushed SHA matches the reviewed candidate. Ask once for any missing publication authority after showing the ready artifacts.
-6. **Verify CI and report.** Inspect all PR checks per [phase-done](references/phase-done.md) unless the user explicitly declines (then mark CI unverified). When a check fails, hand the repair loop to `ci-healing`. Any commit it pushes is an unreviewed candidate: return to step 2 (independent review) and step 3 (re-verification) before calling the PR ready. Report PR URL, exact head SHA, check outcomes, and open comments. **Never auto-merge.**
-7. **Return to default branch.** At every delivery handoff — even if monitoring was declined, pending, or blocked — run [return to default branch](references/return-to-default.md). Verify active checkout path and default branch, or report the exact blocker.
+6. **Publish within authorization.** Stage only reviewed files, verify `git diff --cached --check` and [git best practices](references/git-best-practices.md), commit, push, and open/update the PR (passing `--body-file`). Confirm the pushed SHA matches the reviewed candidate. Ask once for any missing publication authority after showing the ready artifacts.
+7. **Verify CI and report.** Inspect all PR checks per [phase-done](references/phase-done.md) unless the user explicitly declines (then mark CI unverified). When a check fails, hand the repair loop to `ci-healing`. Any commit it pushes is an unreviewed candidate: return to step 2 (audit ledger), step 3 (independent review), and step 4 (re-verification) before calling the PR ready. Report PR URL, exact head SHA, check outcomes, and open comments. **Never auto-merge.**
+8. **Return to default branch.** At every delivery handoff — even if monitoring was declined, pending, or blocked — run [return to default branch](references/return-to-default.md). Verify active checkout path and default branch, or report the exact blocker.
 
 ## PR Preparation
 ```bash
@@ -72,6 +73,7 @@ Match draft vs ready status; call ready only when every check succeeds and block
 | Monitoring declined | Mark CI unverified; finish handoff and return to default branch |
 
 ## Stop
+- `audit-plan.mjs` prints a `BLOCKER`, or an audit ledger row is still open.
 - Independent review cannot complete, the candidate changed after review, or substantive findings remain open.
 - Tests, lint, build, or CI fail and cannot be fixed within scope.
 - Base branch, scope, credentials, or publication authority cannot be established.
@@ -86,6 +88,8 @@ Match draft vs ready status; call ready only when every check succeeds and block
 
 | Excuse | Why it fails |
 |---|---|
+| Tests pass, so nothing regressed | Only the same suite run on base and head shows zero green-to-red |
+| The contract change is additive | Prove it with the base vs head tool diff, not by reading |
 | Small code diff, skip review | Small diffs still hide contract and security regressions |
 | CI is green, skip local checks | Pipeline coverage differs; scoped checks are separate proof |
 | Pushed means delivered | Publishing is not merge, deploy, or runtime proof |
@@ -103,6 +107,7 @@ Pass: PR body passes `pnpm run pr:evidence`; every check read, not just the summ
 
 ## Checklist
 - [ ] Full candidate and merge base verified; unrelated files untouched.
+- [ ] Audit plan run with no blocker; every ledger row closed with evidence or an N/A reason in the PR body.
 - [ ] Risk-appropriate independent reviews completed; any trivial-diff scope reduction recorded.
 - [ ] PR body traces every claim to the diff; applicable evidence attached (or manual upload blocker named).
 - [ ] Every applicable capture opened and verified: right surface, unique hash across the session, final URL returns 200.
