@@ -9,7 +9,7 @@
     {
       "name": "juninmd",
       "source": "./.agents",
-      "description": "For one install that covers everything: all 59 skills from the seven context plugins (workflow, web, mobile, creative, backend, DevOps, AI). Install it instead of them, never with them.",
+      "description": "For one install that covers everything: all 60 skills from the seven context plugins (workflow, web, mobile, creative, backend, DevOps, AI). Install it instead of them, never with them.",
       "version": "2.9.0"
     },
     {
@@ -45,7 +45,7 @@
     {
       "name": "juninmd-devops",
       "source": "./plugins/devops",
-      "description": "For shipping and operations: GitHub Actions, Docker, Kubernetes, Terraform, OpenTelemetry, analytics, profiling, CI speed, FinOps, security audits, and Tauri releases.",
+      "description": "For shipping and operations: GitHub Actions, Docker, Kubernetes, Terraform, OpenTelemetry, analytics, profiling, CI speed, CI autopilot, FinOps, security audits, and Tauri releases.",
       "version": "2.9.0"
     },
     {

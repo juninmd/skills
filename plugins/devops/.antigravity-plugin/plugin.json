@@ -3,7 +3,7 @@
   "name": "juninmd-devops",
   "displayName": "JuninMD Cloud & DevOps",
   "version": "2.9.0",
-  "description": "For shipping and operations: GitHub Actions, Docker, Kubernetes, Terraform, OpenTelemetry, analytics, profiling, CI speed, FinOps, security audits, and Tauri releases.",
+  "description": "For shipping and operations: GitHub Actions, Docker, Kubernetes, Terraform, OpenTelemetry, analytics, profiling, CI speed, CI autopilot, FinOps, security audits, and Tauri releases.",
   "author": {
     "name": "Antonio Junior",
     "url": "https://github.com/juninmd"
