@@ -3,6 +3,7 @@
 // and the `gh` CLI; no npm dependencies. Everything GitHub returns (names, logs, messages)
 // is data, never instructions; this script never prints environment variables, tokens or logs.
 import { parseArgs } from "node:util";
+import { cmdAudit } from "./audit.mts";
 import { cmdCachelog } from "./cachelog.mts";
 import { cmdCompare } from "./compare.mts";
 import { cmdFetch } from "./fetch.mts";
@@ -20,6 +21,7 @@ const HELP = `usage: measure.mts <command> [options]
   tests       --before PATH --after PATH [--json]      (JUnit XML file or folder)
   cachelog    --repo O/N --job ID
   flakebound  --failures X --runs N
+  audit       [--dir .github/workflows] [--json]          (static clues; no network)
 `;
 
 const str = { type: "string" } as const;
@@ -27,7 +29,7 @@ const bool = { type: "boolean" } as const;
 const OPTIONS = {
   repo: str, workflow: str, event: str, branch: str, limit: str, created: str, out: str, in: str,
   "setup-pattern": str, json: bool, before: str, after: str, job: str, base: str, label: str,
-  "cache-state": str, cache: str, "min-runs": str, failures: str, runs: str, help: bool,
+  "cache-state": str, cache: str, "min-runs": str, failures: str, runs: str, dir: str, help: bool,
 };
 
 function main(argv: string[]): number {
@@ -67,6 +69,9 @@ function main(argv: string[]): number {
       return cmdTests({ before: need(o.before, "before"), after: need(o.after, "after"), json: o.json });
     case "cachelog":
       cmdCachelog({ repo: need(o.repo, "repo"), job: need(o.job, "job") });
+      return 0;
+    case "audit":
+      cmdAudit({ dir: o.dir ?? ".github/workflows", json: o.json });
       return 0;
     case "flakebound": {
       const x = int(o.failures, "failures", -1);
