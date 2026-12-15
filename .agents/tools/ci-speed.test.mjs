@@ -238,6 +238,10 @@ test("audit flags an uncached bun install, ungated image builds and a push scan 
       "      - uses: docker/build-push-action@v6", "        with:", "          cache-from: type=gha",
       "      - uses: docker/build-push-action@v6", "        with:", "          cache-from: type=gha", "",
     ].join("\n"));
+    fs.writeFileSync(path.join(wf, "monthly.yml"), [
+      "on:", "  workflow_dispatch:", "  schedule:", "    # Each push/PR already runs gitleaks in Validate.", "    - cron: '0 9 1 * *'",
+      "jobs:", "  scan:", "    uses: org/actions/.github/workflows/reusable-security-scan.yml@main", "",
+    ].join("\n"));
     const found = JSON.parse(cli("audit", "--dir", wf, "--json").stdout).map((c) => `${path.basename(c.file)}:${c.line}#${c.row}`);
     assert.deepEqual(found.sort(), ["cost.yml:1#27", "cost.yml:11#28", "cost.yml:9#22"]);
   } finally {

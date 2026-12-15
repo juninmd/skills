@@ -71,10 +71,11 @@ export function auditText(file: string, text: string): Clue[] {
   const onAt = head.findIndex((l) => /^["']?(on|true)["']?:/.test(l));
   if (onAt >= 0) {
     const on = head.slice(onAt, block(head, onAt)).join("\n");
-    const pr = /\bpull_request(_target)?\b/.test(on);
+    const onCode = on.split("\n").filter(isCode).map((l) => l.replace(/\s#.*$/, ""));
+    const pr = onCode.some((l) => /\bpull_request(_target)?\b/.test(l));
     if (pr && !head.some((l) => /^concurrency:/.test(l))) add(onAt, 7, "pull_request workflow without a concurrency group");
     if (pr) head.forEach((l, i) => i > onAt && /^\s+paths(-ignore)?:/.test(l) && add(i, 20, "paths filter: a required check would stay pending (review only)"));
-    const push = /^\s*(-\s*)?["']?push["']?\s*:?\s*$|\bpush\b/m.test(on.split("\n").slice(1).join("\n")) || /\bpush\b/.test(lines[onAt]);
+    const push = onCode.some((l) => /\bpush\b/.test(l));
     const scan = lines.some((l) => isCode(l) && /gitleaks|trufflehog|security-scan/i.test(l));
     if (push && scan && !head.some((l) => /^concurrency:/.test(l))) add(onAt, 27, "push-triggered secret scan without a concurrency group: a newer push's scan covers the older one");
   }
