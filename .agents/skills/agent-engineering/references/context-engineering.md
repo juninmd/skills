@@ -9,6 +9,7 @@
 - Volatility Routing
 - Subagent Isolation
 - Before an Overrun
+- What a fresh session cannot recover
 - Instruction Layers (Claude 4.x)
 - Stop
 - Rules
@@ -79,6 +80,20 @@ Write durable state to disk **while you still have room to write it well** — a
   goal · decisions made and why · files touched (path:line)
   open questions · next concrete step · what has been ruled out
 ```
+
+## What a fresh session cannot recover
+
+A new session recovers the code, not the reasons. It could ride within minutes but did not know why the game saves under `clawdmus`; renaming that legacy key to match the title would wipe existing players' unlocked boards.
+
+Write each non-recoverable reason as one line in the root `CLAUDE.md` or `AGENTS.md`, which reloads after compaction:
+> Don't rename the clawdmus save key. Existing saves depend on it.
+
+For long tasks, this NOTES.md prompt is the companion example:
+> On long tasks, keep a NOTES.md with the goal, what we decided and why, what didn't work, and what's next. Go read it after you compact.
+
+Use [long-run steering's state.md](../../agent-orchestration/references/long-run-steering.md) for the durable-state format rather than duplicating it. Test: could a new session resume from what's on disk?
+
+If a detour is too long to undo, throw the build away, have the agent write down what it learned, and restart with a better first paragraph.
 
 ## Instruction Layers (Claude 4.x)
 Lean system prompts outperform bloated rule lists on Claude 4.x and current frontier coding models: removing redundant rules, worked examples, and repeated constraints frees attention without hurting coding evals.

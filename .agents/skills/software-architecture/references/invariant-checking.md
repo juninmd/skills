@@ -41,6 +41,10 @@ Choose the one whose violation costs the most: lost money, corrupted data, dupli
 
 Start with the cheapest tool that can answer. Reach for a model checker for ordering questions; a proof assistant is for properties that must hold for every input.
 
+For **autosave, retries, or sync**, use TLA+ for ordering problems with this prompt:
+> Model the sync logic in TLA+. State the invariants in English. Reproduce each counterexample in the actual implementation, and only then fix it.
+Use Lean for properties over all inputs: a combo multiplier is never above 10, or a refund is never more than the charge. With either, you are testing a model of your code, so it can be wrong: read the rules and demand the repro.
+
 ## Prove the Check Can Fail
 
 A property that has never failed proves nothing.
@@ -76,3 +80,5 @@ A checker's shortest failing trace is a bug report.
 - [ ] Each property fails on a deliberately broken variant
 - [ ] Counterexample replayed against the real code
 - [ ] Model-to-commit record kept
+
+**Sources:** [Addy Osmani on X](https://x.com/addyosmani/status/2132737146096353512).

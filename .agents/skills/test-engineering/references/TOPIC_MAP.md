@@ -4,6 +4,7 @@ Read only the files needed for the current task.
 
 | Reference | Topic / Description |
 |---|---|
+| [`agent-operable-app.md`](agent-operable-app.md) | Agent-operable controls, a project `verify` procedure, and verifiable goals with printed evidence |
 | [`contract-testing.md`](contract-testing.md) | Consumer-driven contract workflow between a consumer and a provider service as an alternative to brittle full E2E chains |
 | [`e2e-recipes.md`](e2e-recipes.md) | Fixing slow or flaky browser suites: reusing auth sessions and isolating parallel E2E accounts/data |
 | [`invariant-exploration.md`](invariant-exploration.md) | Seeded deterministic exploration of stateful UIs, games, and servers: always-true invariants, replay seeds, and permanent properties |

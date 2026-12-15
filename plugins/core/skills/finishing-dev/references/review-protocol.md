@@ -19,6 +19,8 @@ Do not show either reviewer the other's findings before their initial review com
 
 Adjudicate each finding with a real code path or reproduction. A failed refutation is not proof; uncertainty stays labeled. Fix confirmed substantive defects within scope and record justified dismissals. After any change, invalidate affected review evidence, rerun affected gates, and request independent review of the final candidate. Review unaffected paths may retain evidence if their snapshot and dependencies did not change.
 
+If review is still finding things after three rounds, step back and reconsider the approach instead of continuing review/fix rounds.
+
 Before publication verify the candidate still matches what was reviewed, including generated files and commit-hook changes. Check staged and committed diffs. After push compare remote head and file content to that candidate. Publish no unrelated files.
 
 When the candidate changes dependencies, require an explicit pair of review
