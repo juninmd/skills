@@ -327,7 +327,7 @@ pnpm run catalog:check
 | `motion-design` | easing/duration budgets, springs, enter/exit, gestures, reduced motion, compositor properties, audits |
 | `motion-video` | reels, shorts, kinetic typography, adding music to renders |
 | `observability` | root-cause debugging, OTel logs/traces, alerting, SLOs, error budgets, postmortems, network triage, log-watch-fix |
-| `opportunity-prototype` | Explore a whole repository (code, docs, issues, PRs) and pitch 3 to 5 ranked improvements in a clickable HTML prototype, changing nothing |
+| `opportunity-prototype` | Explore a repo or path (code, docs, issues, PRs); pitch 3-5 ideas to improve it by impact/effort in a clickable HTML prototype |
 | `package-management` | Operate and migrate pnpm (JS/TS) and uv (Python) toolchains: workspaces, catalogs, overrides, patches, pyproject |
 | `peer-benchmark` | gap reviews and prior-art sweeps |
 | `performance-engineering` | Rust flamegraph, Node/Bun/TS/WebAssembly profiling, k6 load test, N+1, memory leaks, idle CPU polling loops, benchmark noise, deep source sweeps |

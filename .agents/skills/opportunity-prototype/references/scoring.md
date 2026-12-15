@@ -19,6 +19,7 @@ Ordene por impacto e, no empate, por menor esforço. Corte: o que já foi feito,
 4. **Três fatos**: impacto (com o motivo), um número ou risco que convence, esforço em dias e onde mexe.
 5. **Como**: duas a quatro linhas com arquivos, rotas, tabelas e o que é reaproveitado.
 6. **Tela**: o que a simulação mostra e qual interação prova a ideia.
+7. **Quem implementa**: a skill do domínio que faz a mudança e o critério de pronto verificável ("o script reprova um alternador quebrado"), para a rodada seguinte começar sem reler o repositório.
 
 ## Correções rápidas
 
@@ -26,4 +27,4 @@ Até três itens pequenos (horas, não dias) que valem fazer logo: bug aberto, c
 
 ## Texto da entrega
 
-Lista numerada, uma linha por sugestão com o nome em negrito e o porquê; uma frase com as correções rápidas; "Não alterei o repositório."; e a pergunta de quais implementar. Nada de replay da exploração.
+Lista numerada, uma linha por sugestão com o nome em negrito e o porquê; uma frase com as correções rápidas; "Não alterei o repositório."; e a pergunta de quais implementar, com "todas" recomendada. Quando o pedido ou uma regra permanente já autoriza implementar, troque a pergunta pelo plano: uma linha por sugestão com a skill e o critério de pronto. Nada de replay da exploração.
