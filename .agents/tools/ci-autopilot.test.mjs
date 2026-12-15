@@ -18,7 +18,10 @@ test("lockfiles with a rebuild command and changelogs resolve without the agent"
     { file: "docs/CHANGELOG.md", text: hunk(1) },
   ]);
   assert.equal(result.verdict, "auto");
-  assert.equal(result.files[0].command, "pnpm install --lockfile-only");
+  assert.equal(result.files[0].command, "pnpm install --lockfile-only --ignore-scripts");
+  for (const file of ["pnpm-lock.yaml", "package-lock.json"]) {
+    assert.ok(plan.LOCKFILES[file].includes("--ignore-scripts"), `${file}: a PR-controlled manifest must not run lifecycle scripts`);
+  }
 });
 
 test("a small code conflict goes to the agent, a large one to a person", () => {

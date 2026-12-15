@@ -8,9 +8,10 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 // Only lockfiles whose owner can rebuild them without upgrading anything else.
+// The manifest is PR-controlled, so npm and pnpm must not run its lifecycle scripts.
 export const LOCKFILES = {
-  "pnpm-lock.yaml": ["pnpm", "install", "--lockfile-only"],
-  "package-lock.json": ["npm", "install", "--package-lock-only"],
+  "pnpm-lock.yaml": ["pnpm", "install", "--lockfile-only", "--ignore-scripts"],
+  "package-lock.json": ["npm", "install", "--package-lock-only", "--ignore-scripts"],
   "uv.lock": ["uv", "lock"],
   "go.sum": ["go", "mod", "tidy"],
 };
