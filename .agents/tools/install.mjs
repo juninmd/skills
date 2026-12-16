@@ -59,16 +59,24 @@ const CLIENTS = {
   copilot: { skills: path.join(HOME, ".copilot", "skills"), files: [] },
 };
 
-// Codex fits every skill description into a fixed slice of the context and cuts
-// the rest (openai/codex#24299), so a large selection loses each description's
-// trailing "Trigger on" and "Not ..." routing cues.
-export const CODEX_DESCRIPTION_BUDGET = 5440;
+// Codex keeps the skill list (name, SKILL.md path, and description when
+// omit_skill_descriptions = false) within 2% of the context window, or 8,000
+// characters when the window is unknown, and shortens descriptions first.
+// A large selection then loses each description's "Use when" and "Not for" cues.
+// https://learn.chatgpt.com/docs/build-skills (Codex skills, metadata budget)
+export const CODEX_SKILL_LIST_FALLBACK_CHARS = 8000;
 
-export function codexBudgetNote(skills, root = SKILLS_ROOT) {
-  const chars = skills.reduce((sum, name) => sum + String(readSkill(path.join(root, name)).metadata.description ?? "").trim().length, 0);
-  if (chars <= CODEX_DESCRIPTION_BUDGET) return null;
-  const perSkill = Math.floor(CODEX_DESCRIPTION_BUDGET / skills.length);
-  return `note    codex: ${skills.length} skills carry ${chars} description characters; Codex may cut each to about ${perSkill}. Prefer a context plugin (--plugin core, web, ...).`;
+export function codexSkillListChars(skills, root = SKILLS_ROOT, codexHome = CODEX_HOME) {
+  return skills.reduce((sum, name) => {
+    const description = String(readSkill(path.join(root, name)).metadata.description ?? "").trim();
+    return sum + name.length + path.join(codexHome, "skills", name, "SKILL.md").length + description.length;
+  }, 0);
+}
+
+export function codexBudgetNote(skills, root = SKILLS_ROOT, codexHome = CODEX_HOME) {
+  const chars = codexSkillListChars(skills, root, codexHome);
+  if (chars <= CODEX_SKILL_LIST_FALLBACK_CHARS) return null;
+  return `note    codex: the skill list for ${skills.length} skills is about ${chars} characters; when the model's context window is unknown Codex keeps ${CODEX_SKILL_LIST_FALLBACK_CHARS} and shortens descriptions first. Set [skills] max_context_tokens (up to 10000) or prefer a context plugin (--plugin core, web, ...).`;
 }
 
 export function listSkills(root = SKILLS_ROOT) {

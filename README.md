@@ -145,6 +145,8 @@ codex plugin add juninmd-web@skills
 codex plugin marketplace upgrade skills
 ```
 
+Codex CLI 0.176.0 and later list skills by name and path only, so a skill whose name does not match the task is never picked on its own. These skills route by their descriptions: add `omit_skill_descriptions = false` under `[features]` in `~/.codex/config.toml` and restart Codex. The [symlink installer](#symlink-installer) sets this for you.
+
 **Antigravity CLI (agy)**
 
 ```bash

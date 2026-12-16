@@ -31,6 +31,10 @@ prevent_idle_sleep = true
 mentions_v2 = true
 network_proxy = true
 context_management = true
+# Codex CLI 0.176.0+ lists skills by name and path only, so a skill is picked
+# implicitly only when its name matches the task. These skills route by their
+# descriptions ("Use when...", "Not for..."), so keep descriptions in the list.
+omit_skill_descriptions = false
 
 [notice]
 fast_default_opt_out = true
