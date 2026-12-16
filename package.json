@@ -39,8 +39,8 @@
     "docs:inventory": "node .agents/tools/doc-inventory.mjs --check"
   },
   "devDependencies": {
-    "cspell": "^10.4.1",
-    "vite": "^6.4.5",
+    "cspell": "^10.7.0",
+    "vite": "^6.4.6",
     "vitepress": "^1.6.4",
     "yaml": "^2.9.1"
   },
