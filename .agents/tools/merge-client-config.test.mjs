@@ -195,6 +195,19 @@ test("existing user keys, comments, and plugin tables survive merge and uninstal
   assert.match(text, /^\[plugins\."user@marketplace"\]$/m);
 }));
 
+test("skill descriptions stay in the Codex skill list unless the user turned them off", () => withHome((home) => {
+  // Codex CLI 0.176.0+ omits descriptions by default; these skills route by description.
+  merge(home);
+  const file = codexConfig(home);
+  assert.match(fs.readFileSync(file, "utf8"), /^\[features\][^[]*^omit_skill_descriptions = false$/ms);
+
+  fs.writeFileSync(file, ["[features]", "omit_skill_descriptions = true", ""].join("\n"));
+  merge(home);
+  const text = fs.readFileSync(file, "utf8");
+  assert.equal(text.match(/^omit_skill_descriptions\s*=/gm).length, 1, "the user's own choice is not duplicated");
+  assert.match(text, /^omit_skill_descriptions = true$/m);
+}));
+
 test("--uninstall-config after a fresh install removes only the block and is idempotent", () => withHome((home) => {
   merge(home);
   const file = codexConfig(home);
