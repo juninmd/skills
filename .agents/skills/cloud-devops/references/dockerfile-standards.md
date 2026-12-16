@@ -3,7 +3,7 @@
 Guidelines for creating secure, minimal, and efficient Docker images.
 
 ## 1. Image Hygiene
-- **Minimal Bases:** Use Alpine, Debian-slim, or Distroless (e.g., `gcr.io/distroless/nodejs`).
+- **Minimal Bases:** Use Alpine, Debian-slim, or Distroless (e.g., `gcr.io/distroless/nodejs`). How to choose and measure: [image-size.md](image-size.md).
 - **Multi-Stage Builds:** Separate build-time dependencies from the runtime environment.
 - **Non-Root User:** Always create a dedicated user and use `USER <name>` instruction.
 

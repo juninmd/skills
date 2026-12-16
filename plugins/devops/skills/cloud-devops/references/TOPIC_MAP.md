@@ -9,6 +9,7 @@ Read only the files needed for the current task.
 | [`deploy-sync-guard.md`](deploy-sync-guard.md) | ArgoCD/GitOps reports Synced and Healthy but the running pod may still serve stale code—diagnosing build/rollout/content drift |
 | [`docker-operations.md`](docker-operations.md) | Managing local containers or Compose stacks day to day: status, logs, cleanup, service health, secrets handling |
 | [`dockerfile-standards.md`](dockerfile-standards.md) | Writing or reviewing a Dockerfile for image hygiene: multi-stage builds, non-root user, layer caching, pinned bases, scanning |
+| [`image-size.md`](image-size.md) | Making a container image smaller: measuring before/after, alpine vs slim and musl blockers, production-only dependencies, health checks without curl |
 | [`github-actions-docs.md`](github-actions-docs.md) | Answering GitHub Actions syntax, trigger, runner, OIDC, or migration questions from official docs |
 | [`helm-standards.md`](helm-standards.md) | Writing or reviewing Helm chart conventions, or diagnosing CrashLoopBackOff/restart storms from probe misconfiguration |
 | [`helm-workflow.md`](helm-workflow.md) | Scaffolding, templating, or testing a Helm chart end to end: values layering, helpers, lint, dry-run, `helm test` |
