@@ -79,6 +79,7 @@ Compare the running `imageID` digest against the artifact just built. With mutab
 - Known CI/K8s/IaC outage patterns: [real-world-cases.md](references/real-world-cases.md).
 - Pipeline or runner design: [ci-cd-best-practices.md](references/ci-cd-best-practices.md); official GitHub Actions syntax/OIDC/triggers: [github-actions-docs.md](references/github-actions-docs.md).
 - Dockerfiles and container operations: [dockerfile-standards.md](references/dockerfile-standards.md), [docker-operations.md](references/docker-operations.md).
+- Smaller images (base choice, musl blockers, production-only dependencies, measuring): [image-size.md](references/image-size.md).
 - Helm charts, probes, and lifecycle: [helm-standards.md](references/helm-standards.md), [helm-workflow.md](references/helm-workflow.md).
 - Terraform/Pulumi structure, state locking, and drift: [iac-principles.md](references/iac-principles.md), [iac-operations.md](references/iac-operations.md).
 - Canary, blue-green, and feature-flag rollouts: [progressive-rollout.md](references/progressive-rollout.md).
