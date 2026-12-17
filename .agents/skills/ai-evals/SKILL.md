@@ -48,6 +48,7 @@ Confirm the evaluation target (prompt, RAG pipeline, agent trajectory, or LLM ga
 - Paid evals that must change a decision: preregistered bars, judge family, and priced pilot: [references/preregistered-eval.md](references/preregistered-eval.md)
 - Before trusting or reporting a benchmark/eval number, read full pass/fail/borderline traces and check grader isolation, harness fit, and network policy: [references/trace-reading.md](references/trace-reading.md)
 - Production trace error analysis, failure-mode tallying, harness-first fixes, and judge calibration on held-out examples: [error-analysis-loop.md](references/error-analysis-loop.md)
+- Tuning a code reviewer with real-PR evals, held-out cases, and hill climbing: [review-evals.md](../code-review/references/review-evals.md)
 - Full index: [Reference Map](references/TOPIC_MAP.md)
 
 ## Stop
