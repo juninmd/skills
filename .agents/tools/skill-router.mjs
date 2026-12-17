@@ -81,6 +81,16 @@ export function stem(token) {
   return ABBREVIATIONS.get(t) ?? t;
 }
 
+// The trailing "Not <sibling>" boundary tells a model to stay away. Indexing it
+// does the opposite: the sibling's name becomes evidence for this skill, so
+// "use frontend engineering" is won by frontend-ui-audit (the skill that
+// excludes frontend-engineering) by a few thousandths of a point.
+export function routableDescription(description) {
+  const text = String(description);
+  const at = text.search(/\sNot\s/);
+  return (at === -1 ? text : text.slice(0, at)).trim();
+}
+
 export function tokenize(text) {
   return String(text)
     .toLowerCase()
@@ -109,7 +119,7 @@ export function buildIndex(skills, { nameWeight = 2 } = {}) {
     const nameTokens = tokenize(name);
     const tokens = [
       ...Array.from({ length: nameWeight }, () => nameTokens).flat(),
-      ...tokenize(description),
+      ...tokenize(routableDescription(description)),
     ];
     docs.set(name, { tf: termFrequency(tokens), length: tokens.length });
   }
