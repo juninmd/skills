@@ -7,6 +7,14 @@
 import fs from "node:fs";
 import path from "node:path";
 
+// Python writes these while a skill script is imported. Shipping or comparing
+// them makes the next plugin check fail after a clean regenerate (94bb7f9):
+// the copy included the cache and the compare, which did not skip it, reported
+// the cache as missing.
+export function isUnshippedName(name) {
+  return name === "__pycache__" || name.endsWith(".pyc");
+}
+
 /**
  * @param {string[]} roots - paths (absolute or relative to `cwd`) to walk
  * @param {object} [options]
@@ -66,7 +74,7 @@ export function walkFiles(roots, options = {}) {
         throw error;
       }
       for (const name of entries) {
-        if (skipNames.has(name)) continue;
+        if (isUnshippedName(name) || skipNames.has(name)) continue;
         visit(path.join(target, name), depth + 1);
       }
       return;
@@ -76,6 +84,7 @@ export function walkFiles(roots, options = {}) {
 
   for (const root of roots) {
     const resolved = path.resolve(cwd, root);
+    if (isUnshippedName(path.basename(resolved))) continue;
     if (fs.existsSync(resolved)) visit(resolved, 0);
   }
   return files;

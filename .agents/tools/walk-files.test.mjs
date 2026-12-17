@@ -95,3 +95,13 @@ test("a root may itself be a file, and a missing root is skipped rather than thr
   const files = walkFiles(["a.md", "does-not-exist"], { cwd: root });
   assert.equal(files.length, 1);
 });
+
+test("interpreter caches are omitted without an explicit skip", () => {
+  const root = createTree({
+    "scripts/tool.py": "print(1)\n",
+    "scripts/__pycache__/tool.cpython-313.pyc": "cache",
+    "scripts/tool.pyc": "loose",
+  });
+  const files = walkFiles(["."], { cwd: root }).map((file) => path.relative(root, file).split(path.sep).join("/"));
+  assert.deepEqual(files, ["scripts/tool.py"]);
+});

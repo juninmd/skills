@@ -8,7 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadPluginConfig } from "./plugin-config.mjs";
 import { replaceTable } from "./plugin-tables.mjs";
-import { walkFiles } from "./walk-files.mjs";
+import { isUnshippedName, walkFiles } from "./walk-files.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const ANTIGRAVITY_SCHEMA = "https://antigravity.google/schemas/v1/plugin.json";
@@ -18,7 +18,7 @@ export { loadPluginConfig } from "./plugin-config.mjs";
 function copyDirectory(src, dest) {
   fs.mkdirSync(dest, { recursive: true });
   for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
-    if (entry.name === "__pycache__") continue; // interpreter cache, never shipped
+    if (isUnshippedName(entry.name)) continue;
     const srcPath = path.join(src, entry.name);
     const destPath = path.join(dest, entry.name);
     if (entry.isDirectory()) copyDirectory(srcPath, destPath);
@@ -33,7 +33,7 @@ export function validatePartition(root = REPO_ROOT, contexts = loadPluginConfig(
   const available = new Set(
     fs
       .readdirSync(skillsRoot, { withFileTypes: true })
-      .filter((entry) => entry.isDirectory() && entry.name !== "__pycache__")
+      .filter((entry) => entry.isDirectory() && !isUnshippedName(entry.name))
       .map((entry) => entry.name),
   );
   const assigned = new Map();
@@ -125,7 +125,7 @@ export function generatePlugins(root = REPO_ROOT, { check = false, log = console
       const source = path.join(root, ".agents", "skills", skill);
       if (check) {
         const target = path.join(skillsDest, skill);
-        for (const file of walkFiles([source], { skip: ["__pycache__"] })) {
+        for (const file of walkFiles([source])) {
           const relative = path.relative(source, file);
           emit(path.join(target, relative), fs.readFileSync(file));
         }
@@ -216,7 +216,7 @@ export function generatePlugins(root = REPO_ROOT, { check = false, log = console
         [
           ...contexts[key].skills.flatMap((skill) => {
             const source = path.join(root, ".agents", "skills", skill);
-            return walkFiles([source], { skip: ["__pycache__"] }).map((file) =>
+            return walkFiles([source]).map((file) =>
               `plugins/${key}/skills/${skill}/${path.relative(source, file).split(path.sep).join("/")}`,
             );
           }),
@@ -225,7 +225,7 @@ export function generatePlugins(root = REPO_ROOT, { check = false, log = console
         ],
       ),
     );
-    for (const file of walkFiles([pluginsDir], { skip: ["__pycache__"] })) {
+    for (const file of walkFiles([pluginsDir])) {
       const relative = path.relative(root, file).split(path.sep).join("/");
       if (!generated.has(relative) && !changes.includes(relative)) changes.push(relative);
     }
