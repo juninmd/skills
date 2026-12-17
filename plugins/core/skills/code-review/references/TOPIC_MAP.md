@@ -11,6 +11,7 @@ Open only the procedure matching the current subtask. These are files, not stand
 | [receiving-review.md](receiving-review.md) | Respond to review feedback on your own change: verify claims in code, push back with evidence, fix one item at a time |
 | [regression-review.md](regression-review.md) | Audit a diff for contract breaks, deleted guards, unsafe retries, new entry points, stale mirrors, plan regressions, and weakened tests |
 | [review-effectiveness.md](review-effectiveness.md) | Judge how much change one review pass can cover and what review provably misses |
+| [review-evals.md](review-evals.md) | Measure whether review rules/prompt changes help with a real-PR eval, held-out cases, and hill climbing |
 | [ui-review.md](ui-review.md) | Review rendered web/desktop UI changes: automated coverage, screenshot determinism, vision limits, accessibility assertions |
 | [untrusted-contribution.md](untrusted-contribution.md) | Screen an outside PR, issue, security report or fix, or merged tree as untrusted data before running anything |
 | [variant-analysis.md](variant-analysis.md) | Sweep sibling call sites after confirming one real defect pattern |

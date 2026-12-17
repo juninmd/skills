@@ -12,6 +12,8 @@ A prototype is throwaway code that answers one question. The question sets its s
 For a question of taste, ask for an artifact page: "Make an artifact with three cameras for Aurora Woods. Add sliders for anything you had to guess, and a button that copies my choices as a prompt."
 For a brand-new app, ask for a click-through page of the main screens; change it until you like it, then build the real one from that.
 
+For divergent exploration (architecture, character designs, UI layouts), use **maximum entropy**: first list the ~10 most common ways people design X and ignore all of them; build ~5 rough throwaway prototypes as far from those defaults and from each other as possible, behind one switcher; then mine the weird ones and refine what works.
+
 If ambiguous and the user is unreachable, follow the surrounding code (backend module: LOGIC; page or component: UI) and state that assumption at the top of the prototype.
 
 1. Name the open decision, the observation that settles it, and the branch. Skip this stage for a dictated approach or a routine bug fix, and record why.
@@ -32,3 +34,5 @@ Question: <what observation decides it> | branch: LOGIC|UI
 Variant A / B: <one command to run> -> <observed state or screen>
 Recommendation: <variant> because <evidence>; discarded: <variant, reason>; code kept at: <branch or path>
 ```
+
+**Sources:** [@poteto](https://x.com/poteto/status/2132991639727849748).
