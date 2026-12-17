@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
+import path from "node:path";
 import test from "node:test";
-import { buildIndex, rankSkills, descriptionCollisions, stem, tokenize } from "./skill-router.mjs";
+import { fileURLToPath } from "node:url";
+import { listSkills } from "./skill-metadata.mjs";
+import { buildIndex, rankSkills, descriptionCollisions, routableDescription, stem, tokenize } from "./skill-router.mjs";
 import { evaluate } from "./run-evals.mjs";
 
 const SKILLS = [
@@ -232,6 +235,23 @@ test("invalid JSON in a case file is reported, not thrown", () => {
     { file: "broken.json", parseError: "Unexpected token" },
   ]);
   assert.ok(report.errors.some((error) => error.includes("invalid JSON")));
+});
+
+test("a Not boundary is not indexed, so it cannot attract the sibling it names", () => {
+  assert.equal(
+    routableDescription("Build pages. Trigger on 'build this page'. Not frontend-engineering."),
+    "Build pages. Trigger on 'build this page'.",
+  );
+  const skills = listSkills(path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "skills")).map((skill) => ({
+    name: skill.name,
+    description: String(skill.metadata.description ?? "").trim(),
+  }));
+  const ranked = rankSkills("use frontend engineering", buildIndex(skills));
+  assert.equal(
+    ranked[0].name,
+    "frontend-engineering",
+    `won by ${ranked[0].name}; the Not clause on frontend-ui-audit was counting as a match`,
+  );
 });
 
 test("a positive ranked second inside top_k warns instead of passing silently", () => {
