@@ -45,6 +45,25 @@ test("a context naming a skill that does not exist fails the partition", (t) => 
   assert.throws(() => validatePartition(root, contexts), /references non-existent skill: absent/);
 });
 
+test("generation does not ship an interpreter cache written beside a script", (t) => {
+  const root = generatedRepo();
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const scripts = path.join(root, ".agents", "skills", "starting-dev", "scripts");
+  fs.mkdirSync(path.join(scripts, "__pycache__"), { recursive: true });
+  fs.writeFileSync(path.join(scripts, "__pycache__", "tool.cpython-313.pyc"), "cache");
+  fs.writeFileSync(path.join(scripts, "tool.py"), "print(1)\n");
+  fs.writeFileSync(path.join(scripts, "tool.pyc"), "loose");
+  generatePlugins(root, { log: () => {} });
+  const shipped = path.join(root, "plugins", "core", "skills", "starting-dev", "scripts");
+  assert.equal(fs.readFileSync(path.join(shipped, "tool.py"), "utf8"), "print(1)\n");
+  assert.equal(fs.existsSync(path.join(shipped, "__pycache__")), false);
+  assert.equal(fs.existsSync(path.join(shipped, "tool.pyc")), false);
+  fs.mkdirSync(path.join(shipped, "__pycache__"), { recursive: true });
+  fs.writeFileSync(path.join(shipped, "__pycache__", "tool.cpython-313.pyc"), "cache");
+  const changed = generatePlugins(root, { check: true, log: () => {} }).changes;
+  assert.equal(changed.some((file) => file.includes("__pycache__") || file.endsWith(".pyc")), false);
+});
+
 test("the partition ignores an interpreter cache directory", (t) => {
   const { root, contexts } = skillRootWith(["known"], { a: { skills: ["known"] } });
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
