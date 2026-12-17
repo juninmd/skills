@@ -1,0 +1,11 @@
+# LF in the repository. A CRLF resave rewrites every line of a file (cspell.json
+# flipped in b88508a and again in 620df6a) and hides the real change.
+* text=auto eol=lf
+*.png binary
+*.gif binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary
