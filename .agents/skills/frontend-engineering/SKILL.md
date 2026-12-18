@@ -49,6 +49,7 @@ Open a file only when its trigger matches.
 | Masonry grids (CSS vs JS vs native) | [masonry-layouts.md](references/masonry-layouts.md) |
 | Native CSS/HTML, Baseline gating, standards | [modern-web-platform.md](references/modern-web-platform.md) |
 | App UX patterns (theming, command palette, status) | [app-ux-patterns.md](references/app-ux-patterns.md) |
+| User-effort reduction, complete interactive states, evidence per UI claim | [experience-rules.md](references/experience-rules.md) |
 | `app/` directory (Next.js App Router) | [nextjs-app-router.md](references/nextjs-app-router.md) |
 | `vite.config.*` and Tailwind v4 | [vite-core.md](references/vite-core.md), [vite-patterns.md](references/vite-patterns.md), [vite-tailwind-v4.md](references/vite-tailwind-v4.md) |
 | End-to-end UI polish pass with screenshots | [ui-polish-pass.md](references/ui-polish-pass.md) |
