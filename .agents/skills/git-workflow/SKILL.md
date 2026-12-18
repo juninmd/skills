@@ -1,7 +1,7 @@
 ---
 name: git-workflow
 description: |
-  Operate Git safely: branches, worktrees, merged-branch cleanup, rebase conflicts, reflog recovery, bisect, commits, and manual release tags. Trigger on 'I lost a commit', 'resolve this rebase', 'prune merged branches', 'cut a release'. Not finishing-dev (PR delivery), release-autoupdate (CI release pipelines), or starting-dev (repo setup).
+  Operate Git safely: branches, worktrees, merged-branch cleanup, rebase conflicts, reflog recovery, bisect, commits, and manual release tags. Trigger on 'I lost a commit', 'resolve this rebase', 'prune merged branches', 'cut a release'. Not finishing-dev, release-autoupdate, or starting-dev.
 ---
 
 # Git Workflow

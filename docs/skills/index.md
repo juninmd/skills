@@ -1,6 +1,6 @@
 # Skills
 
-The catalog contains 57 domain skills. They are intentionally broader than single-tool skills so the model has fewer overlapping routes, while reference files preserve depth. Retired skill names are mapped to their owner in `.agents/retired-skills.json`. The catalog is capped at 60 skills (`pnpm run catalog:check` enforces it); a skill that straddles two domains is split along the domain line rather than stretched.
+The catalog contains 61 domain skills. They are intentionally broader than single-tool skills so the model has fewer overlapping routes, while reference files preserve depth. Retired skill names are mapped to their owner in `.agents/retired-skills.json`. The catalog is capped at 61 skills (`pnpm run catalog:check` enforces it); a skill that straddles two domains is split along the domain line rather than stretched.
 
 <!-- skill-catalog:start -->
 | Skill | Use it for |
@@ -52,13 +52,14 @@ The catalog contains 57 domain skills. They are intentionally broader than singl
 | `release-autoupdate` | Tauri 2 desktop releases and in-app auto-updates: audit a repo against the baseline, draft-first signed matrix builds, a verified latest |
 | `requirements-planning` | interviews, acceptance criteria, PRDs, specs, agent briefs, vertical slices, and triage |
 | `rust-engineering` | Build, review, fix Rust services and libraries: ownership and borrow errors, idiomatic APIs, unsafe blocks, Result and thiserror, Tokio fan-out, timeouts, shutdown, clippy, Axum or Tonic |
-| `security-ops` | CVE scans, lockfile upgrade advisories, provenance, end-to-end vulnerability audits, pen tests, least privilege, LGPD/GDPR, vetting third-party MCP servers/plugins (prompt injection, data exfiltration, unpinned npx) |
+| `security-ops` | CVE scans, lockfile advisories, provenance, vulnerability audits, pen tests, least privilege, LGPD/GDPR, vetting MCP servers/plugins (prompt injection, data exfiltration, unpinned npx) |
 | `skill-authoring` | SKILL.md authoring, gotchas sections, progressive-disclosure references, scripts/assets, splitting straddling skills, and deciding if a task deserves a skill |
 | `software-architecture` | module boundaries, ubiquitous language, CONTEXT.md glossaries, repo layout, ADRs, and import cycles |
 | `stack-selection` | TypeScript, Bun vs Node, pnpm, Python uv vs pip, NestJS, FastAPI, Drizzle ORM, Biome, test runner, Scalar vs Swagger, new desktop app: Tauri or Electron, LLM SDK, toasts, adopting/replacing libraries |
 | `starting-dev` | authoring AGENTS.md/CLAUDE.md project instructions, onboarding codebase dependency maps, autonomous dev loop (research, throwaway prototype variants, plan), pending-work checklists, worktrees awaiting PRs, session handoffs (state, evidence, next actions) |
+| `systematic-debugging` | Debug bugs and failures: deterministic reproduction, layered diagnosis, falsifiable root-cause evidence, causal topology, defense-in-depth verification |
 | `tauri-desktop` | #[tauri::command], State, Channel streaming, capabilities, permission scopes, CSP, mock-runtime IPC tests, webview differences |
-| `test-engineering` | TDD, unit/integration tests, Vitest, pytest, Playwright, flake fixes, ephemeral UI capture, coverage |
+| `test-engineering` | TDD, unit/integration tests, Vitest, pytest, Playwright, flaky failures, ephemeral UI capture, coverage |
 | `threejs` | GLTFLoader viewers, lighting, raycasting, WebGPURenderer, TSL shaders, KTX2/Draco, and GPU disposal |
 | `tooling-dev` | Build and maintain CLIs, shell scripts, developer automation, and code generators: args, exit codes, TTY/piping, config discovery, signals, strict shell safety, and packaging |
 | `typescript` | Model TypeScript types and adopt strict mode: discriminated unions, branded ids, exhaustive switches, boundary parsing, and removing type assertions |

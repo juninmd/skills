@@ -1,7 +1,7 @@
 ---
 name: ai-evals
 description: |
-  Build and run AI evaluation suites and LLM gateway conformance tests. Use for golden eval sets, rubrics, LLM-as-a-judge calibration, RAG/agent regression gates, and tool-calling gateway probes. Trigger on 'LLM evals', 'eval rubric', 'LLM-as-a-judge', 'gateway conformance', 'RAG eval'. Not test-engineering (unit/E2E tests) or agent-engineering (agent runtimes).
+  Build and run AI evaluation suites and LLM gateway conformance tests. Use for golden eval sets, rubrics, LLM-as-a-judge calibration, RAG/agent regression gates, and tool-calling gateway probes. Trigger on 'LLM evals', 'eval rubric', 'LLM-as-a-judge', 'gateway conformance', 'RAG eval'. Not test-engineering or agent-engineering.
 ---
 
 # AI Evals
