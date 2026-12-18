@@ -4,6 +4,7 @@ Read only the files needed for the current task.
 
 | Reference | Topic / Description |
 |---|---|
+| [decision-hygiene.md](decision-hygiene.md) | Change necessity and minimality checks before adding branches, fallbacks, adapters, or new state owners; first-principles lens and falsification criteria |
 | [deep-modules.md](deep-modules.md) | Deep-module architecture, interface depth vs. implementation, seam discipline, dependency categorization, and the deletion test |
 | [interface-exploration.md](interface-exploration.md) | Exploring and comparing competing public interface candidates across depth, locality, and testing ergonomics |
 | [architecture-reports.md](architecture-reports.md) | Generating standalone HTML architecture review reports with Mermaid diagrams and before/after comparisons |

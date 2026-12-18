@@ -81,6 +81,7 @@ The defense is architectural: least privilege on tools, deny destructive by defa
 - Agent loops, tool contracts, prompt-cache ordering, and HITL architecture: [agent-development.md](references/agent-development.md)
 - Deterministic tool interceptors, scrubbers, and circuit breakers: [tool-guards-and-hooks.md](references/tool-guards-and-hooks.md)
 - Window budgets, pruning, instruction layers (Claude 4.x), and summarization: [context-engineering.md](references/context-engineering.md)
+- Untrusted evidence quarantine, prompt-injection boundaries, and claim verification: [context-hygiene.md](references/context-hygiene.md)
 
 See [Reference Map](references/TOPIC_MAP.md) for all references. Building or hardening MCP servers belongs to `mcp-server`.
 
