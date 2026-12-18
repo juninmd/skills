@@ -5,7 +5,7 @@ description: >-
   task-shaped tool schemas, annotations, outputSchema, stdio and Streamable HTTP
   transports, OAuth 2.1 and Origin hardening, pagination, and protocol-client
   testing. Trigger on 'build an MCP server', 'harden MCP HTTP', 'test MCP
-  tools'. Not agent loops (agent-engineering).
+  tools'. Not agent-engineering.
 license: MIT
 ---
 

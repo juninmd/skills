@@ -4,8 +4,8 @@ description: >-
   Fix real-user web speed and Core Web Vitals at p75. Use for LCP, INP, CLS,
   Lighthouse audits, RUM, CrUX field data, render-blocking resources, and TTFB
   triage. Trigger on 'improve LCP', 'fix CLS layout shift', 'reduce INP',
-  'Lighthouse mobile score', 'Core Web Vitals'. Not CPU/memory profiling
-  (performance-engineering) or cloud/LLM spend (finops-cost).
+  'Lighthouse mobile score', 'Core Web Vitals'. Not performance-engineering
+  or finops-cost.
 license: MIT
 ---
 

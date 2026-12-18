@@ -1,0 +1,49 @@
+{
+  "skill_name": "systematic-debugging",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Debug this function that returns the wrong result and prove the root cause with failing evidence",
+        "top_k": 3
+      },
+      {
+        "prompt": "Reproduce this intermittent crash deterministically and trace it back to its origin before fixing",
+        "top_k": 3
+      },
+      {
+        "prompt": "Investigate why this code silently returns empty data and verify the fix with defense in depth",
+        "top_k": 3
+      },
+      {
+        "prompt": "Classify whether this failure has one root cause, independent compound causes, or a conjunctive cluster",
+        "top_k": 3
+      },
+      {
+        "prompt": "Repeated fix attempts failed; stop stacking fallbacks and debug the root cause instead of guessing assumptions",
+        "top_k": 3
+      },
+      {
+        "prompt": "Why does this failure happen? Build a minimal reproduction and test falsifiable hypotheses one at a time",
+        "top_k": 3
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Production API is returning 500s; check dashboards, traces, and logs for the live incident",
+        "owner": "observability"
+      },
+      {
+        "prompt": "Write a failing unit regression test and eliminate flaky suite failures caused by shared fixtures",
+        "owner": "test-engineering"
+      },
+      {
+        "prompt": "Review this pull request diff for regressions, contract violations, and hidden bugs before merge",
+        "owner": "code-review"
+      },
+      {
+        "prompt": "Refactor this legacy module safely, simplify the working code, and delete proven dead code",
+        "owner": "refactoring"
+      }
+    ]
+  }
+}

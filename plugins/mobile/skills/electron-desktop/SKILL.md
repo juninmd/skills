@@ -1,7 +1,7 @@
 ---
 name: electron-desktop
 description: |
-  Design, secure, and optimize Electron desktop apps. Use for multi-process boundaries, contextIsolation, sandbox, preload contextBridge, IPC contracts, renderer services, and native performance. Trigger on 'Electron IPC', 'preload bridge', 'contextIsolation', 'BrowserWindow'. Not software-architecture (general domains) or release-autoupdate (updaters).
+  Design, secure, and optimize Electron desktop apps. Use for multi-process boundaries, contextIsolation, sandbox, preload contextBridge, IPC contracts, renderer services, and native performance. Trigger on 'Electron IPC', 'preload bridge', 'contextIsolation', 'BrowserWindow'. Not software-architecture or release-autoupdate.
 ---
 
 # Electron Desktop

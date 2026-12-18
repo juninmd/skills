@@ -5,7 +5,7 @@ description: >-
   for cost attribution, idle-resource sweeps, rightsizing analysis, K8s CPU
   throttling, prompt caching, and hard spend guardrails. Trigger on 'cloud bill
   too high', 'cut LLM token spend', 'rightsizing analysis', 'finops audit'. Not
-  cluster apply (cloud-devops) or web vitals (web-vitals).
+  cloud-devops or web-vitals.
 license: MIT
 ---
 

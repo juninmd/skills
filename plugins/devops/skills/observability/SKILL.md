@@ -93,6 +93,7 @@ See [Reference Map](references/TOPIC_MAP.md) for specialized references and sub-
 - Propagate trace context across every hop — queues and background jobs included; see [resilience-and-tracing.md](references/resilience-and-tracing.md).
 - Cap retries with backoff and jitter and apply circuit breakers/bulkheads on external dependencies; see [resilience-and-tracing.md](references/resilience-and-tracing.md).
 - Live outage triage and postmortems belong to [incident-response.md](references/incident-response.md); design the signals they read here.
+- Code-level bug investigation outside a live incident belongs to `systematic-debugging`; keep [debugging-phases.md](references/debugging-phases.md) for production evidence.
 
 ## Challenge
 

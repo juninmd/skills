@@ -63,7 +63,7 @@ Check existing test coverage on the target before touching a line. If no test pi
 - Boy-scout only the lines in scope; sweeping adjacent untested files is a rewrite in disguise.
 - Treat reflection, DI containers, string-keyed maps, and scheduled jobs as live until proven absent in config and telemetry.
 - Report unrun checks explicitly as unrun; never let a missing tool look like a pass.
-- Route pre-merge PR review to `code-review`, schema cutover to `data-engineering`, and new feature TDD to `test-engineering`.
+- Route pre-merge PR review to `code-review`, schema cutover to `data-engineering`, new feature TDD to `test-engineering`, and bug investigation to `systematic-debugging`.
 
 ## Challenge
 
