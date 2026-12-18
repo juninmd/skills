@@ -2,7 +2,7 @@
   "name": "juninmd-core",
   "displayName": "JuninMD Core Workflow",
   "description": "For prompt verification before specs, then planning and delivery: AGENTS.md, PRDs, worktrees, code review, systematic debugging, refactoring, Vitest/pytest, CI healing, docs, and stack picks.",
-  "version": "2.20.0",
+  "version": "2.21.0",
   "author": {
     "name": "Antonio Junior",
     "url": "https://github.com/juninmd"
