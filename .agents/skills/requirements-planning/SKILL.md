@@ -27,6 +27,8 @@ gh issue list --limit 20 2>/dev/null || true       # GitHub
 
 On Windows PowerShell without `bash`, run `rg --files docs specs .out-of-scope` and your tracker CLI (`gh` or `glab`) directly; if no tracker CLI is configured, inspect local `docs/` or ask the user to paste the ticket text. Every question the repository already answers wastes the requester's patience.
 
+When the ask has not been checked for existing code, PRs, issues, dependency fit, and current docs, hand off to `prompt-verification` before writing a PRD or interviewing; an existing implementation or open PR collapses the scope.
+
 ## Workflow
 1. Restate the ask (who asks, trigger, observable success) with a single finish line: `"Done means: <observable conditions>. Stop and ask only if <specific condition>."`
 2. Resolve open decisions via [requirements clarification](references/requirements-clarification.md) or rapid [grill-me](references/grill-me.md) frontier rounds: look facts up yourself, ask only settled-prerequisite decisions (at most 7 per round), and attach a recommended answer to each. If two or more plausible designs remain unchosen, hand off to `starting-dev` for its throwaway prototype stage.

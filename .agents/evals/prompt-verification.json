@@ -1,0 +1,81 @@
+{
+  "skill_name": "prompt-verification",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Before writing the spec, check whether this feature already exists in the codebase, PRs, and issues",
+        "top_k": 3
+      },
+      {
+        "prompt": "Verify this request first: search for an existing implementation, check open PRs and issues, and assess impact and risks",
+        "top_k": 3
+      },
+      {
+        "prompt": "Does this already exist? Check whether the current code satisfies the need and what small improvements are in scope before planning",
+        "top_k": 3
+      },
+      {
+        "prompt": "Before coding, check whether the suggested library already exists in the lockfile and fits the project dependencies",
+        "top_k": 3
+      },
+      {
+        "prompt": "Check the repository, recent PRs, issues, official docs, and connected MCP servers, then give me a reuse, adapt, or proceed verdict",
+        "top_k": 3
+      },
+      {
+        "prompt": "Before I write the specification, check whether this need was already discussed or implemented in our PRs, issues, or git history",
+        "top_k": 3
+      },
+      {
+        "prompt": "Run a pre-specification check on this request: existence in code, duplicate work, blast radius, risks, and dependency freshness",
+        "top_k": 3
+      },
+      {
+        "prompt": "Antes de especificar, verifique se isso já existe no código, PRs e issues, e valide a biblioteca e os riscos",
+        "top_k": 3
+      },
+      {
+        "prompt": "Before writing the spec, test the premise of this request against AGENTS.md, ADRs, and CI gates, cite evidence, and ask only design-changing questions",
+        "top_k": 3
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Clarify ambiguous requirements and interview stakeholder before planning",
+        "owner": "requirements-planning"
+      },
+      {
+        "prompt": "Create PRD specification and break it into backlog task issues",
+        "owner": "requirements-planning"
+      },
+      {
+        "prompt": "Author an AGENTS.md file to define project instructions, scope boundaries, and context rules",
+        "owner": "starting-dev"
+      },
+      {
+        "prompt": "Map entry points and trace execution flow in an unfamiliar legacy codebase",
+        "owner": "starting-dev"
+      },
+      {
+        "prompt": "Design system architecture, module boundaries, and dependency directions",
+        "owner": "software-architecture"
+      },
+      {
+        "prompt": "Which stack should I choose for a new TypeScript API service?",
+        "owner": "stack-selection"
+      },
+      {
+        "prompt": "Conduct live web research to verify recent library release facts and changelogs",
+        "owner": "web-research"
+      },
+      {
+        "prompt": "Find the root cause of this bug with a deterministic reproduction and failing test",
+        "owner": "systematic-debugging"
+      },
+      {
+        "prompt": "Run final independent reviews and open the pull request for the finished implementation",
+        "owner": "finishing-dev"
+      }
+    ]
+  }
+}

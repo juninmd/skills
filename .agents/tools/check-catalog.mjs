@@ -17,7 +17,9 @@ import { listSkills } from "./skill-metadata.mjs";
 // request. Past it, merge or retire a skill.
 // 60 -> 61 for systematic-debugging (general bug/failure investigation between
 // observability evidence, test flakes, and safe refactoring).
-export const MAX_SKILLS = 61;
+// 61 -> 62 for prompt-verification (pre-spec check of existing code, PRs/issues,
+// dependencies, and current external sources before planning or coding).
+export const MAX_SKILLS = 62;
 
 export function checkCatalog(root = process.cwd(), maxSkills = MAX_SKILLS) {
   const readmePath = path.join(root, "README.md");

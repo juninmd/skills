@@ -34,7 +34,7 @@ Get-ChildItem -ErrorAction SilentlyContinue (Join-Path $env:TEMP 'starting-dev')
 Run [Git preflight](references/git-preflight.md): resolve the default branch, inspect dirty worktrees, and note work awaiting a PR. If off the default branch or detached, ask whether to switch or stay before branch-dependent edits; continue read-only discovery while waiting. Read detected manifests, lockfiles, CI, and instructions; derive commands from real scripts. Never clean or stash unrelated work. For worktree creation or cleanup, hand off to `git-workflow`.
 
 ## Workflow
-1. Confirm goal, constraints, non-goals, and observable acceptance criteria. If requirements, acceptance criteria, a PRD/spec, or structured clarification interviews are still missing, hand off to `requirements-planning` before entering the dev loop.
+1. When the request has not been checked against existing code, PRs, issues, dependencies, or current docs, run `prompt-verification` first and carry its reuse/adapt/proceed verdict into the goal. Confirm goal, constraints, non-goals, and observable acceptance criteria. If requirements, acceptance criteria, a PRD/spec, or structured clarification interviews are still missing, hand off to `requirements-planning` before entering the dev loop.
 2. Map one real flow from entry to response with `file:line` evidence via [codebase mapping](references/codebase-mapping.md). Record owning modules, dependency edges, config sources, and verified setup/test/build commands. Note when runtime evidence is unavailable.
 3. Call `web-research` for new projects or choices involving libraries, APIs, or compatibility; cite primary sources and dates. Route new runtime, package-manager, or library choices to `stack-selection`; preserve an existing repo's runtime and lockfile unless migration is requested.
 4. Author or update `AGENTS.md` (or `CLAUDE.md`) via [agent instructions](references/agents-md.md) when bootstrapping or requested; use `readme-standard` for `README.md`. Derive commands from verified scripts and never claim untested setup works.
@@ -46,6 +46,7 @@ Run [Git preflight](references/git-preflight.md): resolve the default branch, in
 
 | Need or condition | Stage / Handoff | Skip when |
 |---|---|---|
+| Request not yet checked against existing code, PRs, issues, dependencies, or current docs | Hand off to `prompt-verification` | Verdict recorded with repo, PR/issue, dependency, and source evidence |
 | Missing acceptance criteria, PRD, or open product interview | Hand off to `requirements-planning` | Goal and observable criteria are already settled |
 | Unfamiliar APIs, constraints, or repo internals | [Research](references/phase-research.md) | Codebase and APIs are already verified with evidence |
 | Two or more unresolved product/UI directions | [Prototype](references/phase-prototype.md) on a throwaway branch | Single clear direction exists; record skip reason |
