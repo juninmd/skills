@@ -95,6 +95,7 @@ Check `pg_stat_activity` for long transactions first. MySQL has the same queue o
 - Redis modeling, clients, cluster slots, ACLs, and RQE search: [redis-operations.md](references/redis-operations.md)
 - Vector collections, memory tiers, hybrid search, and fusion: [vector-databases.md](references/vector-databases.md)
 - Dataset profiling (pandas, Polars, DuckDB), large-file streaming, and export scrubbing: [data-analysis.md](references/data-analysis.md), [privacy-and-scale.md](references/privacy-and-scale.md)
+- Dropping schemas, columns, rows, or stored state: [retirement governance](../refactoring/references/retirement-governance.md) requires confirmation-first with a tested restore and scoped confirmation
 
 See [Reference Map](references/TOPIC_MAP.md) for all reference descriptions.
 

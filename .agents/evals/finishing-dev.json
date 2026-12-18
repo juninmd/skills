@@ -21,6 +21,14 @@
       {
         "prompt": "Before opening the PR, audit contracts and hunt regressions so we know the feature works",
         "top_k": 3
+      },
+      {
+        "prompt": "Finish this pull request: verify spec compliance, run code quality review, and include a verification closeout receipt with fresh evidence",
+        "top_k": 3
+      },
+      {
+        "prompt": "Finish this bug fix and write the verification closeout receipt with fresh evidence and confidence",
+        "top_k": 3
       }
     ],
     "negative": [

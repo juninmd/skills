@@ -59,6 +59,7 @@ Read the target's own version marker (image digest, build ID, `/version`, file h
 
 ## Rules
 - Report only what this run observed, quoting the exact command and real output line.
+- Close with the [verification closeout receipt](../finishing-dev/references/closeout-receipt.md): covered scope, uncovered paths, confidence, and task completion separated from requirement acceptance; a `Proven` verdict on one path is not whole-task acceptance.
 - A claim without a destination-side observable is `Unproven`, regardless of producer logs.
 - Write actions on shared targets (redeploy, job creation, restarts) require existing authorization and the repo pipeline; no silent hotfixes on the target.
 - Clean up all temporary homologation artifacts (manual jobs, test rows, port-forwards) before closing; never dump raw logs — quote only the line that proves the claim.

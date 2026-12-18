@@ -5,12 +5,13 @@ Open only the procedure matching the current subtask. These are files, not stand
 | Reference | When to open |
 |---|---|
 | [audit-ledger.md](audit-ledger.md) | Plan audits from the diff, hunt regressions base vs head, diff contracts with a tool, and write the ledger in the PR body |
+| [closeout-receipt.md](closeout-receipt.md) | Close any task with fresh post-edit evidence, covered vs uncovered scope, confidence A/B/C, corrected inherited claims, and completion separated from acceptance |
 | [git-best-practices.md](git-best-practices.md) | Check staging, hook changes, remote SHA, generated files/lockfiles, squash-vs-merge, and splitting large diffs |
 | [phase-done.md](phase-done.md) | Verify remote CI and report PR readiness without merging; distinguish flaky reruns from real failures |
 | [phase-finalize.md](phase-finalize.md) | Sustained dev loop only: record `evidence.md` (reviews, adjudication, fixes, checks, criteria) in the temp workspace |
 | [pr-evidence.md](pr-evidence.md) | Capture applicable UI/UX visuals, CLI text, contract payloads, and handle headless visual-upload fallbacks |
 | [pr-title-and-branch-standard.md](pr-title-and-branch-standard.md) | Name a branch and PR title by convention and verify required PR body sections |
 | [return-to-default.md](return-to-default.md) | Every PR handoff: safely activate and verify the default branch, preserve worktrees, and report blockers |
-| [review-protocol.md](review-protocol.md) | Delegate blind independent code and security reviews, re-review fixes, and handle stacked PRs |
+| [review-protocol.md](review-protocol.md) | Run Stage 1 spec compliance review before Stage 2 blind code quality and security reviews, re-review fixes, and handle stacked PRs |
 
 Sibling handoffs: live-target acceptance belongs to `homologate`; standalone diff review belongs to `code-review`; Git branch/history recovery belongs to `git-workflow`.

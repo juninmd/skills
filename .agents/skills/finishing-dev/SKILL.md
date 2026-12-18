@@ -21,6 +21,8 @@ A pull request that merges green with proof that the app still works. Done means
 | Subagent done | VCS diff read by you showing the claimed change | Subagent's own report |
 | Requirements met | Line-by-line check against spec/criteria with evidence | Passing unit tests alone |
 
+Every task, including non-PR fixes, refactors, analyses, and docs, closes with a [verification closeout receipt](references/closeout-receipt.md): fresh evidence after the last edit, covered vs uncovered scope, confidence A/B/C, corrected inherited claims, and task completion separated from requirement acceptance.
+
 ## Preflight
 Confirm what the request authorizes (commit, push, PR). Resolve the real PR base (never assume `main` or diff only the last commit).
 
@@ -39,7 +41,7 @@ Run `gh` probes only for GitHub remotes (`gh >= 2.30` for `pr checks --json`; fa
 ## Workflow
 1. **Scope and gates.** Confirm deliverable, acceptance criteria, merge base, and full candidate (commits since base + staged/unstaged/relevant untracked files). Run repo/CI lint, typecheck, tests, and build/smoke checks. Missing coverage goes to `test-engineering`; branch/history trouble goes to `git-workflow`. If the change ships to a running target and needs live-environment proof, hand off to `homologate`.
 2. **Audit ledger and regression hunt.** Run `node <skill-dir>/scripts/audit-plan.mjs --base origin/BASE` and fix every `BLOCKER` it prints. Each planned row (regression, smoke, contracts, migrations, dependencies, security, ci-infra, ui, performance, docs) closes as pass with evidence, N/A with a reason, or blocked, per [audit ledger](references/audit-ledger.md): baseline vs candidate green set, critical-path smoke, and a tool diff of every changed contract. Hand the plan to the reviewers.
-3. **Independent reviews (risk-gated).** Scale subagent fan-out to diff risk:
+3. **Two-stage independent reviews (risk-gated).** First run Stage 1 spec compliance review (read the actual diff/code, map every requirement to evidence, catch missing or unrequested scope) per the [review protocol](references/review-protocol.md); only a `SPEC_COMPLIANT` candidate proceeds to Stage 2 code quality and security reviews scaled to diff risk:
    - **High-risk** (auth, secrets, permissions, trust boundaries, data migrations, CI/infra, dependency or lockfile changes, public contracts): launch two blind, read-only subagents in parallel on the same immutable candidate — `code-review` (correctness, regressions, contracts, dependency compatibility) and `security-ops` (trust boundaries, secrets, permissions, supply-chain provenance; see [review protocol](references/review-protocol.md)). Keep findings hidden between them until both finish.
    - **Standard** (other production code or config): one blind, read-only `code-review` subagent on the immutable candidate. A second reviewer on every diff raises cost without raising accuracy; escalate to the high-risk pair as soon as the diff touches a high-risk path.
    - **Trivial docs/comments-only** (<= 20 lines, zero executable/config/CI/dependency impact): skip multi-subagent fan-out; run repo checks and verify the diff directly, noting the reduced review scope.
@@ -108,7 +110,7 @@ Pass: PR body passes `pnpm run pr:evidence`; every check read, not just the summ
 ## Checklist
 - [ ] Full candidate and merge base verified; unrelated files untouched.
 - [ ] Audit plan run with no blocker; every ledger row closed with evidence or an N/A reason in the PR body.
-- [ ] Risk-appropriate independent reviews completed; any trivial-diff scope reduction recorded.
+- [ ] Risk-appropriate independent reviews completed with spec compliance (Stage 1) before code quality and security (Stage 2); any trivial-diff scope reduction recorded.
 - [ ] PR body traces every claim to the diff; applicable evidence attached (or manual upload blocker named).
 - [ ] Every applicable capture opened and verified: right surface, unique hash across the session, final URL returns 200.
 - [ ] Pushed SHA matches reviewed candidate; all checks inspected (or opt-out recorded); no auto-merge.
