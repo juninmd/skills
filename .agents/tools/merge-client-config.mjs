@@ -10,10 +10,14 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import { fileURLToPath } from "node:url";
 import {
   SIDECAR_SUFFIX,
+  getAtPath,
+  leafPaths,
   mergeJsonSettings,
+  readSidecar,
   stripJsonTemplate,
   uninstallJsonSettings,
 } from "./merge-json-settings.mjs";
@@ -239,4 +243,67 @@ export function checkClientConfigs({ home = os.homedir(), env = process.env } = 
     }
   }
   return problems;
+}
+
+// Read-only diagnostic for the installer's managed config block.
+export function checkManagedConfig(client, { home = os.homedir(), env = process.env, repo = REPO } = {}) {
+  const spec = CONFIGS[client];
+  if (!spec) return { status: "ok", message: "no managed config for this client" };
+  const file = spec.file(home, env);
+  const hint = `node .agents/tools/install.mjs ${client}`;
+  if (isSymlink(file)) {
+    return { status: "error", message: `${file} is still a symlink from an old install`, hint };
+  }
+  if (!fs.existsSync(file)) {
+    return { status: "warn", message: `${file} is missing`, hint };
+  }
+  const templateFile = path.join(repo, ".agents", spec.template);
+  const templateText = fs.readFileSync(templateFile, "utf8");
+  if (spec.kind === "toml") {
+    const existing = fs.readFileSync(file, "utf8");
+    const extracted = extractBlock(existing);
+    if (extracted.broken) {
+      return { status: "error", message: `${file}: managed block markers are incomplete`, hint };
+    }
+    if (!extracted.found) {
+      return { status: "warn", message: `${file}: managed block is missing`, hint };
+    }
+    const userText = userContent(extracted, templateText);
+    const structure = tomlStructure(userText);
+    const expected = composeBlock(userText, structure, renderManagedBlock(templateText, structure));
+    if (expected !== existing) {
+      return { status: "warn", message: `${file}: managed block differs from .agents/${spec.template}`, hint };
+    }
+    return { status: "ok", message: `${file}: managed block matches .agents/${spec.template}` };
+  }
+  const sidecar = `${file}${SIDECAR_SUFFIX}`;
+  if (!fs.existsSync(sidecar)) {
+    return { status: "warn", message: `${sidecar} is missing; managed settings are not installed`, hint };
+  }
+  const previous = readSidecar(sidecar);
+  if (previous.invalid) {
+    return { status: "error", message: `${sidecar} is unreadable`, hint };
+  }
+  let settings;
+  try {
+    settings = JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch (error) {
+    return { status: "error", message: `${file} is not valid JSON: ${error.message}`, hint };
+  }
+  if (!settings || typeof settings !== "object" || Array.isArray(settings)) {
+    return { status: "error", message: `${file} must contain a JSON object`, hint };
+  }
+  const template = JSON.parse(templateText);
+  const templateValues = new Map(leafPaths(template).map(({ path: segments, value }) => [JSON.stringify(segments), value]));
+  for (const entry of previous.keys) {
+    const current = getAtPath(settings, entry.path);
+    if (!current.found || !isDeepStrictEqual(current.value, entry.value)) {
+      return { status: "warn", message: `${file}: managed key ${JSON.stringify(entry.path)} is missing or changed`, hint };
+    }
+    const expected = templateValues.get(JSON.stringify(entry.path));
+    if (expected !== undefined && !isDeepStrictEqual(entry.value, expected)) {
+      return { status: "warn", message: `${file}: managed key ${JSON.stringify(entry.path)} is stale`, hint };
+    }
+  }
+  return { status: "ok", message: `${file}: managed settings present (${previous.keys.length} key(s))` };
 }

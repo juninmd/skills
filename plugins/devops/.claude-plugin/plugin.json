@@ -22,5 +22,6 @@
     "performance",
     "finops",
     "security"
-  ]
+  ],
+  "hooks": "./hooks/hooks.json"
 }

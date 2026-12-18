@@ -19,5 +19,6 @@
     "web-vitals",
     "lighthouse",
     "motion"
-  ]
+  ],
+  "hooks": "./hooks/hooks.json"
 }

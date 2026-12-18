@@ -19,5 +19,6 @@
     "testing",
     "ci",
     "documentation"
-  ]
+  ],
+  "hooks": "./hooks/hooks.json"
 }

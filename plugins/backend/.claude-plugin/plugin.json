@@ -23,5 +23,6 @@
     "go",
     "dotnet",
     "packages"
-  ]
+  ],
+  "hooks": "./hooks/hooks.json"
 }

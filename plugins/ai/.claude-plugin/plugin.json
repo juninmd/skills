@@ -20,5 +20,6 @@
     "research",
     "radar",
     "benchmark"
-  ]
+  ],
+  "hooks": "./hooks/hooks.json"
 }
