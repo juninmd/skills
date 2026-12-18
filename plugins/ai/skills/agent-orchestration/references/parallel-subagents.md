@@ -48,7 +48,7 @@ Count the overlap before spawning anything; one shared file turns concurrency in
 
 ## When Delegation Pays and How to Cut It
 
-Source: [Dex Horthy on Anthropic's multi-agent research guidance](https://x.com/dexhorthy/status/2130921299858067953) and [Jesse Vincent (@obra)](https://x.com/obra/status/2130790208027402374), with Vincent's [model-capabilities post](https://blog.fsck.com/2026/12/09/model-capabilities/).
+Source: [Dex Horthy on Anthropic's multi-agent research guidance](https://x.com/dexhorthy/status/2130921299858067953) and [@obra](https://x.com/obra/status/2130790208027402374), with the [model-capabilities post](https://blog.fsck.com/2026/12/09/model-capabilities/).
 
 - Delegate when it is worth it, not by rule. Avoid mandatory delegation.
 - Divide work by the context each unit needs.

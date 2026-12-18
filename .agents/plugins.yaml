@@ -1,8 +1,8 @@
 # Source of truth for every plugin this repository ships.
 #
 # generate-plugins.mjs reads this file and writes plugins/, both marketplaces,
-# the global manifests, opencode/contexts.json, and the README/docs tables.
-# validate-plugin.mjs fails when any generated file drifts from it.
+# the global manifests, opencode/contexts.json, synchronized AGENTS.md/hooks copies,
+# and the README/docs tables. validate-plugin.mjs fails when any generated file drifts from it.
 marketplace:
   name: skills
   description: "JuninMD engineering skills for Claude Code, Codex, Antigravity, and OpenCode."
@@ -22,7 +22,7 @@ contexts:
   core:
     name: juninmd-core
     displayName: JuninMD Core Workflow
-    description: "For planning, implementation, review, and delivery: AGENTS.md onboarding, PRDs, git worktrees, code review, refactoring, Vitest/pytest, CI healing, docs, and stack picks."
+    description: "For planning, implementation, review, and delivery: AGENTS.md, PRDs, worktrees, code review, systematic debugging, refactoring, Vitest/pytest, CI healing, docs, and stack picks."
     keywords:
       - workflow
       - planning
@@ -42,6 +42,7 @@ contexts:
       - code-review
       - refactoring
       - test-engineering
+      - systematic-debugging
       - documentation
       - readme-standard
       - stack-selection

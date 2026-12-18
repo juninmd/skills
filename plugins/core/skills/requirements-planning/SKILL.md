@@ -1,7 +1,7 @@
 ---
 name: requirements-planning
 description: |
-  Turn an ambiguous ask into buildable work. Use for interviews, acceptance criteria, PRDs, specs, agent briefs, vertical slices, and triage. Trigger on 'what should this do', 'interview me first', 'write the PRD', 'triage these issues'. Not onboarding (starting-dev), boundaries (software-architecture), or docs (documentation, readme-standard).
+  Turn an ambiguous ask into buildable work. Use for interviews, acceptance criteria, PRDs, specs, agent briefs, vertical slices, and triage. Trigger on 'what should this do', 'interview me first', 'write the PRD', 'triage these issues'. Not starting-dev, software-architecture, documentation, or readme-standard.
 ---
 
 # Requirements Planning

@@ -3,7 +3,7 @@
 // Instruction and command files are links; mutable client config (Codex config.toml, Claude settings.json) is merged
 // into a real file with a marked block or a key-path sidecar, so the client can write its own state without touching
 // the checkout. Claude skill links are skipped (and removed) while any plugin from this marketplace is installed.
-//   node .agents/tools/install.mjs [claude|codex|agy|opencode|cursor|copilot|all]... [flags: --plugin <id> --list-plugins --check --dry-run --no-config --uninstall-config]
+//   node .agents/tools/install.mjs [claude|codex|agy|opencode|cursor|copilot|all]... [flags: --plugin <id> --list-plugins --check --doctor [--json] --dry-run --no-config --uninstall-config]
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -19,6 +19,7 @@ import { loadPluginConfig } from "./generate-plugins.mjs";
 import { readSkill } from "./skill-metadata.mjs";
 import { link } from "./link-files.mjs";
 import { checkClientConfigs, mergeClientConfig, uninstallClientConfigs } from "./merge-client-config.mjs";
+import { diagnose, formatDoctorReport } from "./doctor.mjs";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const AGENTS_ROOT = path.join(REPO, ".agents");
@@ -26,38 +27,44 @@ const SKILLS_ROOT = path.join(AGENTS_ROOT, "skills");
 const HOME = os.homedir();
 const ENV = process.env;
 const CODEX_HOME = ENV.CODEX_HOME || path.join(HOME, ".codex");
-const INSTRUCTIONS = path.join(AGENTS_ROOT, "AGENTS.md");
 const WINDOWS = process.platform === "win32";
 const CONFIG = loadPluginConfig(REPO);
+
 // skills: where each skill directory is linked; files: [link, target] for instruction files.
-const CLIENTS = {
-  claude: {
-    skills: path.join(HOME, ".claude", "skills"),
-    files: [[path.join(HOME, ".claude", "CLAUDE.md"), INSTRUCTIONS]],
-    // Slash commands and subagents: each .md in the source dir is linked into the target dir.
-    dirs: [
-      [path.join(HOME, ".claude", "commands"), path.join(AGENTS_ROOT, "clients", "claude", "commands")],
-      [path.join(HOME, ".claude", "agents"), path.join(AGENTS_ROOT, "clients", "claude", "agents")],
-    ],
-  },
-  codex: {
-    skills: path.join(CODEX_HOME, "skills"),
-    files: [[path.join(CODEX_HOME, "AGENTS.md"), INSTRUCTIONS]],
-  },
-  agy: {
-    skills: path.join(HOME, ".gemini", "config", "skills"),
-    files: [[path.join(HOME, ".gemini", "GEMINI.md"), INSTRUCTIONS]],
-  },
-  opencode: {
-    skills: path.join(HOME, ".config", "opencode", "skills"),
-    // opencode reads global instructions from ~/.config/opencode/AGENTS.md and agents from ~/.config/opencode/agents/.
-    files: [[path.join(HOME, ".config", "opencode", "AGENTS.md"), INSTRUCTIONS]],
-    dirs: [[path.join(HOME, ".config", "opencode", "agents"), path.join(AGENTS_ROOT, "clients", "opencode", "agents")]],
-  },
-  // Skills only: neither client has a documented global instruction file to link.
-  cursor: { skills: path.join(HOME, ".cursor", "skills"), files: [] },
-  copilot: { skills: path.join(HOME, ".copilot", "skills"), files: [] },
-};
+export function clientSpecs(home = HOME, env = ENV, repo = REPO) {
+  const agentsRoot = path.join(repo, ".agents");
+  const instructions = path.join(agentsRoot, "AGENTS.md");
+  const codexHome = env.CODEX_HOME || path.join(home, ".codex");
+  return {
+    claude: {
+      skills: path.join(home, ".claude", "skills"),
+      files: [[path.join(home, ".claude", "CLAUDE.md"), instructions]],
+      // Slash commands and subagents: each .md in the source dir is linked into the target dir.
+      dirs: [
+        [path.join(home, ".claude", "commands"), path.join(agentsRoot, "clients", "claude", "commands")],
+        [path.join(home, ".claude", "agents"), path.join(agentsRoot, "clients", "claude", "agents")],
+      ],
+    },
+    codex: {
+      skills: path.join(codexHome, "skills"),
+      files: [[path.join(codexHome, "AGENTS.md"), instructions]],
+    },
+    agy: {
+      skills: path.join(home, ".gemini", "config", "skills"),
+      files: [[path.join(home, ".gemini", "GEMINI.md"), instructions]],
+    },
+    opencode: {
+      skills: path.join(home, ".config", "opencode", "skills"),
+      // opencode reads global instructions from ~/.config/opencode/AGENTS.md and agents from ~/.config/opencode/agents/.
+      files: [[path.join(home, ".config", "opencode", "AGENTS.md"), instructions]],
+      dirs: [[path.join(home, ".config", "opencode", "agents"), path.join(agentsRoot, "clients", "opencode", "agents")]],
+    },
+    // Skills only: neither client has a documented global instruction file to link.
+    cursor: { skills: path.join(home, ".cursor", "skills"), files: [] },
+    copilot: { skills: path.join(home, ".copilot", "skills"), files: [] },
+  };
+}
+const CLIENTS = clientSpecs(HOME, ENV, REPO);
 
 // Codex keeps the skill list (name, SKILL.md path, and description when
 // omit_skill_descriptions = false) within 2% of the context window, or 8,000
@@ -225,7 +232,12 @@ export function check({ log = console.log } = {}) {
   return problems;
 }
 
-const KNOWN_OPTIONS = ["--dry-run", "--no-config", "--list-plugins", "--check", "--uninstall-config"];
+export function doctor({ home = HOME, env = ENV, repo = REPO, clients = Object.keys(CLIENTS) } = {}) {
+  const specs = clientSpecs(home, env, repo);
+  return diagnose({ clients, specs, home, env, repo });
+}
+
+const KNOWN_OPTIONS = ["--dry-run", "--no-config", "--list-plugins", "--check", "--doctor", "--json", "--uninstall-config"];
 
 // Positional clients plus every --plugin id; parse once so a flag value is never read as a client.
 function parseArgs(args) {
@@ -285,6 +297,23 @@ function main() {
     return;
   }
   if (args.includes("--list-plugins")) return printPlugins();
+  if (options.has("--json") && !options.has("--doctor")) {
+    console.error("--json is only supported with --doctor.");
+    process.exitCode = 1;
+    return;
+  }
+  if (options.has("--doctor")) {
+    try {
+      const report = doctor({ clients });
+      if (options.has("--json")) process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
+      else console.log(formatDoctorReport(report));
+      process.exitCode = report.status === "error" ? 1 : 0;
+    } catch (error) {
+      console.error(error.message);
+      process.exitCode = 2;
+    }
+    return;
+  }
   if (args.includes("--check")) {
     process.exitCode = check().length ? 1 : 0;
     return;

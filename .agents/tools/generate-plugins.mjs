@@ -1,8 +1,9 @@
 // Generates every plugin artifact this repository ships from `.agents/plugins.yaml`.
 //
 // The YAML is the only hand-edited definition: the Claude and Codex marketplaces,
-// the per-context manifests, the global manifests, opencode/contexts.json, and the
-// README/docs tables are all outputs. `--check` reports drift without writing.
+// the per-context manifests, the global manifests, opencode/contexts.json, the
+// synchronized AGENTS.md/hooks copies, and the README/docs tables are all outputs.
+// `--check` reports drift without writing.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -77,7 +78,7 @@ export function generatePlugins(root = REPO_ROOT, { check = false, log = console
   const globalDescription = config.global.description.replaceAll("{count}", String(total));
   const changes = [];
 
-  const emit = (file, content) => {
+  const emit = (file, content, mode) => {
     const absolute = path.isAbsolute(file) ? file : path.join(root, file);
     const relative = path.relative(root, absolute).split(path.sep).join("/");
     const expected = Buffer.isBuffer(content) ? content : Buffer.from(content, "utf8");
@@ -87,8 +88,22 @@ export function generatePlugins(root = REPO_ROOT, { check = false, log = console
     }
     fs.mkdirSync(path.dirname(absolute), { recursive: true });
     fs.writeFileSync(absolute, expected);
+    if (mode !== undefined && process.platform !== "win32") fs.chmodSync(absolute, mode);
   };
   const emitJson = (file, value) => emit(file, `${JSON.stringify(value, null, 2)}\n`);
+
+  const agentsSource = path.join(root, ".agents", "AGENTS.md");
+  const hooksSource = path.join(root, ".agents", "hooks");
+  const hasAgents = fs.existsSync(agentsSource);
+  const hasHooks = fs.existsSync(hooksSource);
+  const agentsContent = hasAgents ? fs.readFileSync(agentsSource) : null;
+  const hookFiles = hasHooks
+    ? walkFiles([hooksSource]).map((file) => {
+        const relative = path.relative(hooksSource, file).split(path.sep).join("/");
+        const executable = relative === "session-start" || relative.endsWith(".sh") || relative.endsWith(".cmd");
+        return { relative, content: fs.readFileSync(file), mode: executable ? 0o755 : undefined };
+      })
+    : [];
 
   const pluginsDir = path.join(root, "plugins");
   const resolvedRoot = path.resolve(root);
@@ -133,8 +148,10 @@ export function generatePlugins(root = REPO_ROOT, { check = false, log = console
         copyDirectory(source, path.join(skillsDest, skill));
       }
     }
+    if (agentsContent !== null) emit(path.join(contextDir, "AGENTS.md"), agentsContent);
+    for (const hook of hookFiles) emit(path.join(contextDir, "hooks", hook.relative), hook.content, hook.mode);
 
-    emitJson(path.join(contextDir, ".claude-plugin", "plugin.json"), {
+    const contextManifest = {
       name: context.name,
       displayName: context.displayName,
       description: context.description,
@@ -144,7 +161,9 @@ export function generatePlugins(root = REPO_ROOT, { check = false, log = console
       repository,
       license,
       keywords: context.keywords,
-    });
+    };
+    if (hasHooks) contextManifest.hooks = "./hooks/hooks.json";
+    emitJson(path.join(contextDir, ".claude-plugin", "plugin.json"), contextManifest);
     emitJson(path.join(contextDir, ".antigravity-plugin", "plugin.json"), {
       $schema: ANTIGRAVITY_SCHEMA,
       name: context.name,
@@ -187,6 +206,7 @@ export function generatePlugins(root = REPO_ROOT, { check = false, log = console
   globalManifest.displayName = config.global.displayName;
   globalManifest.description = globalDescription;
   globalManifest.keywords = config.global.keywords;
+  if (hasHooks) globalManifest.hooks = "./hooks/hooks.json";
   emitJson(globalManifestPath, globalManifest);
   emitJson(path.join(root, ".agents", ".antigravity-plugin", "plugin.json"), {
     $schema: ANTIGRAVITY_SCHEMA,
@@ -222,6 +242,8 @@ export function generatePlugins(root = REPO_ROOT, { check = false, log = console
           }),
           `plugins/${key}/.claude-plugin/plugin.json`,
           `plugins/${key}/.antigravity-plugin/plugin.json`,
+          ...(hasAgents ? [`plugins/${key}/AGENTS.md`] : []),
+          ...hookFiles.map((hook) => `plugins/${key}/hooks/${hook.relative}`),
         ],
       ),
     );

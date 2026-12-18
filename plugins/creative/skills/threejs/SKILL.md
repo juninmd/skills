@@ -1,7 +1,7 @@
 ---
 name: threejs
 description: |
-  Build and debug Three.js and React Three Fiber (R3F) 3D scenes. Use for GLTFLoader viewers, lighting, raycasting, WebGPURenderer, TSL shaders, KTX2/Draco, and GPU disposal. Trigger on '3D model viewer', 'React Three Fiber', 'R3F', 'WebGPURenderer', 'TSL shader', 'textures leak memory'. Not 3d-models (Blender/VRM prep) or frontend-engineering (web UI).
+  Build and debug Three.js and React Three Fiber (R3F) 3D scenes. Use for GLTFLoader viewers, lighting, raycasting, WebGPURenderer, TSL shaders, KTX2/Draco, and GPU disposal. Trigger on '3D model viewer', 'React Three Fiber', 'R3F', 'WebGPURenderer', 'TSL shader', 'textures leak memory'. Not 3d-models or frontend-engineering.
 ---
 
 # Three.js

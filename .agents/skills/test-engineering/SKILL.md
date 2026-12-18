@@ -1,7 +1,7 @@
 ---
 name: test-engineering
 description: |
-  Design and run test suites, E2E browser flows, regression gates, quiet checks. Use for TDD, unit/integration tests, Vitest, pytest, Playwright, flake fixes, ephemeral UI capture, coverage. Trigger on 'write a failing test first', 'this test is flaky', 'add an E2E test'. Not observability, code-review, performance-engineering.
+  Design and run test suites, E2E browser flows, regression gates, quiet checks. Use for TDD, unit/integration tests, Vitest, pytest, Playwright, flaky failures, ephemeral UI capture, coverage. Trigger on 'write a failing test first', 'this test is flaky', 'add an E2E test'. Not observability, code-review, performance-engineering.
 ---
 
 # Test Engineering
@@ -94,7 +94,7 @@ Before claiming done, report a [verification closeout receipt](../finishing-dev/
 
 ## Rules
 
-- Route diff review to `code-review`, refactoring to `refactoring`, UI issues to `frontend-engineering`, service bugs to `backend-systems` or `rust-engineering`, `go-engineering`, `dotnet-engineering`, benchmarks to `performance-engineering`, and LLM evals to `ai-evals`.
+- Route diff review to `code-review`, refactoring to `refactoring`, UI issues to `frontend-engineering`, general bug investigation to `systematic-debugging`, service bugs to `backend-systems` or `rust-engineering`, `go-engineering`, `dotnet-engineering`, benchmarks to `performance-engineering`, and LLM evals to `ai-evals`.
 - Assert externally meaningful behavior and exact failure semantics (error type and message, not merely that something threw).
 - Restore mocks, timers, environment, and global state after every test.
 - Order dependence is a defect: run the suite shuffled in CI and isolate per-worker fixtures, DBs, and temp paths.

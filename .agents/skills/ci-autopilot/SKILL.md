@@ -1,7 +1,7 @@
 ---
 name: ci-autopilot
 description: |
-  Install a GitHub Actions autopilot: an agent job repairs failed PR checks, rebases PR branches, resolves simple conflicts (lockfiles, changelogs), and enables auto-merge for low-risk PRs by policy. Trigger on 'self-healing pipeline', 'auto-fix CI from Actions', 'auto-rebase PRs', 'bot that fixes and auto-merges PRs'. Not ci-healing (in-session fix) or git-workflow (local rebase).
+  Install a GitHub Actions autopilot: an agent job repairs failed PR checks, rebases PR branches, resolves simple conflicts (lockfiles, changelogs), and enables auto-merge for low-risk PRs by policy. Trigger on 'self-healing pipeline', 'auto-fix CI from Actions', 'auto-rebase PRs', 'bot that fixes and auto-merges PRs'. Not ci-healing or git-workflow.
 ---
 
 # CI Autopilot

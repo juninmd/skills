@@ -1,8 +1,8 @@
 {
   "name": "juninmd",
   "displayName": "JuninMD All Skills",
-  "description": "For one install that covers everything: all 60 skills from the seven context plugins (workflow, web, mobile, creative, backend, DevOps, AI). Install it instead of them, never with them.",
-  "version": "2.18.1",
+  "description": "For one install that covers everything: all 61 skills from the seven context plugins (workflow, web, mobile, creative, backend, DevOps, AI). Install it instead of them, never with them.",
+  "version": "2.20.0",
   "author": {
     "name": "Antonio Junior",
     "url": "https://github.com/juninmd"
@@ -18,5 +18,6 @@
     "antigravity",
     "opencode",
     "agents"
-  ]
+  ],
+  "hooks": "./hooks/hooks.json"
 }

@@ -65,7 +65,7 @@ Check existing test coverage on the target before touching a line. If no test pi
 - Treat reflection, DI containers, string-keyed maps, and scheduled jobs as live until proven absent in config and telemetry.
 - Report unrun checks explicitly as unrun; never let a missing tool look like a pass.
 - Close out with a [verification closeout receipt](../finishing-dev/references/closeout-receipt.md) using fresh evidence after the last edit.
-- Route pre-merge PR review to `code-review`, schema cutover to `data-engineering`, and new feature TDD to `test-engineering`.
+- Route pre-merge PR review to `code-review`, schema cutover to `data-engineering`, new feature TDD to `test-engineering`, and bug investigation to `systematic-debugging`.
 
 ## Challenge
 

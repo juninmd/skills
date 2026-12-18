@@ -68,6 +68,7 @@ Use [TOPIC_MAP.md](references/TOPIC_MAP.md) for detailed onboarding, proof-desig
 - Preserve existing repo runtime and lockfile constraints; delegate new stack choices to `stack-selection`.
 - Store loop artifacts (`tasks.md`, `loop-state.json`, `research.md`, `plan.md`, `handoff.md`) only in `<tmpdir>/starting-dev/<session-id>/` (`$TMPDIR` on Unix, `$env:TEMP` on Windows), never inside the repository.
 - Never publish, merge, deploy, create worktrees, or persist external session memory ([session learnings](references/session-learnings.md)) without explicit user request.
+- For an unexplained bug or failure, route investigation to `systematic-debugging` before changing behavior.
 
 ## Challenge
 
