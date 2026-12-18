@@ -4,7 +4,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { listSkills } from "./skill-metadata.mjs";
 import { buildIndex, rankSkills, descriptionCollisions, routableDescription, stem, tokenize } from "./skill-router.mjs";
-import { evaluate } from "./run-evals.mjs";
+import { evaluate, parseCliArgs } from "./run-evals.mjs";
 
 const SKILLS = [
   {
@@ -252,6 +252,28 @@ test("a Not boundary is not indexed, so it cannot attract the sibling it names",
     "frontend-engineering",
     `won by ${ranked[0].name}; the Not clause on frontend-ui-audit was counting as a match`,
   );
+});
+
+test("CLI parsing keeps flag values out of the agents path", () => {
+  const options = parseCliArgs(["--check", "--min-rank1", "95", ".agents"]);
+  assert.equal(options.agentsRoot, ".agents");
+  assert.equal(options.check, true);
+  assert.equal(options.minRank1, 95);
+  assert.equal(parseCliArgs(["--min-rank1=80", "custom"]).minRank1, 80);
+});
+
+test("CLI parsing rejects a missing or invalid threshold instead of disabling it", () => {
+  for (const argv of [
+    ["--min-rank1"],
+    ["--min-rank1", "--check"],
+    ["--min-rank1", "abc"],
+    ["--min-rank1=0"],
+    ["--min-rank1=101"],
+    ["--min-rank1="],
+    ["--min-rank1", "95", "--unknown"],
+  ]) {
+    assert.throws(() => parseCliArgs(argv), /--min-rank1|unknown option/, argv.join(" "));
+  }
 });
 
 test("a positive ranked second inside top_k warns instead of passing silently", () => {

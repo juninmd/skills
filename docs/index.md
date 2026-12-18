@@ -17,13 +17,13 @@ hero:
       link: https://github.com/juninmd/skills
 
 features:
-  - title: 33 Domain Skills
+  - title: Domain Skills
     details: Broad enough to avoid overlap, procedural enough to improve execution. Depth lives in per-skill references.
     link: /skills/
     linkText: Browse skills
 
   - title: Symlink Install
-    details: One checkout linked into Claude Code, Codex, and Antigravity. Edits are live everywhere.
+    details: One checkout linked into Claude Code, Codex, Antigravity, OpenCode, Cursor, and Copilot CLI. Edits are live everywhere.
     link: /getting-started
     linkText: Install
 

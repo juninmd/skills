@@ -197,17 +197,48 @@ export function runFromDisk(agentsRoot) {
   return evaluate(skills, loadCases(path.join(agentsRoot, "evals")));
 }
 
-function main() {
-  const args = process.argv.slice(2);
-  const flag = (name) => {
-    const at = args.indexOf(name);
-    return at === -1 ? undefined : args[at + 1];
+export function parseCliArgs(argv) {
+  const options = { agentsRoot: ".agents", check: false, json: false, minRank1: null };
+  const positionals = [];
+  const parseThreshold = (value) => {
+    const percent = Number(value);
+    if (value === undefined || value === "" || !Number.isFinite(percent) || percent <= 0 || percent > 100) {
+      throw new Error("--min-rank1 needs a percentage greater than 0 and at most 100");
+    }
+    return percent;
   };
-  const agentsRoot = path.resolve(args.find((arg) => !arg.startsWith("--")) ?? ".agents");
-  const minRank1 = Number(flag("--min-rank1") ?? 0);
-  const report = runFromDisk(agentsRoot);
+  for (let index = 0; index < argv.length; index += 1) {
+    const arg = argv[index];
+    if (arg === "--check") options.check = true;
+    else if (arg === "--json") options.json = true;
+    else if (arg === "--min-rank1") {
+      index += 1;
+      options.minRank1 = parseThreshold(argv[index]);
+    } else if (arg.startsWith("--min-rank1=")) {
+      options.minRank1 = parseThreshold(arg.slice("--min-rank1=".length));
+    } else if (arg.startsWith("--")) {
+      throw new Error(`unknown option: ${arg}`);
+    } else {
+      positionals.push(arg);
+    }
+  }
+  if (positionals.length > 1) throw new Error(`unexpected argument: ${positionals[1]}`);
+  if (positionals.length === 1) options.agentsRoot = positionals[0];
+  return options;
+}
 
-  if (args.includes("--json")) {
+function main() {
+  const argv = process.argv.slice(2);
+  let options;
+  try {
+    options = parseCliArgs(argv);
+  } catch (error) {
+    console.error(`ERROR: ${error.message}`);
+    process.exit(2);
+  }
+  const report = runFromDisk(path.resolve(options.agentsRoot));
+
+  if (options.json) {
     console.log(JSON.stringify(report, null, 2));
   } else {
     const { stats } = report;
@@ -222,9 +253,9 @@ function main() {
     for (const warning of report.warnings) console.log(`WARN: ${warning}`);
   }
 
-  if (minRank1 && report.stats.rank1Rate * 100 < minRank1) {
+  if (options.minRank1 !== null && report.stats.rank1Rate * 100 < options.minRank1) {
     report.errors.push(
-      `rank-1 rate ${(report.stats.rank1Rate * 100).toFixed(1)}% is below the ${minRank1}% ratchet`,
+      `rank-1 rate ${(report.stats.rank1Rate * 100).toFixed(1)}% is below the ${options.minRank1}% ratchet`,
     );
   }
 
@@ -232,7 +263,7 @@ function main() {
     console.error(report.errors.map((error) => `ERROR: ${error}`).join("\n"));
     process.exit(1);
   }
-  if (args.includes("--check")) console.log("Routing evals OK.");
+  if (options.check) console.log("Routing evals OK.");
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) main();

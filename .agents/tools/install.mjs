@@ -139,13 +139,15 @@ function resolveSelection(requested) {
   return { global, skills: global ? listSkills() : [...selected] };
 }
 
-function pruneStale(skillsDir, dryRun, log) {
+export function pruneStale(skillsDir, dryRun, log, skillsRoot = SKILLS_ROOT) {
   if (!fs.existsSync(skillsDir)) return;
+  const root = path.resolve(skillsRoot);
   for (const name of fs.readdirSync(skillsDir)) {
     const entry = path.join(skillsDir, name);
     if (!fs.lstatSync(entry).isSymbolicLink()) continue;
     const target = path.resolve(path.dirname(entry), fs.readlinkSync(entry));
-    if (target.startsWith(SKILLS_ROOT) && !fs.existsSync(path.join(target, "SKILL.md"))) {
+    const insideRoot = target === root || target.startsWith(`${root}${path.sep}`);
+    if (insideRoot && !fs.existsSync(path.join(target, "SKILL.md"))) {
       log(`prune   ${entry} (retired skill)`);
       if (!dryRun) fs.rmSync(entry, { recursive: false, force: true });
     }
