@@ -9,13 +9,13 @@
     {
       "name": "juninmd",
       "source": "./.agents",
-      "description": "For one install that covers everything: all 61 skills from the seven context plugins (workflow, web, mobile, creative, backend, DevOps, AI). Install it instead of them, never with them.",
+      "description": "For one install that covers everything: all 62 skills from the seven context plugins (workflow, web, mobile, creative, backend, DevOps, AI). Install it instead of them, never with them.",
       "version": "2.20.0"
     },
     {
       "name": "juninmd-core",
       "source": "./plugins/core",
-      "description": "For planning, implementation, review, and delivery: AGENTS.md, PRDs, worktrees, code review, systematic debugging, refactoring, Vitest/pytest, CI healing, docs, and stack picks.",
+      "description": "For prompt verification before specs, then planning and delivery: AGENTS.md, PRDs, worktrees, code review, systematic debugging, refactoring, Vitest/pytest, CI healing, docs, and stack picks.",
       "version": "2.20.0"
     },
     {

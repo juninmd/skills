@@ -1,7 +1,7 @@
 ---
 name: auth-and-identity
 description: |
-  Design and implement authentication and authorization architecture. Use for OAuth 2.1, OIDC, Passkeys/WebAuthn, JWT vs opaque sessions, token rotation, RBAC/ABAC, and multi-tenant isolation. Trigger on 'OAuth 2.1', 'OIDC login', 'passkeys', 'JWT vs sessions', 'RBAC', 'multi-tenant auth'. Not security-ops (audits/CVEs) or backend-systems (general APIs).
+  Design and implement authentication and authorization architecture. Use for OAuth 2.1, OIDC, Passkeys/WebAuthn, JWT vs opaque sessions, token rotation, RBAC/ABAC, and multi-tenant isolation. Trigger on 'OAuth 2.1', 'OIDC login', 'passkeys', 'JWT vs sessions', 'RBAC', 'multi-tenant auth'. Not security-ops or backend-systems.
 ---
 
 # Auth and Identity

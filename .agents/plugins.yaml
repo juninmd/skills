@@ -22,7 +22,7 @@ contexts:
   core:
     name: juninmd-core
     displayName: JuninMD Core Workflow
-    description: "For planning, implementation, review, and delivery: AGENTS.md, PRDs, worktrees, code review, systematic debugging, refactoring, Vitest/pytest, CI healing, docs, and stack picks."
+    description: "For prompt verification before specs, then planning and delivery: AGENTS.md, PRDs, worktrees, code review, systematic debugging, refactoring, Vitest/pytest, CI healing, docs, and stack picks."
     keywords:
       - workflow
       - planning
@@ -34,6 +34,7 @@ contexts:
       - documentation
     skills:
       - starting-dev
+      - prompt-verification
       - finishing-dev
       - ci-healing
       - homologate
