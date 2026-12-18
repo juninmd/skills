@@ -71,6 +71,7 @@ Choose the broker by requirement, never by habit: log-structured (Kafka) for hig
 
 ## Reference Routing
 Use [TOPIC_MAP.md](references/TOPIC_MAP.md) to pick one: practical architecture cases, shallow-module deepening and competing interfaces, distributed systems, domain vocabulary, repo layout, intake templates, and architecture reports.
+- Retiring old code, fallbacks, duplicate owners, and legacy paths: [retirement governance](../refactoring/references/retirement-governance.md).
 - Electron desktop main/renderer/IPC architecture: `electron-desktop`.
 
 ## Stop

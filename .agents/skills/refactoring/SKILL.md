@@ -34,7 +34,7 @@ Check existing test coverage on the target before touching a line. If no test pi
 2. **Establish the safety net:** if coverage is missing or intent is unclear, write characterization tests (recording today's behavior, bugs included) or a golden master first. Open [legacy-refactoring.md](references/legacy-refactoring.md).
 3. **Break dependencies at the smallest seam:** inject parameters, constructors, interfaces, or environment wrappers; use Sprout, Wrap, or Strangle instead of editing inside a tangle.
 4. **Simplify in atomic steps:** when coverage already pins behavior, apply surgical clarity refactors (guard clauses, named booleans, dispatch tables) and re-run scoped tests after every edit. Open [code-simplification.md](references/code-simplification.md).
-5. **Prove reachability before deletion:** check symbol callers, string/reflection dispatch, DI registries, feature flags, and production telemetry counters across a full traffic cycle before removing dead paths.
+5. **Apply retirement governance before deletion:** check symbol callers, string/reflection dispatch, DI registries, feature flags, and production telemetry counters across a full traffic cycle; choose `delete-first`, `compat-exception`, or `confirmation-first` per [retirement governance](references/retirement-governance.md).
 6. **Follow up after merge:** inspect the merged commit range for leftover duplicates, dropped guards, weakened assertions, or stale docs. Open [refactor-followup.md](references/refactor-followup.md).
 
 ## Mode Routing
@@ -47,6 +47,7 @@ Check existing test coverage on the target before touching a line. If no test pi
 | Refactor or migration PRs already merged | Post-merge leftover, assertion, and check audit | [refactor-followup.md](references/refactor-followup.md) |
 | Recent work may hide code worth sharing | Report-only duplicate scan with qualifiers | [shared-extraction-scan.md](references/shared-extraction-scan.md) |
 | Many call sites, an API replacement, or new code landing in a crowded module | Subtract first, script repeated edits, delete the old API in one wave | [subtract-and-migrate.md](references/subtract-and-migrate.md) |
+| Dead code, fallbacks, duplicate owners, or legacy paths to retire | Policy choice, target classification, and Data Destruction Guard | [retirement-governance.md](references/retirement-governance.md) |
 
 ## Stop
 
@@ -63,6 +64,7 @@ Check existing test coverage on the target before touching a line. If no test pi
 - Boy-scout only the lines in scope; sweeping adjacent untested files is a rewrite in disguise.
 - Treat reflection, DI containers, string-keyed maps, and scheduled jobs as live until proven absent in config and telemetry.
 - Report unrun checks explicitly as unrun; never let a missing tool look like a pass.
+- Close out with a [verification closeout receipt](../finishing-dev/references/closeout-receipt.md) using fresh evidence after the last edit.
 - Route pre-merge PR review to `code-review`, schema cutover to `data-engineering`, and new feature TDD to `test-engineering`.
 
 ## Challenge

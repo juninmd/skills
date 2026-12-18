@@ -64,6 +64,7 @@ When the caller dictates an output schema (for example JSON), keep its fields an
 | Rendered UI change lacks automated verification | Flag missing UI/visual coverage per the repo's UI test harness; inspect any attached screenshots/traces |
 | Feedback received on your own change | Verify each claim in code before acting; push back with evidence ([receiving review](references/receiving-review.md)) |
 | Simplification, dead-code removal, or legacy cleanup requested | Hand off to `refactoring` |
+| Old code, fallback, duplicate owner, or legacy path left behind | Apply [retirement governance](../refactoring/references/retirement-governance.md): delete-first for superseded internal code, compat-exception only with expiry, confirmation-first for persistent state |
 
 ## Subagent Diffs
 Subagents editing isolated files miss sibling files, callers, and prior intent:
