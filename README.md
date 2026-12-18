@@ -83,7 +83,7 @@ Pick **one** install method per client.
 
 | Method | Clients | Stays in sync with the repo | Includes operating instructions |
 |---|---|---|---|
-| [Plugins](#plugin-install) | Claude Code, Codex, Antigravity, OpenCode | after `marketplace update` and reinstall (OpenCode: live) | — |
+| [Plugins](#plugin-install) | Claude Code, Codex, Antigravity, OpenCode | after `marketplace update` and reinstall (OpenCode: live) | Claude Code: instructions via `SessionStart` hook; others: — |
 | [Symlink installer](#symlink-installer) | Claude Code, Codex, Antigravity, OpenCode, Cursor, Copilot CLI | yes for skills and instructions; configs on rerun | instructions (client configs are merged into real files; Cursor and Copilot CLI: skills only) |
 | [Skills CLI](#copy-with-the-skills-cli) | any client the CLI supports | no, files are copied | no |
 
@@ -135,6 +135,8 @@ claude plugin marketplace update skills
 ```
 
 Claude Code copies plugins into `~/.claude/plugins/cache`, so run `claude plugin marketplace update skills` and reinstall to pick up repository edits. Updates follow the default branch unpinned: read the diff before updating.
+
+Each Claude Code plugin ships `hooks/hooks.json` and a `SessionStart` hook that emits the plugin's synchronized `AGENTS.md` as additional context, so plugin installs carry the operating instructions without a separate link. `pnpm run validate` fails if any generated copy drifts from `.agents/AGENTS.md` or `.agents/hooks/`.
 
 **Codex**
 
@@ -206,6 +208,8 @@ node .agents/tools/install.mjs --list-plugins                 # ids, names, and 
 node .agents/tools/install.mjs codex --plugin juninmd-web     # one context
 node .agents/tools/install.mjs claude --plugin juninmd-web,juninmd-backend
 node .agents/tools/install.mjs --check                        # installed plugins, linked skills, conflicts
+node .agents/tools/install.mjs --doctor                       # diagnose install, discovery, and config drift
+node .agents/tools/install.mjs --doctor --json                # same report as structured JSON
 node .agents/tools/install.mjs --uninstall-config             # remove only the managed client config
 ```
 
@@ -215,6 +219,8 @@ node .agents/tools/install.mjs --uninstall-config             # remove only the 
 | `--plugin <id>` | Install one context, or a comma-separated list of contexts |
 | `--list-plugins` | Print plugin ids, display names, counts, and descriptions |
 | `--check` | Report installed plugins, repo skill links, and duplicate-install conflicts |
+| `--doctor` | Diagnose skill links, plugin manifests, instruction integrity, and managed config per client; exits 1 on errors |
+| `--json` | With `--doctor`, print only structured JSON for scripts and CI |
 | `--no-config` | Link skills and instructions without merging client config |
 | `--uninstall-config` | Remove only the managed config; skills and instructions stay |
 

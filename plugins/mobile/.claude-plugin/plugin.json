@@ -18,5 +18,6 @@
     "android",
     "electron",
     "tauri"
-  ]
+  ],
+  "hooks": "./hooks/hooks.json"
 }

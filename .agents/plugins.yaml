@@ -1,8 +1,8 @@
 # Source of truth for every plugin this repository ships.
 #
 # generate-plugins.mjs reads this file and writes plugins/, both marketplaces,
-# the global manifests, opencode/contexts.json, and the README/docs tables.
-# validate-plugin.mjs fails when any generated file drifts from it.
+# the global manifests, opencode/contexts.json, synchronized AGENTS.md/hooks copies,
+# and the README/docs tables. validate-plugin.mjs fails when any generated file drifts from it.
 marketplace:
   name: skills
   description: "JuninMD engineering skills for Claude Code, Codex, Antigravity, and OpenCode."

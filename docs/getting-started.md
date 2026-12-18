@@ -44,7 +44,7 @@ The plugin does not add operating instructions; run `node .agents/tools/install.
 
 ## Plugins
 
-Every client reads the same generated catalogs: `.claude-plugin/marketplace.json` (Claude Code and Codex), `.agents/plugins/marketplace.json` (Codex), and one directory per context under `plugins/`.
+Every client reads the same generated catalogs: `.claude-plugin/marketplace.json` (Claude Code and Codex), `.agents/plugins/marketplace.json` (Codex), and one directory per context under `plugins/`. Generated plugins also carry a synchronized `AGENTS.md` and `hooks/` directory; Claude Code runs the `SessionStart` hook to deliver that `AGENTS.md` as additional context.
 
 <!-- plugins:table:start -->
 | Plugin | Name | Skills | What's inside |
@@ -114,8 +114,12 @@ Contexts use the object form, with the ids from `opencode/contexts.json` in `opt
 node .agents/tools/install.mjs --list-plugins
 node .agents/tools/install.mjs codex --plugin juninmd-web
 node .agents/tools/install.mjs --check
+node .agents/tools/install.mjs --doctor
+node .agents/tools/install.mjs --doctor --json
 node .agents/tools/install.mjs --uninstall-config
 ```
+
+`--doctor` checks each client's skill links, plugin registration and manifests, instruction integrity against `.agents/AGENTS.md`, and managed config blocks. It reports `ok`, `warn`, or `error` with a remediation hint and exits 1 when any check is an error; `--json` prints only the structured report.
 
 Claude Code copies plugins into `~/.claude/plugins/cache`, so run `claude plugin marketplace update skills` and reinstall to pick up repo edits. Updates follow the default branch unpinned: read the diff before updating. One install method per client: while a plugin from this repo is installed, `install.mjs claude` removes the skill links that point into this repo and skips creating new ones, so no skill loads twice. To switch back, run `claude plugin uninstall <plugin>`, then `node .agents/tools/install.mjs claude`. The [plugin migration guide](./plugins-v2-migration.md) lists the 2.0.0 moves.
 

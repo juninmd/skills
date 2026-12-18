@@ -69,10 +69,10 @@ test("a marketplace entry whose name differs from its manifest fails because ins
   assert.match(errorsOf(createRepo({ entry: { name: "other" } })), /differs from marketplace entry/);
 });
 
-test("hooks at the plugin root fail because they would run in every consumer session", () => {
+test("a plugin root still rejects auto-applied client config files", () => {
   const root = createRepo();
-  fs.mkdirSync(path.join(root, ".agents/hooks"));
-  assert.match(errorsOf(root), /must not ship 'hooks'/);
+  fs.writeFileSync(path.join(root, ".agents/settings.json"), "{}");
+  assert.match(errorsOf(root), /must not ship 'settings\.json'/);
 });
 
 test("a missing marketplace fails", () => {

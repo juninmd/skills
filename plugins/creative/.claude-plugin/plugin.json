@@ -19,5 +19,6 @@
     "motion-video",
     "ffmpeg",
     "dubbing"
-  ]
+  ],
+  "hooks": "./hooks/hooks.json"
 }

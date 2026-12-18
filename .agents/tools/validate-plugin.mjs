@@ -6,8 +6,9 @@ import { checkTable } from "./plugin-tables.mjs";
 import { walkFiles } from "./walk-files.mjs";
 
 const SHARED_FIELDS = ["version", "description", "license"];
-// Components a consumer's Claude Code would auto-apply; this plugin ships skills only.
-const FORBIDDEN_AT_PLUGIN_ROOT = ["settings.json", ".mcp.json", ".lsp.json", "hooks"];
+// Components a consumer's Claude Code would auto-apply. Hooks are limited to the
+// synchronized SessionStart hook validated below; other root config stays out.
+const FORBIDDEN_AT_PLUGIN_ROOT = ["settings.json", ".mcp.json", ".lsp.json"];
 const ANTIGRAVITY_SCHEMA = "https://antigravity.google/schemas/v1/plugin.json";
 
 function readJson(file, label, errors) {
@@ -86,6 +87,55 @@ function compareSkillTree(sourceDir, targetDir, label, errors) {
   }
 }
 
+function compareHookTree(sourceDir, targetDir, label, errors) {
+  if (!fs.existsSync(targetDir)) {
+    errors.push(`${label} is missing; run pnpm run plugins:generate`);
+    return;
+  }
+  const source = new Set(relativeFiles(sourceDir));
+  const target = new Set(relativeFiles(targetDir));
+  for (const file of source) if (!target.has(file)) errors.push(`${label}/${file} is missing; run pnpm run plugins:generate`);
+  for (const file of target) if (!source.has(file)) errors.push(`${label}/${file} is stale; run pnpm run plugins:generate`);
+  for (const file of source) {
+    if (!target.has(file)) continue;
+    if (!fs.readFileSync(path.join(sourceDir, file)).equals(fs.readFileSync(path.join(targetDir, file)))) {
+      errors.push(`${label}/${file} differs from .agents/hooks; run pnpm run plugins:generate`);
+    }
+  }
+}
+
+function compareAgentsCopy(root, pluginRoot, label, errors) {
+  const source = path.join(root, ".agents", "AGENTS.md");
+  const target = path.join(pluginRoot, "AGENTS.md");
+  if (!fs.existsSync(source)) {
+    if (fs.existsSync(target)) errors.push(`${label}/AGENTS.md is stale because .agents/AGENTS.md is missing; run pnpm run plugins:generate`);
+    return;
+  }
+  if (!fs.existsSync(target)) {
+    errors.push(`${label}/AGENTS.md is missing; run pnpm run plugins:generate`);
+  } else if (!fs.readFileSync(source).equals(fs.readFileSync(target))) {
+    errors.push(`${label}/AGENTS.md differs from .agents/AGENTS.md; run pnpm run plugins:generate`);
+  }
+}
+
+function validateHookSource(hooksSource, errors) {
+  const hooksJson = readJson(path.join(hooksSource, "hooks.json"), ".agents/hooks/hooks.json", errors);
+  if (hooksJson) {
+    const entries = hooksJson.hooks?.SessionStart;
+    if (!Array.isArray(entries) || entries.length === 0) {
+      errors.push(".agents/hooks/hooks.json must define a SessionStart hook");
+    } else {
+      const commands = entries.flatMap((entry) => (Array.isArray(entry?.hooks) ? entry.hooks : []));
+      if (!commands.some((command) => command?.type === "command" && typeof command.command === "string" && command.command.includes("run-hook.cmd"))) {
+        errors.push(".agents/hooks/hooks.json must run hooks/run-hook.cmd");
+      }
+    }
+  }
+  for (const file of ["run-hook.cmd", "session-start", "session-start.mjs"]) {
+    if (!fs.existsSync(path.join(hooksSource, file))) errors.push(`.agents/hooks/${file} is missing`);
+  }
+}
+
 // Generated packaging is only trustworthy when it reproduces: a skill rename in
 // .agents that skips the YAML leaves plugins/ shipping retired skills.
 export function validateGeneratedPlugins(root, errors) {
@@ -108,6 +158,11 @@ export function validateGeneratedPlugins(root, errors) {
   const contexts = config.contexts;
   const count = Object.values(contexts).reduce((total, context) => total + context.skills.length, 0);
   const globalDescription = config.global.description.replaceAll("{count}", String(count));
+  const agentsSource = path.join(root, ".agents", "AGENTS.md");
+  const hooksSource = path.join(root, ".agents", "hooks");
+  const hasAgents = fs.existsSync(agentsSource);
+  const hasHooks = fs.existsSync(hooksSource);
+  if (hasHooks) validateHookSource(hooksSource, errors);
   const marketplace = readJson(
     path.join(root, ".claude-plugin", "marketplace.json"),
     ".claude-plugin/marketplace.json",
@@ -138,6 +193,17 @@ export function validateGeneratedPlugins(root, errors) {
       if (JSON.stringify(pluginManifest.keywords) !== JSON.stringify(context.keywords)) {
         errors.push(`plugins/${key}/.claude-plugin/plugin.json 'keywords' are stale; run pnpm run plugins:generate`);
       }
+      if (hasHooks && pluginManifest.hooks !== "./hooks/hooks.json") {
+        errors.push(`plugins/${key}/.claude-plugin/plugin.json 'hooks' is stale; run pnpm run plugins:generate`);
+      }
+    }
+    if (hasAgents) compareAgentsCopy(root, path.join(pluginsRoot, key), `plugins/${key}`, errors);
+    else if (fs.existsSync(path.join(pluginsRoot, key, "AGENTS.md"))) {
+      errors.push(`plugins/${key}/AGENTS.md is stale because .agents/AGENTS.md is missing; run pnpm run plugins:generate`);
+    }
+    if (hasHooks) compareHookTree(hooksSource, path.join(pluginsRoot, key, "hooks"), `plugins/${key}/hooks`, errors);
+    else if (fs.existsSync(path.join(pluginsRoot, key, "hooks"))) {
+      errors.push(`plugins/${key}/hooks is stale because .agents/hooks is missing; run pnpm run plugins:generate`);
     }
     const antigravity = readJson(
       path.join(pluginsRoot, key, ".antigravity-plugin", "plugin.json"),
@@ -236,6 +302,9 @@ function validateGlobalManifests(root, config, globalDescription, marketplace, e
     }
     if (JSON.stringify(globalManifest.keywords) !== JSON.stringify(config.global.keywords)) {
       errors.push(".agents/.claude-plugin/plugin.json 'keywords' are stale; run pnpm run plugins:generate");
+    }
+    if (fs.existsSync(path.join(root, ".agents", "hooks")) && globalManifest.hooks !== "./hooks/hooks.json") {
+      errors.push(".agents/.claude-plugin/plugin.json 'hooks' is stale; run pnpm run plugins:generate");
     }
   }
   const rootManifest = readJson(path.join(root, "plugin.json"), "plugin.json", errors);
