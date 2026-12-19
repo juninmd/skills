@@ -83,6 +83,7 @@ If this change cannot fix a flake, never skip or delete it. Leave it running and
 Full index: [Reference Map](references/TOPIC_MAP.md). Open only the file for the current task.
 Also: low-value test sweep in [test-value-audit.md](references/test-value-audit.md); local fakes for third-party services in [local-service-twin.md](references/local-service-twin.md); stateful invariant exploration in [invariant-exploration.md](references/invariant-exploration.md).
 Agent-operable controls, project `verify`, and verifiable goals: [agent-operable-app.md](references/agent-operable-app.md).
+Agent-runnable checks, E2E bootstrap, anti-cheating guardrails, property tests, formal specs: [agentic-testing-e2e.md](references/agentic-testing-e2e.md).
 Before claiming done, report a [verification closeout receipt](../finishing-dev/references/closeout-receipt.md): fresh evidence after the last edit, covered scope, gaps, and confidence A/B/C.
 
 ## Stop
