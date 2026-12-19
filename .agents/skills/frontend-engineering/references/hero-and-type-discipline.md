@@ -15,7 +15,7 @@ rg -n -i 'eyebrow|kicker|transition: ?all|transition-all|font-family' src/ | hea
 rg -c '—|<br><em>' src/ --glob '*.{tsx,jsx,html,vue,svelte}' | head   # em-dashes and italic headline splits
 ```
 
-Complements [anti-slop-taste](anti-slop-taste.md) (clusters, dials) and [frontend-design](frontend-design.md) (numeric system). Open it when composing a first screen or auditing type and chrome.
+Complements [anti-slop-principles](anti-slop-principles.md) (ban list and enforcement), [anti-slop-taste](anti-slop-taste.md) (clusters, dials) and [frontend-design](frontend-design.md) (numeric system). Open it when composing a first screen or auditing type and chrome.
 
 ## Opening Screen by Format
 
@@ -34,11 +34,11 @@ Adapt or invent; never assign by business type.
 Rules for any hero: `clamp(3.5rem, 7.5vw, 8rem)` display size with 0.9-1.0 line height; at most 25 words of support and one primary action; no bottom KPI strip; headline visible at rest (never stuck at `opacity: 0`) and honoring `prefers-reduced-motion`. Give the fixed header a surface once scrolled. Carry the same ambition below the fold; do not collapse into three-column card rows after screen one.
 
 ## Type Discipline
-- At most 2 font families. Use `font-variant-numeric: tabular-nums` instead of a third mono face, unless the product is code or terminal tooling.
-- At most 3 body sizes (for example heading, body, small). Separate subheads, buttons, and labels with weight, family, and color. Allow a 4th step only for a requested dense table or dashboard. Hero `<h1>` and the brand name are exempt.
+- One font family; restrict a brand serif to its explicit marketing slot and never let it enter product UI. Use `font-variant-numeric: tabular-nums` instead of a mono face, unless the product is code or terminal tooling.
+- Three sizes total: title, heading/table text, and small text. Separate subheads, buttons, and labels with weight and neutral color steps. Hero `<h1>` and the brand name are exempt.
 - One scale for all body paragraphs and lists: no oversized `.lead` paragraph over smaller siblings.
 - Sentence case for labels and table headers; body lines at or under 65ch; display tracking `-0.02em` to `-0.05em`; no text under 13px above the fold.
-- Pick typefaces from the subject's character. A display serif plus generic sans is a default, not a decision.
+- Pick one typeface from the subject's character. A display serif plus generic sans is a default, not a decision.
 
 ## Controls and Copy
 - One primary CTA per section. Mode, size, and filter choices use a segmented toggle, tabs, radios, `<select>`, or direct canvas interaction, not a cluster of bordered buttons.
@@ -65,7 +65,7 @@ npx playwright screenshot --viewport-size=390,844 --full-page http://localhost:5
 
 ## Checklist
 - [ ] Opening screen matches the format; hero, if any, is not a 50/50 split and has no KPI strip.
-- [ ] At most 2 families and 3 body sizes; labels in sentence case.
+- [ ] One family and three sizes; brand serif restricted to its named slot; labels in sentence case.
 - [ ] One primary CTA per section; no nested cards; no decorative chips or numbering.
 - [ ] No em-dashes in generated copy; no `transition: all`; reduced motion honored.
 - [ ] Desktop and 390x844 screenshots inspected.

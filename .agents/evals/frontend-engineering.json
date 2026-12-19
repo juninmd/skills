@@ -23,6 +23,14 @@
         "top_k": 3
       },
       {
+        "prompt": "Remove eyebrow labels, pulsing icons, glowing text, emojis, and stray purple gradients from this UI and apply the anti-slop ban list",
+        "top_k": 3
+      },
+      {
+        "prompt": "Apply anti-slop UI design rules: one typeface and three-size ladder, strict spacing scale, nested corner radius, layered neutrals, cohesive icon set, real backend data states, and intentional state-change motion",
+        "top_k": 3
+      },
+      {
         "prompt": "Translate the web app into Portuguese and Arabic with i18n plurals and RTL layout",
         "top_k": 3
       },

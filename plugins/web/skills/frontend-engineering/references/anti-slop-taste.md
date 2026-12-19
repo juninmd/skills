@@ -37,7 +37,7 @@ State one **Design Read** line before producing markup:
 
 Write a short plan before any code:
 1. **Color**: 4-6 named hex values with roles (surface, ink, muted, accent, state).
-2. **Type**: one or two families and what each is for; if two, make them clearly different. Keep body lines under about 80 characters.
+2. **Type**: one family and a three-step ladder (title, heading/table text, small text); if a brand serif is mandatory, name the exact allowed slot. Keep body lines under about 80 characters.
 3. **Layout**: one sentence per section, optionally an ASCII wireframe, plus the alignment spine (left, centered, or justified, and why).
 4. **The one bold move**: a single memorable element, with everything around it kept quiet.
 5. **Principles**: two or three sentences on what makes this page specific to this subject.
@@ -112,7 +112,7 @@ For existing interfaces:
 - Set the dials for this user and audience, not for generic taste.
 - Explicit direction in the brief beats every exclusion here, even when it asks for one of the clusters.
 - In a redesign, keep existing state logic, aria labels, and form contracts.
-- Pair typefaces on purpose: a display face for headings, a legible workhorse sans for body.
+- Start with one typeface; a brand serif is restricted to an explicit slot such as a marketing hero and never enters product UI ([anti-slop-principles](anti-slop-principles.md)).
 - Keep interaction-feedback motion under 300ms and honor reduced-motion queries.
 
 ## Checklist
