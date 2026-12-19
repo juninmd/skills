@@ -14,7 +14,7 @@ Name the visual goal, the audience, and a reference quality bar. Without a refer
 2. Decide the system as real numbers (below). Every later decision reads from it.
 3. Emit the system as code — CSS custom properties or theme config — before any component. Never leave a raw hex, px, or duration literal in markup.
 4. Sketch the layout hierarchy on a grid and push visual weight toward the primary action.
-5. Choose at most two typefaces, with clear contrast in scale and weight.
+5. Choose one typeface and a three-step size ladder; restrict a brand serif to an explicit slot ([anti-slop-principles](anti-slop-principles.md)).
 6. Enumerate every state with [ui-state-design](ui-state-design.md), then verify each one visually beside the happy path.
 7. Add motion only where it communicates state or sequence.
 
@@ -44,7 +44,7 @@ Name the visual goal, the audience, and a reference quality bar. Without a refer
 Motion over 400ms feels broken. Ease-out entering, ease-in exiting — the reverse reads as sluggish.
 
 ## Anti-Slop Tells
-If it looks like every other AI mockup, no system was decided. The list of default clusters to exclude (with concrete hex values and the replacement for each), the design-plan review, brief inference, dial calibration, and aesthetic archetypes live in one place: [anti-slop-taste](anti-slop-taste.md). Check the system above against those clusters before writing markup.
+If it looks like every other AI mockup, no system was decided. The first-pass ban list and enforceable UI rules live in [anti-slop-principles](anti-slop-principles.md); the default clusters to exclude (with concrete hex values and the replacement for each), the design-plan review, brief inference, dial calibration, and aesthetic archetypes live in [anti-slop-taste](anti-slop-taste.md). Check the system above against both before writing markup.
 
 ## Hierarchy
 Rank the elements on the screen before styling any of them. Exactly one primary action per view; everything else is secondary or tertiary, and it should be obvious at a squint. If two things compete for attention, neither has it. Wathan and Schoger's "Refactoring UI" makes this concrete: push weight through size, weight, and color together rather than one axis alone, and let whitespace and a limited palette do the separating instead of borders.

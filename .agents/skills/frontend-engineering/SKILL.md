@@ -26,7 +26,7 @@ ls app/ pages/ src/ 2>/dev/null      # App Router, Pages Router, or SPA
 Framework and router decide where data may be fetched, where state may live, and what "server component" means here. Read this before writing a line. Read the `react`, `tailwindcss`, and `typescript` versions before choosing syntax: a React 19 API (`useActionState`, `ref` as a prop, `<Context value>`) fails on React 18, and Tailwind v4's CSS-first tokens fail on v3.4.
 
 ## Workflow
-1. Name the primary user task, its states, and its responsive behavior before building. Calibrate visual direction with [anti-slop-taste.md](references/anti-slop-taste.md) and concrete tokens with [frontend-design.md](references/frontend-design.md).
+1. Name the primary user task, its states, and its responsive behavior before building. Apply the [anti-slop-principles.md](references/anti-slop-principles.md) ban list and deletion pass, calibrate visual direction with [anti-slop-taste.md](references/anti-slop-taste.md) and concrete tokens with [frontend-design.md](references/frontend-design.md).
 2. Keep server/client boundaries explicit: `'use client'` is a leaf decision on the smallest component that needs interactivity, because everything imported below it ships to the browser.
 3. Implement loading, empty, error, disabled, overflow, and slow-network states alongside the happy path ([ui-state-design.md](references/ui-state-design.md)).
 4. Keep the UI layer thin: calculations and business policy live in domain modules, services, or hooks — not in JSX.
@@ -43,6 +43,7 @@ Open a file only when its trigger matches.
 | Tailwind v4 tokens, migration, class detection | [tailwind-v4.md](references/tailwind-v4.md) |
 | Visual system (type scale, spacing, tokens) | [frontend-design.md](references/frontend-design.md) |
 | Anti-slop direction, dials, redesign audits | [anti-slop-taste.md](references/anti-slop-taste.md) |
+| UI slop ban list, deletion pass, type/spacing/radius/color/icon/data/motion rules | [anti-slop-principles.md](references/anti-slop-principles.md) |
 | Hero, first screen, type/CTA discipline | [hero-and-type-discipline.md](references/hero-and-type-discipline.md) |
 | WCAG, keyboard, screen reader, contrast | [accessibility.md](references/accessibility.md) |
 | i18n, plurals, `Intl`, RTL layouts | [web-i18n.md](references/web-i18n.md) |
