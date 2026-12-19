@@ -73,11 +73,11 @@ flowchart LR
     V --> P([Evidence])
 ```
 
-Each skill covers a whole domain instead of a single trick. Its main workflow stays short; detailed procedures live beside it in `references/` and load only when the task needs them. Every skill body opens with a **Not this skill** line naming the neighbors that own the work it does not, so a routing mistake is easy to spot.
+Each skill covers a whole domain instead of a single trick. Its main workflow stays short; detailed procedures live beside it in `references/` and load only when the task needs them. Each skill names the boundaries it does not own — a **Not this skill** line in the body where present, or a `Not ...` clause in its description — so a routing mistake is easy to spot.
 
 ## Get started
 
-Requirements: Node.js 18 or newer for the installer. The checks and the docs site also need pnpm `>=10.34.5 <11`; CI runs Node 24.
+Requirements: Node.js 20 or newer for the installer. The checks and the docs site also need pnpm `>=10.34.5 <11`; CI runs Node 24.
 
 Pick **one** install method per client.
 
@@ -93,12 +93,12 @@ Version 2 splits the catalog into one global bundle and seven focused contexts. 
 
 | Context | Plugin id | Skills |
 |---|---|---|
-| Core workflow | `juninmd-core` | 12 |
-| Web UI | `juninmd-web` | 4 |
-| Mobile & desktop | `juninmd-mobile` | 6 |
+| Core workflow | `juninmd-core` | 14 |
+| Web UI | `juninmd-web` | 5 |
+| Mobile & desktop | `juninmd-mobile` | 5 |
 | Creative & 3D | `juninmd-creative` | 5 |
 | Backend & data | `juninmd-backend` | 12 |
-| Cloud & DevOps | `juninmd-devops` | 9 |
+| Cloud & DevOps | `juninmd-devops` | 10 |
 | AI & research | `juninmd-ai` | 10 |
 | **Global** | `juninmd` | **62** |
 
@@ -408,7 +408,7 @@ Seven skills sit outside the cycle and load whenever their subject appears: [`ra
 
 ## Development
 
-Requires Node.js 18+ and pnpm `>=10.34.5 <11`.
+Requires Node.js 20+ and pnpm `>=10.34.5 <11`.
 
 ```bash
 pnpm install --frozen-lockfile   # dependencies for the validators and docs site
@@ -492,7 +492,7 @@ The VitePress site in `docs/` is built with `pnpm run docs:build` and published 
 - Routing evals are an offline lexical approximation; they do not execute a model or a client.
 - Plugin updates follow the default branch unpinned. Read the diff before updating a client.
 - Claude Code copies plugins into a cache, so edits need `claude plugin marketplace update skills` and a reinstall.
-- A plugin cannot add operating instructions; use the symlink installer when you also want the client instruction file.
+- Only the Claude Code plugin delivers the operating instructions through its `SessionStart` hook; other clients' plugins and skills-only installs need the symlink installer to link `AGENTS.md`.
 - The installer has no `--help`; start with `--dry-run` and check flags against this README.
 
 ## License

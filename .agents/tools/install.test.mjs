@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { CODEX_SKILL_LIST_FALLBACK_CHARS, codexBudgetNote, codexSkillListChars, listSkills } from "./install.mjs";
+import { CODEX_SKILL_LIST_FALLBACK_CHARS, codexBudgetNote, codexSkillListChars, listSkills, pruneStale } from "./install.mjs";
 import { loadPluginConfig } from "./generate-plugins.mjs";
 
 const TOOLS = path.dirname(fileURLToPath(import.meta.url));
@@ -223,6 +223,24 @@ test("--check exits 1 when a Claude plugin and repo skill links coexist", { skip
     assert.equal(status, 1);
     assert.match(out, /installed and \d+ repo skill link\(s\) load the same skills/);
   }));
+
+test("prune only removes retired repo links, not a sibling path sharing the prefix", { skip: SKIP_LINKS }, (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "prune-test-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const skillsRoot = path.join(root, ".agents", "skills");
+  const sibling = path.join(root, ".agents", "skills-extra", "kept");
+  const installed = path.join(root, "installed");
+  fs.mkdirSync(skillsRoot, { recursive: true });
+  fs.mkdirSync(sibling, { recursive: true });
+  fs.mkdirSync(installed, { recursive: true });
+  fs.symlinkSync(sibling, path.join(installed, "sibling"), "dir");
+  fs.symlinkSync(path.join(skillsRoot, "gone"), path.join(installed, "gone"), "dir");
+  const logs = [];
+  pruneStale(installed, false, (line) => logs.push(line), skillsRoot);
+  assert.ok(fs.existsSync(path.join(installed, "sibling")), "a sibling outside the skills root is not ours to remove");
+  assert.equal(fs.existsSync(path.join(installed, "gone")), false);
+  assert.deepEqual(logs, [`prune   ${path.join(installed, "gone")} (retired skill)`]);
+});
 
 test("codex budget note fires for the full catalog and stays quiet for a small selection", () => {
   const full = codexBudgetNote(listSkills());
