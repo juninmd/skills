@@ -416,9 +416,12 @@ pnpm run validate                # every gate listed below, run locally
 pnpm run docs:build              # build the VitePress site from docs/
 pnpm run plugins:generate        # regenerate plugin manifests, marketplaces, and tables
 pnpm run catalog:generate        # regenerate the README and docs catalog tables
+pnpm run skills:evaluate         # SkillEvaluator Tier-1 report per skill
 ```
 
 CI runs the same gates with `CI=true pnpm run validate`, plus `pnpm run dependencies:check`, the official `agentskills` validator per skill, `pnpm run docs:build`, and `pnpm run pr:check` on pull requests.
+
+The SkillEvaluator regression gate (`pnpm run skills:evaluate:changed`) runs on pull requests without any LLM secret. It evaluates only changed skills and fails on findings introduced relative to the base branch; pre-existing upstream findings do not block. New skills ignore finding patterns already accepted anywhere in the base catalog, which are reported as informational.
 
 The dependency-age gate (`pnpm run dependencies:age`, part of `dependencies:check`) enforces the `minimumReleaseAge` cooldown declared in `pnpm-workspace.yaml` (1440 minutes = 24h): every locked release must be at least that old and match the registry integrity. It fetches registry metadata once per package name (retrying transient 429/5xx failures; concurrency via `CHECK_DEPENDENCY_AGE_CONCURRENCY`), honors a `registry=` from `.npmrc`/`pnpm-workspace.yaml`, and `--json` writes `dependency-age-report.json` with the failures. See [docs/dependency-policy.md](docs/dependency-policy.md).
 
@@ -443,6 +446,7 @@ CI=true pnpm run validate
 | Instructions | No instruction file names a skill directly |
 | Documentation | Spelling, relative links, and a buildable documentation site |
 | Plugin manifests | Generated plugins, marketplaces, and `opencode/contexts.json` match `.agents/plugins.yaml` |
+| SkillEvaluator | Tier-1 static/security regression against the base branch, no LLM; `pnpm run skills:evaluate` reports all skills locally |
 | Validator tests | Regression checks for the validation tools |
 
 Inspect routing and budget detail with `pnpm run evals` and `pnpm run tokens:report`. Dependency or install-policy changes also require `pnpm run dependencies:check`; the [dependency policy](docs/dependency-policy.md) lists the controls.
