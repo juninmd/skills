@@ -14,4 +14,4 @@ Open only the procedure matching the current subtask. These are files, not stand
 | [return-to-default.md](return-to-default.md) | Every PR handoff: safely activate and verify the default branch, preserve worktrees, and report blockers |
 | [review-protocol.md](review-protocol.md) | Run Stage 1 spec compliance review before Stage 2 blind code quality and security reviews, re-review fixes, and handle stacked PRs |
 
-Sibling handoffs: live-target acceptance belongs to `homologate`; standalone diff review belongs to `code-review`; Git branch/history recovery belongs to `git-workflow`.
+Sibling handoffs: live-target acceptance belongs to `homologate`; standalone diff review belongs to `code-review`; Git branch/history recovery belongs to `git-workflow`; PR footer model/harness badges and pinned before/after evidence belong to `pr-footer-badges-evidence`.

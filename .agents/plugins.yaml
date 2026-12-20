@@ -36,6 +36,7 @@ contexts:
       - starting-dev
       - prompt-verification
       - finishing-dev
+      - pr-footer-badges-evidence
       - ci-healing
       - homologate
       - git-workflow
