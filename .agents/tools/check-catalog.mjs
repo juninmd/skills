@@ -19,7 +19,9 @@ import { listSkills } from "./skill-metadata.mjs";
 // observability evidence, test flakes, and safe refactoring).
 // 61 -> 62 for prompt-verification (pre-spec check of existing code, PRs/issues,
 // dependencies, and current external sources before planning or coding).
-export const MAX_SKILLS = 62;
+// 62 -> 63 for pr-footer-badges-evidence (PR footer model/harness badges and
+// pinned before/after visual evidence, owner request).
+export const MAX_SKILLS = 63;
 
 export function checkCatalog(root = process.cwd(), maxSkills = MAX_SKILLS) {
   const readmePath = path.join(root, "README.md");

@@ -1,0 +1,61 @@
+{
+  "skill_name": "pr-footer-badges-evidence",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Add model and harness badges to the footer of my PR description and every PR comment",
+        "top_k": 3
+      },
+      {
+        "prompt": "Put before and after screenshots in the pull request body pinned to the exact commit SHA in docs/evidence with raw=true",
+        "top_k": 3
+      },
+      {
+        "prompt": "Close this task delivery comment with Shields.io Model and Harness footer badges and before/after visual evidence",
+        "top_k": 3
+      },
+      {
+        "prompt": "Add a clean Model and Harness badge footer to the PR body and comment using the real model and harness values",
+        "top_k": 3
+      },
+      {
+        "prompt": "Embed real before/after screenshots for this CLI and docs change in the PR description with links fixed to the exact commit SHA",
+        "top_k": 3
+      },
+      {
+        "prompt": "Adicione badges de Modelo e Harness no rodapé do PR e prints antes/depois fixados no SHA exato do commit",
+        "top_k": 3
+      },
+      {
+        "prompt": "Show before and after metric proof as images in the PR comment and end the comment with model and harness badges",
+        "top_k": 3
+      },
+      {
+        "prompt": "Update the PR description image links to the new commit SHA and keep the Shields.io model/harness footer on the delivery comment",
+        "top_k": 3
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Run independent code and security reviews, verify CI, and open the finished pull request",
+        "owner": "finishing-dev"
+      },
+      {
+        "prompt": "Finish this feature branch, fix review findings, and get the PR ready to merge",
+        "owner": "finishing-dev"
+      },
+      {
+        "prompt": "Create a project README.md with a centered hero banner, header badges, and UI screenshots",
+        "owner": "readme-standard"
+      },
+      {
+        "prompt": "Write an operational runbook and an ADR with a Mermaid diagram",
+        "owner": "documentation"
+      },
+      {
+        "prompt": "Homologue essa mudança no cluster e prove que a mensagem chegou no canal real",
+        "owner": "homologate"
+      }
+    ]
+  }
+}
