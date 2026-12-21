@@ -11,9 +11,11 @@
 - Host Behavior to Expect
 - Test Checklist
 
-The Skills extension (`io.modelcontextprotocol/skills`, SEP-2640, Final) lets a server publish Agent Skills: a directory with `SKILL.md` plus supporting files. Discovery uses `skills/list` and `skills/get`; file bytes still flow through `resources/read`. Source: [Skills extension overview](https://modelcontextprotocol.io/extensions/skills/overview.md) and the [full specification](https://github.com/modelcontextprotocol/ext-skills/blob/main/specification/beta/skills.mdx). Claude Code made skills from MCP servers generally available in 2.1.353.
+The Skills extension (`io.modelcontextprotocol/skills`, SEP-2640, Final) lets a server publish Agent Skills: a directory with `SKILL.md` plus supporting files. Discovery uses `skills/list` and `skills/get`; file bytes still flow through `resources/read`. Source: [Skills extension overview](https://modelcontextprotocol.io/extensions/skills/overview.md) and the [full specification](https://github.com/modelcontextprotocol/ext-skills/blob/main/specification/beta/skills.mdx). Claude Code made skills from MCP servers generally available in 2.1.353 ([CHANGELOG](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md)).
 
 ## When to Use It
+
+This table and the advice marked "Practice" below are this skill's guidance, not spec text.
 
 | Need | Mechanism |
 |---|---|
@@ -55,15 +57,15 @@ Every list and get result MUST include `resultType: "complete"`, `ttlMs`, and `c
 ## Manifest Rules
 
 - Each `resources` entry carries the file `uri`, `digest` as `sha256:<hex>` over the raw bytes served, and `size` in bytes. Include `SKILL.md` and every supporting file.
-- Compute digests from the exact bytes `resources/read` returns. A trailing newline or a CRLF conversion changes both digest and size, and the host rejects the file.
+- Practice: compute digests from the exact bytes `resources/read` returns. A trailing newline or a CRLF conversion changes both digest and size, and the host rejects the file.
 - `SKILL.md` starts with YAML frontmatter holding `name` and `description`; the last segment of its parent directory MUST equal `name` (`skill://code-review/SKILL.md` for `name: code-review`).
 - Relative links resolve against the skill root: `references/checklist.md` becomes `skill://code-review/references/checklist.md`.
 - Use `skill://` URIs (SHOULD). Names are labels, not unique keys: hosts key skills by server identity plus URI.
-- Generated content without stable bytes uses `"resources": "dynamic"`. Hosts MAY refuse it, and approval never covers its future content, so prefer a manifest.
+- Generated content without stable bytes uses `"resources": "dynamic"`. Hosts MAY refuse it, and approval never covers its future content, so prefer a manifest (practice).
 
 ## Limits
 
-Servers SHOULD NOT exceed **512 files or 16 MiB per skill**, `SKILL.md` included. Hosts MUST accept skills up to these limits and MAY accept larger ones, so treat the limit as the portable ceiling and fail the build above it.
+Servers SHOULD NOT exceed **512 files or 16 MiB per skill**, `SKILL.md` included. Hosts MUST accept skills up to these limits and MAY accept larger ones, so treat the limit as the portable ceiling. Practice: fail the build above it.
 
 ## Errors
 
@@ -77,13 +79,13 @@ Servers SHOULD NOT exceed **512 files or 16 MiB per skill**, `SKILL.md` included
 
 - Reading `SKILL.md` does not activate a skill; the host loads it through its own path, after any user approval.
 - Hosts read files only on need, only for URIs in the retained manifest, and verify size, SHA-256, and frontmatter field by field before use.
-- Persisted approval binds to the full set of URIs and digests. Changing, adding, or removing any file forces a new approval, so batch skill edits into releases.
+- Persisted approval binds to the full set of URIs and digests. Changing, adding, or removing any file forces a new approval. Practice: batch skill edits into releases.
 - Skill content is untrusted input to the host: `allowed-tools` and code execution need per-skill user approval, and a nested skill needs fresh consent.
 
 ## Test Checklist
 
 - [ ] `server/discover` shows `resources` and `io.modelcontextprotocol/skills`.
-- [ ] For each served skill, `sha256` and `size` of the `resources/read` bytes match the manifest.
+- [ ] For each served skill, the SHA-256 and byte length of the `resources/read` bytes match the manifest's `digest` and `size`.
 - [ ] `skills/get` works for an unlisted skill URI; an unknown URI returns `-32602`.
 - [ ] Frontmatter in the list entry equals the parsed `SKILL.md` frontmatter, field by field.
 - [ ] No skill exceeds 512 files or 16 MiB.
