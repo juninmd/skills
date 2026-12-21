@@ -340,7 +340,7 @@ pnpm run catalog:check
 | `package-management` | Operate and migrate pnpm (JS/TS) and uv (Python) toolchains: workspaces, catalogs, overrides, patches, pyproject |
 | `peer-benchmark` | gap reviews and prior-art sweeps |
 | `performance-engineering` | Rust flamegraph, Node/Bun/TS/WebAssembly profiling, k6 load test, N+1, memory leaks, idle CPU polling loops, benchmark noise, deep source sweeps |
-| `pr-footer-badges-evidence` | Model/Harness PR footer badges and pinned before/after screenshots in docs/evidence |
+| `pr-footer-badges-evidence` | Model/Harness PR footer badges and before/after screenshots in the PR description pinned to the commit SHA |
 | `product-analytics` | tracking plans, server-side outcome events, identity merging, power calculations, sample ratio mismatch, and guardrails |
 | `prompt-verification` | Check request before spec/plan/code: existing code, PRs, issues, deps, current libraries, docs, MCP; risks, evidence; verdict reuse/extend/build/recheck premise |
 | `python-engineering` | pyright strict, ruff rules, TaskGroup, PyO3/maturin, GPU torch |

@@ -1,7 +1,7 @@
 ---
 name: observability
 description: |
-  Diagnose bugs and stabilize production incidents. Use for root-cause debugging, OTel logs/traces, alerting, SLOs, error budgets, postmortems, network triage, log-watch-fix. Trigger on 'prod is down', 'find this bug', 'why is this timing out', 'acompanhe os logs e corrija'. Not product-analytics, test-engineering, performance-engineering, homologate, cloud-devops.
+  Diagnose bugs and stabilize production incidents. Use for root-cause debugging, OTel logs/traces, alerting, SLOs, error budgets, postmortems, network triage, log-watch-fix. Trigger on 'prod is down', 'find this bug', 'why is this timing out', 'acompanhe os logs e corrija'. Not product-analytics, test-engineering, performance-engineering.
 ---
 
 # Observability
