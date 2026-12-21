@@ -83,7 +83,7 @@ test("hooks.json declares a Claude Code SessionStart command hook", () => {
   assert.ok(Array.isArray(entries) && entries.length > 0, "SessionStart hook is missing");
   const command = entries[0].hooks?.[0];
   assert.equal(command?.type, "command");
-  assert.match(command.command, /\$\{CLAUDE_PLUGIN_ROOT\}\/hooks\/run-hook\.cmd session-start/);
+  assert.match(command.command, /^"\$\{CLAUDE_PLUGIN_ROOT\}\/hooks\/run-hook\.cmd" session-start$/);
 });
 
 test("the hook exits nonzero with no stdout when AGENTS.md is missing", (t) => {
