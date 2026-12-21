@@ -136,4 +136,4 @@ For each question record pass or fail, calls used, and where a failed run went w
 
 ## Reference Routing
 - HTTP auth and origin hardening, long-running tool semantics, and the protocol-client assertion list: [transport-auth-and-testing.md](transport-auth-and-testing.md)
-
+- Publishing Agent Skills from the server (`skills/list`, `skills/get`, SHA-256 manifests, size limits): [skills-extension.md](skills-extension.md)

@@ -17,6 +17,10 @@
       {
         "prompt": "Harden our local MCP HTTP server against DNS rebinding and token passthrough",
         "top_k": 3
+      },
+      {
+        "prompt": "Publish our team's Agent Skills from our MCP server with skills/list, skills/get and a SHA-256 file manifest",
+        "top_k": 3
       }
     ],
     "negative": [

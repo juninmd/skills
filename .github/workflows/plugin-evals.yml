@@ -1,9 +1,11 @@
 name: Plugin evals
-# Model-graded evals with a no-plugin baseline. They cost API money, so they run
-# only when a pull request carries the `eval:baseline` label, or by hand.
+# `validate` runs `claude plugin validate --strict` on every pull request: it is
+# offline and free. `eval` runs model-graded evals with a no-plugin baseline; they
+# cost API money, so they run only when a pull request carries the
+# `eval:baseline` label, or by hand.
 on:
   pull_request:
-    types: [labeled, synchronize]
+    types: [opened, reopened, labeled, synchronize]
   workflow_dispatch:
 concurrency:
   group: plugin-evals-${{ github.ref }}
@@ -11,6 +13,49 @@ concurrency:
 permissions:
   contents: read
 jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 24
+
+      # 2.1.353 fixed --strict passing plugin.json `commands`, `outputStyles` and
+      # `workflows` files that never load. With --ignore-scripts, npm leaves a stub
+      # in place of the native binary, so the pinned package's own installer runs.
+      - name: Install Claude Code
+        run: |
+          npm install --global --ignore-scripts @anthropic-ai/claude-code@2.1.353
+          node "$(npm root --global)/@anthropic-ai/claude-code/install.cjs"
+          claude --version
+
+      - name: Strict-validate the marketplace and context plugins
+        run: |
+          claude plugin validate --strict .
+          for plugin in plugins/*/ mods/*/; do
+            claude plugin validate --strict "$plugin"
+          done
+
+      # The bundle keeps CLAUDE.md at its root because the installer links it to
+      # ~/.claude/CLAUDE.md, and Claude Code warns that a plugin-root CLAUDE.md is
+      # never loaded. That one warning is allowed until the file moves; any other
+      # warning or error fails the job.
+      - name: Strict-validate the bundle plugin
+        run: |
+          report="$RUNNER_TEMP/bundle-validate.json"
+          claude plugin validate --strict --json .agents > "$report" || true
+          jq -e '
+            ([.manifest, .contents[]] | map(.errors // []) | add) as $errors
+            | ([.manifest, .contents[]] | map(.warnings // []) | add
+               | map(select(.message | startswith("CLAUDE.md at the plugin root") | not))) as $warnings
+            | ($errors + $warnings) as $problems
+            | if ($problems | length) == 0 then true
+              else ($problems | map(.message) | join("\n") | halt_error(1)) end
+          ' "$report"
+
   eval:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'eval:baseline')
     runs-on: ubuntu-latest
@@ -23,7 +68,9 @@ jobs:
           node-version: 24
 
       - name: Install Claude Code
-        run: npm install --global --ignore-scripts @anthropic-ai/claude-code@2.1.346
+        run: |
+          npm install --global --ignore-scripts @anthropic-ai/claude-code@2.1.346
+          node "$(npm root --global)/@anthropic-ai/claude-code/install.cjs"
 
       - name: Run evals with and without the plugin
         id: eval

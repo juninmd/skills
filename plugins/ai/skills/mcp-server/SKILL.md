@@ -3,8 +3,8 @@ name: mcp-server
 description: >-
   Build, harden, and test Model Context Protocol (MCP) servers. Use for
   task-shaped tool schemas, annotations, outputSchema, stdio and Streamable HTTP
-  transports, OAuth 2.1 and Origin hardening, pagination, and protocol-client
-  testing. Trigger on 'build an MCP server', 'harden MCP HTTP', 'test MCP
+  transports, OAuth 2.1 and Origin hardening, pagination, serving skills via
+  skills/list, and protocol-client testing. Trigger on 'build an MCP server', 'harden MCP HTTP', 'test MCP
   tools'. Not agent-engineering.
 license: MIT
 ---
@@ -35,7 +35,8 @@ Count existing tools before adding another. Every tool description is re-sent ev
 3. **Bound results and errors:** paginate large lists with `nextCursor` and explicit omission counts; return tool-level failures as `isError: true` with actionable guidance (never stack traces or secrets).
 4. **Harden transport and auth:** use `stdio` for local spawned processes, or Streamable HTTP with OAuth 2.1 / bearer tokens, strict `aud` validation (no token passthrough), `Origin` header validation, loopback `127.0.0.1` binding locally, and TLS remotely. Open [transport-auth-and-testing.md](references/transport-auth-and-testing.md).
 5. **Handle long-running calls:** declare per-tool timeouts, emit progress notifications, honor cancellation, or expose a start/poll pair.
-6. **Verify end-to-end:** test over a real protocol client (inspector or scripted client) for happy path, invalid input, auth rejection, pagination, cancellation, and restart persistence, then run ~10 read-only LLM eval questions.
+6. **Serve skills, when the server ships workflows:** declare `io.modelcontextprotocol/skills`, implement `skills/list` and `skills/get`, and publish a SHA-256 manifest of every file (<= 512 files or 16 MiB per skill). Open [skills-extension.md](references/skills-extension.md).
+7. **Verify end-to-end:** test over a real protocol client (inspector or scripted client) for happy path, invalid input, auth rejection, pagination, cancellation, and restart persistence, then run ~10 read-only LLM eval questions.
 
 ## Transport and Design Matrix
 
@@ -45,6 +46,7 @@ Count existing tools before adding another. Every tool description is re-sent ev
 | **Annotations & Output** | Annotate every tool; declare `outputSchema` + `structuredContent` | [mcp-integration.md](references/mcp-integration.md) |
 | **Errors & Pagination** | `isError: true` actionable messages; `nextCursor` + `totalMatched` | [mcp-integration.md](references/mcp-integration.md) |
 | **Streamable HTTP Auth** | OAuth 2.1 / bearer token, `aud` check, no passthrough, `Origin` check, `127.0.0.1` local | [transport-auth-and-testing.md](references/transport-auth-and-testing.md) |
+| **Skills Extension** | `skills/list` + `skills/get`, manifest digests match served bytes, `-32602` for unknown URIs | [skills-extension.md](references/skills-extension.md) |
 | **Long Calls & Testing** | Timeout, progress, cancellation; real protocol client + read-only LLM eval | [transport-auth-and-testing.md](references/transport-auth-and-testing.md) |
 
 ## Stop
@@ -78,4 +80,5 @@ Pass: `destructiveHint` set and tested through an inspector; errors are actionab
 - [ ] Tool failures return `isError: true` with actionable next steps and zero stack traces or secrets.
 - [ ] Streamable HTTP enforces auth, `aud` check, `Origin` validation, and `127.0.0.1` binding (or TLS remotely).
 - [ ] Long-running tools enforce timeouts, emit progress, and actually stop on cancellation.
+- [ ] Served skills: manifest `sha256` and `size` match the `resources/read` bytes, and `skills/get` answers unlisted URIs.
 - [ ] Protocol-client tests and ~10 read-only LLM eval questions pass over the real transport.
