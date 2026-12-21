@@ -45,6 +45,8 @@ A command not in scripts, task runner, or CI stays out. An invented command is w
 
 ## Negative Constraints Beat Advice
 
+Universal invariants and the rule that project policy may only tighten them are defined in `security-ops`'s [layered guardrails](../../security-ops/references/layered-guardrails.md). Never write a project rule that relaxes them.
+
 | Weak | Strong |
 |---|---|
 | "Be careful with generated code" | "Don't edit `src/api/generated/**`; `pnpm codegen` overwrites it — regenerate instead" |

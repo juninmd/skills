@@ -6,7 +6,7 @@ Open only the procedure matching the current subtask. These are files, not stand
 |---|---|
 | [agent-brief.md](agent-brief.md) | Prepare a bounded, behavioral implementation brief for an owning skill or AFK agent |
 | [grill-me.md](grill-me.md) | Run focused frontier-round grilling when a few decisions block the current stage |
-| [incremental-delivery.md](incremental-delivery.md) | Split a feature into independently verifiable vertical slices |
+| [incremental-delivery.md](incremental-delivery.md) | Split a feature into independently verifiable vertical slices with quantitative split heuristics and a mandatory issue preview |
 | [out-of-scope.md](out-of-scope.md) | Check and record rejected feature requests before triaging a similar new one |
 | [requirements-clarification.md](requirements-clarification.md) | Resolve open product and acceptance decisions in frontier rounds with recommended answers |
 | [restate-goal.md](restate-goal.md) | Restate a non-trivial goal, success check, scope, and assumptions in 3–5 lines before acting; proceed or ask according to interactive/headless mode |

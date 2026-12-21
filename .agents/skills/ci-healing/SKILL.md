@@ -79,6 +79,7 @@ git push
 - A proven flake gets an issue link and stays visible in the report; the decision whether the green counts belongs to `finishing-dev`'s flaky-versus-red rule, not here.
 - Quote at most the failing line in the report; logs stay in the run, not the PR body.
 - Hand pipeline speed and cross-run flake history to `ci-speed`, flaky-test repair to `test-engineering`, PR delivery and default-branch return to `finishing-dev`, incidents to `observability`, standalone code-bug investigation to `systematic-debugging`, and workflow design to `cloud-devops`.
+- Review comment threads, fix-vs-justify decisions, and post-merge cleanup belong to `finishing-dev`'s [PR review loop](../finishing-dev/references/pr-review-loop.md); this skill heals checks, not review feedback.
 - A green check on a stale SHA is not evidence; re-verify after every push.
 
 ## Challenge
