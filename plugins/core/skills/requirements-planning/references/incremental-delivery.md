@@ -1,6 +1,20 @@
 
 # Incremental Delivery
 
+## Contents
+- Preflight
+- Workflow
+- Vertical, Not Horizontal
+- Tracer Bullet
+- Cross-Cutting Concerns Resist Slicing
+- Landing Discipline
+- Quantitative Split Heuristics
+- Mandatory Preview Before Creating Issues
+- Feature Flags Are Code You Must Test
+- Stop
+- Rules
+- Checklist
+
 ## Preflight
 ```bash
 git log --oneline origin/main..HEAD | wc -l    # how long has this branch been alive
@@ -17,7 +31,8 @@ Describe the end state and find the thinnest path a real user could exercise bef
 4. Order slices by **uncertainty removed**, not by ease of writing. The scary slice goes first, while there is still time to be wrong.
 5. Choose the landing discipline per slice (below).
 6. A slice with a schema change slices the data too — delegate the expand/backfill/contract shape to `data-engineering`.
-7. After each slice, re-plan from what you learned instead of executing a plan written before you knew anything.
+7. Before creating any issue, render the mandatory slice preview below and get explicit approval; never publish issues from an unapproved preview.
+8. After each slice, re-plan from what you learned instead of executing a plan written before you knew anything.
 
 ## Vertical, Not Horizontal
 
@@ -61,6 +76,49 @@ Auth, i18n, tenancy, and audit logging cut through every layer of every slice; t
 
 A branch living longer than a day or two is a merge conflict accruing interest.
 
+## Quantitative Split Heuristics
+
+Use numbers to decide when a slice is too big or too small; adjust the ceiling only through the repository's delivery config.
+
+| Signal | Split when | Keep as one slice when |
+|---|---|---|
+| Production change | More than **500 changed production lines** (tests, fixtures, generated files, and lockfiles excluded) | Under the ceiling and one behavior changes |
+| File spread | More than **10 production files** or more than **3 layers** without a tracer reason | Touches only the layers the behavior needs |
+| Time to review | A reviewer needs more than **30–45 minutes** or more than one sitting | One sitting covers the diff and its tests |
+| Observable outcome | More than **one independent acceptance outcome** or user story | One outcome with its own verification command |
+| Revert safety | The slice cannot be reverted alone without breaking another change | Revert restores the prior green state |
+| Uncertainty | A single slice carries two or more unproven assumptions | The slice proves the riskiest assumption first |
+| Duration | More than **one working day** before anything is demoable | A tracer or flagged slice lands within a day |
+| Slice count | Fewer than **2** slices hide a missing seam; more than **7** suggests slices are too thin | 3–7 independently verifiable slices, ordered by risk |
+
+Splitting by horizontal layer is never a valid cut. When a slice exceeds a threshold, find the seam by behavior, by flag, or by dependency boundary; do not shrink it by moving tests or generated files out of the count.
+
+## Mandatory Preview Before Creating Issues
+
+Issue creation is a public write and requires a preview that the requester explicitly approves. Render the preview in the conversation or as a temp artifact, never straight into the tracker.
+
+```markdown
+## Slice preview — <feature>
+Done means: <single observable condition>
+Size budget: <measured or estimated production lines> / 500 per slice
+
+| # | Title | Outcome | Acceptance check | Est. lines | Blocked by | Flag / landing |
+|---|---|---|---|---|---|---|
+| 1 | ... | ... | ... | ... | none | ... |
+
+Out of scope: ...
+Open decisions: <question — recommended answer>
+```
+
+Before creating issues, confirm:
+
+1. Every slice has one observable outcome and a verification command.
+2. Estimated or measured production lines are within the ceiling, or the split is revised.
+3. Dependencies and landing order are explicit; the riskiest assumption is first.
+4. The requester approved the preview or corrected it. In a headless session, record the preview and do not create issues without authorization.
+
+Publishing after approval follows [to-issues-process.md](to-issues-process.md); the issue body stays behavioral and never ties an agent brief to `file:line` references ([agent-brief.md](agent-brief.md)).
+
 ## Feature Flags Are Code You Must Test
 
 | Rule | Why |
@@ -73,6 +131,7 @@ A branch living longer than a day or two is a merge conflict accruing interest.
 ## Stop
 - The branch has lived longer than a day or two. Land what is green behind a flag rather than growing it.
 - A flag is being added with no removal condition. Write the condition, or the dead branch behind it is permanent.
+- A slice preview was not approved, or its production estimate exceeds the ceiling: stop before creating issues and revise the split.
 
 ## Rules
 - Every step leaves the build green and the product usable.
@@ -88,4 +147,6 @@ A branch living longer than a day or two is a merge conflict accruing interest.
 - [ ] Slices ordered by uncertainty removed; the scary one first.
 - [ ] Every step ships independently and leaves trunk releasable.
 - [ ] Every slice revertible alone; anything that is not was split.
+- [ ] Quantitative split heuristics applied; no slice exceeds the production-line ceiling without a recorded reason.
+- [ ] Slice preview rendered and approved before any issue was created.
 - [ ] Each flag has an exercised on-path, a tested kill switch, and a written removal condition.

@@ -7,6 +7,7 @@ Read only the files needed for the current task.
 | [`agent-operable-app.md`](agent-operable-app.md) | Agent-operable controls, a project `verify` procedure, and verifiable goals with printed evidence |
 | [`agentic-testing-e2e.md`](agentic-testing-e2e.md) | Agent-runnable validation checks, anti-cheating guardrails, 7-step E2E bootstrap with a coding agent, property tests, and formal specs |
 | [`contract-testing.md`](contract-testing.md) | Consumer-driven contract workflow between a consumer and a provider service as an alternative to brittle full E2E chains |
+| [`chaos-pass.md`](chaos-pass.md) | Adversarial chaos pass on a green baseline: 8 attack classes, KILLED/SURVIVED/INCONCLUSIVE classification, intent check, and findings as regression tests |
 | [`e2e-recipes.md`](e2e-recipes.md) | Fixing slow or flaky browser suites: reusing auth sessions and isolating parallel E2E accounts/data |
 | [`invariant-exploration.md`](invariant-exploration.md) | Seeded deterministic exploration of stateful UIs, games, and servers: always-true invariants, replay seeds, and permanent properties |
 | [`playwright-recipes.md`](playwright-recipes.md) | Copy-pasteable ephemeral Playwright capture: temp dirs, starting and polling the dev server, hydration waits, teardown (POSIX and PowerShell) |
