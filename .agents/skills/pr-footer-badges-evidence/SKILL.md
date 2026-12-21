@@ -1,7 +1,7 @@
 ---
 name: pr-footer-badges-evidence
 description: |
-  Use for Model/Harness PR footer badges and pinned before/after screenshots in docs/evidence. Trigger on 'PR footer badges', 'model harness badges'. Not finishing-dev, readme-standard, documentation.
+  Use for Model/Harness PR footer badges and before/after screenshots in the PR description pinned to the commit SHA. Trigger on 'PR footer badges', 'model harness badges'. Not finishing-dev, readme-standard, documentation.
 ---
 
 # PR Footer Badges and Evidence
