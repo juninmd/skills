@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "juninmd-core",
   "displayName": "JuninMD Core Workflow",
-  "version": "2.26.0",
+  "version": "2.26.1",
   "description": "For prompt verification before specs, then planning and delivery: AGENTS.md, PRDs, worktrees, code review, systematic debugging, refactoring, Vitest/pytest, CI healing, docs, and stack picks.",
   "author": {
     "name": "Antonio Junior",
