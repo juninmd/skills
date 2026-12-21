@@ -9,8 +9,9 @@ permissions:
 jobs:
   external-links:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Check external links
         id: lychee
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
@@ -20,11 +21,11 @@ jobs:
             --max-retries 2
             --accept 200,206,429
             --exclude-path node_modules
-            --output ${{ runner.temp }}/lychee.md
             README.md
             "docs/**/*.md"
             ".agents/skills/**/*.md"
           fail: false
+          output: ${{ runner.temp }}/lychee.md
       - name: Open or update the broken-links issue
         if: steps.lychee.outputs.exit_code != 0
         env:
