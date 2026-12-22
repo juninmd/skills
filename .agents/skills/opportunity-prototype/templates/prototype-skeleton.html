@@ -20,7 +20,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .mut{color:var(--mut)}.small{font-size:14px}
 nav.top{position:sticky;top:0;z-index:5;background:rgb(11 13 24/.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 nav.top .wrap{display:flex;gap:8px;overflow-x:auto;padding:10px max(5vw,16px)}
-nav.top a{flex:none;text-decoration:none;color:var(--ink);padding:10px 14px;border-radius:999px;border:1px solid var(--line);font-size:14px;font-weight:600}
+nav.top a{flex:none;display:inline-flex;align-items:center;min-height:44px;text-decoration:none;color:var(--ink);padding:10px 14px;border-radius:999px;border:1px solid var(--line);font-size:14px;font-weight:600}
 .hero,.sug{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,380px);gap:clamp(24px,5vw,64px);align-items:start}
 .sug{border-top:1px solid var(--line)}
 .sug:nth-of-type(even) .txt{order:2}
@@ -37,7 +37,7 @@ nav.top a{flex:none;text-decoration:none;color:var(--ink);padding:10px 14px;bord
 .fact b{display:block;font-size:19px;color:var(--acc)}.fact span{font-size:14px;color:var(--mut)}
 code{background:rgb(255 255 255/.07);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
 .seg{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--glass);border:1px solid var(--line);margin:0 auto 12px;width:max-content}
-.seg button{border:0;background:none;padding:10px 16px;border-radius:999px;min-height:40px;font-weight:600}
+.seg button{border:0;background:none;padding:10px 16px;border-radius:999px;min-height:44px;font-weight:600}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .phone{max-width:360px;margin-inline:auto;border-radius:36px;padding:10px;background:#23284a}
 .scr{border-radius:28px;height:640px;overflow-y:auto;background:var(--bg);padding:14px 12px}

@@ -69,10 +69,10 @@ Prefer a debugger or REPL over broad logging. If logs are required, place them a
 
 ## Test Pollution
 
-When the failure passes alone but fails in the suite and a leftover artifact, lock, or shared state appears after the run, do not reimplement a polluter search. Use the existing script:
+When the failure passes alone but fails in the suite and a leftover artifact, lock, or shared state appears after the run, do not reimplement a polluter search. Use the existing script (`<skills-dir>` is the folder that holds the installed skills):
 
 ```bash
-node .agents/skills/test-engineering/scripts/find-polluter.mjs \
+node <skills-dir>/test-engineering/scripts/find-polluter.mjs \
   --artifact <path> --files '<glob>' -- <runner> {}
 ```
 

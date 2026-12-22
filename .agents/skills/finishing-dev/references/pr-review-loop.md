@@ -91,7 +91,7 @@ After the PR merges (a separate owner action; this loop never merges):
 - [ ] Branch deleted after confirming the merge and no pending worktree uses it.
 - [ ] Local checkout returned to the default branch and updated.
 - [ ] Release note or changelog entry recorded when the repository requires one.
-- [ ] Any skipped or quarantined test has an owner and expiry.
+- [ ] Every known-flaky test still runs and has an open issue with an owner.
 - [ ] Final evidence and review decisions stay linked from the PR for audit.
 
 ## Stop

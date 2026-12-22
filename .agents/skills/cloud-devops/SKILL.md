@@ -1,7 +1,7 @@
 ---
 name: cloud-devops
 description: |
-  Design and automate CI/CD, Kubernetes, containers, IaC, and rollouts. Use for GitHub Actions workflow syntax and OIDC, Dockerfiles, Terraform, Helm, canary/feature-flag rollouts, and sync drift. Trigger on 'the pipeline fails', 'write a Dockerfile', 'deploy to Kubernetes', 'cluster drifted'. Not ci-speed, observability, security-ops, homologate, tooling-dev.
+  CI/CD workflows, Terraform, Kubernetes deployment. Use for GitHub Actions OIDC, Helm, canary/feature-flag rollouts, sync drift. Trigger on 'write a Dockerfile', 'cluster drifted'. Not ci-healing.
 ---
 
 # Cloud DevOps
@@ -10,7 +10,7 @@ description: |
 
 A pipeline and rollout with a rollback. Done means: the running image digest equals the built artifact.
 
-**Not this skill:** speeding up CI runner minutes (`ci-speed`), production logs/metrics/incidents (`observability`), CVE/secret audits (`security-ops`), live cluster acceptance evidence (`homologate`), shell scripting (`tooling-dev`), k3s host and cluster bootstrap (`k3s-environment`), or application code (its domain skill).
+**Not this skill:** repairing failed PR checks (`ci-healing`), speeding up CI runner minutes (`ci-speed`), production logs/metrics/incidents (`observability`), CVE/secret audits (`security-ops`), live cluster acceptance evidence (`homologate`), shell scripting (`tooling-dev`), k3s host and cluster bootstrap (`k3s-environment`), or application code (its domain skill).
 
 ## Preflight
 
@@ -94,11 +94,11 @@ Compare the running `imageID` digest against the artifact just built. With mutab
 
 ## Rules
 
-- Route CI speedup to `ci-speed`, security scans to `security-ops`, telemetry/incidents to `observability`, live acceptance proof to `homologate`, shell scripts to `tooling-dev`, and git delivery to `git-workflow`.
+- Route CI speedup to `ci-speed`, security scans to `security-ops`, telemetry/incidents to `observability`, live acceptance proof to `homologate`, shell scripts to `tooling-dev`, PR delivery to `finishing-dev`, and git history to `git-workflow`.
 - No `apply`, deploy, deletion, or production mutation without explicit confirmation.
 - Use short-lived identity/OIDC; never put credentials in manifests or workflow logs.
 - Build once and promote the same immutable artifact by digest across environments.
-- Kubernetes workloads require resource requests/limits, separate liveness and readiness probes, and a PodDisruptionBudget.
+- Kubernetes workloads require CPU/memory requests and a memory limit (a CPU limit only with a measured reason, per `finops-cost`), separate liveness and readiness probes, and a PodDisruptionBudget.
 - Under GitOps (Argo CD, Flux), fix desired state in Git rather than mutating live resources; treat pruning carefully for shared objects.
 - Terraform state is production data: remote backend with locking and versioning, never hand-edited, always applied from a saved plan.
 

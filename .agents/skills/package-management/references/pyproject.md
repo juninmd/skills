@@ -209,7 +209,7 @@ python-preference = "managed"
 | Project Type | uv.lock in Git? | Why |
 |--------------|-----------------|-----|
 | Application | ✅ Commit | Reproducible deploys |
-| Library | ❌ .gitignore | Users resolve their own deps |
+| Library | ✅ Commit | Reproducible dev and CI (`uv sync --locked`); users still resolve from `pyproject.toml` |
 
 ## Common Patterns
 

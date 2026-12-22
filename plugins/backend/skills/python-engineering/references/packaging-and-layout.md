@@ -105,7 +105,7 @@ workspaces, prek, and Dependabot; this file stops at the artifact boundary.
 | Artifact | Commit `uv.lock` | Dependency spec |
 |---|---|---|
 | Application or service | Yes | Exact via the lockfile; ranges in the manifest |
-| Library | No, by default | Ranges with a lower and upper bound |
+| Library | Yes; it pins development and CI, not consumers | Ranges with a lower and upper bound |
 
 For a library, also test the lowest supported direct versions. The usual check is
 `uv sync --resolution lowest-direct`; confirm the flag exists on the installed uv with

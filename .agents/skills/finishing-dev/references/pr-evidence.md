@@ -34,7 +34,7 @@ Choose evidence from the actual diff and acceptance criteria. Static presentatio
 
 ## Visual evidence
 
-1. Capture from the change actually running, never from a mockup or a description. Frontend capture procedure lives in the `frontend-engineering` screenshot reference.
+1. Capture from the change actually running, never from a mockup or a description. Capture mechanics live in `test-engineering`'s [screenshot-capture](../../test-engineering/references/screenshot-capture.md).
 2. One screenshot per affected static state that differs: empty, loaded, error, and the responsive or dark variant when the diff touches it. Record the relevant interaction as a short GIF or video when changed motion, timing, or sequence cannot be demonstrated by still images.
 3. Before/after uses the same route or terminal command, viewport or terminal dimensions, seeded data, and theme. State the affected surface, environment, and steps; a recording must show the trigger and resulting behavior.
 4. Attach screenshots and GIFs, or link/attach videos in the PR body using reviewer-accessible URLs. A path inside a temp directory or local filesystem (`/tmp/...`, `file:///...`) cannot render in a reviewer's browser. When the repository tracks visual evidence under `docs/evidence/`, commit the capture there and pin its URL to the exact commit SHA with `?raw=true`; loose binaries elsewhere and raw branch URLs are not evidence. Follow [pr-footer-badges-evidence](../../pr-footer-badges-evidence/SKILL.md) for the footer badges and before/after block.
@@ -197,7 +197,7 @@ Evidence capture and PR description are two separate subagent tasks, run alongsi
 
 | Task | Load | Produces |
 |---|---|---|
-| Evidence capture | `frontend-engineering` for web capture, the app's domain skill and host execution tools for desktop/mobile/CLI/TUI captures, `documentation` for schema/OpenAPI payload extraction | Applicable screenshots, GIFs/videos, searchable terminal output, contract payloads, reproduction context and accessible attachment links, or a named capture blocker |
+| Evidence capture | `test-engineering` for web capture, the app's domain skill and host execution tools for desktop/mobile/CLI/TUI captures, `documentation` for schema/OpenAPI payload extraction | Applicable screenshots, GIFs/videos, searchable terminal output, contract payloads, reproduction context and accessible attachment links, or a named capture blocker |
 | Description drafting | This skill's PR preparation step and the repository's PR template | PR title and body — problem, resulting behavior, design decisions, verification, material limits — with every claim traceable to a diff line |
 
 Merge both outputs into a single PR body before publication. Close every PR body, PR comment, and task-delivery comment with Shields.io `Model` and `Harness` footer badges using the actual executing values, per [pr-footer-badges-evidence](../../pr-footer-badges-evidence/SKILL.md). A missing or fabricated capture blocks readiness the same as a failed check; the description subagent cites the evidence subagent's captures, it does not re-describe them in prose.

@@ -12,7 +12,7 @@ Pause and report when a dependency or credential is missing, a destructive comma
 
 When the plan proves incompatible with actual code, record the reachable blocker, evidence, and minimal proposed correction in the plan. Resolve routine implementation details in scope; request a decision only when the correction materially changes scope, acceptance, authority, or architecture. Do not use a workaround that hides a security flaw or broken contract merely to check off a milestone.
 
-Do not create a PR during this procedure. Commit or push only when previously authorized and delegated to `git-workflow`; no stage name grants authority. Record scratch assets and worktrees at creation. A green build alone is not runtime proof.
+Do not create a PR during this procedure. Commit or push only when the request or a standing user/repository rule allows it, through `git-workflow`; no stage name grants authority. Record scratch assets and worktrees at creation. A green build alone is not runtime proof.
 
 **Exit criterion:** every acceptance criterion in `plan.md` has command evidence in `progress.md`, broad gates ran once after the last slice, and no PR was created.
 

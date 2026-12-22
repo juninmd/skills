@@ -48,7 +48,7 @@ A clean CVE scan is not a clean supply chain — event-stream, ua-parser-js, xz-
 ### Unpinned transitive dependencies
 
 - A direct dependency pinned to an exact version does not pin what it depends on; `^`/`~` ranges and unpinned transitive deps mean a `postinstall` script can change between two otherwise identical CI runs.
-- Lockfiles (`package-lock.json`, `pnpm-lock.yaml`, `poetry.lock`, `Cargo.lock`, `go.sum`) pin the whole tree — commit them, and use the install mode that fails on drift (`npm ci`, not `npm install`, in CI).
+- Lockfiles (`package-lock.json`, `pnpm-lock.yaml`, `uv.lock`, `poetry.lock`, `Cargo.lock`, `go.sum`) pin the whole tree — commit them, and use the install mode that fails on drift (`npm ci`, not `npm install`, in CI).
 - Install and build hooks on the full tree, not just top-level packages, carry the same risk in every ecosystem; see [Install and build hooks](ecosystem-checks.md#install-and-build-hooks) — a hostile transitive dependency runs at the same trust level as a hostile direct one.
 
 ## CVE triage: exploitability and reachability

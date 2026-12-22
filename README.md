@@ -314,7 +314,7 @@ pnpm run catalog:check
 | `ci-autopilot` | Install a GitHub Actions autopilot: an agent job repairs failed PR checks, rebases PR branches, resolves simple conflicts (lockfiles, changelogs), and enables auto-merge for low-risk PRs by policy |
 | `ci-healing` | Watch GitHub Actions on an open PR and heal failing jobs: read the failed step, classify, fix, push, rerun, and report until green |
 | `ci-speed` | slow CI, cold caches, parallel shards, flaky reruns in CI history, wasted push rounds |
-| `cloud-devops` | GitHub Actions workflow syntax and OIDC, Dockerfiles, Terraform, Helm, canary/feature-flag rollouts, and sync drift |
+| `cloud-devops` | GitHub Actions OIDC, Helm, canary/feature-flag rollouts, sync drift |
 | `code-review` | adversarial review, sibling bug variants, and verifying PR review comments |
 | `data-engineering` | PostgreSQL, MySQL, zero-downtime DDL, query plans, indexes, PITR backups, and pandas profiling |
 | `design-focus` | Subtractive product-design pass in the Steve Jobs spirit: candid verdict, one idea per view, fewer boxes and badges, before/after shots |
@@ -335,7 +335,7 @@ pnpm run catalog:check
 | `mcp-server` | task-shaped tool schemas, annotations, outputSchema, stdio and Streamable HTTP transports, OAuth 2.1 and Origin hardening, pagination, and protocol-client testing |
 | `motion-design` | easing/duration budgets, springs, enter/exit, gestures, reduced motion, compositor properties, audits |
 | `motion-video` | reels, shorts, kinetic typography, adding music to renders |
-| `observability` | root-cause debugging, OTel logs/traces, alerting, SLOs, error budgets, postmortems, network triage, log-watch-fix |
+| `observability` | OTel logs/traces, alerting, SLOs, error budgets, postmortems, timeouts, log-watch-fix |
 | `opportunity-prototype` | Explore a repo or path (code, docs, issues, PRs); pitch 3-5 ideas to improve it by impact/effort in a clickable HTML prototype |
 | `package-management` | Operate and migrate pnpm (JS/TS) and uv (Python) toolchains: workspaces, catalogs, overrides, patches, pyproject |
 | `peer-benchmark` | gap reviews and prior-art sweeps |

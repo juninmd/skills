@@ -27,7 +27,7 @@ Read tracking configuration and the requested operation; do not assume `origin`,
 
 1. Establish ownership of the dirty worktree, intended branch, and base. Read-only inspection and preparing a scoped diff need no new approval.
 2. Before any history rewrite, refresh remote refs (`git fetch <remote>`) and inspect `git log --oneline HEAD --not --remotes`. For each affected commit check `git branch -r --contains <sha>`; if remote state is incomplete, report uncertainty.
-3. Prepare the smallest operation. Require explicit authorization for commits, pushes, branch deletions, and rewrites. Create a named backup branch before an authorized rewrite; save uncommitted files separately.
+3. Prepare the smallest operation. The request or a standing user/repository rule is enough authorization to commit and push; branch deletions, tags, force-pushes, and rewrites always need explicit authorization. Create a named backup branch before an authorized rewrite; save uncommitted files separately.
 4. Resolve conflicts by reading both sides' intent, regenerate generated/lock files with their owning tool, and run checks before continuing. Skip a commit only when its change is already present or explicitly unwanted.
 5. Verify status, diff, and log. For a requested push, compare the local SHA against the advertised remote ref.
 
@@ -62,13 +62,13 @@ See [Reference Map](references/TOPIC_MAP.md) for worktree setup/standards, relea
 
 ## Stop
 
-- Rewrite, push, tag, or branch-deletion authorization is missing, remote state is uncertain, or unrelated changes would be included.
+- Rewrite, force-push, tag, or branch-deletion authorization is missing, no request or standing rule covers a commit or push, remote state is uncertain, or unrelated changes would be included.
 - Conflict resolution drops required behavior or verification fails.
 - A destructive target is unverified: report exact targets and consequences first.
 
 ## Rules
 
-- **Boundaries:** PR review and delivery belong to `finishing-dev`; automated CI release/signing/updater pipelines to `release-autoupdate`; CI/CD workflows to `cloud-devops`; repo onboarding and setup to `starting-dev`.
+- **Boundaries:** PR review, delivery, and requested merges belong to `finishing-dev`; automated CI release/signing/updater pipelines to `release-autoupdate`; CI/CD workflows to `cloud-devops`; repo onboarding and setup to `starting-dev`.
 - Prefer `git revert` for shared history. Never use plain `--force`; an authorized rewrite uses `--force-with-lease` (plus `--force-if-includes` when local tracking refs may be stale).
 - Scope staging by file or hunk; inspect the full index before committing or amending.
 - Commit messages: match repository style (`git log --oneline -20`), one concern per commit, concise subject + why in body when needed, and never add unasked attribution trailers.

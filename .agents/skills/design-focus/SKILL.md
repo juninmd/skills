@@ -28,7 +28,7 @@ Name the styling stack, where tokens live, the cascade order (layers, files outs
 2. **Verdict.** For each screen write one line: the one question it answers, its primary action, and whether the founder would ship it as is. Count nested borders, equal-weight buttons, badges, duplicate headings and helper lines. Lens and rubric: [jobs-principles.md](references/jobs-principles.md).
 3. **Plan by subtraction.** Per screen list what is deleted, merged, quieted, then restyled, in that order. A removal needs "what breaks?" answered with nothing; information users act on moves, it does not vanish.
 4. **Implement at the token layer.** One late stylesheet or layer that derives from the skin's tokens (`color-mix`), plus small TSX edits for structure only (hero question, list semantics, visually hidden text). Never fork colors per component.
-5. **Verify in a browser.** Build, types and tests, then the same captures plus an audit for horizontal overflow and touch targets under 40 px. Check one light skin. Read computed styles when a rule seems ignored.
+5. **Verify in a browser.** Build, types and tests, then the same captures plus an audit for horizontal overflow and touch targets under 44 px. Check one light skin. Read computed styles when a rule seems ignored.
 6. **Deliver** the verdict, a per-screen before/after image (desktop above, mobile below) and the output below.
 
 ## Decision Table
@@ -64,7 +64,7 @@ Name the styling stack, where tokens live, the cascade order (layers, files outs
 
 - Subtract before you add; one accent, one primary action per screen, at most three type sizes per screen.
 - Hide visually, never delete accessible names, `aria-*`, ids or labels that tests or assistive tech rely on.
-- Touch targets stay at or above 40 px at 390 px; contrast holds in every skin you checked.
+- Touch targets stay at or above 44 px at 390 px; contrast holds in every skin you checked.
 - Override in the cascade layer that wins: later layers beat earlier ones, a rule outside any layer beats layered ones, utility classes beat component rules. Confirm with computed style, not with the source.
 - Be honest in the verdict: name what is still wrong, not only what improved.
 
@@ -79,5 +79,5 @@ Pass: one hero question, stats as one inline strip, one filled button, dot-and-w
 - [ ] Each screen has a one-line question, a primary action and a verdict.
 - [ ] Removals listed; nothing users act on was lost.
 - [ ] Overrides live in one late layer or token file; no per-component color forks.
-- [ ] Build, types and tests pass; audit shows no overflow and no new target under 40 px.
+- [ ] Build, types and tests pass; audit shows no overflow and no new target under 44 px.
 - [ ] After captures taken from the same data; one light skin checked or named unverified.

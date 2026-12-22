@@ -64,7 +64,7 @@ npx playwright test --project=chromium --trace=retain-on-failure path/to/spec.ts
 
 ## Flake Attribution
 
-Never retry a flaky test; trace it to one source and remove it. A flake with failure rate `p` is caught in `n` runs with probability `1-(1-p)^n`.
+Never use a retry as the fix for a flaky test; trace it to one source and remove it (the single rerun that classifies a CI failure belongs to `ci-healing`). A flake with failure rate `p` is caught in `n` runs with probability `1-(1-p)^n`.
 
 | Source | Tell | Fix |
 |---|---|---|
@@ -89,7 +89,7 @@ Before claiming done, report a [verification closeout receipt](../finishing-dev/
 ## Stop
 
 - A new test passes on its first run: rework it until its assertion fails for the intended reason.
-- You are about to retry a flaky test instead of attributing its cause.
+- You are about to call a flaky test fixed because a retry passed: attribute its cause.
 - You are mocking the subject under test.
 - A negative-path test (proving a gate rejects bad input) is about to run on a tracked file: use a disposable temp file and verify anything touched byte for byte ([real-world-cases.md](references/real-world-cases.md)).
 

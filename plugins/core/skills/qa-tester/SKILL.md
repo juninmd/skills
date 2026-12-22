@@ -1,7 +1,7 @@
 ---
 name: qa-tester
 description: |
-  QA a project as its user. Use when asked 'faça o papel de QA' or 'QA this repo': run it locally feature by feature, log bugs and suggestions, fix them, show antes/depois screenshots. Not homologate.
+  QA a project as its user. Use when asked 'faça o papel de QA' or 'QA this repo': run it locally feature by feature, list bugs and suggestions, fix them, show antes/depois screenshots. Not homologate.
 license: MIT
 compatibility: needs node >= 20; Playwright with Chromium for screenshots and for scripts/qa-report.mjs --pairs
 ---

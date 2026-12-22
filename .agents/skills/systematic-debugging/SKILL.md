@@ -56,7 +56,7 @@ env | rg 'NODE_ENV|TZ|CI|DEBUG' | sort
 
 Fallbacks, retries, longer timeouts, catch-all handlers, and sleeps that make a failure quiet are symptom masking, not fixes. Stacking them after failed attempts turns one bug into several hidden behaviors. Open [root-cause-claim-contract.md](references/root-cause-claim-contract.md) before proposing a workaround, and [feedback-loop-construction.md](references/feedback-loop-construction.md) when the loop is slow, flaky, or hard to isolate.
 
-For test pollution, do not duplicate the polluter isolation script: call `.agents/skills/test-engineering/scripts/find-polluter.mjs` as documented in [feedback-loop-construction.md](references/feedback-loop-construction.md).
+For test pollution, do not duplicate the polluter isolation script: call `test-engineering`'s [find-polluter.mjs](../test-engineering/scripts/find-polluter.mjs) as documented in [feedback-loop-construction.md](references/feedback-loop-construction.md).
 
 ## Stop
 
