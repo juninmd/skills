@@ -6,8 +6,8 @@ What a tester varies once the happy path works. Pick the rows that fit the chart
 
 | Question | Try |
 |---|---|
-| What does it accept? | empty, only spaces, zero, negative, huge, `12,50` and `12.50`, accents, emoji, quotes, `<b>x</b>`, a 300-character name, pasted text |
-| What happens twice? | double click, Enter twice, submit during loading, same item again, two tabs |
+| What does it accept? | the same name in other case or with a space at the end, empty, only spaces, zero, negative, huge, `12,50` and `12.50`, accents, emoji, quotes, `<b>x</b>`, a 300-character name, pasted text |
+| What happens twice? | every action, not only the form: double click on save **and** on delete, Enter twice, finish what is finished, the same command again, submit during loading, two tabs |
 | What if I stop midway? | reload, back button, cancel, close and reopen, lose the network, let the session expire |
 | Was it really saved? | reload, restart the app, open in another tab, export and compare |
 | What if there is nothing, or too much? | first use with no data, one item, a filter with no result, 500 items |

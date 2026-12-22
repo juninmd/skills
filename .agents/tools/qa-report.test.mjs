@@ -23,18 +23,19 @@ function setup(t, change = () => {}) {
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   fs.writeFileSync(path.join(dir, "before.png"), png(390, 844, 1));
   fs.writeFileSync(path.join(dir, "after.png"), png(390, 844, 2));
+  fs.writeFileSync(path.join(dir, "a.test.js"), "");
   const ledger = {
     app: "Agenda",
     lang: "pt-BR",
-    features: [{ id: "F1", name: "Remarcar", source: "README.md:6", charter: "Explorar", status: "pass" }],
+    features: [{ id: "F1", name: "Remarcar", source: "README.md:6", charter: "Explorar", status: "pass", tried: { normal: "salvou", invalid: "recusou", twice: "um só", reload: "continua", combined: "com filtro, certo" } }],
     findings: [{
       id: "B1", type: "bug", feature: "F1", severity: "high", status: "fixed", title: "Dia errado",
       steps: ["Abra", "Remarque"], expected: "terça", actual: "segunda", oracle: "README.md:6",
-      test: "a.test.js", before: "before.png", after: "after.png",
+      test: "a.test.js: keeps the day", cause: "fuso ignorado", commit: "abc1234", before: "before.png", after: "after.png",
     }],
   };
   change(ledger, dir);
-  return { dir, ledger, errors: checkLedger(ledger, dir).join("\n") };
+  return { dir, ledger, errors: checkLedger(ledger, dir, dir).join("\n") };
 }
 
 test("a complete ledger passes", (t) => {
@@ -48,6 +49,48 @@ test("an empty map fails: untested features cannot read as a clean product", (t)
 test("a fix without proof fails: no before capture, or no test", (t) => {
   assert.match(setup(t, (l) => { delete l.findings[0].before; }).errors, /missing the before capture/);
   assert.match(setup(t, (l) => { delete l.findings[0].test; }).errors, /without a test/);
+});
+
+test("a pass nobody ran is a gap, so the second click cannot be forgotten", (t) => {
+  assert.match(setup(t, (l) => { delete l.features[0].tried.twice; }).errors, /tried is missing twice:/);
+  assert.match(setup(t, (l) => { delete l.features[0].tried; }).errors, /missing normal, invalid, twice, reload, combined/);
+  assert.equal(setup(t, (l) => { l.findings = []; Object.assign(l.features[0], { status: "blocked", note: "sem chave", tried: undefined }); }).errors, "");
+});
+
+test("one commit cannot hide fixes with different causes", (t) => {
+  const twin = (cause) => (l, d) => {
+    fs.writeFileSync(path.join(d, "b2.png"), png(390, 844, 4));
+    fs.writeFileSync(path.join(d, "a2.png"), png(390, 844, 5));
+    l.findings.push({ ...l.findings[0], id: "B2", cause, before: "b2.png", after: "a2.png" });
+  };
+  assert.match(setup(t, twin("outra")).errors, /B2: same commit as B1 but another cause/);
+  assert.equal(setup(t, twin("fuso ignorado")).errors, "");
+  assert.match(setup(t, (l) => { delete l.findings[0].commit; }).errors, /needs its cause and its commit/);
+});
+
+test("an untested fix is refused when serious and said out loud otherwise", (t) => {
+  const untested = (severity, testReason = "só visual") => (l) => { delete l.findings[0].test; Object.assign(l.findings[0], { severity, testReason }); };
+  assert.match(setup(t, untested("critical")).errors, /needs a test/);
+  assert.match(setup(t, untested("high", "sem runner de navegador")).errors, /needs a test/);
+  assert.equal(setup(t, untested("high", "layout: a tabela cabe em 390 px")).errors, "");
+  const { ledger, errors } = setup(t, untested("low"));
+  assert.equal(errors, "");
+  assert.match(toMarkdown(ledger), /\*\*Sem teste automático:\*\* só visual/);
+});
+
+test("a script outside the repository does not pass for a regression test", (t) => {
+  const named = (name) => (l) => { l.findings[0].test = name; };
+  assert.match(setup(t, named("Playwright (qa/captures.cjs, fora do repositório)")).errors, /test must start with a file of this repository/);
+  assert.match(setup(t, named("verificado à mão")).errors, /test must start with a file/);
+});
+
+test("two recordings of the same screen prove nothing, whatever their line endings", (t) => {
+  const { errors } = setup(t, (l, d) => {
+    fs.writeFileSync(path.join(d, "b.txt"), "$ app list\nok\r\n");
+    fs.writeFileSync(path.join(d, "a.txt"), "$ app list\nok\n");
+    Object.assign(l.findings[0], { before: "b.txt", after: "a.txt" });
+  });
+  assert.match(errors, /show the same session/);
 });
 
 test("the same image on both sides fails: it proves nothing changed", (t) => {
@@ -115,7 +158,7 @@ test("a terminal session is drawn as text, escaped and in its own colors", (t) =
     fs.writeFileSync(path.join(d, "a.txt"), "$ app add <x>\nok");
     Object.assign(l.findings[0], { before: "b.txt", after: "a.txt" });
   });
-  assert.deepEqual(checkLedger(ledger, dir), []);
+  assert.deepEqual(checkLedger(ledger, dir, dir), []);
   const html = pairHtml(ledger.findings[0], ledger, dir);
   assert.match(html, /app add &lt;x&gt;\n<span style="color:#ff7b72;">erro</);
   // The Before/After badge color once painted every colored word of the terminal.
@@ -144,7 +187,7 @@ test("a terminal capture without the command typed fails: the reader could not r
 test("the command exits 1 on gaps, 0 with markdown, and 2 on bad usage", (t) => {
   const { dir, ledger } = setup(t);
   const file = path.join(dir, "qa.json");
-  const run = (...args) => spawnSync(process.execPath, [script, ...args], { encoding: "utf8" });
+  const run = (...args) => spawnSync(process.execPath, [script, ...args], { cwd: dir, encoding: "utf8" });
   fs.writeFileSync(file, JSON.stringify(ledger));
   const ok = run(file, "--markdown");
   assert.equal(ok.status, 0);

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Check a QA ledger, draw labeled before/after images, and print the PR tables.
-// Usage: node qa-report.mjs qa.json [--pairs DIR] [--markdown]   (exit 1 while the ledger has gaps)
+// Usage: node qa-report.mjs qa.json [--pairs DIR] [--markdown]   (run from the project root; exit 1 while the ledger has gaps)
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { createRequire } from "node:module";
@@ -9,10 +9,12 @@ import { pathToFileURL } from "node:url";
 
 const SEVERITIES = ["critical", "high", "medium", "low"];
 const TEXT = {
-  pt: { start: "Início", critical: "crítico", high: "alto", medium: "médio", low: "baixo", bug: "defeito", suggestion: "sugestão", question: "pergunta", before: "Antes", after: "Depois", feature: "Funcionalidade", source: "Onde é prometida", verdict: "Resultado", pass: "funciona", fail: "com defeito", blocked: "não testada", tested: "O que foi testado", fixed: "O que foi corrigido", open: "O que continua aberto", none: "Nada.", steps: "Como ver", test: "Teste" },
-  en: { start: "Start", critical: "critical", high: "high", medium: "medium", low: "low", bug: "bug", suggestion: "suggestion", question: "question", before: "Before", after: "After", feature: "Feature", source: "Promised in", verdict: "Result", pass: "works", fail: "broken", blocked: "not tested", tested: "What was tested", fixed: "What was fixed", open: "What is still open", none: "Nothing.", steps: "How to see it", test: "Test" },
+  pt: { start: "Início", critical: "crítico", high: "alto", medium: "médio", low: "baixo", bug: "defeito", suggestion: "sugestão", question: "pergunta", before: "Antes", after: "Depois", feature: "Funcionalidade", source: "Onde é prometida", verdict: "Resultado", pass: "funciona", fail: "com defeito", blocked: "não testada", tested: "O que foi testado", fixed: "O que foi corrigido", open: "O que continua aberto", none: "Nada.", steps: "Como ver", test: "Teste", noTest: "Sem teste automático" },
+  en: { start: "Start", critical: "critical", high: "high", medium: "medium", low: "low", bug: "bug", suggestion: "suggestion", question: "question", before: "Before", after: "After", feature: "Feature", source: "Promised in", verdict: "Result", pass: "works", fail: "broken", blocked: "not tested", tested: "What was tested", fixed: "What was fixed", open: "What is still open", none: "Nothing.", steps: "How to see it", test: "Test", noTest: "No automated test" },
 };
 const labels = (lang) => TEXT[String(lang ?? "en").slice(0, 2).toLowerCase()] ?? TEXT.en;
+// The passes a tester skips when in a hurry; the ledger must say what each one showed.
+const PASSES = ["normal", "invalid", "twice", "reload", "combined"];
 const isText = (file) => file.endsWith(".txt");
 const PROMPT = /^\s*(?:\$|>|PS[^>\n]*>|[A-Z]:[^>\n]*>) ?\S/;
 const COLORS = ["#7d8794", "#ff7b72", "#56d364", "#e3b341", "#79c0ff", "#d2a8ff", "#56d4dd", "#e6edf3"];
@@ -66,7 +68,8 @@ function checkPair(finding, dir, seen) {
     if (!fs.existsSync(file)) { errors.push(`${finding.id}: ${side} capture not found: ${name}`); continue; }
     const data = fs.readFileSync(file);
     const hash = createHash("sha256").update(data).digest("hex");
-    shots[side] = { hash, size: pngSize(data) };
+    const text = isText(name) ? terminalHtml(data.toString("utf8")) : null;
+    shots[side] = { hash, text, size: pngSize(data) };
     if (isText(name) && !PROMPT.test(terminalText(data.toString("utf8")))) errors.push(`${finding.id}: ${side} terminal capture must start with the command typed, as in "$ app list"`);
     if (!isText(name) && !shots[side].size) errors.push(`${finding.id}: ${side} capture must be a PNG or a .txt terminal session`);
     const owner = seen.get(hash);
@@ -78,6 +81,7 @@ function checkPair(finding, dir, seen) {
   const { before, after } = shots;
   if (before && after) {
     if (before.hash === after.hash) errors.push(`${finding.id}: before and after are the same image`);
+    else if (before.text !== null && before.text === after.text) errors.push(`${finding.id}: before and after show the same session; was before recorded on the untouched copy?`);
     if (before.size && after.size && before.size.width !== after.size.width) {
       errors.push(`${finding.id}: captures use different widths (${before.size.width} and ${after.size.width})`);
     }
@@ -85,7 +89,7 @@ function checkPair(finding, dir, seen) {
   return errors;
 }
 
-export function checkLedger(ledger, dir) {
+export function checkLedger(ledger, dir, repo = process.cwd()) {
   const errors = [];
   const features = ledger.features ?? [];
   const findings = ledger.findings ?? [];
@@ -100,12 +104,15 @@ export function checkLedger(ledger, dir) {
   for (const f of features) {
     for (const key of ["name", "source", "charter"]) if (!f[key]) errors.push(`${f.id}: missing ${key}`);
     if (!["pass", "fail", "blocked"].includes(f.status)) errors.push(`${f.id}: status must be pass, fail, or blocked`);
+    const untried = PASSES.filter((pass) => !String(f.tried?.[pass] ?? "").trim());
+    if (f.status !== "blocked" && untried.length) errors.push(`${f.id}: tried is missing ${untried.join(", ")}: do it in the running app and write what the user sees, or "n/a: why"`);
     if (f.status === "blocked" && !f.note) errors.push(`${f.id}: blocked needs a note with what is missing`);
     const openBugs = findings.filter((b) => b.feature === f.id && b.type === "bug" && b.status === "open");
     if (f.status === "pass" && openBugs.some((b) => SEVERITIES.indexOf(b.severity) < 2)) errors.push(`${f.id}: marked pass with an open critical or high bug`);
     if (f.status === "fail" && openBugs.length === 0) errors.push(`${f.id}: marked fail without an open bug that explains it`);
   }
   const seen = new Map();
+  const commits = new Map();
   for (const b of findings) {
     if (!features.some((f) => f.id === b.feature)) errors.push(`${b.id}: unknown feature ${b.feature}`);
     if (!["bug", "suggestion", "question"].includes(b.type)) errors.push(`${b.id}: type must be bug, suggestion, or question`);
@@ -117,6 +124,13 @@ export function checkLedger(ledger, dir) {
     }
     if (b.status === "fixed") {
       if (!b.test && !b.testReason) errors.push(`${b.id}: fixed without a test or a testReason`);
+      if (!b.test && SEVERITIES.indexOf(b.severity) < 2 && !/^layout:/i.test(b.testReason ?? "")) errors.push(`${b.id}: a critical or high fix needs a test: move the logic to a function the tests can import (only looks may use testReason "layout: ...")`);
+      const testFile = b.test?.match(/[\w@./-]+\.\w+/)?.[0];
+      if (b.test && !(testFile && fs.existsSync(path.resolve(repo, testFile)))) errors.push(`${b.id}: test must start with a file of this repository, run from its root; a script kept outside is not a test`);
+      if (!b.cause || !b.commit) errors.push(`${b.id}: fixed needs its cause and its commit`);
+      const other = commits.get(b.commit);
+      if (b.commit && other && other.cause !== b.cause) errors.push(`${b.id}: same commit as ${other.id} but another cause; one commit per cause`);
+      if (!other) commits.set(b.commit, b);
       errors.push(...checkPair(b, dir, seen));
     } else if (b.status === "open") {
       if (!b.reason) errors.push(`${b.id}: open needs a reason`);
@@ -142,7 +156,7 @@ export function toMarkdown(ledger) {
     lines.push(`#### ${b.id} · ${escapeHtml(b.title)}${b.severity ? ` (${t[b.severity]})` : ""}`, "");
     if (b.actual) lines.push(`- **${t.before}:** ${escapeHtml(b.actual)}`, `- **${t.after}:** ${escapeHtml(b.expected)}`);
     if (b.steps?.length) lines.push(`- **${t.steps}:** ${b.steps.map(escapeHtml).join(" → ")}`);
-    lines.push(`- **${t.test}:** ${escapeHtml(b.test ?? b.testReason)}`, "", `![${t.before} / ${t.after}: ${escapeHtml(b.title).replace(/[[\]]/g, "")}](IMAGE_URL/${b.id}.png)`, "");
+    lines.push(`- **${b.test ? t.test : t.noTest}:** ${escapeHtml(b.test || b.testReason)}`, "", `![${t.before} / ${t.after}: ${escapeHtml(b.title).replace(/[[\]]/g, "")}](IMAGE_URL/${b.id}.png)`, "");
   }
   lines.push(`### ${t.open}`, "");
   if (open.length === 0) lines.push(t.none);
@@ -162,7 +176,7 @@ function shotHtml(finding, side, dir) {
   const pct = (part, whole) => `${(100 * part) / whole}%`;
   const mark = [x, y, w, h].every(Number.isFinite)
     ? `<b style="left:${pct(x, width)};top:${pct(y, height)};width:${pct(w, width)};height:${pct(h, height)}"></b>` : "";
-  return { portrait: height > width, html: `<div class="shot"><img src="data:image/png;base64,${data.toString("base64")}">${mark}</div>` };
+  return { portrait: height > width, html: `<div class="shot"><div><img src="data:image/png;base64,${data.toString("base64")}">${mark}</div></div>` };
 }
 
 export function pairHtml(finding, ledger, dir) {
@@ -180,11 +194,27 @@ main{width:1080px;padding:32px}h1{font-size:28px;margin:0 0 20px}
 figure{margin:0 0 18px;display:grid;grid-template-rows:subgrid;grid-row:span 2;align-items:start}
 figcaption span{display:inline-block;margin-right:10px;padding:2px 12px;border-radius:6px;background:#475467;color:#fff;font-weight:700}
 .before figcaption span{background:#b42318}.after figcaption span{background:#18794e}
-.shot{position:relative;border:1px solid #c5ccd6}.shot img{display:block;width:100%}
+.shot{border:1px solid #c5ccd6;overflow:hidden}.shot div{position:relative}.shot img{display:block;width:100%}
 .shot b{position:absolute;outline:4px solid #475467;outline-offset:5px;border-radius:4px}.before .shot b{outline-color:#b42318}.after .shot b{outline-color:#18794e}
 .term{background:#111821;color:#e6edf3;border-radius:10px;padding:14px 18px}.term i{display:inline-block;width:12px;height:12px;border-radius:50%;background:#5b6675;margin-right:7px}
 pre{margin:12px 0 0;font:17px/1.45 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 </style><main><h1>${escapeHtml(finding.title)}</h1><div class="pair">${figures.join("")}</div></main>`;
+}
+
+// Runs in the page: cut the empty bottom of the screens, at the same height on every side.
+function trimEmptyBottom() {
+  const images = [...document.querySelectorAll(".shot img")];
+  const used = images.map((img) => {
+    const { naturalWidth: w, naturalHeight: h } = img;
+    const ctx = Object.assign(document.createElement("canvas"), { width: w, height: h }).getContext("2d");
+    ctx.drawImage(img, 0, 0);
+    const px = new Uint32Array(ctx.getImageData(0, 0, w, h).data.buffer);
+    let row = h - 1;
+    while (row > 0 && px.subarray((row - 1) * w, row * w).every((p, x) => p === px[(h - 1) * w + x])) row--;
+    return (row / h) * img.clientHeight;
+  });
+  const height = Math.max(260, ...used) + 40;
+  for (const img of images) if (img.clientHeight > height) img.closest(".shot").style.height = `${height}px`;
 }
 
 async function drawPairs(ledger, dir, out) {
@@ -196,6 +226,7 @@ async function drawPairs(ledger, dir, out) {
     const page = await browser.newPage({ viewport: { width: 1080, height: 800 }, deviceScaleFactor: 2 });
     for (const finding of ledger.findings.filter((b) => b.status === "fixed")) {
       await page.setContent(pairHtml(finding, ledger, dir));
+      await page.evaluate(trimEmptyBottom);
       const file = path.join(out, finding.id + ".png");
       await page.locator("main").screenshot({ path: file });
       console.error("pair:", file);

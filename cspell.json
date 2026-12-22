@@ -1840,7 +1840,19 @@
     "segunda",
     "terça",
     "teste",
-    "trocados"
+    "trocados",
+    "cliquei",
+    "reiniciei",
+    "remarquei",
+    "salvar",
+    "certa",
+    "filtro",
+    "inválida",
+    "ligado",
+    "muda",
+    "pessoa",
+    "remarcou",
+    "vezes"
   ],
   "ignorePaths": [
     "node_modules/**"
