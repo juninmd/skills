@@ -60,7 +60,7 @@ A flake is a test that does not depend on this diff. Prove it before you name it
 2. Run the test locally at the same commit. Red locally means it is not flaky.
 3. Look for the usual sources: wall-clock and timezone, ordering and shared state, network and port reuse, sleeps, fixture leakage, parallelism.
 4. Fix the nondeterminism when it is cheap: fake the clock, seed the RNG, await the promise, close the server. That is the real repair.
-5. When the fix is out of scope, link the tracked flake issue in the report and leave the test in place. Deleting it, or skipping a test that is not a proven flake, is masking: the owner decides whether the green counts, under finishing-dev's flaky-versus-red rule.
+5. When the fix is out of scope, link the tracked flake issue in the report and leave the test in place. Deleting, skipping, or quarantining it is masking: the owner decides whether the green counts, under finishing-dev's flaky-versus-red rule.
 
 A test that fails only in CI on every run is not flaky; it is an environment difference. See the next section.
 

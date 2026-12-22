@@ -81,7 +81,7 @@ Full routing table: [Reference Map](references/TOPIC_MAP.md).
 
 ## Rules
 
-- **Boundaries:** User-facing APIs/services belong to `backend-systems`; CI/CD and infra pipelines to `cloud-devops`; MCP servers/agent loops to `agent-engineering`; Git tagging/releases to `git-workflow`; generated docs to `documentation`; test suite architecture to `test-engineering`.
+- **Boundaries:** User-facing APIs/services belong to `backend-systems`; CI/CD and infra pipelines to `cloud-devops`; MCP servers to `mcp-server`; agent loops to `agent-engineering`; Git tagging/releases to `git-workflow`; generated docs to `documentation`; test suite architecture to `test-engineering`.
 - Use structured parsers over regex whenever a grammar exists (CSV, JSON, TOML, YAML, CLI flags).
 - Version machine-readable output (`--format-version` or a `schema` field) so downstream scripts do not break silently.
 - Treat `--help` as primary documentation; every flag, exit code, and default must appear there.

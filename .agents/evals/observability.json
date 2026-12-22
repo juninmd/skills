@@ -19,10 +19,6 @@
         "top_k": 3
       },
       {
-        "prompt": "This function returns the wrong total, find the bug and its root cause",
-        "top_k": 3
-      },
-      {
         "prompt": "Define SLOs and error budgets for the checkout service",
         "top_k": 3
       },
@@ -51,6 +47,10 @@
       {
         "prompt": "Prove this deployed change works on the real cluster with live receiving-end evidence",
         "owner": "homologate"
+      },
+      {
+        "prompt": "This function returns the wrong total, find the bug and its root cause",
+        "owner": "systematic-debugging"
       }
     ]
   }

@@ -16,7 +16,7 @@ uv sync                                # install everything from the lockfile
 uv run <command>                       # execute inside the environment
 ```
 
-Commit `uv.lock` for applications; gitignore it for libraries.
+Commit `uv.lock` for applications and libraries; consumers of a published library resolve from `pyproject.toml`, never from its lockfile.
 
 ## 2. pyproject.toml
 

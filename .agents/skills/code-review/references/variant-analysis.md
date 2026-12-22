@@ -51,7 +51,7 @@ rg -n 'faultyApi\(' && exit 1                  # last resort: a grep gate beats 
 Tune until the rule has no false positives on the current tree — a rule people learn to ignore has negative value. If it cannot be made clean, delete the sharp API instead of policing it.
 
 ## Stop
-- The pattern cannot be stated in one sentence. Go back to `observability`; you have a symptom, not a class.
+- The pattern cannot be stated in one sentence. Go back to `systematic-debugging`; you have a symptom, not a class.
 - The sweep is landing in vendored, generated, or minified trees. Exclude them and fix the generator instead.
 - The rule fires on correct code and cannot be tightened. Ship the fixes without it and say so, rather than adding noise CI will learn to skip.
 - A hit turns out to be a different, worse bug. Stop the sweep and triage that one on its own; do not bury it in a batch.

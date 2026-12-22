@@ -66,7 +66,7 @@ An unthrottled sweep manufactures exactly the 429s it was built to measure, and 
 - Keep the tool schema tiny — one function, two properties. A null result must mean "the model does not support this", not "the prompt confused it".
 - Truncate previews before persisting, and never log the bearer token, the request headers, or the full response body.
 - Every candidate model gets exactly one record with the full field set — a missing record is indistinguishable from a model that was never probed.
-- Designing the tool schemas under test and the MCP-side contract belong to `agent-engineering`; the spend a full sweep incurs to `performance-engineering`.
+- Designing the tool schemas under test belongs to `agent-engineering`, the MCP-side contract to `mcp-server`, and the spend a full sweep incurs to `finops-cost`.
 
 ## Checklist
 - [ ] Environment and `/models` verified before any spend.

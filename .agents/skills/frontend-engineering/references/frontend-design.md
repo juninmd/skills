@@ -41,7 +41,7 @@ Name the visual goal, the audience, and a reference quality bar. Without a refer
 }
 ```
 
-Motion over 400ms feels broken. Ease-out entering, ease-in exiting — the reverse reads as sluggish.
+Keep transitions at or under 350ms and high-frequency ones under 150ms, the `motion-design` budget. Ease-out entering, ease-in exiting — the reverse reads as sluggish.
 
 ## Anti-Slop Tells
 If it looks like every other AI mockup, no system was decided. The first-pass ban list and enforceable UI rules live in [anti-slop-principles](anti-slop-principles.md); the default clusters to exclude (with concrete hex values and the replacement for each), the design-plan review, brief inference, dial calibration, and aesthetic archetypes live in [anti-slop-taste](anti-slop-taste.md). Check the system above against both before writing markup.

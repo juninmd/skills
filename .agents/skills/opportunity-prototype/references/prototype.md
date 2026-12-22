@@ -19,7 +19,7 @@ Um arquivo `index.html` autônomo: CSS e JS embutidos, sem build, sem dependênc
 
 ## Estilo
 
-Use as cores, a fonte e o tom do próprio produto quando existirem (leia os tokens CSS do repositório). Contraste AA, alvos de toque de 40 px ou mais, foco visível, `prefers-reduced-motion` respeitado, `min-width: 0` nos itens de grid para evitar estouro. Escape todo texto inserido via `innerHTML`.
+Use as cores, a fonte e o tom do próprio produto quando existirem (leia os tokens CSS do repositório). Contraste AA, alvos de toque de 44 px ou mais, foco visível, `prefers-reduced-motion` respeitado, `min-width: 0` nos itens de grid para evitar estouro. Escape todo texto inserido via `innerHTML`.
 
 ## Verificação
 

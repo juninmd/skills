@@ -1,6 +1,6 @@
 # Debugging Phases
 
-The one debugging method in this skill. Open it for any bug, failing test, or unexplained behavior whose cause is not yet proven. Network triage by layer is in [diagnostics.md](diagnostics.md); recurring failure shapes are in [diagnostics-real-world-cases.md](diagnostics-real-world-cases.md). If users in production are affected, start with [incident-response.md](incident-response.md) and return here with the evidence it saved.
+The one debugging method in this skill. Open it for a production bug or unexplained production behavior whose cause is not yet proven; bugs and failing tests outside production belong to `systematic-debugging`. Network triage by layer is in [diagnostics.md](diagnostics.md); recurring failure shapes are in [diagnostics-real-world-cases.md](diagnostics-real-world-cases.md). If users in production are affected, start with [incident-response.md](incident-response.md) and return here with the evidence it saved.
 
 ## Contents
 - [Phase 0 — Capture and redact](#phase-0--capture-and-redact)

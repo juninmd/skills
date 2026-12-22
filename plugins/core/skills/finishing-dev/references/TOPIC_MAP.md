@@ -7,7 +7,7 @@ Open only the procedure matching the current subtask. These are files, not stand
 | [audit-ledger.md](audit-ledger.md) | Plan audits from the diff, hunt regressions base vs head, diff contracts with a tool, and write the ledger in the PR body |
 | [closeout-receipt.md](closeout-receipt.md) | Close any task with fresh post-edit evidence, covered vs uncovered scope, confidence A/B/C, corrected inherited claims, and completion separated from acceptance |
 | [git-best-practices.md](git-best-practices.md) | Check staging, hook changes, remote SHA, generated files/lockfiles, squash-vs-merge, and splitting large diffs |
-| [phase-done.md](phase-done.md) | Verify remote CI and report PR readiness without merging; distinguish flaky reruns from real failures |
+| [phase-done.md](phase-done.md) | Verify remote CI and report PR readiness; merge only on explicit request; distinguish flaky reruns from real failures |
 | [phase-finalize.md](phase-finalize.md) | Sustained dev loop only: record `evidence.md` (reviews, adjudication, fixes, checks, criteria) in the temp workspace |
 | [pr-evidence.md](pr-evidence.md) | Capture applicable UI/UX visuals, CLI text, contract payloads, and handle headless visual-upload fallbacks |
 | [pr-review-loop.md](pr-review-loop.md) | Address every review comment: fix vs justify vs escalate, one consolidated commit per round, dedupe, and post-merge closeout |

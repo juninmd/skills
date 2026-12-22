@@ -24,7 +24,7 @@ jobs:
       candidate: ${{ steps.releases.outputs.candidate }}
       more: ${{ steps.releases.outputs.more }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@<40-char-commit-sha> # v<x.y.z>
         with: { fetch-depth: 0, persist-credentials: false }
       - run: git fetch origin main --tags
       - id: releases

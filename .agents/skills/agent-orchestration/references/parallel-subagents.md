@@ -140,7 +140,7 @@ Every worker ends with exactly one verdict, so the parent can aggregate without 
 - Two slices write the same file. Serialize them.
 - A worker reports done with no command output behind it. Treat that as unverified, not done.
 - Slices came back contradicting each other. Reconcile the premise before merging — one worked from a wrong assumption.
-- The work is exploratory. One agent iterating beats five guessing in parallel; route back to defect diagnosis in `observability`.
+- The work is exploratory. One agent iterating beats five guessing in parallel; route back to defect diagnosis in `systematic-debugging`.
 - Fan-out only to look fast. Cost scales with workers; wall-clock does not.
 
 ## Rules
