@@ -1,5 +1,12 @@
 # Ledger and Evidence
 
+## Contents
+
+- [Ledger](#ledger): the JSON file, its fields
+- [Captures a user understands](#captures-a-user-understands): rules, two copies running, capture script
+- [Terminal captures](#terminal-captures)
+- [Pull request](#pull-request)
+
 ## Ledger
 
 One JSON file outside the repository. `scripts/qa-report.mjs` checks it, draws the pairs, and writes the PR tables. Paths are relative to the file.
@@ -27,22 +34,28 @@ One JSON file outside the repository. `scripts/qa-report.mjs` checks it, draws t
       "expected": "O horário aparece na terça, 00:15", "actual": "O horário aparece na segunda, 00:15",
       "oracle": "Claims: README.md:6",
       "cause": "a data era montada em UTC", "commit": "4f2a9c1",
-      "test": "test/reschedule.test.js",
+      "test": "test/reschedule.test.js: keeps the day", "red": "expected 'terça' but got 'segunda'",
       "before": "shots/B1-before.png", "after": "shots/B1-after.png",
       "mark": { "before": [48, 420, 1424, 120], "after": [48, 540, 1424, 120] }
-    }
-  ]
+    },
+    { "id": "S1", "type": "suggestion", "feature": "F1", "title": "Desfazer logo depois de remarcar", "gain": "Quem errou o dia volta com um toque, sem procurar o horário antigo" }
+  ],
+  "final": { "checks": ["npm test: 24 pass", "npm run lint: ok"], "sweep": "Usei as 2 funcionalidades de novo no commit final; nada mudou" }
 }
 ```
 
 | Field | Values |
 |---|---|
 | feature `status` | final verdict on the final code: `pass`, `fail`, `blocked` (needs `note`) |
-| feature `tried` | the five passes, each with what you did and what the screen showed, or `n/a: why`. Required unless `blocked`; fill it right after the run, never at the end from memory |
+| feature `tried` | the five passes, each with what you did and what the screen showed, or `n/a: why` when it cannot apply. "Not run" is a gap, not an answer. Required unless `blocked`; fill it right after the run, never at the end from memory |
 | finding `type` | `bug`, `suggestion`, `question` |
-| finding `status` | every type needs one: `fixed` (needs `before`, `after`, `cause`, `commit`, and `test` or `testReason`; critical and high need `test`, except a `testReason` that starts with `layout:`) or `open` (needs `reason`). A suggestion you list is `open` |
+| finding `status` | every type needs one: `fixed` (needs `before`, `after`, `cause`, `commit`, and `test` or `testReason`; critical and high need `test`, except a `testReason` that starts with `screen:`, for what lives only in the page) or `open` (needs `reason`; a bug also needs `before`, because the owner decides by looking) |
+| suggestion `gain` | what the user can do, or stops suffering, with it. No `status` or `reason` needed while it is only listed |
+| `red` | the line the new test printed on the parent commit, from the bug itself: "is not a function" only says the code was new. Needed with `test` |
+| `issue` | optional, `#12`: the pull request closes it |
+| `final` | the project checks and the last sweep, after the last commit |
 | `test` | a test file inside the repository, then the case: `test/reschedule.test.js: keeps the day`. A capture script outside it does not count |
-| `commit` | one per cause; findings may share it only when their `cause` is the same text |
+| `commit` | one per cause, still in the branch; findings may share it only when their `cause` is the same text |
 | `actual`, `expected` | also the captions under *before* and *after*: write what the user sees, in one short sentence |
 | `start` | optional capture of the screen just before the last step, when the result makes sense only next to it (what was there before the delete) |
 | `mark` | box around what changed, for when the eye has to search: `[x, y, width, height]` in image pixels: Playwright's `boundingBox()` times `deviceScaleFactor` |
@@ -70,7 +83,16 @@ await page.screenshot({ path: "shots/B1-before.png" });
 await browser.close();
 ```
 
-Keep the capture script and run the same one for *after*; two scripts drift apart. The untouched copy from the preflight serves any *before* that needs retaking.
+Run both copies at once and point the same script at each port; two scripts drift apart. Restart the fixed copy after every fix:
+
+```bash
+set -m                                                                                                   # each server gets its own process group
+serve() { (cd "$2" && PORT="$3" exec npm start) > "$QA/$1.log" 2>&1 & echo $! > "$QA/$1.pid"; }          # add the project's own data variable
+stop() { kill -- "-$(cat "$QA/$1.pid")"; }                                                               # that server and its children, nothing else
+serve original "$QA/original" 4101; serve fixed "$PWD" 4102
+```
+
+ The untouched copy from the preflight serves any *before* that needs retaking.
 
 ## Terminal captures
 
@@ -87,4 +109,4 @@ Keep about 30 lines: choose a command or data that shows the problem in a short 
 
 ## Pull request
 
-`--markdown` prints the feature table, the fixed findings with an image slot each, and the open items. Fit it into the repository's PR template, do not write the open items a second time, publish the images the way `finishing-dev` requires, and replace each `IMAGE_URL/` prefix with the published address. Order the body for a reader who does not code: what was tested, what was broken and now works (images), what is still open, then how to run the tests.
+`--markdown` prints the totals, the feature table with what each pass showed, the fixed findings and open bugs with an image slot each, the suggestions, and the final check. Fit it into the repository's PR template, do not write the open items a second time, publish the images the way `finishing-dev` requires, and replace each `IMAGE_URL/` prefix with the published address. Order the body for a reader who does not code: what was tested, what was broken and now works (images), what is still open, then how to run the tests.

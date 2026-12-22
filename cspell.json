@@ -1852,7 +1852,13 @@
     "muda",
     "pessoa",
     "remarcou",
-    "vezes"
+    "vezes",
+    "desfazer",
+    "errou",
+    "antigo",
+    "usei",
+    "funcionalidades",
+    "mudou"
   ],
   "ignorePaths": [
     "node_modules/**"
