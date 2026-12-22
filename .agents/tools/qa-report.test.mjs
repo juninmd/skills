@@ -5,7 +5,9 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { checkLedger, pairHtml, terminalHtml, toMarkdown } from "../skills/qa-tester/scripts/qa-report.mjs";
+import { pairHtml, terminalHtml } from "../skills/qa-tester/scripts/qa-pairs.mjs";
+import { checkCommits } from "../skills/qa-tester/scripts/qa-commits.mjs";
+import { checkLedger, toMarkdown } from "../skills/qa-tester/scripts/qa-report.mjs";
 
 const script = fileURLToPath(new URL("../skills/qa-tester/scripts/qa-report.mjs", import.meta.url));
 
@@ -31,8 +33,9 @@ function setup(t, change = () => {}) {
     findings: [{
       id: "B1", type: "bug", feature: "F1", severity: "high", status: "fixed", title: "Dia errado",
       steps: ["Abra", "Remarque"], expected: "terça", actual: "segunda", oracle: "README.md:6",
-      test: "a.test.js: keeps the day", cause: "fuso ignorado", commit: "abc1234", before: "before.png", after: "after.png",
+      test: "a.test.js: keeps the day", red: "expected terça", cause: "fuso ignorado", commit: "abc1234", before: "before.png", after: "after.png",
     }],
+    final: { checks: ["npm test: 3 pass"], sweep: "usei tudo de novo" },
   };
   change(ledger, dir);
   return { dir, ledger, errors: checkLedger(ledger, dir, dir).join("\n") };
@@ -53,6 +56,7 @@ test("a fix without proof fails: no before capture, or no test", (t) => {
 
 test("a pass nobody ran is a gap, so the second click cannot be forgotten", (t) => {
   assert.match(setup(t, (l) => { delete l.features[0].tried.twice; }).errors, /tried is missing twice:/);
+  assert.match(setup(t, (l) => { l.features[0].tried.reload = "Não rodado no navegador; pelo código, funciona"; }).errors, /tried is missing reload:/);
   assert.match(setup(t, (l) => { delete l.features[0].tried; }).errors, /missing normal, invalid, twice, reload, combined/);
   assert.equal(setup(t, (l) => { l.findings = []; Object.assign(l.features[0], { status: "blocked", note: "sem chave", tried: undefined }); }).errors, "");
 });
@@ -72,7 +76,7 @@ test("an untested fix is refused when serious and said out loud otherwise", (t) 
   const untested = (severity, testReason = "só visual") => (l) => { delete l.findings[0].test; Object.assign(l.findings[0], { severity, testReason }); };
   assert.match(setup(t, untested("critical")).errors, /needs a test/);
   assert.match(setup(t, untested("high", "sem runner de navegador")).errors, /needs a test/);
-  assert.equal(setup(t, untested("high", "layout: a tabela cabe em 390 px")).errors, "");
+  assert.equal(setup(t, untested("high", "screen: a tabela media 876 px, agora 390 px")).errors, "");
   const { ledger, errors } = setup(t, untested("low"));
   assert.equal(errors, "");
   assert.match(toMarkdown(ledger), /\*\*Sem teste automático:\*\* só visual/);
@@ -117,6 +121,39 @@ test("a feature cannot pass while a high bug stays open, nor fail without one", 
 test("an open finding or a blocked feature must say why", (t) => {
   assert.match(setup(t, (l) => { l.findings[0].status = "open"; }).errors, /open needs a reason/);
   assert.match(setup(t, (l) => { l.features[0].status = "blocked"; }).errors, /blocked needs a note/);
+});
+
+test("an open bug without its image fails: the owner decides by looking", (t) => {
+  const open = (l) => { Object.assign(l.findings[0], { status: "open", severity: "low", reason: "decisão do dono", after: undefined }); };
+  assert.match(setup(t, (l) => { open(l); delete l.findings[0].before; }).errors, /B1: missing the before capture/);
+  const { ledger, dir, errors } = setup(t, open);
+  assert.equal(errors, "");
+  assert.match(toMarkdown(ledger), /!\[Como está hoje: Dia errado\]\(IMAGE_URL\/B1\.png\)/);
+  const html = pairHtml(ledger.findings[0], ledger, dir);
+  assert.match(html, /Como está hoje/);
+  assert.doesNotMatch(html, />Depois</);
+});
+
+test("a suggestion must say what the user gains, and nothing else", (t) => {
+  const idea = (extra) => (l) => l.findings.push({ id: "S1", type: "suggestion", feature: "F1", title: "Desfazer", ...extra });
+  assert.match(setup(t, idea({ reason: "decisão do dono" })).errors, /S1: a suggestion needs gain/);
+  const { ledger, errors } = setup(t, idea({ gain: "volta com um toque" }));
+  assert.equal(errors, "");
+  assert.match(toMarkdown(ledger), /\(sugestão\) Desfazer: volta com um toque/);
+});
+
+test("a fix needs the failing run of its test and the final check", (t) => {
+  assert.match(setup(t, (l) => { delete l.findings[0].red; }).errors, /B1: red is missing/);
+  assert.match(setup(t, (l) => { l.findings[0].red = "TypeError: l.logout is not a function"; }).errors, /because the code did not exist/);
+  assert.match(setup(t, (l) => { delete l.final; }).errors, /final is missing/);
+  assert.equal(setup(t, (l) => { delete l.final; l.findings = []; }).errors, "");
+});
+
+test("the report opens with the totals and shows how each feature was tried", (t) => {
+  const md = toMarkdown(setup(t).ledger);
+  assert.match(md, /^\*\*1\*\* funcionalidades testadas · \*\*1\*\* correções \(1 com teste automático\) · \*\*0\*\* defeitos em aberto/);
+  assert.match(md, /duas vezes: um só/);
+  assert.match(md, /npm test: 3 pass/);
 });
 
 test("an id that could escape the output folder is rejected", (t) => {
@@ -186,6 +223,11 @@ test("a terminal capture without the command typed fails: the reader could not r
 
 test("the command exits 1 on gaps, 0 with markdown, and 2 on bad usage", (t) => {
   const { dir, ledger } = setup(t);
+  const git = (...args) => spawnSync("git", ["-C", dir, "-c", "user.name=qa", "-c", "user.email=qa@example.com", ...args], { encoding: "utf8" }).stdout.trim();
+  git("init", "-q");
+  git("commit", "-q", "--allow-empty", "-m", "fix");
+  ledger.findings[0].commit = git("rev-parse", "HEAD");
+  assert.deepEqual(checkCommits({ findings: [{ id: "B1", status: "fixed", commit: "abc1234" }, { id: "B2", status: "fixed", commit: "--help" }] }, dir), ["B1: commit abc1234 is not in this branch", "B2: commit --help is not in this branch"]);
   const file = path.join(dir, "qa.json");
   const run = (...args) => spawnSync(process.execPath, [script, ...args], { cwd: dir, encoding: "utf8" });
   fs.writeFileSync(file, JSON.stringify(ledger));

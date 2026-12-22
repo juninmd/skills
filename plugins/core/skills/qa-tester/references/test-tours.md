@@ -12,7 +12,8 @@ What a tester varies once the happy path works. Pick the rows that fit the chart
 | Was it really saved? | reload, restart the app, open in another tab, export and compare |
 | What if there is nothing, or too much? | first use with no data, one item, a filter with no result, 500 items |
 | Does it hold together? | change the view (filter, sort, search, page), then act on an item; act, then change the view |
-| Who else uses it? | logged out, another role, another user's URL |
+| Who else uses it? | logged out, another role, another user's URL, the hidden button's request sent by hand, a role that changes while the page is open, two people on the same item |
+| Who gets told? | the e-mail, message, or log the action should cause: arrives once, to the right person, and not when the action failed |
 | Where do they use it? | 390 px and 1280 px wide, keyboard only, 200% zoom, dark theme, another language or time zone |
 | What does it say when it fails? | is the message in the user's words, and does it say what to do next? |
 
@@ -40,6 +41,18 @@ A finding needs a reason stronger than taste. Name the first that applies:
 4. **Purpose**: the user cannot finish what the feature is for.
 5. **Standards**: accessibility, locale, HTTP, file format, law.
 6. **Comparable products** and **user expectation**. Alone, these usually make a `suggestion`.
+
+## Suggestions worth reading
+
+Suggestions come from using the app, not from the source. Note each moment when you, as the user:
+
+- did not know what to do next, or whether it had worked;
+- repeated the same steps, or typed what the app already knew;
+- could not undo, or feared a click;
+- looked for something and found it elsewhere, or not at all;
+- needed a paper, a calculator, or another app to finish.
+
+Write the title as what the user would have, and the `gain` in one sentence. Keep the best five, most useful first. Code cleanup, atomic writes, and missing test tools are engineering notes, not suggestions: leave them out, or log a `bug` when you can show the user losing something.
 
 ## Severity
 
