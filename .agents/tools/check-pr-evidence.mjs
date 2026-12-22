@@ -3,12 +3,17 @@ import { fileURLToPath } from "node:url";
 
 const MIN_EVIDENCE_CHARS = 40;
 const BAD_LINK = /(?:file:\/\/|\(\/tmp\/|\s\/tmp\/|raw\.githubusercontent\.com\/)/i;
-const IMAGE = /!\[[^\]]*\]\(https?:\/\/[^)\s]+\)|<img\s[^>]*src=["']https?:\/\//i;
+// The footer badges are images too, but they prove nothing about the change.
+const IMAGE = /!\[[^\]]*\]\(https?:\/\/(?!img\.shields\.io)[^)\s]+(?:\s+"[^"]*")?\)|<img\s[^>]*src=["']https?:\/\/(?!img\.shields\.io)/i;
 const ATTACHMENT = /https:\/\/github\.com\/(?:user-attachments|[^/\s]+\/[^/\s]+\/actions\/runs)\/\S+/i;
-const FENCE = /```[\s\S]*?\S[\s\S]*?```/;
+// Backtick or tilde fences, also inside lists and quotes.
+const FENCES = /^(?:[ \t>]|[-*+][ \t]|\d+[.)][ \t])*(`{3,}|~{3,})([^\s`]*)[^\n]*\n([\s\S]*?)^[ \t>]*\1[ \t]*$/gm;
+const TERMINAL_LANGUAGES = new Set([
+  "", "console", "bash", "sh", "shell", "zsh", "powershell", "pwsh", "ps1", "cmd", "bat", "terminal", "shell-session", "text", "txt", "log", "ansi",
+]);
 
 export function extractEvidence(body) {
-  const clean = String(body ?? "").replace(/<!--[\s\S]*?-->/g, "");
+  const clean = String(body ?? "").replace(/\r\n/g, "\n").replace(/<!--[\s\S]*?-->/g, "");
   const match = clean.match(/^##[ \t]+Evidence[ \t]*$/im);
   if (!match) return null;
   const rest = clean.slice(match.index + match[0].length);
@@ -23,12 +28,16 @@ export function checkPrEvidence(body) {
   if (BAD_LINK.test(evidence)) {
     errors.push("Evidence uses a local path or raw branch URL; upload to user-attachments instead");
   }
-  const prose = evidence.replace(FENCE, "").replace(/\s+/g, " ").trim();
-  const hasProof = IMAGE.test(evidence) || ATTACHMENT.test(evidence) || FENCE.test(evidence);
-  if (!hasProof) {
-    errors.push("Evidence needs a screenshot/GIF/video link, a CI run link, or a fenced block with real output");
+  const fences = [...evidence.matchAll(FENCES)].filter(([, , , content]) => content.trim());
+  const prose = evidence.replace(FENCES, "").replace(/\s+/g, " ").trim();
+  const hasImage = IMAGE.test(prose);
+  if (!hasImage && !ATTACHMENT.test(prose) && !fences.length) {
+    errors.push("Evidence needs a screenshot, terminal print, GIF/video link, CI run link, or a contract payload in a fenced block");
   }
-  if (prose.length + (FENCE.test(evidence) ? MIN_EVIDENCE_CHARS : 0) < MIN_EVIDENCE_CHARS) {
+  if (!hasImage && fences.some(([, , language]) => TERMINAL_LANGUAGES.has(language.toLowerCase()))) {
+    errors.push("Terminal output needs a print next to the text; make one with test-engineering/scripts/capture-terminal.mjs");
+  }
+  if (!fences.length && prose.length < MIN_EVIDENCE_CHARS) {
     errors.push(`Evidence section is empty or too short (min ${MIN_EVIDENCE_CHARS} chars)`);
   }
   return errors;

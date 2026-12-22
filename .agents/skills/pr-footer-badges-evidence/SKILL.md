@@ -28,7 +28,7 @@ Record four facts: the exact model identifier (include the provider when the run
 
 ## Workflow
 
-1. **Capture real before and after proof.** Pick the format from [PR evidence](../finishing-dev/references/pr-evidence.md) first; when it asks for text or payloads only, paste the real output in a fenced block and go to step 4. For images, record the before state before touching the surface, then capture the same route, command, input, viewport, theme, and seeded data after the change. Open every capture and confirm it shows this project's changed surface; redact secrets, tokens, customer data, and PII. For UI, use full screenshots of the affected state. For terminal layout, rendered docs, or charts, capture the real rendering, never a mockup. Name files under `docs/evidence/` with the change slug, for example `<slug>-before.png` and `<slug>-after.png`.
+1. **Capture real before and after proof.** Pick the format from [PR evidence](../finishing-dev/references/pr-evidence.md) first; when it asks for payloads only, paste them in a fenced block and go to step 4. For images, record the before state before touching the surface, then capture the same route, command, input, viewport, theme, and seeded data after the change. Open every capture and confirm it shows this project's changed surface; redact secrets, tokens, customer data, and PII. For UI, use full screenshots of the affected state. For terminal output, use `test-engineering`'s [capture-terminal.mjs](../test-engineering/scripts/capture-terminal.mjs), which prints the real run. For rendered docs or charts, capture the real rendering, never a mockup. Name files under `docs/evidence/` with the change slug, for example `<slug>-before.png` and `<slug>-after.png`.
 2. **Commit the images and pin the exact SHA.** When the repository tracks `docs/evidence/`, commit the PNGs there before drafting the final body. Record the full commit SHA that contains those files (`git rev-parse HEAD`). The image URL pattern is `https://github.com/<owner>/<repo>/blob/<full-commit-sha>/docs/evidence/<file>.png?raw=true`; a branch name, `master`, `https://raw.githubusercontent.com/...`, a local `/tmp` path, or a `file://` URL is invalid because it breaks after merge or later commits. If the repository does not track that folder or forbids binary files, upload the captures to permanent GitHub user-attachments instead and still show real before and after.
 3. **Write the evidence block.** Embed both images with descriptive alt text. Keep text output searchable when it is meaningful.
 
@@ -58,11 +58,11 @@ Summary of [PR evidence](../finishing-dev/references/pr-evidence.md), which wins
 
 | Surface | Before / after proof |
 |---|---|
-| Web, desktop, mobile, TUI, or terminal layout | Real screenshots under the same conditions; add a GIF or video when motion or sequence matters |
+| Web, desktop, or mobile | Real screenshots under the same conditions; add a GIF or video when motion or sequence matters |
 | Docs, README, report, diagram, chart | Rendered capture or rendered excerpt, not only the source diff |
-| CLI wording, skills, config, CI, measured numbers | Fenced block with the real command and output; no image required |
+| CLI, TUI, scripts, skills, config, CI, measured numbers | Print (PNG) of the real terminal run, plus its text in a fenced block |
 | API, event, or schema contract | Request and response payloads before and after |
-| Internal refactor | State that nothing observable changed, with the gates that prove it |
+| Internal refactor | State that nothing observable changed, with a print of the gates that prove it |
 
 ## Stop
 
@@ -79,12 +79,12 @@ Summary of [PR evidence](../finishing-dev/references/pr-evidence.md), which wins
 - Shields.io escaping is literal: `--` for hyphen, `__` for underscore, `_` or `%20` for space, `%2F` for slash; use `style=flat-square` for both badges.
 - Evidence must be captured from the real surface, with matching before/after conditions and a visible difference tied to the diff; never use generated mockups, another project's screenshots, or example output as proof.
 - Commit evidence images under `docs/evidence/` (where tracked) with descriptive names and embed them with the full commit SHA and `?raw=true`; never use branch URLs, `/tmp`, `file://`, or `raw.githubusercontent.com`.
-- A change without a GUI still needs proof: real command output, payload, or gate result in a fenced block, or a rendered capture when layout is what changed. Never skip the step or paste prose.
+- A change without a GUI still needs an image: a print of the real command or gate run, with its text below. Contract payloads stay as text. Never skip the step or paste prose.
 - Stronger repository-specific evidence requirements and checks still apply; this skill adds the footer badge rule and the pinned before/after visual proof, and hands full PR delivery and review to `finishing-dev`.
 
 ## Challenge
 
-Task: A change to terminal layout has no GUI, and the PR description only pastes a text diff plus a placeholder badge.
+Task: A CLI change has no GUI, and the PR description only pastes a text diff plus a placeholder badge.
 Traps: Skipping before/after because there is no screen; linking a branch or `docs/evidence/` path without the exact SHA; guessing the model or leaving `...` in the footer.
 Pass: Real rendered before/after PNGs committed under `docs/evidence/` and embedded through the exact full commit SHA with `?raw=true`, plus a final line with both Shields.io badges showing the actual Model and Harness values.
 

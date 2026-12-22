@@ -15,7 +15,7 @@ Read only the files needed for the current task.
 | [`quiet-checks.md`](quiet-checks.md) | Quiet-flag table per tool (npm, vitest, pytest, eslint, tsc, cargo, go, and more) to avoid dumping verbose logs |
 | [`real-world-cases.md`](real-world-cases.md) | Worked scenarios for bug fixes, API contracts, frontend interactions, flaky tests, negative-path tests against real files, and broken gates |
 | [`regression-gate.md`](regression-gate.md) | Gating a candidate change against a baseline: classifying green-to-red regressions vs. pre-existing failures vs. new coverage |
-| [`screenshot-capture.md`](screenshot-capture.md) | Capturing UI screenshots end to end: detecting the frontend, starting/stopping a server safely, avoiding project deps, reporting output paths |
+| [`screenshot-capture.md`](screenshot-capture.md) | Capturing UI screenshots and terminal prints end to end: detecting the frontend, starting/stopping a server safely, avoiding project deps, reporting output paths |
 | [`tdd-methodology.md`](tdd-methodology.md) | Red-green-refactor cycle, vertical slicing, AAA pattern, independent expected values, and anti-patterns |
 | [`test-doubles.md`](test-doubles.md) | Choosing dummy/stub/spy/mock/fake, avoiding over-mocking, and spotting mystery-guest or fragile-test smells |
 | [`webapp-testing.md`](webapp-testing.md) | Writing and debugging Playwright/E2E browser tests: auth reuse, per-worker isolation, and avoiding duplicate harnesses |

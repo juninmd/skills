@@ -16,21 +16,20 @@ Every pull request body carries proof of the change. Which proof depends on what
 | Changed surface | Required evidence |
 |---|---|
 | Web UI, component, style, layout, page | Screenshot of each affected state; before/after pair when modifying existing UI |
-| CLI output content, log format, help text without visual or interactive changes | Fenced block with the real captured session output; no screenshot or recording required |
-| TUI or CLI layout, colors, alignment, wrapping, visual hierarchy | Screenshot of the actual terminal rendering, before/after for existing presentation; captured text when meaningful |
+| CLI, TUI, script, log format, help text | Print (PNG) of the real terminal run, before/after when modifying existing output, plus the same output in a fenced block |
 | Interaction, navigation, keyboard/focus flow, animation, transition, progress/loading behavior in web, desktop, mobile, TUI, or CLI | GIF or video when the sequence, timing, or motion is needed to demonstrate the change; screenshots for changed static states as applicable |
 | Markdown, docs, README, generated report, diagram | Rendered screenshot or the rendered excerpt, not only the source diff |
 | Mobile or desktop app screen | Screenshot per affected screen and state; before/after when modifying existing UI |
 | Email template, PDF, chart, image pipeline | Rendered artifact screenshot |
 | HTTP/RPC endpoint, event, webhook, queue message, schema, DTO | Request and response payload of every new or modified contract |
 | Database or config schema | Resulting schema excerpt plus a sample record |
-| Pure refactor with no observable change | State that explicitly, with the gates that prove behaviour is unchanged |
+| Pure refactor with no observable change | State that explicitly, with a print of the gates that prove behaviour is unchanged |
 
-Skill, docs, config, CI, and tooling changes have no screenshot: the evidence is a fenced block with the real output of `pnpm run validate` (or the scoped gate), a CI run link, or a rendered excerpt. `pnpm run pr:evidence` (CI: `pr-evidence.yml`) fails a body with no `## Evidence` section, only placeholders, prose only, or local/raw URLs; it checks form, not truth.
+Skill, docs, config, CI, and tooling changes show a print of the real run of `pnpm run validate` (or the scoped gate) plus its key lines as text, or a rendered excerpt for docs. `pnpm run pr:evidence` (CI: `pr-evidence.yml`) fails a body with no `## Evidence` section, only placeholders, prose only, terminal output without an image, or local/raw URLs; it checks form, not truth.
 
 A change can require both: an endpoint that also renders a screen gets the payload and the screenshot.
 
-Choose evidence from the actual diff and acceptance criteria. Static presentation needs screenshots; behavior across time needs a recording when still images cannot prove it; output wording alone needs text. Do not demand all formats for every PR. In `## Evidence`, state which formats apply and explain any relevant format marked not applicable. A required capture that is unavailable is a blocker, not an exemption.
+Choose evidence from the actual diff and acceptance criteria. Static presentation needs screenshots; behavior across time needs a recording when still images cannot prove it; terminal output needs a print and its text. Do not demand all formats for every PR. In `## Evidence`, state which formats apply and explain any relevant format marked not applicable. A required capture that is unavailable is a blocker, not an exemption.
 
 ## Visual evidence
 
@@ -39,7 +38,7 @@ Choose evidence from the actual diff and acceptance criteria. Static presentatio
 3. Before/after uses the same route or terminal command, viewport or terminal dimensions, seeded data, and theme. State the affected surface, environment, and steps; a recording must show the trigger and resulting behavior.
 4. Attach screenshots and GIFs, or link/attach videos in the PR body using reviewer-accessible URLs. A path inside a temp directory or local filesystem (`/tmp/...`, `file:///...`) cannot render in a reviewer's browser. When the repository tracks visual evidence under `docs/evidence/`, commit the capture there and pin its URL to the exact commit SHA with `?raw=true`; loose binaries elsewhere and raw branch URLs are not evidence. Follow [pr-footer-badges-evidence](../../pr-footer-badges-evidence/SKILL.md) for the footer badges and before/after block.
 5. Keep real credentials, tokens, customer names, and personal data out of screenshots and every frame/audio track of a recording before attaching.
-6. Keep captured CLI output searchable in a fenced text block when text is meaningful. Add screenshots for visual terminal changes and GIFs/videos for applicable interactive or dynamic terminal behavior; text alone cannot prove layout, color, focus, or timing.
+6. Print every terminal proof and keep the same output searchable in a fenced text block below it. `node <skills-dir>/test-engineering/scripts/capture-terminal.mjs --out after.png -- <command>` runs the command and saves the PNG with its exit code. Add a GIF or video for interactive or dynamic terminal behavior; a still cannot prove focus or timing.
 
 ### Scripted recordings
 
@@ -136,7 +135,8 @@ Capture choice: <!-- applicable formats and reasons for relevant N/A formats -->
 <!-- attach a GIF or link/upload a video showing the trigger and result -->
 <!-- caption: reproduction steps and expected behavior -->
 
-### CLI output — when applicable
+### CLI output — print plus text
+<!-- ![Terminal: mytool sync](https://github.com/user-attachments/assets/<uuid>) -->
 ```console
 $ mytool sync --dry-run
 ✔ 3 records planned, 0 conflicts
@@ -197,7 +197,7 @@ Evidence capture and PR description are two separate subagent tasks, run alongsi
 
 | Task | Load | Produces |
 |---|---|---|
-| Evidence capture | `test-engineering` for web capture, the app's domain skill and host execution tools for desktop/mobile/CLI/TUI captures, `documentation` for schema/OpenAPI payload extraction | Applicable screenshots, GIFs/videos, searchable terminal output, contract payloads, reproduction context and accessible attachment links, or a named capture blocker |
+| Evidence capture | `test-engineering` for web and terminal captures, the app's domain skill and host execution tools for desktop/mobile captures, `documentation` for schema/OpenAPI payload extraction | Applicable screenshots, GIFs/videos, searchable terminal output, contract payloads, reproduction context and accessible attachment links, or a named capture blocker |
 | Description drafting | This skill's PR preparation step and the repository's PR template | PR title and body — problem, resulting behavior, design decisions, verification, material limits — with every claim traceable to a diff line |
 
 Merge both outputs into a single PR body before publication. Close every PR body, PR comment, and task-delivery comment with Shields.io `Model` and `Harness` footer badges using the actual executing values, per [pr-footer-badges-evidence](../../pr-footer-badges-evidence/SKILL.md). A missing or fabricated capture blocks readiness the same as a failed check; the description subagent cites the evidence subagent's captures, it does not re-describe them in prose.

@@ -9,7 +9,7 @@ node -p "require('os').tmpdir()"       # portable temp root — never hardcode /
 git status --porcelain                 # record baseline; compare after capture
 ```
 
-No frontend in `package.json` means there is nothing to capture. Stop and report rather than inventing a server.
+No frontend in `package.json` means there is no page to capture: print the terminal instead (below), and never invent a server.
 
 ## Workflow
 1. Detect the frontend (vite, next, vue, react, angular, svelte, static docs).
@@ -21,6 +21,15 @@ No frontend in `package.json` means there is nothing to capture. Stop and report
 7. For an authenticated route, log in once and reuse the storage state.
 8. Stop the server and delete temp scripts, **including on the failure path**.
 9. Verify the repository is untouched and report absolute image paths.
+
+## Terminal Prints
+CLI, script, and gate proof is a PNG of the real run, not pasted text alone:
+
+```bash
+node <skill-dir>/scripts/capture-terminal.mjs --out "$TMP/after.png" --tail 40 -- <command> [args...]
+```
+
+It runs the command, keeps its colors and stream order, and prints the exit code, so a failing "before" is captured too. The output is not a TTY, so set `FORCE_COLOR=1` in the calling shell when color is part of the proof. `--tail` cuts long output and says so in the image. It needs the Chromium install below. Read the PNG for secrets before publishing, and never retype or edit the output.
 
 ## The Two npx Traps
 
@@ -70,12 +79,12 @@ A dev server left running holds the port and confuses the next run.
 - Exact commands for capture, hydration waits, determinism flags, auth storage state, and teardown on both shells: [playwright-recipes.md](playwright-recipes.md)
 
 ## Stop
-- No frontend exists in `package.json`. Report it; do not invent a server to point a browser at.
+- No frontend exists in `package.json` and the proof is not a terminal run. Report it; do not invent a server to point a browser at.
 - Capture-created files remain in the tree after the run. Remove only those artifacts before reporting paths.
 - A capture would wait on a fixed timeout. Wait on a selector; a fixed wait is flake in both directions.
 
 ## Rules
-- Never write images into the source tree and never `git add` an image file. Share them out of band — pull request comment, chat, issue attachment.
+- Never write images into the source tree, except PR evidence under `docs/evidence/` in a repository that tracks it. Otherwise share them out of band — pull request comment, chat, issue attachment.
 - Credentials come from the environment. A storage-state file holds live session cookies: keep it in the temp directory and never commit it.
 - Never screenshot code. A code image is unreadable to search, screen readers, and diffs — `documentation` exists for the deliberate cases.
 - This skill produces **ephemeral evidence** only. Committed visual-regression suites, `@playwright/test` as a real dependency, and snapshot baselines belong to `test-engineering`.
@@ -86,5 +95,5 @@ A dev server left running holds the port and confuses the next run.
 - [ ] Playwright installed ephemerally; `package.json` and lockfile untouched.
 - [ ] Every capture waited on a selector, never a timeout.
 - [ ] Before/after used identical viewport, scale, locale, and command, with animations disabled.
-- [ ] Images only under the temp directory; `git status --porcelain` empty afterwards.
+- [ ] Images only under the temp directory or a tracked `docs/evidence/`; `git status --porcelain` shows nothing else.
 - [ ] Server stopped and temp scripts deleted, including on failure.
