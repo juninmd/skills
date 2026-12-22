@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { checkLedger, pairHtml, toMarkdown } from "../skills/qa-tester/scripts/qa-report.mjs";
+import { checkLedger, pairHtml, terminalHtml, toMarkdown } from "../skills/qa-tester/scripts/qa-report.mjs";
 
 const script = fileURLToPath(new URL("../skills/qa-tester/scripts/qa-report.mjs", import.meta.url));
 
@@ -109,7 +109,7 @@ test("two findings may share the starting screen, but the pair shows it first", 
   assert.match(html, /repeat\(3,1fr\)/);
 });
 
-test("a terminal session is drawn as text, escaped and without color codes", (t) => {
+test("a terminal session is drawn as text, escaped and in its own colors", (t) => {
   const { ledger, dir } = setup(t, (l, d) => {
     fs.writeFileSync(path.join(d, "b.txt"), "$ app add <x>\n\u001b[31merro\u001b[0m");
     fs.writeFileSync(path.join(d, "a.txt"), "$ app add <x>\nok");
@@ -117,7 +117,28 @@ test("a terminal session is drawn as text, escaped and without color codes", (t)
   });
   assert.deepEqual(checkLedger(ledger, dir), []);
   const html = pairHtml(ledger.findings[0], ledger, dir);
-  assert.match(html, /app add &lt;x&gt;\nerro</);
+  assert.match(html, /app add &lt;x&gt;\n<span style="color:#ff7b72;">erro</);
+  // The Before/After badge color once painted every colored word of the terminal.
+  assert.doesNotMatch(html, /\.(before|after) span/);
+});
+
+test("terminal colors survive, so an error still looks like an error", () => {
+  assert.match(terminalHtml("$ app\n\u001b[1;31mfalhou <x>\u001b[0m ok"), /<span style="color:#ff7b72;font-weight:700">falhou &lt;x&gt;<\/span> ok$/);
+  assert.match(terminalHtml("$ app\n\u001b[38;2;1;2;3mazul\u001b[39m fim"), /color:rgb\(1,2,3\);">azul<\/span> fim$/);
+});
+
+test("a redrawn progress line shows its last state, and cursor codes vanish", () => {
+  assert.equal(terminalHtml("$ app\r\n10%\r50%\r100%\r\n\u001b[?25h\u001b]0;app\u0007pronto\r\n"), "$ app\n100%\npronto");
+});
+
+test("a terminal capture without the command typed fails: the reader could not repeat it", (t) => {
+  const { errors } = setup(t, (l, d) => {
+    fs.writeFileSync(path.join(d, "b.txt"), "erro");
+    fs.writeFileSync(path.join(d, "a.txt"), "$ app list\nok");
+    Object.assign(l.findings[0], { before: "b.txt", after: "a.txt" });
+  });
+  assert.match(errors, /before terminal capture must start with the command/);
+  assert.doesNotMatch(errors, /after terminal/);
 });
 
 test("the command exits 1 on gaps, 0 with markdown, and 2 on bad usage", (t) => {

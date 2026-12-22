@@ -14,6 +14,41 @@ const TEXT = {
 };
 const labels = (lang) => TEXT[String(lang ?? "en").slice(0, 2).toLowerCase()] ?? TEXT.en;
 const isText = (file) => file.endsWith(".txt");
+const PROMPT = /^\s*(?:\$|>|PS[^>\n]*>|[A-Z]:[^>\n]*>) ?\S/;
+const COLORS = ["#7d8794", "#ff7b72", "#56d364", "#e3b341", "#79c0ff", "#d2a8ff", "#56d4dd", "#e6edf3"];
+const COLOR_CODE = /\u001b\[([\d;]*)m/;
+
+// What stays on screen: no cursor codes or window titles, and a redrawn line keeps only its last version.
+function terminalText(raw) {
+  return raw.replace(/\r+\n/g, "\n")
+    .replace(/\u001b\][^\u0007\u001b]*(?:\u0007|\u001b\\)/g, "")
+    .replace(/\u001b\[[0-9;?]*[A-Za-ln-z]/g, "")
+    .split("\n").map((line) => line.replace(/\r+$/, "").split("\r").at(-1)).join("\n").trimEnd();
+}
+
+export function terminalHtml(raw) {
+  let color = "";
+  let bold = false;
+  // split() with a capture group alternates text and color codes.
+  return terminalText(raw).split(COLOR_CODE).map((part, i) => {
+    if (i % 2 === 0) {
+      const style = (color ? `color:${color};` : "") + (bold ? "font-weight:700" : "");
+      return part && style ? `<span style="${style}">${escapeHtml(part)}</span>` : escapeHtml(part);
+    }
+    const codes = part.split(";").map(Number);
+    for (let c = 0; c < codes.length; c++) {
+      const code = codes[c];
+      if (code === 0) { color = ""; bold = false; }
+      else if (code === 1) bold = true;
+      else if (code === 22) bold = false;
+      else if (code === 39) color = "";
+      else if (code === 38 && codes[c + 1] === 2) { color = `rgb(${codes.slice(c + 2, c + 5).join(",")})`; c += 4; }
+      else if (code === 38 || code === 48) c += codes[c + 1] === 2 ? 4 : 2;
+      else if ((code >= 30 && code <= 37) || (code >= 90 && code <= 97)) color = COLORS[code % 10];
+    }
+    return "";
+  }).join("");
+}
 
 export function pngSize(buffer) {
   if (buffer.length < 24 || buffer.toString("latin1", 1, 4) !== "PNG") return null;
@@ -32,6 +67,7 @@ function checkPair(finding, dir, seen) {
     const data = fs.readFileSync(file);
     const hash = createHash("sha256").update(data).digest("hex");
     shots[side] = { hash, size: pngSize(data) };
+    if (isText(name) && !PROMPT.test(terminalText(data.toString("utf8")))) errors.push(`${finding.id}: ${side} terminal capture must start with the command typed, as in "$ app list"`);
     if (!isText(name) && !shots[side].size) errors.push(`${finding.id}: ${side} capture must be a PNG or a .txt terminal session`);
     const owner = seen.get(hash);
     // Several findings may begin on the same screen; each still needs its own before and after.
@@ -117,8 +153,7 @@ export function toMarkdown(ledger) {
 function shotHtml(finding, side, dir) {
   const file = path.resolve(dir, finding[side]);
   if (isText(file)) {
-    const text = fs.readFileSync(file, "utf8").replace(/\u001b\[[0-9;?]*[A-Za-z]/g, "");
-    return { portrait: false, html: `<div class="term"><i></i><i></i><i></i><pre>${escapeHtml(text)}</pre></div>` };
+    return { portrait: false, html: `<div class="term"><i></i><i></i><i></i><pre>${terminalHtml(fs.readFileSync(file, "utf8"))}</pre></div>` };
   }
   const data = fs.readFileSync(file);
   const { width, height } = pngSize(data);
@@ -144,7 +179,7 @@ main{width:1080px;padding:32px}h1{font-size:28px;margin:0 0 20px}
 .pair{display:grid;gap:10px 28px;grid-template-columns:repeat(${phone ? sides.length : 1},1fr)}
 figure{margin:0 0 18px;display:grid;grid-template-rows:subgrid;grid-row:span 2;align-items:start}
 figcaption span{display:inline-block;margin-right:10px;padding:2px 12px;border-radius:6px;background:#475467;color:#fff;font-weight:700}
-.before span{background:#b42318}.after span{background:#18794e}
+.before figcaption span{background:#b42318}.after figcaption span{background:#18794e}
 .shot{position:relative;border:1px solid #c5ccd6}.shot img{display:block;width:100%}
 .shot b{position:absolute;outline:4px solid #475467;outline-offset:5px;border-radius:4px}.before .shot b{outline-color:#b42318}.after .shot b{outline-color:#18794e}
 .term{background:#111821;color:#e6edf3;border-radius:10px;padding:14px 18px}.term i{display:inline-block;width:12px;height:12px;border-radius:50%;background:#5b6675;margin-right:7px}

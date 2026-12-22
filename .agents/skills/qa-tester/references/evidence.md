@@ -43,7 +43,7 @@ One JSON file outside the repository. `scripts/qa-report.mjs` checks it, draws t
 - Prefer the whole window, 1280 px wide, or the whole phone screen at 390 x 844 for a phone bug. A crop loses the place where it happened. When half the window is empty, lower its height on both sides.
 - Title and caption in the user's words: "O horário caía no dia errado", not "reschedule() drops the offset".
 - Fill the app with believable sample data. `asdf` and `test1` make the image hard to read; real people's data must not appear.
-- Terminal output goes in a `.txt` file that starts with the command typed. The script draws it as a terminal window.
+- A CLI is shown as an image too. Save the real session in a `.txt` that starts with the command typed; the script draws it as a terminal window with its colors. See [Terminal captures](#terminal-captures).
 - An exported file is shown open in the program that reads it (spreadsheet, PDF viewer); without one, as `.txt`.
 - A defect with nothing to see (field name for screen readers, app that does not answer) goes in a `.txt` with what the user's tool really returned. Never write that text by hand.
 - Something that only shows in motion (flicker, double submit) also needs a short recording.
@@ -60,6 +60,19 @@ await browser.close();
 ```
 
 Keep the capture script and run the same one for *after*; two scripts drift apart. The untouched copy from the preflight serves any *before* that needs retaking.
+
+## Terminal captures
+
+A program drops its colors when it is not writing to a terminal, so record it inside one:
+
+```bash
+shot() { { printf '$ %s\n' "$2"; script -qec "$2" /dev/null; } > "$QA/shots/$1.txt"; }   # Linux
+# macOS: script -q /dev/null sh -c "$2"     anywhere else: FORCE_COLOR=1, then redirect
+shot B2-before "agenda list --week 12"      # in $QA/original
+shot B2-after  "agenda list --week 12"      # in the fixed project, same data
+```
+
+Keep about 30 lines: choose a command or data that shows the problem in a short output instead of cutting lines out. An interactive screen (menus, full-screen TUI) needs a real screenshot of the terminal, or a recording.
 
 ## Pull request
 

@@ -46,7 +46,7 @@ Point the app at local, disposable data before the first click: its own database
 | Fix needs a new dependency, a migration of existing data, or a breaking contract | leave it open with the plan; the owner decides. An additive field that old data tolerates is a normal fix |
 | Same cause behind several findings | one fix and one test, each finding keeps its own before/after pair |
 | Existing tests pass while the user sees the bug | the test was missing: add it; never treat green as proof |
-| No screen (CLI, API, library) | the terminal session or response is the screen: save it as `.txt`, the script draws it |
+| No screen (CLI, API, library) | the PR still needs a before/after image: the terminal is the screen. Save the real session as `.txt` and the script draws it, colors included; a code block alone does not replace it |
 | Feature needs a paid account, device, or key you lack | verdict `blocked` with what is missing |
 | User asked only for the report | stop after step 5, skip the fixes, deliver the ledger |
 | Many findings | fix critical and high first; split the PR only when a reviewer could not follow it |
