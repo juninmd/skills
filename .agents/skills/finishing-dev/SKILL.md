@@ -1,7 +1,7 @@
 ---
 name: finishing-dev
 description: |
-  Finish a change and open its pull request after independent review subagents, fixes, tests, and CI. Use for PR delivery, descriptions, evidence, and returning to the default branch. Trigger on 'get it ready for a PR', 'open the PR', 'finish this feature'. Not code-review, security-ops, git-workflow, or homologate.
+  Finish a change and open its PR. Use for any pull request: review subagents, fixes, tests, CI, evidence, default branch. Trigger on 'open the PR', 'abra um PR', 'finish this feature'. Not code-review.
 ---
 
 # Finishing Development
@@ -24,7 +24,9 @@ A pull request that merges green with proof that the app still works. Done means
 Every task, including non-PR fixes, refactors, analyses, and docs, closes with a [verification closeout receipt](references/closeout-receipt.md): fresh evidence after the last edit, covered vs uncovered scope, confidence A/B/C, corrected inherited claims, and task completion separated from requirement acceptance.
 
 ## Preflight
-Confirm what the request or a standing user/repository rule authorizes (commit, push, PR); a standing rule counts, so do not ask again. A merge always needs an explicit user request. Resolve the real PR base (never assume `main` or diff only the last commit).
+Any request for a PR ("open a PR", "abra um PR", "finish and send it") starts this workflow automatically, even when the user does not name it, and authorizes the commit, push, and PR. Run steps 1-8 in one go and pause only for a Stop condition.
+
+Outside a PR request, confirm what the request or a standing user/repository rule authorizes (commit, push, PR); a standing rule counts, so do not ask again. A merge always needs an explicit user request. Resolve the real PR base (never assume `main` or diff only the last commit).
 
 ```bash
 git status --short
@@ -47,9 +49,9 @@ Run `gh` probes only for GitHub remotes (`gh >= 2.30` for `pr checks --json`; fa
    - **Trivial docs/comments-only** (<= 20 lines, zero executable/config/CI/dependency impact): skip multi-subagent fan-out; run repo checks and verify the diff directly, noting the reduced review scope.
 4. **Adjudicate and re-verify.** Judge every finding against real code. Fix confirmed blocking/substantive defects in scope; record false positives with evidence. Any edit voids prior review for touched paths — re-run affected gates and re-review the final candidate. For sustained dev loop handoffs from `starting-dev`, record `evidence.md` in the temp workspace per [phase-finalize](references/phase-finalize.md).
 5. **Evidence and PR draft.**
-   - Run an evidence capture pass ([PR evidence](references/pr-evidence.md)) only when applicable (UI/UX, CLI output, or contract payload changes); skip for internal-only refactors and justify why in the PR body. Open every capture and confirm it shows this project's surface (unique hash, final URL returns 200); a missing, invented, or copied screenshot from another app is a blocker. In headless CLI sessions where GitHub `user-attachments` upload is unavailable, attach assets via an authorized store/release or keep local captures ready and flag the manual UI drag-and-drop step as a blocker before marking ready — never invent URLs or paste local disk paths. Close PR bodies, PR comments, and task-delivery comments with model/harness footer badges and pinned before/after proof per [pr-footer-badges-evidence](../pr-footer-badges-evidence/SKILL.md).
+   - Run an evidence capture pass ([PR evidence](references/pr-evidence.md)) for UI/UX, terminal output, or contract payload changes. Terminal proof is a print (PNG) of the real run plus its text, made with [`capture-terminal.mjs`](../test-engineering/scripts/capture-terminal.mjs); an internal-only refactor shows the print of its gates. Open every capture and confirm it shows this project's surface (unique hash, final URL returns 200); a missing, invented, or copied screenshot from another app is a blocker. In headless CLI sessions where GitHub `user-attachments` upload is unavailable, attach assets via an authorized store/release or keep local captures ready and flag the manual UI drag-and-drop step as a blocker before marking ready — never invent URLs or paste local disk paths. Close PR bodies, PR comments, and task-delivery comments with model/harness footer badges and pinned before/after proof per [pr-footer-badges-evidence](../pr-footer-badges-evidence/SKILL.md).
    - Draft branch name, PR title, and body from the final diff per [PR title and branch standard](references/pr-title-and-branch-standard.md), starting from `.github/pull_request_template.md` when present. Every claim must trace to a diff line; exclude secrets and raw logs.
-6. **Publish within authorization.** Stage only reviewed files, verify `git diff --cached --check` and [git best practices](references/git-best-practices.md), commit, push, and open/update the PR (passing `--body-file`). Confirm the pushed SHA matches the reviewed candidate. Ask once for any missing publication authority after showing the ready artifacts.
+6. **Publish within authorization.** Stage only reviewed files, verify `git diff --cached --check` and [git best practices](references/git-best-practices.md), commit, push, and open/update the PR (passing `--body-file`). Confirm the pushed SHA matches the reviewed candidate. A PR request already grants all three; ask once only when no PR was requested.
 7. **Verify CI and report.** Inspect all PR checks per [phase-done](references/phase-done.md) unless the user explicitly declines (then mark CI unverified). When a check fails, hand the repair loop to `ci-healing`. Any commit it pushes is an unreviewed candidate: return to step 2 (audit ledger), step 3 (independent review), and step 4 (re-verification) before calling the PR ready. Report PR URL, exact head SHA, check outcomes, and open comments. Never merge on your own initiative; an explicit user request to merge follows [phase-done](references/phase-done.md#merge-on-request).
 8. **Return to default branch.** At every delivery handoff — even if monitoring was declined, pending, or blocked — run [return to default branch](references/return-to-default.md). Verify active checkout path and default branch, or report the exact blocker.
 

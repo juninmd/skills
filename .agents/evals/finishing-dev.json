@@ -29,6 +29,14 @@
       {
         "prompt": "Finish this bug fix and write the verification closeout receipt with fresh evidence and confidence",
         "top_k": 3
+      },
+      {
+        "prompt": "Abra um PR com essas mudanças",
+        "top_k": 3
+      },
+      {
+        "prompt": "Open a PR with this change",
+        "top_k": 3
       }
     ],
     "negative": [

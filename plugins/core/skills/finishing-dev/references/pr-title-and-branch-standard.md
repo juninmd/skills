@@ -40,12 +40,12 @@ Every section below is required and traceable — a diff line, a real command's 
 | Section | Content | Not sufficient |
 |---|---|---|
 | Summary | 1-3 bullets: what changed and why; the why outranks the what | A restatement of the title |
-| Evidence | Applicable UI/UX screenshots and GIFs/videos for web, desktop, mobile, TUI/CLI; captured CLI text; payloads for changed contracts — see [pr-evidence.md](pr-evidence.md) | Prose instead of required captures, inaccessible attachments, or text alone for visual/dynamic behavior |
+| Evidence | Applicable UI/UX screenshots and GIFs/videos for web, desktop, mobile, TUI/CLI; a print of every terminal run plus its text; payloads for changed contracts — see [pr-evidence.md](pr-evidence.md) | Prose instead of required captures, inaccessible attachments, or text alone for terminal, visual, or dynamic behavior |
 | How to test | The exact command(s) a reviewer runs, and the expected outcome | "Should work" with no command |
 | Verification / proof | The commands actually run in this session and their literal output lines, per the Iron Law in [SKILL.md](../SKILL.md) | "Tests pass" with no pasted output |
 | Test plan | A checklist mapping each Summary claim to what was verified | An empty or generic checklist copied between PRs |
 
-For UI/UX changes, use the following block inside `## Evidence`. Choose only applicable subsections: screenshots prove static presentation; GIFs/videos prove relevant interaction, motion, or timing; plain CLI wording/output uses captured text. Explain relevant N/A formats rather than requiring every medium. Missing applicable captures block readiness.
+For UI/UX changes, use the following block inside `## Evidence`. Choose only applicable subsections: screenshots prove static presentation; GIFs/videos prove relevant interaction, motion, or timing; terminal output uses a print plus its text. Explain relevant N/A formats rather than requiring every medium. Missing applicable captures block readiness.
 
 ~~~markdown
 ## Evidence
@@ -60,7 +60,8 @@ Applicable formats / N/A reasons: <!-- select based on the actual change -->
 ### Interaction recording — when applicable
 <!-- attach GIF or link/upload video; show trigger, sequence, and result -->
 
-### Captured CLI output — when applicable
+### Captured CLI output — print plus text
+<!-- attach the terminal PNG, then -->
 <!-- paste the actual command and output in a console fenced block -->
 ~~~
 
