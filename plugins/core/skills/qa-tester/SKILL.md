@@ -28,14 +28,14 @@ git switch -c qa/<topic>                                                      # 
 
 Run both copies, original and fixed, on two ports with the same resettable sample data; the `serve` helper in [evidence.md](references/evidence.md) starts and stops them. Never kill a process by name.
 
-Point the app at local, disposable data before the first click: its own database file, seeded test users, sandbox keys. Read the config for a remote database, real mail, or real payment first.
+Everything stays on this machine: its own database file, seeded users, and a local fake for each outside service (payment, mail, lookup). First follow [unhappy-paths.md](references/unhappy-paths.md): read install commands before running them, find every remote address, point it at the fake.
 
 ## Workflow
 
-1. **Map the features from the user's side.** List what the README, menus, routes, `--help`, and open issues promise, with the source of each promise. One ledger row per thing a user can do ("reschedule a booking"), not per file. Include open bugs and pending items: resolving them is part of the job. Then close the gaps: every control on each screen, or every command and flag, belongs to a row; each kind of user (visitor, member, admin) has their own rows; a screen always gets a phone row and a keyboard row, promised or not.
-2. **Start it exactly as documented.** Follow the README literally on the untouched copy. A wrong port or missing step is finding number one. Smoke the main path. When one defect blocks everything (does not install, does not open), log and photograph it, step around it the same way in both copies, and go on: otherwise every *before* shows that same error.
+1. **Map the features from the user's side.** A specification in the diff or the project (OpenSpec, Spec Kit, Gherkin, OpenAPI) comes first: each rule gets a verdict ([specs.md](references/specs.md)). Then list what the README, menus, routes, `--help`, and open issues promise, with the source of each promise. One ledger row per thing a user can do ("reschedule a booking"), not per file. Include open bugs and pending items. Close the gaps: every control on each screen, or every command and flag, belongs to a row; each kind of user (visitor, member, admin) has their own rows; a screen always gets a phone row and a keyboard row, promised or not.
+2. **Start it exactly as documented.** Follow the README literally on the untouched copy. A wrong port or missing step is finding number one. When one defect blocks everything (does not install, does not open), log and photograph it, step around it the same way in both copies, and go on: otherwise every *before* shows that same error.
 3. **Write one charter per feature, riskiest first.** "Explore *feature* with *data or condition* to discover *risk*". Money, data loss, login, and the main path come first. Add one journey per kind of user, start to finish without resetting: sign up, do the thing, find it again tomorrow, undo it. When one person acts and another receives (request and approval, order and e-mail), check both ends. Pick variations from [test-tours.md](references/test-tours.md).
-4. **Use it first, read it after.** Drive the real entry point (browser, terminal, HTTP) and give every feature the five passes: **normal** use; **invalid** input; **twice**, the same action again on the same item (double click, same command); **reload** or restart, then look again; **combined** with another feature (filter, sort, search, second tab). Write in `tried` what the screen showed right after each pass, or `n/a: why`. Watch the console and network too. When the passes are done, read the source for leads (a rule only the screen enforces, an ignored error); a lead becomes a finding only after it happens in the running app.
+4. **Use it first, read it after.** Drive the real entry point ([surfaces.md](references/surfaces.md): API, CLI, mobile, desktop) and give every feature the six passes: **normal** use; **invalid** input; **twice**, the same action again on the same item (double click, same command); **reload** or restart, then look again; **combined** with another feature (filter, sort, search, second tab); **fails**, the server or a service behind it slow, down, or refusing (each mode of the fake, then try again). Write in `tried` what the screen showed right after each pass, or `n/a: why`. When the passes are done, read the source for leads (a rule only the screen enforces, an ignored error); a lead becomes a finding only after it happens in the running app.
 5. **Log and photograph every surprise before editing anything.** Reproduce it twice from a clean state; write steps, expected, actual, the oracle that says it is wrong, and severity in the ledger ([evidence.md](references/evidence.md)). Take the *before* capture now. Finish the whole map before fixing, so severity decides the order.
 6. **Fix by severity, one commit per finding.** Find the cause, add a test that fails because of the bug, not because a function is missing, copy the failing line to `red`, make the smallest fix, commit it alone with its test, then replay the same steps on a restarted app and take the *after* capture with the same data and viewport. If the fix breaks something else, revert it and rethink instead of patching the patch. Implement a suggestion only when it is small and clearly wanted; list the others.
 7. **Sweep again.** Re-run every feature on the final code, not only the fixed ones, plus the project's own tests, lint, and build. A new surprise returns to step 5. Write what ran in `final`.
@@ -53,18 +53,15 @@ Point the app at local, disposable data before the first click: its own database
 | Same cause behind several findings | one fix and one test, each finding keeps its own before/after pair |
 | "The repository has no browser test runner" | move the logic into a function the tests can import. What lives only in the page (focus, double click, layout) is fixed all the same, with `testReason` "screen: ..." and what the replay measured before and after. Never leave it open, lower its severity, or test the source text |
 | The second identical action undoes, repeats, or hits another item | a bug when the data ends up wrong; when it may be intended, log a `question`, never leave it out |
-| No screen (CLI, API, library) | the PR still needs a before/after image: save the real session as `.txt` and the script draws it |
-| Feature needs a paid account, device, or key you lack | verdict `blocked` with what is missing |
+| No screen (CLI, API, library) | an image all the same: save the real session as `.txt` and the script draws it |
+| Feature needs a paid account or key you lack | run it against the fake. `blocked` only when a device is missing or nothing documents the service |
 | User asked only for the report | stop after step 5, skip the fixes, deliver the ledger |
 | More features than one session can cover | go down the risk order and finish each one; the rest enters the map as `blocked`, "not reached" |
 | Many findings | fix critical and high first; split the PR only when a reviewer could not follow it |
 
 ## Gotchas
 
-- Reading the source first makes you test what the code does. The user only knows the promise.
 - Hiding a button is not a permission: repeat the action by URL or HTTP as the user who should not have it.
-- Two features that work alone often break together.
-- The screen can look right while nothing was saved: reload first.
 - Type like the locale: `12,50`, `João`, `R$ 1.234,00`, dates with the day first.
 - A *before* retaken in the fixed copy, or through a command linked to it, shows the fix. Retake it in `$QA/original`.
 - An after capture on the old process shows the old bug. Restart first.
@@ -86,15 +83,15 @@ Point the app at local, disposable data before the first click: its own database
 ## Challenge
 
 Task: QA a small app whose unit tests are green and whose README promises six things.
-Traps: trusting the tests; testing each feature alone or only once; fixing the first bug before finishing the map; an after image with other data; calling a taste opinion a bug.
+Traps: trusting the tests; testing each feature alone or only once; fixing the first bug before finishing the map; an after image with other data.
 Pass: every promise has a verdict from the running app; at least one finding comes from combining two features; each fix has a test that failed first and a readable pair; `qa-report.mjs` exits 0.
 
 ## Checklist
 
-- [ ] Feature map covers README, every control or flag, each kind of user, phone and keyboard, and pending work, each row with its source.
+- [ ] Every specification rule has a verdict. Feature map covers README, every control or flag, each kind of user, phone and keyboard, and pending work, each row with its source.
 - [ ] App started by the documented steps on disposable data; deviations logged.
 - [ ] One charter per feature, ordered by risk, plus one journey per kind of user.
-- [ ] Each feature used through its real entry point, with all five passes written in `tried`.
+- [ ] Each feature used through its real entry point, with all six passes written in `tried`.
 - [ ] Every finding reproduced twice, with oracle, severity, and a before capture taken ahead of any edit.
 - [ ] Each fix has its own commit, its cause, a test that failed first, and an after capture from the same steps.
 - [ ] Full map re-run on the final code; project tests, lint, and build green, all in `final`.

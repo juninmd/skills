@@ -19,23 +19,11 @@ What a tester varies once the happy path works. Pick the rows that fit the chart
 
 These follow the product elements of Bach's Heuristic Test Strategy Model (structure, function, data, interfaces, platform, operations, time). Use the list once at the end to spot an element no charter touched.
 
-## By surface
-
-| Surface | Real entry point | Look also at |
-|---|---|---|
-| Web | browser at 1280 px and 390 px | console errors, failed requests, horizontal scroll, focus order |
-| CLI | the installed command in a clean folder | exit code, stderr, `--help` matching behavior, a path with spaces, piped output |
-| API | HTTP calls copied from the docs | wrong type, missing field, unknown id, status code, error body |
-| Library | a fresh project that installs and imports it | README sample pasted verbatim, types, supported runtimes |
-| Desktop or mobile | the packaged build or emulator | first run, permissions, resize, offline, resume |
-| Bot or job | a real message or a forced run | the message the person receives, a repeated run, wrong input |
-| Docs, templates, agent skills | following the text literally as a newcomer | every command, link, and promised output |
-
 ## Oracles: why is it wrong?
 
 A finding needs a reason stronger than taste. Name the first that applies:
 
-1. **Claims** in the README, UI text, help, or issue.
+1. **Claims** in the specification, README, UI text, help, or issue.
 2. **Product**: a sibling feature does the same thing differently.
 3. **History**: it worked in an earlier version.
 4. **Purpose**: the user cannot finish what the feature is for.

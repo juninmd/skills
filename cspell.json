@@ -1858,7 +1858,26 @@
     "antigo",
     "usei",
     "funcionalidades",
-    "mudou"
+    "mudou",
+    "servidor",
+    "parado",
+    "avisa",
+    "conexão",
+    "mantém",
+    "digitei",
+    "documentado",
+    "pagamento",
+    "WSTG",
+    "recusou",
+    "openspec",
+    "tentativa",
+    "mostrou",
+    "Aguarde",
+    "deve",
+    "Processando",
+    "concluiu",
+    "avisou",
+    "guardou"
   ],
   "ignorePaths": [
     "node_modules/**"
