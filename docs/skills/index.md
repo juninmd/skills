@@ -1,6 +1,6 @@
 # Skills
 
-The catalog contains 63 domain skills. They are intentionally broader than single-tool skills so the model has fewer overlapping routes, while reference files preserve depth. Retired skill names are mapped to their owner in `.agents/retired-skills.json`. The catalog is capped at 63 skills (`pnpm run catalog:check` enforces it); a skill that straddles two domains is split along the domain line rather than stretched.
+The catalog contains 64 domain skills. They are intentionally broader than single-tool skills so the model has fewer overlapping routes, while reference files preserve depth. Retired skill names are mapped to their owner in `.agents/retired-skills.json`. The catalog is capped at 63 skills (`pnpm run catalog:check` enforces it); a skill that straddles two domains is split along the domain line rather than stretched.
 
 <!-- skill-catalog:start -->
 | Skill | Use it for |
@@ -46,6 +46,7 @@ The catalog contains 63 domain skills. They are intentionally broader than singl
 | `product-analytics` | tracking plans, server-side outcome events, identity merging, power calculations, sample ratio mismatch, and guardrails |
 | `prompt-verification` | Check request before spec/plan/code: existing code, PRs, issues, deps, current libraries, docs, MCP; risks, evidence; verdict reuse/extend/build/recheck premise |
 | `python-engineering` | pyright strict, ruff rules, TaskGroup, PyO3/maturin, GPU torch |
+| `qa-tester` | QA a project as its user |
 | `radar-ia` | daily/weekly AI radar digests |
 | `rea` | rea-agents setup, MCP readiness, native decompilation/xrefs, JS/Electron ASAR/IPC analysis, .NET assemblies, and browser observations |
 | `react-native-expo` | Build and review React Native apps on Expo: Expo Router navigation, permissions, EAS builds, Reanimated 4, FlashList, expo-image, offline state |

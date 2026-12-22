@@ -1,0 +1,49 @@
+{
+  "skill_name": "qa-tester",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Faça o papel de QA do projeto: teste todas as features como usuário, rodando local, e abra PR com prints de antes e depois",
+        "top_k": 3
+      },
+      {
+        "prompt": "Imagine que você é um usuário testando todas as features do repositório de verdade, feature por feature. Que bugs e sugestões você encontraria?",
+        "top_k": 3
+      },
+      {
+        "prompt": "QA this repo: run the app locally, use every feature like a real user, fix the bugs you find and open a PR with before/after screenshots",
+        "top_k": 3
+      },
+      {
+        "prompt": "Act as our QA tester and go feature by feature through the app, then list bugs and suggestions",
+        "top_k": 3
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Homologue no cluster de staging a versão que subiu e me mostre a evidência no destino",
+        "owner": "homologate"
+      },
+      {
+        "prompt": "Audit this UI for drift: check loading, empty and error states and mobile scroll",
+        "owner": "frontend-ui-audit"
+      },
+      {
+        "prompt": "Write a failing unit test first and raise coverage for this parser",
+        "owner": "test-engineering"
+      },
+      {
+        "prompt": "Find the root cause: why does this fail with a crash on the second request?",
+        "owner": "systematic-debugging"
+      },
+      {
+        "prompt": "Get it ready for a PR and open the pull request once CI is green",
+        "owner": "finishing-dev"
+      },
+      {
+        "prompt": "Veja mais oportunidades e me sugira melhorias num protótipo",
+        "owner": "opportunity-prototype"
+      }
+    ]
+  }
+}
