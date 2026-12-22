@@ -49,6 +49,7 @@ contexts:
       - readme-standard
       - stack-selection
       - opportunity-prototype
+      - qa-tester
   web:
     name: juninmd-web
     displayName: JuninMD Web UI

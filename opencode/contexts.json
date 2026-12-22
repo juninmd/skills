@@ -17,7 +17,8 @@
       "documentation",
       "readme-standard",
       "stack-selection",
-      "opportunity-prototype"
+      "opportunity-prototype",
+      "qa-tester"
     ],
     "juninmd-web": [
       "frontend-engineering",

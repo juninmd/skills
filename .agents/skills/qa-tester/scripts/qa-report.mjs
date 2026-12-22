@@ -1,0 +1,197 @@
+#!/usr/bin/env node
+// Check a QA ledger, draw labeled before/after images, and print the PR tables.
+// Usage: node qa-report.mjs qa.json [--pairs DIR] [--markdown]   (exit 1 while the ledger has gaps)
+import { createHash } from "node:crypto";
+import fs from "node:fs";
+import { createRequire } from "node:module";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+
+const SEVERITIES = ["critical", "high", "medium", "low"];
+const TEXT = {
+  pt: { start: "Início", critical: "crítico", high: "alto", medium: "médio", low: "baixo", bug: "defeito", suggestion: "sugestão", question: "pergunta", before: "Antes", after: "Depois", feature: "Funcionalidade", source: "Onde é prometida", verdict: "Resultado", pass: "funciona", fail: "com defeito", blocked: "não testada", tested: "O que foi testado", fixed: "O que foi corrigido", open: "O que continua aberto", none: "Nada.", steps: "Como ver", test: "Teste" },
+  en: { start: "Start", critical: "critical", high: "high", medium: "medium", low: "low", bug: "bug", suggestion: "suggestion", question: "question", before: "Before", after: "After", feature: "Feature", source: "Promised in", verdict: "Result", pass: "works", fail: "broken", blocked: "not tested", tested: "What was tested", fixed: "What was fixed", open: "What is still open", none: "Nothing.", steps: "How to see it", test: "Test" },
+};
+const labels = (lang) => TEXT[String(lang ?? "en").slice(0, 2).toLowerCase()] ?? TEXT.en;
+const isText = (file) => file.endsWith(".txt");
+
+export function pngSize(buffer) {
+  if (buffer.length < 24 || buffer.toString("latin1", 1, 4) !== "PNG") return null;
+  return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) };
+}
+
+function checkPair(finding, dir, seen) {
+  const errors = [];
+  const shots = {};
+  for (const side of ["start", "before", "after"]) {
+    const name = finding[side];
+    if (!name && side === "start") continue;
+    if (!name) { errors.push(`${finding.id}: missing the ${side} capture`); continue; }
+    const file = path.resolve(dir, name);
+    if (!fs.existsSync(file)) { errors.push(`${finding.id}: ${side} capture not found: ${name}`); continue; }
+    const data = fs.readFileSync(file);
+    const hash = createHash("sha256").update(data).digest("hex");
+    shots[side] = { hash, size: pngSize(data) };
+    if (!isText(name) && !shots[side].size) errors.push(`${finding.id}: ${side} capture must be a PNG or a .txt terminal session`);
+    const owner = seen.get(hash);
+    // Several findings may begin on the same screen; each still needs its own before and after.
+    if (side === "start") continue;
+    if (owner && owner !== finding.id) errors.push(`${finding.id}: ${side} capture is the same file as one in ${owner}`);
+    seen.set(hash, finding.id);
+  }
+  const { before, after } = shots;
+  if (before && after) {
+    if (before.hash === after.hash) errors.push(`${finding.id}: before and after are the same image`);
+    if (before.size && after.size && before.size.width !== after.size.width) {
+      errors.push(`${finding.id}: captures use different widths (${before.size.width} and ${after.size.width})`);
+    }
+  }
+  return errors;
+}
+
+export function checkLedger(ledger, dir) {
+  const errors = [];
+  const features = ledger.features ?? [];
+  const findings = ledger.findings ?? [];
+  if (features.length === 0) errors.push("no features: map what the project promises first");
+  const ids = new Set();
+  for (const { id } of [...features, ...findings]) {
+    // The id becomes a file name and an HTML anchor, so keep it plain.
+    if (!/^[A-Za-z0-9_-]+$/.test(id ?? "")) errors.push(`invalid id: ${id}`);
+    if (ids.has(id)) errors.push(`duplicate id: ${id}`);
+    ids.add(id);
+  }
+  for (const f of features) {
+    for (const key of ["name", "source", "charter"]) if (!f[key]) errors.push(`${f.id}: missing ${key}`);
+    if (!["pass", "fail", "blocked"].includes(f.status)) errors.push(`${f.id}: status must be pass, fail, or blocked`);
+    if (f.status === "blocked" && !f.note) errors.push(`${f.id}: blocked needs a note with what is missing`);
+    const openBugs = findings.filter((b) => b.feature === f.id && b.type === "bug" && b.status === "open");
+    if (f.status === "pass" && openBugs.some((b) => SEVERITIES.indexOf(b.severity) < 2)) errors.push(`${f.id}: marked pass with an open critical or high bug`);
+    if (f.status === "fail" && openBugs.length === 0) errors.push(`${f.id}: marked fail without an open bug that explains it`);
+  }
+  const seen = new Map();
+  for (const b of findings) {
+    if (!features.some((f) => f.id === b.feature)) errors.push(`${b.id}: unknown feature ${b.feature}`);
+    if (!["bug", "suggestion", "question"].includes(b.type)) errors.push(`${b.id}: type must be bug, suggestion, or question`);
+    if (!b.title) errors.push(`${b.id}: missing title`);
+    if (b.type === "bug") {
+      for (const key of ["expected", "actual", "oracle"]) if (!b[key]) errors.push(`${b.id}: missing ${key}`);
+      if (!Array.isArray(b.steps) || b.steps.length === 0) errors.push(`${b.id}: missing steps`);
+      if (!SEVERITIES.includes(b.severity)) errors.push(`${b.id}: severity must be ${SEVERITIES.join(", ")}`);
+    }
+    if (b.status === "fixed") {
+      if (!b.test && !b.testReason) errors.push(`${b.id}: fixed without a test or a testReason`);
+      errors.push(...checkPair(b, dir, seen));
+    } else if (b.status === "open") {
+      if (!b.reason) errors.push(`${b.id}: open needs a reason`);
+    } else errors.push(`${b.id}: status must be fixed or open`);
+  }
+  return errors;
+}
+
+const escapeHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const cell = (s) => escapeHtml(s ?? "").replace(/\|/g, "\\|").replace(/\s*\n\s*/g, " ");
+const bySeverity = (a, b) => (SEVERITIES.indexOf(a.severity) + 1 || 9) - (SEVERITIES.indexOf(b.severity) + 1 || 9);
+
+export function toMarkdown(ledger) {
+  const t = labels(ledger.lang);
+  const findings = [...(ledger.findings ?? [])].sort(bySeverity);
+  const fixed = findings.filter((b) => b.status === "fixed");
+  const open = findings.filter((b) => b.status === "open");
+  const lines = [`### ${t.tested}`, "", `| ${t.feature} | ${t.source} | ${t.verdict} |`, "|---|---|---|"];
+  for (const f of ledger.features) lines.push(`| ${cell(f.name)} | ${cell(f.source)} | ${t[f.status]}${f.note ? `: ${cell(f.note)}` : ""} |`);
+  lines.push("", `### ${t.fixed}`, "");
+  if (fixed.length === 0) lines.push(t.none, "");
+  for (const b of fixed) {
+    lines.push(`#### ${b.id} · ${escapeHtml(b.title)}${b.severity ? ` (${t[b.severity]})` : ""}`, "");
+    if (b.actual) lines.push(`- **${t.before}:** ${escapeHtml(b.actual)}`, `- **${t.after}:** ${escapeHtml(b.expected)}`);
+    if (b.steps?.length) lines.push(`- **${t.steps}:** ${b.steps.map(escapeHtml).join(" → ")}`);
+    lines.push(`- **${t.test}:** ${escapeHtml(b.test ?? b.testReason)}`, "", `![${t.before} / ${t.after}: ${escapeHtml(b.title).replace(/[[\]]/g, "")}](IMAGE_URL/${b.id}.png)`, "");
+  }
+  lines.push(`### ${t.open}`, "");
+  if (open.length === 0) lines.push(t.none);
+  for (const b of open) lines.push(`- **${b.id}** (${t[b.type]}${b.severity ? `, ${t[b.severity]}` : ""}) ${escapeHtml(b.title)}: ${escapeHtml(b.reason)}`);
+  return `${lines.join("\n")}\n`;
+}
+
+function shotHtml(finding, side, dir) {
+  const file = path.resolve(dir, finding[side]);
+  if (isText(file)) {
+    const text = fs.readFileSync(file, "utf8").replace(/\u001b\[[0-9;?]*[A-Za-z]/g, "");
+    return { portrait: false, html: `<div class="term"><i></i><i></i><i></i><pre>${escapeHtml(text)}</pre></div>` };
+  }
+  const data = fs.readFileSync(file);
+  const { width, height } = pngSize(data);
+  const box = finding.mark?.[side];
+  const [x, y, w, h] = (Array.isArray(box) ? box : []).map(Number);
+  const pct = (part, whole) => `${(100 * part) / whole}%`;
+  const mark = [x, y, w, h].every(Number.isFinite)
+    ? `<b style="left:${pct(x, width)};top:${pct(y, height)};width:${pct(w, width)};height:${pct(h, height)}"></b>` : "";
+  return { portrait: height > width, html: `<div class="shot"><img src="data:image/png;base64,${data.toString("base64")}">${mark}</div>` };
+}
+
+export function pairHtml(finding, ledger, dir) {
+  const t = labels(ledger.lang);
+  const captions = { start: finding.steps?.join(" → "), before: finding.actual, after: finding.expected };
+  const sides = Object.keys(captions).filter((side) => finding[side]);
+  const shots = sides.map((side) => shotHtml(finding, side, dir));
+  // Side by side only for phone captures: desktop screens in one row are unreadable in a PR column.
+  const phone = shots.every((shot) => shot.portrait);
+  const figures = sides.map((side, i) => `<figure class="${side}"><figcaption><span>${t[side]}</span>${escapeHtml(captions[side] ?? "")}</figcaption>${shots[i].html}</figure>`);
+  return `<!doctype html><meta charset="utf-8"><style>
+*{box-sizing:border-box}body{margin:0;background:#fff;color:#16202e;font:20px/1.4 system-ui,sans-serif}
+main{width:1080px;padding:32px}h1{font-size:28px;margin:0 0 20px}
+.pair{display:grid;gap:10px 28px;grid-template-columns:repeat(${phone ? sides.length : 1},1fr)}
+figure{margin:0 0 18px;display:grid;grid-template-rows:subgrid;grid-row:span 2;align-items:start}
+figcaption span{display:inline-block;margin-right:10px;padding:2px 12px;border-radius:6px;background:#475467;color:#fff;font-weight:700}
+.before span{background:#b42318}.after span{background:#18794e}
+.shot{position:relative;border:1px solid #c5ccd6}.shot img{display:block;width:100%}
+.shot b{position:absolute;outline:4px solid #475467;outline-offset:5px;border-radius:4px}.before .shot b{outline-color:#b42318}.after .shot b{outline-color:#18794e}
+.term{background:#111821;color:#e6edf3;border-radius:10px;padding:14px 18px}.term i{display:inline-block;width:12px;height:12px;border-radius:50%;background:#5b6675;margin-right:7px}
+pre{margin:12px 0 0;font:17px/1.45 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+</style><main><h1>${escapeHtml(finding.title)}</h1><div class="pair">${figures.join("")}</div></main>`;
+}
+
+async function drawPairs(ledger, dir, out) {
+  // ESM import ignores NODE_PATH, where global Playwright installs usually live.
+  const { chromium } = createRequire(import.meta.url)("playwright");
+  fs.mkdirSync(out, { recursive: true });
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 1080, height: 800 }, deviceScaleFactor: 2 });
+    for (const finding of ledger.findings.filter((b) => b.status === "fixed")) {
+      await page.setContent(pairHtml(finding, ledger, dir));
+      const file = path.join(out, finding.id + ".png");
+      await page.locator("main").screenshot({ path: file });
+      console.error("pair:", file);
+    }
+  } finally {
+    await browser.close();
+  }
+}
+
+async function main(argv) {
+  const at = argv.indexOf("--pairs");
+  const out = at >= 0 ? argv[at + 1] : null;
+  const file = argv.find((a, i) => !a.startsWith("--") && !(at >= 0 && i === at + 1));
+  if (!file || (at >= 0 && (!out || out.startsWith("--")))) {
+    console.error("usage: qa-report.mjs qa.json [--pairs DIR] [--markdown]");
+    return 2;
+  }
+  const ledger = JSON.parse(fs.readFileSync(file, "utf8"));
+  const dir = path.dirname(path.resolve(file));
+  const errors = checkLedger(ledger, dir);
+  if (errors.length) {
+    for (const e of errors) console.error("FAIL", e);
+    return 1;
+  }
+  if (out) await drawPairs(ledger, dir, out);
+  if (argv.includes("--markdown")) process.stdout.write(toMarkdown(ledger));
+  const count = (s) => ledger.findings.filter((b) => b.status === s).length;
+  console.error("OK", ledger.features.length, "features,", count("fixed"), "fixed,", count("open"), "open");
+  return 0;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  process.exitCode = await main(process.argv.slice(2));
+}

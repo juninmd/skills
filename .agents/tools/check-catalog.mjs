@@ -21,7 +21,9 @@ import { listSkills } from "./skill-metadata.mjs";
 // dependencies, and current external sources before planning or coding).
 // 62 -> 63 for pr-footer-badges-evidence (PR footer model/harness badges and
 // pinned before/after visual evidence, owner request).
-export const MAX_SKILLS = 63;
+// 63 -> 64 for qa-tester (use the whole product locally as its user, then fix and
+// show it; homologate proves one known change on a live target, owner request).
+export const MAX_SKILLS = 64;
 
 export function checkCatalog(root = process.cwd(), maxSkills = MAX_SKILLS) {
   const readmePath = path.join(root, "README.md");

@@ -10,10 +10,11 @@ export const estimateTokens = (text) => Math.ceil(text.length / 4);
 // The global ceiling bounds the always-loaded index; it is a ratchet, moved
 // 4300 -> 4400 -> 4500 -> 5100 -> 5250 -> 5350 as the catalog grew from 65 to 83 skills, then
 // -> 5450 for the sixtieth skill (ci-autopilot) after consolidation cut the count,
-// -> 5507 for the sixty-third skill (pr-footer-badges-evidence, owner request). The
+// -> 5507 for the sixty-third skill (pr-footer-badges-evidence, owner request),
+// -> 5559 for the sixty-fourth skill (qa-tester, owner request). The
 // per-skill ceiling below is what keeps that honest: the catalog may grow by
 // adding skills, never by letting individual descriptions get fatter.
-export const TIER1_BUDGET = 5507;
+export const TIER1_BUDGET = 5559;
 export const TIER1_PER_SKILL_BUDGET = 100;
 // Tier 2 loads on activation, so depth here costs nothing until a skill is
 // picked. This is where a skill earns the right not to be generic. The ceiling
