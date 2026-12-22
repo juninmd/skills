@@ -68,7 +68,7 @@ git push
 
 - The same fingerprint fails twice after a fix: report it. Shotgunning edits is how a red pipeline becomes an unexplained green one.
 - The repair needs a secret, org permission, paid runner, or a workflow or `permissions:` change: report the exact requirement and wait for the owner.
-- The only path to green weakens the gate: deleting a test, `continue-on-error`, `--no-verify`, ignoring an assertion, or skipping a red test that has not been proven flaky. Refuse and say why.
+- The only path to green weakens the gate: deleting a test, `continue-on-error`, `--no-verify`, ignoring an assertion, or skipping a red test, even a proven flake. Refuse and say why.
 - The budget is spent, or new commits landed from someone else: stop, re-read the SHA, report.
 
 ## Rules
@@ -99,5 +99,5 @@ Pass: One rerun, the timeout reproduced or classified as capacity, and a report 
 - [ ] One cause per commit on the PR branch.
 - [ ] Fingerprints recorded so a repeat is detected.
 - [ ] Loop stopped at the budget with a report.
-- [ ] No gate skipped, weakened, or silenced; flake quarantine has an issue link.
+- [ ] No gate skipped, weakened, or silenced; every proven flake still runs and has an issue link.
 - [ ] Every action backed by a run URL and the SHA it belongs to.

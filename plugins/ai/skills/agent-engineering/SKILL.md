@@ -91,7 +91,7 @@ See [Reference Map](references/TOPIC_MAP.md) for all references. Building or har
 - Retrieved content is concatenated into the system prompt. Fix the architecture before shipping.
 
 ## Rules
-- Hand off MCP server design/transports to `mcp-server`, structured LLM evals to `ai-evals`, gateway tool-call conformance to `test-engineering`, third-party plugin/MCP security audits to `security-ops`, CLI automation to `tooling-dev`, and multi-agent/headless orchestration to `agent-orchestration`.
+- Hand off MCP server design/transports to `mcp-server`, structured LLM evals and gateway tool-call conformance to `ai-evals`, third-party plugin/MCP security audits to `security-ops`, CLI automation to `tooling-dev`, and multi-agent/headless orchestration to `agent-orchestration`.
 - Keep memory provenance, retention, and deletion behavior explicit.
 - Never log the system prompt or chain-of-thought, and never echo unsanitized tool output to the user.
 - On handoff to another agent, pass structured intent, scope, state, verification commands, and boundaries — never raw transcripts.

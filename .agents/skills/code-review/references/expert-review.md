@@ -132,7 +132,7 @@ Use it **only** on a plan or design with an open decision, or when asked. Ask on
 - The author must not be the only verifier: self-checks carry the same assumption that produced the bug. If the author is unavoidable, findings stay open until an outside signal confirms them: a test, a run, or another reader.
 - One defect means a whole class to sweep, not a single case to close; hand it to the [variant-analysis procedure](variant-analysis.md).
 - Two passes by one model share blind spots. If a second model is reachable, run the independent pass there and say which one answered; it costs more, so offer and wait rather than doing it by habit.
-- Root-causing a finding belongs to `observability`, writing the test it reveals to `test-engineering`, the delivery gate to `finishing-dev`.
+- Root-causing a finding belongs to `systematic-debugging`, writing the test it reveals to `test-engineering`, the delivery gate to `finishing-dev`.
 
 ## Checklist
 - [ ] Artifact, intended behavior, and acceptance criteria written down before reading the diff.

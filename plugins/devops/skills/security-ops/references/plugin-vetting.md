@@ -61,7 +61,7 @@ Agent clients now ship their own supply-chain checks: Codex verifies signed plug
 - Least privilege requires enforcement by the client or sandbox; frontmatter is not a security boundary. Include indirect tools and writable files in the exfiltration assessment.
 - One vetted extension is not a vetted supply chain. What it pulls in at runtime is also yours — dependency-level review stays with `security-ops`.
 - Trust does not transfer across bumps. The interesting attack is version 1.4, not version 1.0.
-- Building an MCP server or agent extension of your own is `agent-engineering`; this skill is only the consumer side.
+- Building your own MCP server is `mcp-server`, and your own agent extension is `agent-engineering`; this skill is only the consumer side.
 
 ## Checklist
 - [ ] Least privilege defined before reading the implementation.

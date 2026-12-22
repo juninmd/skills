@@ -4,7 +4,7 @@ Guidelines for ensuring security, stability, and maintainability of Kubernetes d
 
 ## 1. Best Practices
 - **Version via SemVer:** Strictly follow semantic versioning for both chart and app.
-- **Resource Management:** Always define CPU/Memory `requests` and `limits`.
+- **Resource Management:** Always define CPU/memory `requests` and a memory `limit`; set a CPU limit only with a measured reason, since a tight one throttles (`finops-cost`).
 - **Naming:** Use lowercase and hyphens; follow the "Fullname" helper pattern.
 - **Immutable Tags:** Avoid `latest`; use specific versions or image SHAs.
 - **Security:** Use Kubernetes `Secrets`; never put plain-text secrets in `values.yaml`.

@@ -24,7 +24,7 @@ A pull request that merges green with proof that the app still works. Done means
 Every task, including non-PR fixes, refactors, analyses, and docs, closes with a [verification closeout receipt](references/closeout-receipt.md): fresh evidence after the last edit, covered vs uncovered scope, confidence A/B/C, corrected inherited claims, and task completion separated from requirement acceptance.
 
 ## Preflight
-Confirm what the request authorizes (commit, push, PR). Resolve the real PR base (never assume `main` or diff only the last commit).
+Confirm what the request or a standing user/repository rule authorizes (commit, push, PR); a standing rule counts, so do not ask again. A merge always needs an explicit user request. Resolve the real PR base (never assume `main` or diff only the last commit).
 
 ```bash
 git status --short
@@ -50,7 +50,7 @@ Run `gh` probes only for GitHub remotes (`gh >= 2.30` for `pr checks --json`; fa
    - Run an evidence capture pass ([PR evidence](references/pr-evidence.md)) only when applicable (UI/UX, CLI output, or contract payload changes); skip for internal-only refactors and justify why in the PR body. Open every capture and confirm it shows this project's surface (unique hash, final URL returns 200); a missing, invented, or copied screenshot from another app is a blocker. In headless CLI sessions where GitHub `user-attachments` upload is unavailable, attach assets via an authorized store/release or keep local captures ready and flag the manual UI drag-and-drop step as a blocker before marking ready — never invent URLs or paste local disk paths. Close PR bodies, PR comments, and task-delivery comments with model/harness footer badges and pinned before/after proof per [pr-footer-badges-evidence](../pr-footer-badges-evidence/SKILL.md).
    - Draft branch name, PR title, and body from the final diff per [PR title and branch standard](references/pr-title-and-branch-standard.md), starting from `.github/pull_request_template.md` when present. Every claim must trace to a diff line; exclude secrets and raw logs.
 6. **Publish within authorization.** Stage only reviewed files, verify `git diff --cached --check` and [git best practices](references/git-best-practices.md), commit, push, and open/update the PR (passing `--body-file`). Confirm the pushed SHA matches the reviewed candidate. Ask once for any missing publication authority after showing the ready artifacts.
-7. **Verify CI and report.** Inspect all PR checks per [phase-done](references/phase-done.md) unless the user explicitly declines (then mark CI unverified). When a check fails, hand the repair loop to `ci-healing`. Any commit it pushes is an unreviewed candidate: return to step 2 (audit ledger), step 3 (independent review), and step 4 (re-verification) before calling the PR ready. Report PR URL, exact head SHA, check outcomes, and open comments. **Never auto-merge.**
+7. **Verify CI and report.** Inspect all PR checks per [phase-done](references/phase-done.md) unless the user explicitly declines (then mark CI unverified). When a check fails, hand the repair loop to `ci-healing`. Any commit it pushes is an unreviewed candidate: return to step 2 (audit ledger), step 3 (independent review), and step 4 (re-verification) before calling the PR ready. Report PR URL, exact head SHA, check outcomes, and open comments. Never merge on your own initiative; an explicit user request to merge follows [phase-done](references/phase-done.md#merge-on-request).
 8. **Return to default branch.** At every delivery handoff — even if monitoring was declined, pending, or blocked — run [return to default branch](references/return-to-default.md). Verify active checkout path and default branch, or report the exact blocker.
 
 ## PR Preparation
@@ -82,7 +82,7 @@ Match draft vs ready status; call ready only when every check succeeds and block
 
 ## Rules
 - Review the full candidate against its real merge base, never just the latest commit.
-- Never stage unrelated files, bypass hooks, drop acceptance criteria, or auto-merge.
+- Never stage unrelated files, bypass hooks, drop acceptance criteria, or merge without an explicit user request.
 - A pushed branch proves neither runtime behavior nor deployment; live-target proof belongs to `homologate`.
 - Distinguish structural CI failures (empty steps, runner/quota outage) via `gh run view` before blaming the diff; they still block readiness.
 
@@ -113,6 +113,6 @@ Pass: PR body passes `pnpm run pr:evidence`; every check read, not just the summ
 - [ ] Risk-appropriate independent reviews completed with spec compliance (Stage 1) before code quality and security (Stage 2); any trivial-diff scope reduction recorded.
 - [ ] PR body traces every claim to the diff; applicable evidence attached (or manual upload blocker named).
 - [ ] Every applicable capture opened and verified: right surface, unique hash across the session, final URL returns 200.
-- [ ] Pushed SHA matches reviewed candidate; all checks inspected (or opt-out recorded); no auto-merge.
+- [ ] Pushed SHA matches reviewed candidate; all checks inspected (or opt-out recorded); no merge without an explicit request.
 - [ ] Active checkout returned to default branch (or exact blocker reported).
 - [ ] Every review finding is adjudicated against the real code and re-verified after the fix.

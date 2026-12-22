@@ -42,7 +42,7 @@ Ad-hoc example: `uv run --with requests python -c "import requests; print(reques
 ## Before Migration
 
 - [ ] **Determine layout**: `src/` or flat? Configure `[tool.uv.build-backend]` if flat
-- [ ] **Decide uv.lock strategy**: app (commit) vs library (.gitignore)
+- [ ] **Commit `uv.lock`**: confirm no `.gitignore` rule hides it, for apps and libraries
 - [ ] **Backup current state**: Create a branch or tag before starting
 
 ## Cleanup Old Artifacts
@@ -78,9 +78,6 @@ __pycache__/
 # Tools
 .ruff_cache/
 .ty/
-
-# uv (for libraries only - apps should commit uv.lock)
-# uv.lock
 ```
 
 ## pyproject.toml Sections to Remove

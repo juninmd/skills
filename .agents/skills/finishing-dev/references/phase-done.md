@@ -9,7 +9,10 @@ Owned by `finishing-dev`; this file is not a standalone skill.
 
 When the delivery resolves tracked tickets, handle them one at a time, each with the change that fixes it, and link each from the PR (`Fixes #n`) so it closes with the merge. Closing a ticket by hand is a public write: confirm with the user, and only after the fix is merged. Carry out only the changes the review approved; its decisions are not revisited at this stage. Past about three tickets in one batch, audit the combined tree before committing and pushing using `code-review`'s untrusted-contribution checklist.
 
-Merge is a separate explicit user decision handled by `git-workflow` after all checks succeed. Publication and Argo/CI health do not prove application runtime behavior.
+Publication and Argo/CI health do not prove application runtime behavior.
+
+## Merge on request
+Merge is a separate explicit user decision, and this skill carries it out. Merge only the PR the user named, with the repository's configured strategy, once every check is green on the reviewed head SHA and no substantive finding or thread is open; pass that SHA to the merge call so a late push cannot ride along. Unattended auto-merge exists only under an owner-approved policy (`ci-autopilot` or a repository bot).
 
 ## CI flaky vs genuinely red
 A red check is not automatically a real defect, and a green rerun is not automatically proof of health. Treat "just rerun it" as a claim requiring the same evidence as any other.

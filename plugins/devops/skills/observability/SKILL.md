@@ -1,7 +1,7 @@
 ---
 name: observability
 description: |
-  Diagnose bugs and stabilize production incidents. Use for root-cause debugging, OTel logs/traces, alerting, SLOs, error budgets, postmortems, network triage, log-watch-fix. Trigger on 'prod is down', 'find this bug', 'why is this timing out', 'acompanhe os logs e corrija'. Not product-analytics, test-engineering, performance-engineering.
+  Diagnose production incidents. Use for OTel logs/traces, alerting, SLOs, error budgets, postmortems, timeouts, log-watch-fix. Trigger on 'prod is down', 'acompanhe os logs'. Not systematic-debugging.
 ---
 
 # Observability
@@ -22,14 +22,15 @@ git log --oneline -10                          # recent changes, for a bug hunt
 
 | Request | Path |
 |---|---|
-| Bug, failing test, or unexplained behavior with no proven cause | [debugging-phases.md](references/debugging-phases.md), every phase in order |
+| Production bug with no proven cause | [debugging-phases.md](references/debugging-phases.md), every phase in order |
+| Bug or failing test outside production | Hand off to `systematic-debugging` |
 | Failure crosses the network, layer unknown | [diagnostics.md](references/diagnostics.md) layer triage, then debugging-phases |
 | Production down, users affected | [incident-response.md](references/incident-response.md) first; diagnose after mitigation |
 | Watch live logs and fix until clean | [log-watch-fix.md](references/log-watch-fix.md) |
 | Design signals: SLIs, SLOs, instrumentation, alerts | Workflow steps 2–9 |
 
 ## Workflow
-1. Classify the request with the table above. For a bug, follow [debugging-phases](references/debugging-phases.md): no hypothesis or fix until one already-run command goes red on the user's exact symptom; raise a flaky bug's repro rate before guessing; redact secrets and PII from every captured log.
+1. Classify the request with the table above. For a production bug, follow [debugging-phases](references/debugging-phases.md): no hypothesis or fix until one already-run command goes red on the user's exact symptom; raise a flaky bug's repro rate before guessing; redact secrets and PII from every captured log.
 2. Name the user-visible outcomes, then the SLIs that measure them using the four golden signals (latency, traffic, errors, saturation). An SLI nobody can tie to a user is a graph, not a signal.
 3. Set SLO targets with an explicit error budget and budget policy (exhaustion action, approvers, review date); see [alerting-and-oncall.md](references/alerting-and-oncall.md) for burn-rate math and policy details.
 4. Instrument with OpenTelemetry across logs, metrics, and traces, propagating trace context across every hop. Use stable HTTP semconv (`http.request.method`, `http.response.status_code`, `http.route` from the route template only; opt in via `OTEL_SEMCONV_STABILITY_OPT_IN=http/dup` or `http`), emit structured OTel Logs/Events with trace/span IDs, and verify `OTEL_EXPORTER_OTLP_*` endpoint and collector health before shipping.

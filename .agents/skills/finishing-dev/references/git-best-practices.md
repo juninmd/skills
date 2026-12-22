@@ -3,12 +3,12 @@ Use `git-workflow` for staging, committing, pushing, rebasing, and release tags.
 
 1. Resolve base, head, remote, branch ownership, and unrelated modifications.
 2. Inspect all candidate and staged changes, including generated output and relevant untracked files. Stage only reviewed paths.
-3. Use existing explicit user authorization for commit/push/PR operations; prepare concrete artifacts before asking only for any missing authority.
+3. Use the authorization already given for commit/push/PR operations, by the request or a standing user/repository rule; prepare concrete artifacts before asking only for any missing authority.
 4. Verify commit hooks did not change the reviewed candidate. Re-review affected paths if they did.
 5. Push without force by default; do not rewrite shared history without explicit authorization. Verify remote head equals intended local head.
 6. Create/update the PR with a real multiline body file. Inspect all CI, review state, and comments before readiness.
 
-No automatic merge, branch deletion, deployment, or release publication. Preserve secrets and unrelated work. See [review protocol](review-protocol.md) for the pre-PR gate.
+No unrequested merge, branch deletion, deployment, or release publication. Preserve secrets and unrelated work. See [review protocol](review-protocol.md) for the pre-PR gate.
 
 ## Generated files and lockfiles in the diff
 A PR that regenerates a lockfile, a client, a snapshot, or a compiled asset carries two different diffs at once: the hand-written change and its generated consequence. Review them differently.

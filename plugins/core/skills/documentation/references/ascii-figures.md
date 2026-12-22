@@ -61,7 +61,7 @@ Settle where the text lands before choosing a form. The same block that renders 
 - One accent idea per figure. A second visual dimension needs a second figure.
 - Keep the figure next to the claim it proves. A figure two paragraphs from its sentence is decoration.
 - Prose carries the argument; the figure only compresses it. Anything the reader must know cannot live in the drawing alone.
-- Screenshots of real interfaces are a different tool — `frontend-engineering` owns those, and `documentation` owns where any of it belongs.
+- Screenshots of real interfaces are a different tool — `test-engineering` owns those, and `documentation` owns where any of it belongs.
 
 ## Checklist
 - [ ] Each figure proves one named claim, stated in prose directly above it.

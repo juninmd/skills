@@ -56,7 +56,7 @@ tail -n 30 /tmp/test.log; exit $status
 | Run passed | none — the exit status is the whole result |
 | Run failed | last ~30 lines, then the failing target re-run verbosely |
 | Failure is not in the tail (early error, hang) | grep the log for `error|fail|timeout`, still bounded |
-| Diagnosing, not verifying | go verbose deliberately, scoped to one test or one file — that is `observability` |
+| Diagnosing, not verifying | go verbose deliberately, scoped to one test or one file — that is `systematic-debugging` |
 | Flaky or nondeterministic | keep the seed and the run count, not the log — `test-engineering` |
 
 ## Stop

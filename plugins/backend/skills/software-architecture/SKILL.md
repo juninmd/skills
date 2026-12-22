@@ -27,7 +27,7 @@ Read the existing glossary and ADRs before proposing anything; a design that con
 1. Map what exists — entry points, dependencies, ownership, runtime boundaries, change pain — with `starting-dev`. Never redesign a system you have only read about.
 2. State the invariant or failure the design must improve, and collect the evidence: coupling metrics, test times, latency, incident history.
 3. Compare the smallest viable options against migration cost, operational cost, and reversibility; run the necessity, minimality, and falsification checks in [decision-hygiene.md](references/decision-hygiene.md) before adding branches, fallbacks, adapters, or new state owners. Reversibility is the tiebreaker.
-4. Protect behavior with characterization tests before moving a boundary — `code-review` covers writing them.
+4. Protect behavior with characterization tests before moving a boundary — `refactoring` covers writing them.
 5. Move one boundary at a time and verify dependency direction, behavior, and deployability after each.
 6. Record a boundary/structure ADR only when the decision has real alternatives or long-lived consequences (technology/dependency-choice ADRs belong to `stack-selection`).
 

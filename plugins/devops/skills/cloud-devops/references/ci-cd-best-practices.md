@@ -29,9 +29,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@<40-char-commit-sha> # v<x.y.z>
-      - uses: pnpm/action-setup@<40-char-commit-sha> # v<x.y.z>
-        with:
-          version: 10 # match the repo's pnpm pin
+      - uses: pnpm/action-setup@<40-char-commit-sha> # v<x.y.z>; reads `packageManager`
       - uses: actions/setup-node@<40-char-commit-sha> # v<x.y.z>
         with:
           node-version: '24' # match the repo's Node pin
@@ -65,7 +63,7 @@ permissions:
   id-token: write   # required to request the OIDC token; nothing else by default
   contents: read
 steps:
-  - uses: aws-actions/configure-aws-credentials@v4
+  - uses: aws-actions/configure-aws-credentials@<40-char-commit-sha> # v<x.y.z>
     with:
       role-to-assume: arn:aws:iam::123456789012:role/deploy-role
       aws-region: us-east-1

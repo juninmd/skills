@@ -39,10 +39,9 @@ the lockfile, and it skips resolution entirely.
 
 ```yaml
 # GitHub Actions
-- uses: actions/checkout@v4
-- uses: pnpm/action-setup@v4
-  with: { version: 9 }
-- uses: actions/setup-node@v4
+- uses: actions/checkout@<40-char-commit-sha> # v<x.y.z>
+- uses: pnpm/action-setup@<40-char-commit-sha> # v<x.y.z>; reads `packageManager`
+- uses: actions/setup-node@<40-char-commit-sha> # v<x.y.z>
   with: { node-version: 24, cache: 'pnpm' }
 - run: pnpm install --frozen-lockfile
 - run: pnpm test
@@ -57,7 +56,7 @@ For large repos cache the store explicitly:
 - name: Get pnpm store directory
   shell: bash
   run: echo "STORE_PATH=$(pnpm store path --silent)" >> $GITHUB_ENV
-- uses: actions/cache@v4
+- uses: actions/cache@<40-char-commit-sha> # v<x.y.z>
   with:
     path: ${{ env.STORE_PATH }}
     key: ${{ runner.os }}-pnpm-store-${{ hashFiles('**/pnpm-lock.yaml') }}

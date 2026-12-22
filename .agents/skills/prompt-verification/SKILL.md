@@ -30,7 +30,7 @@ State the scope: modules, endpoints, commands, or docs the ask touches. Search b
 ## Workflow
 
 1. **Test the premise against repository constraints.** Check `AGENTS.md`/`CLAUDE.md`, ADRs, CI workflows, and gates (`deny.toml`, i18n, bundle or token limits, migration rules, lockfile policy); cite `file:line`. A premise relying on a forbidden dependency, unapproved architecture, impossible migration, or broken gate is a premise conflict: re-evaluate premise instead of specifying around it.
-2. **Check whether the need and feature already exist in code.** Extract behavior, domain nouns, routes, commands, config keys, schema fields, and synonyms. Search source, tests, docs, migrations, flags, and utilities, then read the owning code path. Classify as exists, partially exists, new, or premise conflict; cite `file:line` and state whether existing behavior fits or which small extension closes the gap.
+2. **Check whether the need and feature already exist in code.** Extract behavior, domain nouns, routes, commands, config keys, schema fields, and synonyms. Search source, tests, docs, migrations, flags, and utilities, then read the owning code path. Classify as exists, partially exists, new, decided or in progress (step 3 evidence), or premise conflict; cite `file:line` and state whether existing behavior fits or which small extension closes the gap.
 3. **Check PRs, issues, and repository history.** Search open and recent merged or closed PRs and issues for duplicates, in-progress work, rejections, and recorded decisions; inspect matching branches, worktrees, and `git log`. Use `gh`, `glab`, the tracker MCP server/CLI, or local tracker exports. Record numbers, states, dates, and impact; declare an unreachable tracker in `Unchecked` instead of implying it was empty.
 4. **Assess impact, risks, and in-scope improvements.** Map blast radius: callers, consumers, contracts, schemas, migrations, breaking changes, rollback, security boundaries, performance, and UX or accessibility. Name risks with trigger and mitigation. List simple high-return adjustments inside scope that reuse existing code; keep larger refactors out of scope.
 5. **Validate libraries and dependencies, installed first.** Inspect manifests (`package.json`, `Cargo.toml`, `pyproject.toml`, `go.mod`, equivalents) and lockfiles for an installed direct or transitive dependency, wrapper, or utility that already solves the need without a new package. Then verify any suggested library live: latest stable version, release age, maintenance or deprecation, advisories and CVEs, license, stack compatibility, and lockfile constraints; present a better alternative when one exists. Route the final stack decision and ADR to `stack-selection` after the verdict; never decide from memory.
@@ -45,14 +45,14 @@ State the scope: modules, endpoints, commands, or docs the ask touches. Search b
 | Exists | Behavior is present and satisfies the ask | Reuse; cite the path and stop |
 | Partially exists | Present with a gap or mismatch | Extend existing path; name the delta |
 | New | Absent or incompatible; premise passes constraints | Build new; name blast radius and risks |
-| Decided or in progress | Open PR, issue, or rejection covers it | Reuse or coordinate; do not duplicate |
+| Decided or in progress | Open PR, issue, or rejection covers it | Reuse; coordinate with that work, do not duplicate |
 | Premise conflict | Ask contradicts AGENTS.md, an ADR, or a CI/quality gate | Re-evaluate premise; name the rule |
 
 Report shape, filled with evidence, not adjectives:
 
 ```text
 Premise: <constraints checked with file:line; conflicts or none>
-Verdict: exists | partially exists | new | premise conflict
+Verdict: exists | partially exists | new | decided or in progress | premise conflict
 Evidence: <file:line>; PRs/issues <numbers or links>
 Dependencies: <installed lockfile match vs suggested; version, date, advisories, license>
 Impact and risks: <blast radius, contracts, security, performance, UX>
@@ -94,7 +94,7 @@ Pass: Premise and constraint `file:line` evidence; code, PR, and issue evidence;
 ## Checklist
 - [ ] Ask restated and scope named; premise tested against AGENTS.md, ADRs, and CI/quality gates with `file:line`.
 - [ ] Code, tests, docs, config, and migrations searched by domain concept with `file:line` evidence.
-- [ ] Classification recorded as exists, partially exists, new, or premise conflict, with fit or delta stated.
+- [ ] Classification recorded as exists, partially exists, new, decided or in progress, or premise conflict, with fit or delta stated.
 - [ ] Open and recent PRs, issues, branches, worktrees, and git history checked, or the access gap declared.
 - [ ] Blast radius, contracts, migrations, security, performance, and UX risks listed; in-scope opportunities separated from out-of-scope notes.
 - [ ] Manifests and lockfiles checked for an installed equivalent before adding a package; suggested libraries validated live for version, maintenance, advisory, license, and stack fit.
