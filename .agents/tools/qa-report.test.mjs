@@ -29,7 +29,8 @@ function setup(t, change = () => {}) {
   const ledger = {
     app: "Agenda",
     lang: "pt-BR",
-    features: [{ id: "F1", name: "Remarcar", source: "README.md:6", charter: "Explorar", status: "pass", tried: { normal: "salvou", invalid: "recusou", twice: "um só", reload: "continua", combined: "com filtro, certo" } }],
+    services: {},
+    features: [{ id: "F1", name: "Remarcar", source: "README.md:6", charter: "Explorar", status: "pass", tried: { normal: "salvou", invalid: "recusou", twice: "um só", reload: "continua", combined: "com filtro, certo", fails: "avisa e guarda o texto" } }],
     findings: [{
       id: "B1", type: "bug", feature: "F1", severity: "high", status: "fixed", title: "Dia errado",
       steps: ["Abra", "Remarque"], expected: "terça", actual: "segunda", oracle: "README.md:6",
@@ -57,7 +58,7 @@ test("a fix without proof fails: no before capture, or no test", (t) => {
 test("a pass nobody ran is a gap, so the second click cannot be forgotten", (t) => {
   assert.match(setup(t, (l) => { delete l.features[0].tried.twice; }).errors, /tried is missing twice:/);
   assert.match(setup(t, (l) => { l.features[0].tried.reload = "Não rodado no navegador; pelo código, funciona"; }).errors, /tried is missing reload:/);
-  assert.match(setup(t, (l) => { delete l.features[0].tried; }).errors, /missing normal, invalid, twice, reload, combined/);
+  assert.match(setup(t, (l) => { delete l.features[0].tried; }).errors, /missing normal, invalid, twice, reload, combined, fails/);
   assert.equal(setup(t, (l) => { l.findings = []; Object.assign(l.features[0], { status: "blocked", note: "sem chave", tried: undefined }); }).errors, "");
 });
 
@@ -145,6 +146,7 @@ test("a suggestion must say what the user gains, and nothing else", (t) => {
 test("a fix needs the failing run of its test and the final check", (t) => {
   assert.match(setup(t, (l) => { delete l.findings[0].red; }).errors, /B1: red is missing/);
   assert.match(setup(t, (l) => { l.findings[0].red = "TypeError: l.logout is not a function"; }).errors, /because the code did not exist/);
+  assert.equal(setup(t, (l) => { l.findings[0].red = "TypeError: name?.trim is not a function"; }).errors, "");
   assert.match(setup(t, (l) => { delete l.final; }).errors, /final is missing/);
   assert.equal(setup(t, (l) => { delete l.final; l.findings = []; }).errors, "");
 });
@@ -154,6 +156,27 @@ test("the report opens with the totals and shows how each feature was tried", (t
   assert.match(md, /^\*\*1\*\* funcionalidades testadas · \*\*1\*\* correções \(1 com teste automático\) · \*\*0\*\* defeitos em aberto/);
   assert.match(md, /duas vezes: um só/);
   assert.match(md, /npm test: 3 pass/);
+});
+
+test("every way a service can fail has to be seen, and the report says a stand-in was used", (t) => {
+  const seen = Object.fromEntries(["slow", "hang", "reset", "lost", "500", "429", "html", "empty"].map((mode) => [mode, "avisou"]));
+  const { ledger, errors } = setup(t, (l) => { l.services = { pagamento: seen }; });
+  assert.equal(errors, "");
+  assert.match(toMarkdown(ledger), /o serviço real não foi usado[\s\S]*\*\*pagamento\*\*\n[\s\S]*nunca responde: avisou/);
+  assert.match(setup(t, (l) => { l.services = { pagamento: { ...seen, html: "" } }; }).errors, /services\.pagamento is missing html:/);
+  assert.match(setup(t, (l) => { delete l.services; }).errors, /services is missing/);
+});
+
+test("a bug cannot be left for a later pull request: only a decision of the owner keeps it open", (t) => {
+  const open = (reason) => setup(t, (l) => { l.features[0].status = "fail"; Object.assign(l.findings[0], { status: "open", reason }); delete l.findings[0].after; }).errors;
+  assert.match(open("Fica para o próximo PR"), /"later" is not a reason/);
+  assert.equal(open("O dono precisa escolher entre avisar e bloquear"), "");
+});
+
+test("excuses are gaps: an n/a or a block that only says nobody tried", (t) => {
+  assert.match(setup(t, (l) => { l.features[0].tried.fails = "n/a: a queda não foi testada nesta sessão"; }).errors, /tried is missing fails:/);
+  assert.match(setup(t, (l) => { l.findings = []; Object.assign(l.features[0], { status: "blocked", note: "não exercitado: sem roteiro de teclado" }); }).errors, /blocked is for what cannot be tried here/);
+  assert.equal(setup(t, (l) => { l.features[0].tried.invalid = "n/a: a tela não recebe texto"; }).errors, "");
 });
 
 test("an id that could escape the output folder is rejected", (t) => {

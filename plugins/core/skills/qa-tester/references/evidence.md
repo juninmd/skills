@@ -22,10 +22,12 @@ One JSON file outside the repository. `scripts/qa-report.mjs` checks it, draws t
         "invalid": "31/02 mostra 'Data inválida' e nada muda",
         "twice": "Cliquei duas vezes em Salvar; um horário só",
         "reload": "Reiniciei o app; continua às 15:00",
-        "combined": "Com o filtro 'Hoje' ligado, remarcou a pessoa certa"
+        "combined": "Com o filtro 'Hoje' ligado, remarcou a pessoa certa",
+        "fails": "Com o servidor parado, avisa 'Sem conexão' e mantém o que digitei"
       } },
-    { "id": "F2", "name": "Lembrete por SMS", "source": "README.md:9", "charter": "...", "status": "blocked", "note": "sem chave de sandbox" }
+    { "id": "F2", "name": "Lembrete por SMS", "source": "README.md:9", "charter": "...", "status": "blocked", "note": "o contrato do serviço de SMS não está documentado" }
   ],
+  "services": {},
   "findings": [
     {
       "id": "B1", "type": "bug", "feature": "F1", "severity": "high", "status": "fixed",
@@ -47,9 +49,11 @@ One JSON file outside the repository. `scripts/qa-report.mjs` checks it, draws t
 | Field | Values |
 |---|---|
 | feature `status` | final verdict on the final code: `pass`, `fail`, `blocked` (needs `note`) |
-| feature `tried` | the five passes, each with what you did and what the screen showed, or `n/a: why` when it cannot apply. "Not run" is a gap, not an answer. Required unless `blocked`; fill it right after the run, never at the end from memory |
+| `services` | `{}`, or each outside service the app calls and what the user saw in every mode of the fake: `{ "pagamento": { "slow": "Mostrou 'Processando' e concluiu", "hang": "Em 8 s avisou e guardou o texto", "reset": "...", "lost": "...", "500": "...", "429": "...", "html": "...", "empty": "..." } }` |
+| feature `tried` | the six passes, each with what you did and what the screen showed, or `n/a: why` when it cannot apply. "Not tested this session" is a gap, not an answer. Required unless `blocked`; fill it right after the run, never at the end from memory |
 | finding `type` | `bug`, `suggestion`, `question` |
 | finding `status` | every type needs one: `fixed` (needs `before`, `after`, `cause`, `commit`, and `test` or `testReason`; critical and high need `test`, except a `testReason` that starts with `screen:`, for what lives only in the page) or `open` (needs `reason`; a bug also needs `before`, because the owner decides by looking) |
+| `specs`, `rules` | the specification files checked and one verdict per rule, from `spec-rules.mjs`: `{ "rule": "openspec/.../spec.md:12", "text": "...", "status": "meets", "seen": "Na 6ª tentativa mostrou 'Aguarde 10 min'", "finding": "B3" }`. Required when the project has `openspec/` |
 | suggestion `gain` | what the user can do, or stops suffering, with it. No `status` or `reason` needed while it is only listed |
 | `red` | the line the new test printed on the parent commit, from the bug itself: "is not a function" only says the code was new. Needed with `test` |
 | `issue` | optional, `#12`: the pull request closes it |
@@ -86,9 +90,8 @@ await browser.close();
 Run both copies at once and point the same script at each port; two scripts drift apart. Restart the fixed copy after every fix:
 
 ```bash
-set -m                                                                                                   # each server gets its own process group
-serve() { (cd "$2" && PORT="$3" exec npm start) > "$QA/$1.log" 2>&1 & echo $! > "$QA/$1.pid"; }          # add the project's own data variable
-stop() { kill -- "-$(cat "$QA/$1.pid")"; }                                                               # that server and its children, nothing else
+serve() { ( set -m; cd "$2" && PORT="$3" npm start > "$QA/$1.log" 2>&1 & echo $! > "$QA/$1.pid" ); }      # add the project's own data variable
+stop() { kill -- "-$(cat "$QA/$1.pid")"; sleep 1; curl -s -o /dev/null "localhost:$2" && echo "port $2 STILL ANSWERS: the old process is alive"; }
 serve original "$QA/original" 4101; serve fixed "$PWD" 4102
 ```
 

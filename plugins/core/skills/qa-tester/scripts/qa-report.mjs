@@ -5,13 +5,20 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { FAILURES } from "./fake-service.mjs";
 import { checkCommits } from "./qa-commits.mjs";
 import { drawPairs, escapeHtml, isDrawn, isText, labels, pngSize, terminalHtml, terminalText } from "./qa-pairs.mjs";
+import { checkRules } from "./spec-rules.mjs";
 
 const SEVERITIES = ["critical", "high", "medium", "low"];
 // The passes a tester skips when in a hurry; the ledger must say what each one showed.
-const PASSES = ["normal", "invalid", "twice", "reload", "combined"];
-const NOT_RUN = /^(?:n[aã]o (?:rod|test|execut)|not (?:run|tested|tried)|untested)/i;
+const PASSES = ["normal", "invalid", "twice", "reload", "combined", "fails"];
+const NOT_RUN = /(?:^|[^\p{L}])(?:n[aã]o (?:foi |foram )?(?:rodad|testad|executad|exercitad|exercid|derrubad)|(?:not|never) (?:been )?(?:run|tested|tried|exercised)|untested|nesta sess[aã]o|(?:in|during) this session)/iu;
+const NEW_CODE = /is not a function|is not defined|cannot find module|no attribute/i;
+// The app choking on a number where it expected text is the bug itself.
+const BAD_INPUT = /\.(?:trim|split|slice|replace|match|includes|toLowerCase|toUpperCase|map|filter|forEach|join|toFixed) is not a function/;
+const POSTPONED = /(?:pr[oó]xim[oa]|outr[oa]|futur[oa]|next|another|later|future|follow-?up) (?:pr|pull request|vers[aã]o|release|version)\b/i;
+const unanswered = (answer) => !String(answer ?? "").trim() || NOT_RUN.test(answer);
 const PROMPT = /^\s*(?:\$|>|PS[^>\n]*>|[A-Z]:[^>\n]*>) ?\S/;
 
 function checkPair(finding, dir, seen, sides = ["start", "before", "after"]) {
@@ -61,9 +68,10 @@ export function checkLedger(ledger, dir, repo = process.cwd()) {
   for (const f of features) {
     for (const key of ["name", "source", "charter"]) if (!f[key]) errors.push(`${f.id}: missing ${key}`);
     if (!["pass", "fail", "blocked"].includes(f.status)) errors.push(`${f.id}: status must be pass, fail, or blocked`);
-    const untried = PASSES.filter((pass) => !String(f.tried?.[pass] ?? "").trim() || NOT_RUN.test(f.tried[pass].trim()));
+    const untried = PASSES.filter((pass) => unanswered(f.tried?.[pass]));
     if (f.status !== "blocked" && untried.length) errors.push(`${f.id}: tried is missing ${untried.join(", ")}: do it in the running app and write what the user sees, or "n/a: why"`);
     if (f.status === "blocked" && !f.note) errors.push(`${f.id}: blocked needs a note with what is missing`);
+    if (f.status === "blocked" && NOT_RUN.test(f.note ?? "")) errors.push(`${f.id}: blocked is for what cannot be tried here (no device, no contract). This one can: try it, or write "not reached"`);
     const openBugs = findings.filter((b) => b.feature === f.id && b.type === "bug" && b.status === "open");
     if (f.status === "pass" && openBugs.some((b) => SEVERITIES.indexOf(b.severity) < 2)) errors.push(`${f.id}: marked pass with an open critical or high bug`);
     if (f.status === "fail" && openBugs.length === 0) errors.push(`${f.id}: marked fail without an open bug that explains it`);
@@ -90,14 +98,20 @@ export function checkLedger(ledger, dir, repo = process.cwd()) {
       if (!other) commits.set(b.commit, b);
       errors.push(...checkPair(b, dir, seen));
       if (b.test && !b.red) errors.push(`${b.id}: red is missing: run the new test without the fix and copy the line that fails`);
-      if (/is not a function|is not defined|cannot find module|no attribute/i.test(b.red ?? "")) errors.push(`${b.id}: red fails because the code did not exist, not because of the bug: test through what already exists, or extract the old logic first`);
+      if (NEW_CODE.test(b.red ?? "") && !BAD_INPUT.test(b.red)) errors.push(`${b.id}: red fails because the code did not exist, not because of the bug: test through what already exists, or extract the old logic first`);
     } else if (b.type === "suggestion" && (b.status ?? "open") === "open") {
       if (!b.gain) errors.push(`${b.id}: a suggestion needs gain: what the user can do, or stops suffering, with it`);
     } else if (b.status === "open") {
       if (!b.reason) errors.push(`${b.id}: open needs a reason`);
+      if (b.type === "bug" && POSTPONED.test(b.reason ?? "")) errors.push(`${b.id}: "later" is not a reason: fix it now, or write what only the owner can decide`);
       // The owner decides about an open bug by looking at it.
       if (b.type === "bug") errors.push(...checkPair(b, dir, seen, ["start", "before"]));
     } else errors.push(`${b.id}: status must be fixed or open`);
+  }
+  if (!ledger.services || typeof ledger.services !== "object") errors.push('services is missing: {} when the app calls nothing outside, or { "payment": { "slow": "what the screen showed", ... } } with every mode of the fake');
+  for (const [name, seen] of Object.entries(ledger.services ?? {})) {
+    const skipped = Object.keys(FAILURES).filter((mode) => unanswered(seen?.[mode]));
+    if (skipped.length) errors.push(`services.${name} is missing ${skipped.join(", ")}: put the fake in each mode, use the app, and write what the user sees`);
   }
   const { checks, sweep } = ledger.final ?? {};
   if (findings.some((b) => b.status === "fixed") && !(checks?.length && sweep)) errors.push('final is missing: after the last commit, write { "checks": ["npm test: 24 pass"], "sweep": "what you used again and what it showed" }');
@@ -117,6 +131,13 @@ export function toMarkdown(ledger) {
   const image = (b, label) => `![${label}: ${escapeHtml(b.title).replace(/[[\]]/g, "")}](IMAGE_URL/${b.id}.png)`;
   const lines = [`**${ledger.features.length}** ${t.nTested} · **${fixed.length}** ${t.nFixed} (${tested} ${t.nTests}) · **${count("bug")}** ${t.nOpen} · **${count("suggestion")}** ${t.nIdeas}`, "", `### ${t.tested}`, "", `| ${t.feature} | ${t.source} | ${t.verdict} |`, "|---|---|---|"];
   for (const f of ledger.features) lines.push(`| ${cell(f.name)} | ${cell(f.source)} | ${t[f.status]}${f.note ? `: ${cell(f.note)}` : ""} |`);
+  if (ledger.rules?.length) {
+    lines.push("", `### ${t.rules}`, "", `| ${t.rule} | ${t.verdict} | ${t.seen} |`, "|---|---|---|");
+    for (const r of ledger.rules) lines.push(`| ${cell(r.text)} (${cell(r.rule)}) | ${t[r.status]}${r.finding ? ` (${cell(r.finding)})` : ""} | ${cell(r.seen)} |`);
+  }
+  const services = Object.entries(ledger.services ?? {});
+  if (services.length) lines.push("", `### ${t.services}`, "", t.simulated, "");
+  for (const [name, seen] of services) lines.push(`- **${escapeHtml(name)}**`, ...Object.entries(seen).map(([mode, text]) => `  - ${t.modes[mode] ?? escapeHtml(mode)}: ${escapeHtml(text)}`));
   lines.push("", `<details><summary>${t.how}</summary>`, "");
   for (const f of ledger.features) if (f.tried) lines.push(`- **${escapeHtml(f.name)}**`, ...PASSES.map((pass) => `  - ${t[pass]}: ${escapeHtml(f.tried[pass] ?? "")}`));
   lines.push("", "</details>", "", `### ${t.fixed}`, "");
@@ -147,7 +168,7 @@ async function main(argv) {
   }
   const ledger = JSON.parse(fs.readFileSync(file, "utf8"));
   const dir = path.dirname(path.resolve(file));
-  const errors = [...checkLedger(ledger, dir), ...checkCommits(ledger, process.cwd())];
+  const errors = [...checkLedger(ledger, dir), ...checkRules(ledger, process.cwd()), ...checkCommits(ledger, process.cwd())];
   if (errors.length) {
     for (const e of errors) console.error("FAIL", e);
     return 1;
