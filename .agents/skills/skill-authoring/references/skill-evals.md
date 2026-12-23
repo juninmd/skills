@@ -4,6 +4,7 @@
 - What lexical evals cannot show
 - Behavioral trial: with and without the skill
 - Reading the trial
+- When the model changes
 - Held-out trigger eval
 - Stop
 - Checklist
@@ -17,7 +18,8 @@ A lexical routing eval (`run-evals.mjs`, where the repository ships it) scores d
 3. Start both arms in the same turn as independent subagents: same prompt, same model, separate worktrees or output directories, the skill path as the only difference. Keep each arm's outputs, transcript, token count, and wall time.
 4. Grade by script wherever the assertion is mechanical. For judgment calls, give a fresh comparator agent both outputs as A and B in random order with the rubric; it names a winner and quotes evidence, blind to which arm had the skill.
 5. Read transcripts, not just outputs. Did the skill arm open the body and take the step the rule names? If every run wrote the same helper on its own, bundle it as a script.
-6. Edit the body, then rerun every task, baseline included, into a new iteration directory. Require two or more runs per arm per task before calling a difference real; one run is an anecdote.
+6. Compare tokens, turns, and wall time only between runs that passed every assertion. A failed run often looks cheap because the agent gave up early, so averaging it in rewards the arm that quits.
+7. Edit the body, then rerun every task, baseline included, into a new iteration directory. Require two or more runs per arm per task before calling a difference real; one run is an anecdote.
 
 ```bash
 W=$(mktemp -d)                                         # outside the repository
@@ -34,6 +36,11 @@ mkdir -p "$W"/iteration-1/task-{1,2,3}/{with_skill,baseline}
 | Skill arm wins for an unrelated reason | the rule is unproven | keep the win, retest the rule alone |
 | Baseline wins | the skill misleads or over-restricts | fix or delete the rule before shipping |
 | Skill arm never opened the body | selection or compliance problem, not content | run the trigger eval below, or see [skill-compliance.md](skill-compliance.md) |
+
+Sources for the passing-runs rule and the model-change rerun: [Langfuse, How to evaluate an agent skill](https://langfuse.com/blog/2026-12-01-how-to-evaluate-an-agent-skill) and [Google Cloud, Evaluate agent skills before they bloat your context window](https://cloud.google.com/blog/topics/developers-practitioners/evaluate-agent-skills-before-they-bloat-your-context-window).
+
+## When the model changes
+A skill's gain is measured against one model. When the model behind your client changes, rerun the no-skill baseline arm on the same tasks and assertions with the new model, beside the skill arm. A skill whose gain drops to a tie is now context tax: delete it, or cut the rules the new model already follows, and record the model in the trial notes so the next comparison starts from the right baseline.
 
 ## Held-out trigger eval
 1. Write about twenty queries. Eight to ten should select the skill: casual and formal phrasing, no skill name, uncommon cases, and cases where a sibling competes but this skill should win. Eight to ten should not. Make the negatives **near misses** (shared keywords, a sibling's job) and name the owner that should win; an obviously unrelated negative proves nothing.
@@ -62,11 +69,13 @@ Fix the pass bar before running, for example positives selected in at least two 
 
 ## Stop
 - One run per arm, or a grader who knew which arm had the skill: the result supports no claim.
+- A token, turn, or time comparison that includes failed runs: recompute it from passing runs only.
 - The description was edited in response to test-set failures: the test set leaked into training. Write fresh test queries before claiming a score.
 
 ## Checklist
 - [ ] Assertions written before the first run; baseline fixed (no skill, or a snapshot of the old version).
 - [ ] Both arms run in parallel, same model and prompt, two or more runs each; blind comparison for judgment calls.
+- [ ] Cost and speed compared between passing runs only; baseline rerun after every model change.
 - [ ] About twenty queries with near-miss negatives that name their owner; 60/40 split made before tuning.
 - [ ] Every query run at least three times in a fresh session; train and test rates reported separately.
 - [ ] Lexical evals updated from train cases only; results labeled as model behavior in the tested client, not a guarantee elsewhere.
