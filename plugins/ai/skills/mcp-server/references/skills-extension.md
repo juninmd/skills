@@ -82,6 +82,13 @@ Servers SHOULD NOT exceed **512 files or 16 MiB per skill**, `SKILL.md` included
 - Persisted approval binds to the full set of URIs and digests. Changing, adding, or removing any file forces a new approval. Practice: batch skill edits into releases.
 - Skill content is untrusted input to the host: `allowed-tools` and code execution need per-skill user approval, and a nested skill needs fresh consent.
 
+### Claude Code limits
+
+Checked against the [MCP docs](https://code.claude.com/docs/en/mcp.md#use-skills-from-mcp-servers) and [CHANGELOG](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md) (2.1.347), December 2026:
+
+- `claude -p`, GitHub Actions, and the Agent SDK do not load MCP skills, on any provider. Test a served skill in an interactive session, not a headless run.
+- On Amazon Bedrock, Google Cloud's Agent Platform (Vertex), Microsoft Foundry, and the other supported clouds, MCP skills load only when an admin sets `disableDirectMcpSkills: false` in managed settings, on Claude Code 2.1.347 or later. They stay off behind an LLM gateway or proxy base URL.
+
 ## Test Checklist
 
 - [ ] `server/discover` shows `resources` and `io.modelcontextprotocol/skills`.
@@ -90,3 +97,4 @@ Servers SHOULD NOT exceed **512 files or 16 MiB per skill**, `SKILL.md` included
 - [ ] Frontmatter in the list entry equals the parsed `SKILL.md` frontmatter, field by field.
 - [ ] No skill exceeds 512 files or 16 MiB.
 - [ ] `resources/directory/read` is either undeclared or answers every directory without a trailing slash.
+- [ ] A Claude Code smoke test runs interactively, not with `claude -p`; on a cloud provider, `disableDirectMcpSkills: false` is set in managed settings.
