@@ -14,6 +14,10 @@ Read at least one full execution trace end to end before relying on a benchmark 
 
 A low score caused by harness or network restrictions is evidence about that setup, not clean evidence of model incapability.
 
+## Private Scores Outrank Public Scores
+
+When a benchmark or leaderboard publishes both public and private/held-out scores, default sort and selection decisions must use the private/held-out score, never the public score, to avoid leaderboard overfitting. Source: [@HamelHusain on the HF decision index](https://x.com/HamelHusain/status/2135505904737079373).
+
 ## Review Procedure
 
 1. Write the claim the number is supposed to support and the required execution conditions. For a paid or quota-consuming comparison, freeze decision bars, judge, and blinding with [preregistered-eval.md](preregistered-eval.md).
