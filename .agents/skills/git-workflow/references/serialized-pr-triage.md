@@ -35,7 +35,7 @@ The same check applies to an open PR: if the base already delivers its change, c
 
 ## Labels and Write Route
 
-- Every PR the agent opens carries the owner's standing labels — in this catalog's home repositories, `mika` and `muse` — plus one topical label. Create a missing label instead of skipping it, and apply labels at creation time, not in a later pass that may never run.
+- Every PR the agent opens carries any standing labels the owner has defined for this agent, plus one topical label. Create a missing label instead of skipping it, and apply labels at creation time, not in a later pass that may never run.
 - When connector or API writes are gated by per-action approval cards that keep expiring, switch the write route early (for example, the logged-in browser) instead of burning repeated approval cycles; the authorization is the same, only the route changes.
 - In a repository with central auto-merge, open a PR that must wait for human review as a draft and apply its protective label (for example, `do-not-merge`) before marking it ready. A ready PR can merge before the label lands.
 - Never merge a PR with failing checks to clear the queue. A red PR stays open with the failing check named in the ledger.
@@ -46,6 +46,6 @@ The same check applies to an open PR: if the base already delivers its change, c
 - [ ] Each issue reproduced on current code, or closed with the fixing commit as evidence
 - [ ] No duplicate PR for work already on the base
 - [ ] `429` treated as a hard stop, with the resume point recorded
-- [ ] Standing labels (`mika`, `muse`) plus one topical label on every opened PR
+- [ ] Any owner-defined standing labels plus one topical label on every opened PR
 - [ ] Review-first PR opened as drafts with the protective label applied first
 - [ ] No merge with failing checks
