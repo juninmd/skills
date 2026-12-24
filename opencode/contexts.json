@@ -25,7 +25,8 @@
       "web-vitals",
       "frontend-ui-audit",
       "motion-design",
-      "design-focus"
+      "design-focus",
+      "browser-extension"
     ],
     "juninmd-mobile": [
       "react-native-expo",

@@ -23,7 +23,9 @@ import { listSkills } from "./skill-metadata.mjs";
 // pinned before/after visual evidence, owner request).
 // 63 -> 64 for qa-tester (use the whole product locally as its user, then fix and
 // show it; homologate proves one known change on a live target, owner request).
-export const MAX_SKILLS = 64;
+// 64 -> 65 for browser-extension (Manifest V3 extension surfaces, permissions,
+// CSP, service-worker lifecycle, and message contracts; not a web page skill).
+export const MAX_SKILLS = 65;
 
 export function checkCatalog(root = process.cwd(), maxSkills = MAX_SKILLS) {
   const readmePath = path.join(root, "README.md");
