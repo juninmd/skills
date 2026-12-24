@@ -42,6 +42,8 @@ node .agents/tools/smoke-host.mjs --dry-run --json
 
 `pnpm run evals:check` is the offline lexical gate: it scores every declared positive and negative prompt against the tier-1 catalog, fails when rank-1 coverage drops below 95%, and reports description collisions and fragile wins. Use it to tune descriptions and negative boundaries.
 
+`pnpm run evals:audit` checks the eval files against each other before any prompt is scored: every negative must name the owning sibling, a prompt cannot be positive for two skills, and no boundary may contradict a positive claim elsewhere in the corpus. `--json` prints the same result for tooling.
+
 To inspect one prompt, run the routing explainer with the same scorer:
 
 ```bash
