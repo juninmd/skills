@@ -48,6 +48,7 @@ Read tracking configuration and the requested operation; do not assume `origin`,
 | Branching model choice | Read [branching-strategies.md](references/branching-strategies.md) | Model fits release cadence and team size |
 | Manual version bump, tag, changelog | Read [release-management.md](references/release-management.md) (for automated CI release/updater pipelines, hand off to `release-autoupdate`) | CI green on exact tagged SHA; publication authorized |
 | Aged PR: land, rework, or close; or guard destructive commands and edit scope | Read [stale-pr-triage.md](references/stale-pr-triage.md) or [destructive-guardrails.md](references/destructive-guardrails.md) | Rebase proven with range-diff; hard-stop commands approved by target |
+| Many open PRs/issues across repositories to work through | Read [serialized-pr-triage.md](references/serialized-pr-triage.md) | One writer, ledger kept, each issue reproduced before any PR, `429` stops the run |
 
 ## Conflict Evidence
 
