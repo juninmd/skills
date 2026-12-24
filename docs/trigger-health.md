@@ -62,6 +62,15 @@ pnpm run skills:scorecard -- --neighbors 5 --json finishing-dev
 
 It lists each positive prompt's rank and margin, each negative boundary's actual winner, and the nearest descriptions by similarity, which surfaces a collision before a merge or a boundary miss after an edit.
 
+To verify cross-skill routing boundaries, run the handoff graph with the same catalog:
+
+```bash
+pnpm run skills:handoffs -- --check
+pnpm run skills:handoffs -- --mermaid
+```
+
+It extracts every "hand off to `<skill>`"/"route to `<skill>`" statement from `SKILL.md`, fails on targets that do not exist, were retired, or point back at the source skill, and prints mutual pairs plus a Mermaid graph for review.
+
 `smoke-host.mjs` checks the runtime path for a small core matrix:
 
 | Mode | Prompt shape | What it proves |
