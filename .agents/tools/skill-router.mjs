@@ -145,6 +145,30 @@ export function buildIndex(skills, { nameWeight = 2 } = {}) {
   return { docs, idf, averageLength };
 }
 
+function scoreDocument(queryTerms, doc, idf, averageLength, { k1, b }) {
+  const norm = 1 - b + (b * doc.length) / (averageLength || 1);
+  const terms = [];
+  let score = 0;
+  for (const [term, queryCount] of queryTerms) {
+    const frequency = doc.tf.get(term);
+    if (!frequency) continue;
+    const contribution =
+      queryCount * idf(term) * ((frequency * (k1 + 1)) / (frequency + k1 * norm));
+    score += contribution;
+    terms.push({ term, count: queryCount, frequency, contribution });
+  }
+  terms.sort(
+    (left, right) => right.contribution - left.contribution || left.term.localeCompare(right.term),
+  );
+  return { score, terms };
+}
+
+function sortRanked(rows) {
+  return rows.sort(
+    (left, right) => right.score - left.score || left.name.localeCompare(right.name),
+  );
+}
+
 /**
  * BM25 ranking of every skill against a user prompt. BM25 beats plain cosine
  * here because skill descriptions are short and length-normalized scoring stops
@@ -154,18 +178,46 @@ export function rankSkills(prompt, index, { k1 = 1.2, b = 0.75 } = {}) {
   const queryTerms = termFrequency(tokenize(prompt));
   const scores = [];
   for (const [name, doc] of index.docs) {
-    let score = 0;
-    for (const [term, queryCount] of queryTerms) {
-      const frequency = doc.tf.get(term);
-      if (!frequency) continue;
-      const norm = 1 - b + (b * doc.length) / (index.averageLength || 1);
-      score += queryCount * index.idf(term) * ((frequency * (k1 + 1)) / (frequency + k1 * norm));
-    }
+    const { score } = scoreDocument(queryTerms, doc, index.idf, index.averageLength, { k1, b });
     scores.push({ name, score });
   }
   // Ties break by name so a run is reproducible regardless of catalog order.
-  scores.sort((left, right) => right.score - left.score || left.name.localeCompare(right.name));
-  return scores;
+  return sortRanked(scores);
+}
+
+/**
+ * Same ranking as rankSkills, with the evidence behind it: which prompt tokens
+ * matched each skill, what each contributed, and which query tokens no skill
+ * description contains at all. This is the diagnostic view for tuning a
+ * description after a routing miss.
+ */
+export function explainRanking(prompt, index, { k1 = 1.2, b = 0.75, top = 5 } = {}) {
+  if (!Number.isInteger(top) || top < 1) {
+    throw new RangeError("top must be a positive integer");
+  }
+  const tokens = tokenize(prompt);
+  const queryTerms = termFrequency(tokens);
+  const all = [];
+  for (const [name, doc] of index.docs) {
+    const { score, terms } = scoreDocument(queryTerms, doc, index.idf, index.averageLength, {
+      k1,
+      b,
+    });
+    all.push({ name, score, terms });
+  }
+  sortRanked(all);
+  const ranked = all.slice(0, top).map((row, position) => {
+    const next = all[position + 1] ?? null;
+    return {
+      ...row,
+      margin: row.score - (next?.score ?? 0),
+      next: next?.name ?? null,
+    };
+  });
+  const unmatched = [...queryTerms.keys()]
+    .filter((term) => ![...index.docs.values()].some((doc) => doc.tf.has(term)))
+    .sort((left, right) => left.localeCompare(right));
+  return { prompt: String(prompt), tokens, unmatched, ranked };
 }
 
 function tfidfVector(doc, idf) {
