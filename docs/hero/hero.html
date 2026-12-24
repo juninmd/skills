@@ -41,7 +41,8 @@ const NAMES = "__NAMES__".trim().split(/\s+/);
 const MATCH = "test-engineering";
 const PROMPT = "fix the flaky checkout test and prove it";
 const STEPS = ["Preflight: read the real state","Reproduce: a failing test first","Patch: smallest correct diff","Verify: run it, show the output"];
-const STATS = [[39,"skills routed by description",""],[204,"of 204 routing prompts correct","/204"],[100,"tokens per skill description","≤"],[140,"validator tests in CI",""]];
+// [value, label, prefix]; render.mjs measures the values in the repository.
+const STATS = __STATS__;
 const DUR = 9.0;
 const clamp = (x)=>Math.max(0,Math.min(1,x));
 const seg = (t,a,b)=>clamp((t-a)/(b-a));
@@ -85,7 +86,7 @@ window.render = (t) => {
   stats.forEach((s,i)=>{
     const a = ease(seg(t,6.6+i*0.15,7.1+i*0.15)); const v = Math.round(STATS[i][0]*ease(seg(t,6.7+i*0.15,7.7+i*0.15)));
     s.style.opacity=a; s.style.transform=`translateY(${(1-a)*18}px)`;
-    s.querySelector(".n").textContent = (STATS[i][2]==="≤"?"≤":"")+v+(STATS[i][2]==="/204"?"":"");
+    s.querySelector(".n").textContent = STATS[i][2]+v;
   });
   // end card 8.3-9.0 fades in; loop covers by holding last frames
   const e = ease(seg(t,8.5,9.0)); $("end").style.opacity=e; $("end").style.transform=`translateY(${(1-e)*14}px)`;
