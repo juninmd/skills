@@ -75,6 +75,7 @@ Match draft vs ready status; call ready only when every check succeeds and block
 | Authorization missing | Show ready artifacts and request only the missing action |
 | CI pending or red | Keep PR draft; check `gh run view` to separate structural outages from diff faults, then hand the repair loop to `ci-healing` |
 | Monitoring declined | Mark CI unverified; finish handoff and return to default branch |
+| Auto-merge repo, standing labels, or expiring approval cards | Follow [publish route and labels](references/publish-route-and-labels.md): labels at creation, draft-first, switch route |
 
 ## Stop
 - `audit-plan.mjs` prints a `BLOCKER`, or an audit ledger row is still open.

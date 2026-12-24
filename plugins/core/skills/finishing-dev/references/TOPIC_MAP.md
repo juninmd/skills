@@ -9,6 +9,7 @@ Open only the procedure matching the current subtask. These are files, not stand
 | [git-best-practices.md](git-best-practices.md) | Check staging, hook changes, remote SHA, generated files/lockfiles, squash-vs-merge, and splitting large diffs |
 | [phase-done.md](phase-done.md) | Verify remote CI and report PR readiness; merge only on explicit request; distinguish flaky reruns from real failures |
 | [phase-finalize.md](phase-finalize.md) | Sustained dev loop only: record `evidence.md` (reviews, adjudication, fixes, checks, criteria) in the temp workspace |
+| [publish-route-and-labels.md](publish-route-and-labels.md) | Publish when writes are approval-gated, the repo auto-merges, or standing labels (`mika`, `muse`) apply: labels at creation, draft-first, route switch |
 | [pr-evidence.md](pr-evidence.md) | Capture applicable UI/UX visuals, terminal prints, contract payloads, and handle headless visual-upload fallbacks |
 | [pr-review-loop.md](pr-review-loop.md) | Address every review comment: fix vs justify vs escalate, one consolidated commit per round, dedupe, and post-merge closeout |
 | [pr-size-budget.md](pr-size-budget.md) | Keep a PR under the 500-line production ceiling; count lines and split or justify oversized diffs |
