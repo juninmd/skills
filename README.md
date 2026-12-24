@@ -452,7 +452,7 @@ CI=true pnpm run validate
 | SkillEvaluator | Tier-1 static/security regression against the base branch, no LLM; `pnpm run skills:evaluate` reports all skills locally |
 | Validator tests | Regression checks for the validation tools |
 
-Inspect routing and budget detail with `pnpm run evals` and `pnpm run tokens:report`. Dependency or install-policy changes also require `pnpm run dependencies:check`; the [dependency policy](docs/dependency-policy.md) lists the controls.
+Inspect routing and budget detail with `pnpm run evals`, `pnpm run tokens:report`, and `pnpm run skills:scorecard -- <skill>`. Dependency or install-policy changes also require `pnpm run dependencies:check`; the [dependency policy](docs/dependency-policy.md) lists the controls.
 
 > [!WARNING]
 > Passing checks are necessary, but they do not prove assistant behavior. Routing uses a deterministic lexical scorer and does not run the target assistants. Exercise representative tasks in each client before claiming compatibility.

@@ -14,6 +14,7 @@
     "skills:evaluate": "node .agents/tools/skill-evaluator.mjs",
     "skills:evaluate:changed": "node .agents/tools/skill-evaluator.mjs --changed --base origin/master",
     "skills:explain": "node .agents/tools/explain-routing.mjs",
+    "skills:scorecard": "node .agents/tools/skill-scorecard.mjs",
     "skills:maturity": "node .agents/tools/skill-maturity.mjs .agents",
     "skills:maturity:check": "node .agents/tools/skill-maturity.mjs .agents --check",
     "catalog:generate": "node .agents/tools/generate-catalog.mjs",

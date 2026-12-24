@@ -53,6 +53,15 @@ pnpm run skills:explain -- --top 5 --json "deduplicate alerts after the bot rest
 
 It prints the per-term contribution to each top skill, the margin over the runner-up, and any query tokens absent from every description, which points at the exact vocabulary gap to close.
 
+To review one skill end to end, run the scorecard with the same scorer:
+
+```bash
+pnpm run skills:scorecard -- code-review
+pnpm run skills:scorecard -- --neighbors 5 --json finishing-dev
+```
+
+It lists each positive prompt's rank and margin, each negative boundary's actual winner, and the nearest descriptions by similarity, which surfaces a collision before a merge or a boundary miss after an edit.
+
 `smoke-host.mjs` checks the runtime path for a small core matrix:
 
 | Mode | Prompt shape | What it proves |
