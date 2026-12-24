@@ -9,7 +9,7 @@
     {
       "name": "juninmd",
       "source": "./.agents",
-      "description": "For one install that covers everything: all 64 skills from the seven context plugins (workflow, web, mobile, creative, backend, DevOps, AI). Install it instead of them, never with them.",
+      "description": "For one install that covers everything: all 65 skills from the seven context plugins (workflow, web, mobile, creative, backend, DevOps, AI). Install it instead of them, never with them.",
       "version": "2.35.0"
     },
     {
@@ -21,7 +21,7 @@
     {
       "name": "juninmd-web",
       "source": "./plugins/web",
-      "description": "For web interfaces: React, Next.js, Vite, Tailwind, WCAG, LCP/INP/CLS, Lighthouse, UI audits, and motion with springs and reduced-motion paths.",
+      "description": "For web interfaces: React, Next.js, Vite, Tailwind, WCAG, LCP/INP/CLS, Lighthouse, UI audits, motion with springs and reduced-motion paths, and Manifest V3 browser extensions.",
       "version": "2.35.0"
     },
     {

@@ -1,0 +1,45 @@
+{
+  "skill_name": "browser-extension",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Create a Manifest V3 browser extension with a popup, a content script, and a background service worker",
+        "top_k": 3
+      },
+      {
+        "prompt": "Add narrow host permissions and activeTab access to this browser extension manifest",
+        "top_k": 3
+      },
+      {
+        "prompt": "Fix message passing between the content script and the service worker in my extension",
+        "top_k": 3
+      },
+      {
+        "prompt": "Audit this browser extension permissions and CSP before release packaging",
+        "top_k": 3
+      },
+      {
+        "prompt": "Migrate my extension from background scripts to a Manifest V3 service worker",
+        "top_k": 3
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Build an accessible React settings page with keyboard navigation and dark mode",
+        "owner": "frontend-engineering"
+      },
+      {
+        "prompt": "Harden an MCP server with OAuth origin validation and task-shaped tool schemas",
+        "owner": "mcp-server"
+      },
+      {
+        "prompt": "Audit this repository for leaked secrets, vulnerable dependencies, and open CVE advisories",
+        "owner": "security-ops"
+      },
+      {
+        "prompt": "Build a Tauri desktop app with capabilities, IPC commands, and an auto-updater",
+        "owner": "tauri-desktop"
+      }
+    ]
+  }
+}

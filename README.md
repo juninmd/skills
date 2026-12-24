@@ -9,7 +9,7 @@
 [![Agent Skills Spec](https://img.shields.io/badge/spec-Agent_Skills-black.svg)](https://agentskills.io)
 [![MCP Standard](https://img.shields.io/badge/MCP-standard-10b981.svg)](https://modelcontextprotocol.io)
 
-**64 skills · seven context plugins · one validation gate**
+**65 skills · seven context plugins · one validation gate**
 
 *Production engineering workflows for AI coding assistants: route by description, execute a surgical procedure, stop with reproducible evidence.*
 
@@ -29,9 +29,9 @@ git clone https://github.com/juninmd/skills && cd skills && node .agents/tools/i
 
 ## What it is
 
-A catalog of 64 engineering skills and shared operating instructions for AI coding assistants: Claude Code, Codex, Antigravity, OpenCode, Cursor, and Copilot CLI. It is for engineers who want an assistant to follow a domain workflow and stop with evidence instead of improvising.
+A catalog of 65 engineering skills and shared operating instructions for AI coding assistants: Claude Code, Codex, Antigravity, OpenCode, Cursor, and Copilot CLI. It is for engineers who want an assistant to follow a domain workflow and stop with evidence instead of improvising.
 
-- **64 domain skills** under `.agents/skills/`, routed by a one-line description.
+- **65 domain skills** under `.agents/skills/`, routed by a one-line description.
 - **Seven context plugins plus a global bundle** under `plugins/`, generated from [`.agents/plugins.yaml`](.agents/plugins.yaml).
 - **A symlink installer** (`.agents/tools/install.mjs`) that links one checkout into six clients.
 - **Validators** in `.agents/tools/`: frontmatter, catalog, token budgets, routing evals, approved domains, links, and the documentation site.
@@ -89,23 +89,23 @@ Pick **one** install method per client.
 
 ### Context plugins
 
-Version 2 splits the catalog into one global bundle and seven focused contexts. Every generated plugin contains only the skills in its context; the global bundle contains all 64. Install the global bundle **or** one or more contexts, never both in the same client.
+Version 2 splits the catalog into one global bundle and seven focused contexts. Every generated plugin contains only the skills in its context; the global bundle contains all 65. Install the global bundle **or** one or more contexts, never both in the same client.
 
 | Context | Plugin id | Skills |
 |---|---|---|
 | Core workflow | `juninmd-core` | 17 |
-| Web UI | `juninmd-web` | 5 |
+| Web UI | `juninmd-web` | 6 |
 | Mobile & desktop | `juninmd-mobile` | 5 |
 | Creative & 3D | `juninmd-creative` | 5 |
 | Backend & data | `juninmd-backend` | 12 |
 | Cloud & DevOps | `juninmd-devops` | 10 |
 | AI & research | `juninmd-ai` | 10 |
-| **Global** | `juninmd` | **64** |
+| **Global** | `juninmd` | **65** |
 
 ```mermaid
 flowchart TD
     A["Pick one method per client"] --> B{"Global or contexts?"}
-    B -->|juninmd| C["All 64 skills"]
+    B -->|juninmd| C["All 65 skills"]
     B -->|one or more of the seven| D["Only the selected contexts"]
     C -. "never both" .-> D
 ```
@@ -115,9 +115,9 @@ The table below is generated from `.agents/plugins.yaml`; do not edit it by hand
 <!-- plugins:table:start -->
 | Plugin | Name | Skills | What's inside |
 |---|---|---|---|
-| `juninmd@skills` | JuninMD All Skills | All 64 skills | For one install that covers everything: all 64 skills from the seven context plugins (workflow, web, mobile, creative, backend, DevOps, AI). Install it instead of them, never with them. |
+| `juninmd@skills` | JuninMD All Skills | All 65 skills | For one install that covers everything: all 65 skills from the seven context plugins (workflow, web, mobile, creative, backend, DevOps, AI). Install it instead of them, never with them. |
 | `juninmd-core@skills` | JuninMD Core Workflow | 17 | For prompt verification before specs, then planning and delivery: AGENTS.md, PRDs, worktrees, code review, systematic debugging, refactoring, Vitest/pytest, CI healing, docs, and stack picks.<br>Skills: `starting-dev`, `prompt-verification`, `finishing-dev`, `pr-footer-badges-evidence`, `ci-healing`, `homologate`, `git-workflow`, `requirements-planning`, `code-review`, `refactoring`, `test-engineering`, `systematic-debugging`, `documentation`, `readme-standard`, `stack-selection`, `opportunity-prototype`, `qa-tester` |
-| `juninmd-web@skills` | JuninMD Web UI | 5 | For web interfaces: React, Next.js, Vite, Tailwind, WCAG, LCP/INP/CLS, Lighthouse, UI audits, and motion with springs and reduced-motion paths.<br>Skills: `frontend-engineering`, `web-vitals`, `frontend-ui-audit`, `motion-design`, `design-focus` |
+| `juninmd-web@skills` | JuninMD Web UI | 6 | For web interfaces: React, Next.js, Vite, Tailwind, WCAG, LCP/INP/CLS, Lighthouse, UI audits, motion with springs and reduced-motion paths, and Manifest V3 browser extensions.<br>Skills: `frontend-engineering`, `web-vitals`, `frontend-ui-audit`, `motion-design`, `design-focus`, `browser-extension` |
 | `juninmd-mobile@skills` | JuninMD Mobile & Desktop | 5 | For mobile and desktop apps: React Native/Expo, Flutter, Kotlin Compose, Electron IPC, and Tauri 2 commands and capabilities.<br>Skills: `react-native-expo`, `flutter`, `android-native`, `electron-desktop`, `tauri-desktop` |
 | `juninmd-creative@skills` | JuninMD Creative & 3D | 5 | For 3D and media work: Three.js/R3F scenes, Blender/VRM/GLB assets, GoldSrc maps and AMX Mod X, frame-by-frame video, and Qwen3-TTS dubbing.<br>Skills: `threejs`, `3d-models`, `goldsrc-modding`, `motion-video`, `local-dubbing` |
 | `juninmd-backend@skills` | JuninMD Backend & Data | 12 | For services and data: NestJS/FastAPI, TypeScript, Python, Rust, Go, .NET, OAuth/OIDC, PostgreSQL, architecture, pnpm/uv, CLIs, and scheduled bots.<br>Skills: `backend-systems`, `typescript`, `python-engineering`, `rust-engineering`, `go-engineering`, `dotnet-engineering`, `auth-and-identity`, `data-engineering`, `software-architecture`, `package-management`, `tooling-dev`, `bot-engineering` |
@@ -287,11 +287,11 @@ Real output from this checkout:
 # Preview the links for one client; nothing is written
 node .agents/tools/install.mjs --dry-run opencode
 # ... one "link" line per skill, then the instruction links, then the config merge
-# Planned 64 skills into opencode.
+# Planned 65 skills into opencode.
 
 # Validate every skill's frontmatter and required sections
 pnpm run skills:validate
-# 64 skills valid.
+# 65 skills valid.
 
 # Confirm the README and docs catalog match the skill descriptions
 pnpm run catalog:check
@@ -311,6 +311,7 @@ pnpm run catalog:check
 | `auth-and-identity` | OAuth 2.1, OIDC, Passkeys/WebAuthn, JWT vs opaque sessions, token rotation, RBAC/ABAC, and multi-tenant isolation |
 | `backend-systems` | NestJS, FastAPI, DI, DTO validation, OpenAPI contracts, async concurrency, and Redis caching |
 | `bot-engineering` | dedupe/seen-state, backoff, keyless endpoints, scheduling, Telegram/Discord/WhatsApp delivery, and LLM steps |
+| `browser-extension` |  |
 | `ci-autopilot` | Install a GitHub Actions autopilot: an agent job repairs failed PR checks, rebases PR branches, resolves simple conflicts (lockfiles, changelogs), and enables auto-merge for low-risk PRs by policy |
 | `ci-healing` | Watch GitHub Actions on an open PR and heal failing jobs: read the failed step, classify, fix, push, rerun, and report until green |
 | `ci-speed` | slow CI, cold caches, parallel shards, flaky reruns in CI history, wasted push rounds |
