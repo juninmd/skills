@@ -3,7 +3,13 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import YAML from "yaml";
+import { parsePlainYaml } from "./plain-yaml.mjs";
+
+// The installer runs on a fresh clone, before `pnpm install`, where the `yaml` package is missing.
+const { parse } = await import("yaml").catch((error) => {
+  if (error.code !== "ERR_MODULE_NOT_FOUND") throw error;
+  return { parse: parsePlainYaml };
+});
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const CONFIG_FILE = path.join(".agents", "plugins.yaml");
@@ -44,7 +50,7 @@ export function loadPluginConfig(root = REPO_ROOT) {
   if (!fs.existsSync(file)) fail("file is missing; run from a checkout of juninmd/skills");
   let config;
   try {
-    config = YAML.parse(fs.readFileSync(file, "utf8"));
+    config = parse(fs.readFileSync(file, "utf8"));
   } catch (error) {
     fail(`invalid YAML: ${error.message}`);
   }

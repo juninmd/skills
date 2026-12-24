@@ -5,8 +5,10 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import YAML from "yaml";
 import { CODEX_SKILL_LIST_FALLBACK_CHARS, codexBudgetNote, codexSkillListChars, listSkills, pruneStale } from "./install.mjs";
 import { loadPluginConfig } from "./generate-plugins.mjs";
+import { parsePlainYaml } from "./plain-yaml.mjs";
 
 const TOOLS = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(TOOLS, "../..");
@@ -252,4 +254,43 @@ test("codex budget note fires for the full catalog and stays quiet for a small s
   const one = ["code-review"];
   assert.ok(codexSkillListChars(one, undefined, "/h/.codex") > "code-review".length + "/h/.codex/skills/code-review/SKILL.md".length);
   assert.equal(CODEX_SKILL_LIST_FALLBACK_CHARS, 8000);
+});
+
+// The README's first command is `git clone … && node .agents/tools/install.mjs --dry-run all`, with no `pnpm install`.
+test("a fresh clone installs without node_modules", { skip: SKIP_LINKS }, (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "fresh-clone-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const clone = path.join(root, "skills");
+  for (const entry of [".agents", ".claude-plugin", "opencode", "package.json", "plugin.json"]) {
+    fs.cpSync(path.join(REPO, entry), path.join(clone, entry), {
+      recursive: true,
+      filter: (file) => path.basename(file) !== "node_modules",
+    });
+  }
+  const home = path.join(root, "home");
+  fs.mkdirSync(home);
+  const installer = path.join(clone, ".agents/tools/install.mjs");
+  const runClone = (...args) => spawnSync(process.execPath, [installer, ...args], {
+    env: { ...process.env, HOME: home, USERPROFILE: home, CODEX_HOME: path.join(home, ".codex"), NODE_PATH: "" },
+    encoding: "utf8",
+  });
+  for (const args of [["--dry-run", "all"], ["--list-plugins"], ["all"], ["--check"]]) {
+    const result = runClone(...args);
+    assert.equal(result.status, 0, `${args.join(" ")}: ${result.stderr}`);
+  }
+  assert.deepEqual(linkedSkills(home, "cursor"), listSkills());
+});
+
+test("plugins.yaml reads the same with and without the yaml package", () => {
+  const text = fs.readFileSync(path.join(REPO, ".agents/plugins.yaml"), "utf8");
+  assert.deepEqual(parsePlainYaml(text), YAML.parse(text));
+});
+
+test("the plain reader refuses YAML outside its subset instead of guessing", () => {
+  for (const text of ["a: [1, 2]", "a: 1", "a: true", "a: |\n  b", "a: b # note", "a: &x b", "a: 'b", "a:\n  - b\n  c: d", "a: b\n  c: d", "a: b\na: c", "\ta: b"]) {
+    assert.throws(() => parsePlainYaml(text), Error, JSON.stringify(text));
+  }
+  for (const text of ["a: b", "a: \"b: # c\"", "a: 'it''s'", "a:\n  b:\n    - c d\n    - \"e\"\nf: g-1", "# x\n\na:\n  - b\n"]) {
+    assert.deepEqual(parsePlainYaml(text), YAML.parse(text), JSON.stringify(text));
+  }
 });
