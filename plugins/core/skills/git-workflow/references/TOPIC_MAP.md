@@ -11,3 +11,4 @@
 | [worktree-standards.md](worktree-standards.md) | Naming, lifecycle, and safety standards for repository worktrees |
 | [`destructive-guardrails.md`](destructive-guardrails.md) | Tiering destructive commands and confining edits to one directory during debugging |
 | [`stale-pr-triage.md`](stale-pr-triage.md) | Deciding whether an aged PR is modernized, reworked, or closed; proving a rebase with range-diff |
+| [`serialized-pr-triage.md`](serialized-pr-triage.md) | Working a queue of open PRs/issues across repositories without rate limits or duplicate PRs |
