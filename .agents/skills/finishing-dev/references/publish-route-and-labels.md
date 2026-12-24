@@ -4,7 +4,7 @@ Open at step 6 (Publish) when the write route is gated, the repository auto-merg
 
 ## Labels at Creation
 
-- Apply the owner's standing labels when the PR is created — in this catalog's home repositories, `mika` and `muse` — plus one topical label for the change (for example, `bug`, `enhancement`, or `documentation`).
+- Apply any standing labels the owner has defined for this agent when the PR is created, plus one topical label for the change (for example, `bug`, `enhancement`, or `documentation`).
 - If a standing label does not exist in that repository, create it first; a missing label is a setup step, not a reason to publish unlabeled.
 - Read the PR back after creation and verify the labels and draft state actually landed. A creation call that succeeded can still have dropped a label the host rejected.
 
@@ -28,7 +28,7 @@ Open at step 6 (Publish) when the write route is gated, the repository auto-merg
 
 ## Checklist
 
-- [ ] Standing labels (`mika`, `muse`) plus one topical label applied at creation and read back
+- [ ] Any owner-defined standing labels plus one topical label applied at creation and read back
 - [ ] Review-first PR opened as draft, protective label applied before ready
 - [ ] Expired approval cards answered with a route switch, not repeated retries
 - [ ] Published state verified on the host: number, head SHA, labels, draft state
