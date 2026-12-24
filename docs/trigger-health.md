@@ -42,6 +42,15 @@ node .agents/tools/smoke-host.mjs --dry-run --json
 
 `pnpm run evals:check` is the offline lexical gate: it scores every declared positive and negative prompt against the tier-1 catalog, fails when rank-1 coverage drops below 95%, and reports description collisions and fragile wins. Use it to tune descriptions and negative boundaries.
 
+To inspect one prompt, run the routing explainer with the same scorer:
+
+```bash
+pnpm run skills:explain -- "the CI checks keep failing on this pull request"
+pnpm run skills:explain -- --top 5 --json "deduplicate alerts after the bot restarts"
+```
+
+It prints the per-term contribution to each top skill, the margin over the runner-up, and any query tokens absent from every description, which points at the exact vocabulary gap to close.
+
 `smoke-host.mjs` checks the runtime path for a small core matrix:
 
 | Mode | Prompt shape | What it proves |
