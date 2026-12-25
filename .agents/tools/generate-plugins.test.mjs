@@ -5,7 +5,13 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import YAML from "yaml";
-import { generatePlugins, loadPluginConfig, renderPluginTable, validatePartition } from "./generate-plugins.mjs";
+import {
+  generatePlugins,
+  loadPluginConfig,
+  renderContextTable,
+  renderPluginTable,
+  validatePartition,
+} from "./generate-plugins.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const CONFIG = loadPluginConfig(REPO_ROOT);
@@ -108,6 +114,33 @@ test("the README plugin table matches the generator output", () => {
   const block = readme.split("<!-- plugins:table:start -->")[1]?.split("<!-- plugins:table:end -->")[0];
   assert.ok(block, "README is missing the generated plugins table markers");
   assert.equal(block.trim(), renderPluginTable(CONFIG, TOTAL).trim());
+});
+
+test("the context table renders labels, per-context counts, and the global total", () => {
+  const lines = renderContextTable(CONFIG, TOTAL).split("\n");
+  assert.equal(lines[0], "| Context | Plugin id | Skills |");
+  for (const context of Object.values(CONTEXTS)) {
+    const row = lines.find((line) => line.includes(`\`${context.name}\``));
+    assert.ok(row, `table is missing ${context.name}`);
+    assert.match(row, new RegExp(`\\| ${context.skills.length} \\|$`));
+  }
+  assert.equal(lines.at(-1), `| **Global** | \`${CONFIG.global.name}\` | **${TOTAL}** |`);
+});
+
+test("the README context table matches the generator output", () => {
+  const readme = fs.readFileSync(path.join(REPO_ROOT, "README.md"), "utf8");
+  const block = readme.split("<!-- contexts:table:start -->")[1]?.split("<!-- contexts:table:end -->")[0];
+  assert.ok(block, "README is missing the generated context table markers");
+  assert.equal(block.trim(), renderContextTable(CONFIG, TOTAL).trim());
+});
+
+test("a context without a label fails rendering", () => {
+  const config = structuredClone(CONFIG);
+  config.contexts.web.name = "juninmd-unlabeled";
+  assert.throws(
+    () => renderContextTable(config, TOTAL),
+    /Context 'web' \(juninmd-unlabeled\) has no context table label/,
+  );
 });
 
 test("contextual plugin definitions map skills only", () => {

@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadPluginConfig, renderPluginTable, validatePartition } from "./generate-plugins.mjs";
-import { checkTable } from "./plugin-tables.mjs";
+import { loadPluginConfig, renderContextTable, renderPluginTable, validatePartition } from "./generate-plugins.mjs";
+import { checkContextTable, checkTable } from "./plugin-tables.mjs";
 import { walkFiles } from "./walk-files.mjs";
 
 const SHARED_FIELDS = ["version", "description", "license"];
@@ -259,6 +259,11 @@ export function validateGeneratedPlugins(root, errors) {
   validateOpencodeContexts(root, config, errors);
   checkTable(root, path.join(root, "README.md"), renderPluginTable(config, count), errors);
   checkTable(root, path.join(root, "docs", "getting-started.md"), renderPluginTable(config, count), errors);
+  try {
+    checkContextTable(root, path.join(root, "README.md"), renderContextTable(config, count), errors);
+  } catch (error) {
+    errors.push(error.message);
+  }
 }
 
 function validateCodexMarketplace(root, config, marketplace, errors) {
