@@ -91,6 +91,7 @@ Pick **one** install method per client.
 
 Version 2 splits the catalog into one global bundle and seven focused contexts. Every generated plugin contains only the skills in its context; the global bundle contains all 65. Install the global bundle **or** one or more contexts, never both in the same client.
 
+<!-- contexts:table:start -->
 | Context | Plugin id | Skills |
 |---|---|---|
 | Core workflow | `juninmd-core` | 17 |
@@ -101,6 +102,7 @@ Version 2 splits the catalog into one global bundle and seven focused contexts. 
 | Cloud & DevOps | `juninmd-devops` | 10 |
 | AI & research | `juninmd-ai` | 10 |
 | **Global** | `juninmd` | **65** |
+<!-- contexts:table:end -->
 
 ```mermaid
 flowchart TD

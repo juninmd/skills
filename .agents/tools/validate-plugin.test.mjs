@@ -205,13 +205,52 @@ test("opencode/contexts.json that drifted from plugins.yaml fails", () => {
 
 test("README and docs tables must match the generator output", () => {
   const root = repoWithGeneratedPlugins();
-  const markers = "<!-- plugins:table:start -->\n<!-- plugins:table:end -->\n";
+  const markers = "<!-- plugins:table:start -->\n<!-- plugins:table:end -->\n<!-- contexts:table:start -->\n<!-- contexts:table:end -->\n";
   for (const file of ["README.md", "docs/getting-started.md"]) {
     fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
     fs.writeFileSync(path.join(root, file), `# sample\n\n${markers}`);
   }
   generatePlugins(root, { log: () => {} });
   assert.deepEqual(validatePlugin(root), []);
-  fs.writeFileSync(path.join(root, "README.md"), `# sample\n\n${markers}`);
+  fs.writeFileSync(path.join(root, "README.md"), `# sample\n\n<!-- plugins:table:start -->\n<!-- plugins:table:end -->\n`);
   assert.match(validatePlugin(root).join("\n"), /README\.md plugins table is stale/);
+});
+
+function repoWithReadmeContextTable() {
+  const root = repoWithGeneratedPlugins();
+  fs.writeFileSync(
+    path.join(root, "README.md"),
+    "# sample\n\n<!-- plugins:table:start -->\n<!-- plugins:table:end -->\n<!-- contexts:table:start -->\n<!-- contexts:table:end -->\n",
+  );
+  generatePlugins(root, { log: () => {} });
+  return root;
+}
+
+test("a stale per-context count is reported with the plugin id and fix", () => {
+  const root = repoWithReadmeContextTable();
+  const file = path.join(root, "README.md");
+  const stale = fs.readFileSync(file, "utf8").replace(
+    /(\| `juninmd-core` \| )\d+( \|)/,
+    (_, before, after) => `${before}12${after}`,
+  );
+  fs.writeFileSync(file, stale);
+  const errors = validatePlugin(root).join("\n");
+  assert.match(
+    errors,
+    /README\.md context table: juninmd-core says 12 skills, \.agents\/plugins\.yaml has 17; run pnpm run plugins:generate/,
+  );
+});
+
+test("missing context table markers fail validation", () => {
+  const root = repoWithGeneratedPlugins();
+  fs.writeFileSync(path.join(root, "README.md"), "# sample\n\n| Context | Plugin id | Skills |\n");
+  assert.match(validatePlugin(root).join("\n"), /README\.md is missing the contexts table markers; run pnpm run plugins:generate/);
+});
+
+test("a missing context table row fails validation", () => {
+  const root = repoWithReadmeContextTable();
+  const file = path.join(root, "README.md");
+  const missing = fs.readFileSync(file, "utf8").replace(/\| Core workflow \| `juninmd-core` \| \d+ \|\n/, "");
+  fs.writeFileSync(file, missing);
+  assert.match(validatePlugin(root).join("\n"), /README\.md context table is missing row for juninmd-core/);
 });

@@ -8,7 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadPluginConfig } from "./plugin-config.mjs";
-import { replaceTable } from "./plugin-tables.mjs";
+import { CONTEXT_TABLE_MARKERS, replaceTable } from "./plugin-tables.mjs";
 import { isUnshippedName, walkFiles } from "./walk-files.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -67,6 +67,35 @@ export function renderPluginTable(config, count) {
     rows.push(`| \`${context.name}@${config.marketplace.name}\` | ${context.displayName} | ${context.skills.length} | ${context.description}<br>Skills: ${skills} |`);
   }
   return ["| Plugin | Name | Skills | What's inside |", "|---|---|---|---|", ...rows].join("\n");
+}
+
+// The first column is human wording that cannot be derived from displayName
+// without changing case, so each shipped plugin id keeps its README label.
+const CONTEXT_LABELS = {
+  "juninmd-core": "Core workflow",
+  "juninmd-web": "Web UI",
+  "juninmd-mobile": "Mobile & desktop",
+  "juninmd-creative": "Creative & 3D",
+  "juninmd-backend": "Backend & data",
+  "juninmd-devops": "Cloud & DevOps",
+  "juninmd-ai": "AI & research",
+  juninmd: "**Global**",
+};
+
+function contextLabel(pluginId, contextKey) {
+  const label = CONTEXT_LABELS[pluginId];
+  if (label) return label;
+  const where = contextKey ? `Context '${contextKey}' (${pluginId})` : `Plugin '${pluginId}'`;
+  throw new Error(`${where} has no context table label; add it to CONTEXT_LABELS in .agents/tools/generate-plugins.mjs`);
+}
+
+export function renderContextTable(config, count) {
+  const rows = [];
+  for (const [key, context] of Object.entries(config.contexts)) {
+    rows.push(`| ${contextLabel(context.name, key)} | \`${context.name}\` | ${context.skills.length} |`);
+  }
+  rows.push(`| ${contextLabel(config.global.name)} | \`${config.global.name}\` | **${count}** |`);
+  return ["| Context | Plugin id | Skills |", "|---|---|---|", ...rows].join("\n");
 }
 
 export function generatePlugins(root = REPO_ROOT, { check = false, log = console.log } = {}) {
@@ -228,6 +257,13 @@ export function generatePlugins(root = REPO_ROOT, { check = false, log = console
   const table = renderPluginTable(config, total);
   replaceTable(path.join(root, "README.md"), table, emit);
   replaceTable(path.join(root, "docs", "getting-started.md"), table, emit);
+  replaceTable(
+    path.join(root, "README.md"),
+    renderContextTable(config, total),
+    emit,
+    CONTEXT_TABLE_MARKERS,
+    "contexts",
+  );
 
   if (check) {
     // Any file present under plugins/ that generation would not write is drift.
