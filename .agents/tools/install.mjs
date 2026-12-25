@@ -16,7 +16,8 @@ import {
   unlinkRepoSkills,
 } from "./claude-plugin-guard.mjs";
 import { loadPluginConfig } from "./generate-plugins.mjs";
-import { readSkill } from "./skill-metadata.mjs";
+// The yaml-free reader: the installer runs on a fresh clone, before `pnpm install`.
+import { readSkill } from "../../opencode/catalog.mjs";
 import { link } from "./link-files.mjs";
 import { checkClientConfigs, mergeClientConfig, uninstallClientConfigs } from "./merge-client-config.mjs";
 import { diagnose, formatDoctorReport } from "./doctor.mjs";
@@ -75,7 +76,7 @@ export const CODEX_SKILL_LIST_FALLBACK_CHARS = 8000;
 
 export function codexSkillListChars(skills, root = SKILLS_ROOT, codexHome = CODEX_HOME) {
   return skills.reduce((sum, name) => {
-    const description = String(readSkill(path.join(root, name)).metadata.description ?? "").trim();
+    const description = readSkill(path.join(root, name, "SKILL.md")).description;
     return sum + name.length + path.join(codexHome, "skills", name, "SKILL.md").length + description.length;
   }, 0);
 }
