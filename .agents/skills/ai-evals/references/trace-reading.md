@@ -41,13 +41,17 @@ Runs sampled: <pass / fail / borderline IDs and sampling rule>
 Full traces read: <count and storage references; redact secrets and PII>
 Observed trajectory: <inputs -> tools/actions -> artifacts -> grade>
 Grader isolation: <boundary and canary result; or not verified>
-Harness fit: <tools, limits, adapters, decoy result; or not verified>
+Harness (name/version) and fit: <name, version, tools, limits, adapters, decoy result; or not verified>
 Network policy: <observed policy versus stated claim>
 Discrepancies: <score, rubric, artifact, retry, or truncation findings>
 Probes added / results: <checks and outcomes>
 Verdict: <number usable / blocked until fixed / claim narrowed>
 Follow-up: <owner and corrective action>
 ```
+
+## Harness Attribution and Controlled Comparison
+
+Record the harness name and version alongside every eval or model score. Compare harnesses only within the same study, holding the model and tasks fixed and varying only the harness; never rank harnesses by totaling scores across studies with different tasks, dates, or limits. Source: [garrytan/g-harness-evals](https://github.com/garrytan/g-harness-evals) (98,700 runs across 79 controlled studies, announced in [@garrytan](https://x.com/garrytan/status/2136325718305042594)).
 
 ## Stop
 
