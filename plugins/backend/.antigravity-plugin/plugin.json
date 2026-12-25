@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "juninmd-backend",
   "displayName": "JuninMD Backend & Data",
-  "version": "2.39.2",
+  "version": "2.39.3",
   "description": "For services and data: NestJS/FastAPI, TypeScript, Python, Rust, Go, .NET, OAuth/OIDC, PostgreSQL, architecture, pnpm/uv, CLIs, and scheduled bots.",
   "author": {
     "name": "Antonio Junior",
