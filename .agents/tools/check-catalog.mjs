@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { catalogFiles, loadCatalog, replaceCatalog } from "./catalog.mjs";
+import { catalogFiles, loadCatalog, replaceCatalog, summarize } from "./catalog.mjs";
 import { listSkills } from "./skill-metadata.mjs";
 
 // Ratchet on catalog breadth, moved 25 -> 35 so skills that straddle two
@@ -39,6 +39,14 @@ export function checkCatalog(root = process.cwd(), maxSkills = MAX_SKILLS) {
 
   if (!readme.includes(`${skills.length} skills`)) {
     errors.push(`README must state the current count: ${skills.length} skills`);
+  }
+
+  for (const { name, metadata } of skills) {
+    if (!summarize(metadata.description).trim()) {
+      errors.push(
+        `catalog summary for ${name} is empty; write the skill scope before or after the "Trigger on" clause in .agents/skills/${name}/SKILL.md, then run pnpm run catalog:generate`,
+      );
+    }
   }
 
   const catalog = loadCatalog(root);
