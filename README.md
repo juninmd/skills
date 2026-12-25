@@ -311,7 +311,7 @@ pnpm run catalog:check
 | `auth-and-identity` | OAuth 2.1, OIDC, Passkeys/WebAuthn, JWT vs opaque sessions, token rotation, RBAC/ABAC, and multi-tenant isolation |
 | `backend-systems` | NestJS, FastAPI, DI, DTO validation, OpenAPI contracts, async concurrency, and Redis caching |
 | `bot-engineering` | dedupe/seen-state, backoff, keyless endpoints, scheduling, Telegram/Discord/WhatsApp delivery, and LLM steps |
-| `browser-extension` |  |
+| `browser-extension` | content scripts, service workers, permissions, CSP, messaging, and extension packaging |
 | `ci-autopilot` | Install a GitHub Actions autopilot: an agent job repairs failed PR checks, rebases PR branches, resolves simple conflicts (lockfiles, changelogs), and enables auto-merge for low-risk PRs by policy |
 | `ci-healing` | Watch GitHub Actions on an open PR and heal failing jobs: read the failed step, classify, fix, push, rerun, and report until green |
 | `ci-speed` | slow CI, cold caches, parallel shards, flaky reruns in CI history, wasted push rounds |
@@ -320,7 +320,7 @@ pnpm run catalog:check
 | `data-engineering` | PostgreSQL, MySQL, zero-downtime DDL, query plans, indexes, PITR backups, and pandas profiling |
 | `design-focus` | Subtractive product-design pass in the Steve Jobs spirit: candid verdict, one idea per view, fewer boxes and badges, before/after shots |
 | `documentation` | docs verification, runbooks, ADRs, guides, Mermaid, ASCII figures for PRs, code snippet images, PDF/DOCX, OpenAPI |
-| `dotnet-engineering` | Build and fix  |
+| `dotnet-engineering` | Build and fix .NET services: ASP.NET dependency injection, async and CancellationToken, EF Core N+1 and migrations, HttpClient lifetime, xUnit tests, dotnet format |
 | `electron-desktop` | multi-process boundaries, contextIsolation, sandbox, preload contextBridge, IPC contracts, renderer services, and native performance |
 | `finishing-dev` | any pull request: review subagents, fixes, tests, CI, evidence, default branch |
 | `finops-cost` | cost attribution, idle-resource sweeps, rightsizing analysis, K8s CPU throttling, prompt caching, and hard spend guardrails |
@@ -328,7 +328,7 @@ pnpm run catalog:check
 | `frontend-engineering` | React, Next.js, Vite, Tailwind, WCAG, i18n/RTL, anti-slop styling, UI states, frontend builds, masonry |
 | `frontend-ui-audit` | Forensic visual and functional audit of screens, cards, and components: browser checks across loading/empty/error/data states, mobile scroll, sticky overlaps, dead space, ghost styles, !important overrides, hover jumps, clipped focus rings, layout drift |
 | `git-workflow` | Operate Git safely: branches, worktrees, merged-branch cleanup, rebase conflicts, reflog recovery, bisect, commits, and manual release tags |
-| `go-engineering` | Build and fix Go services: goroutine leaks, data races, context cancellation, http |
+| `go-engineering` | Build and fix Go services: goroutine leaks, data races, context cancellation, http.Server timeouts, graceful shutdown, errgroup, slog, gofmt, go vet, golangci-lint |
 | `goldsrc-modding` | Valve 220 .map geometry, ZHLT/VHLT compiles, BSP30 lumps, CS 1.6 entities, and Pawn (.sma/.amxx) natives, forwards, precache, and crashes |
 | `homologate` | live or staging acceptance, deployed-version checks, real triggers, and Proven/Failed/Unproven verdicts |
 | `k3s-environment` | k3s host, ingress, TLS, and backup lifecycle |
@@ -338,7 +338,7 @@ pnpm run catalog:check
 | `motion-video` | reels, shorts, kinetic typography, adding music to renders |
 | `observability` | OTel logs/traces, alerting, SLOs, error budgets, postmortems, timeouts, log-watch-fix |
 | `opportunity-prototype` | Explore a repo or path (code, docs, issues, PRs); pitch 3-5 ideas to improve it by impact/effort in a clickable HTML prototype |
-| `package-management` | Operate and migrate pnpm (JS/TS) and uv (Python) toolchains: workspaces, catalogs, overrides, patches, pyproject |
+| `package-management` | Operate and migrate pnpm (JS/TS) and uv (Python) toolchains: workspaces, catalogs, overrides, patches, pyproject.toml, PEP 723, Ruff, prek, Dependabot weekly dependency updates, transitive cooldowns, and lockfiles |
 | `peer-benchmark` | gap reviews and prior-art sweeps |
 | `performance-engineering` | Rust flamegraph, Node/Bun/TS/WebAssembly profiling, k6 load test, N+1, memory leaks, idle CPU polling loops, benchmark noise, deep source sweeps |
 | `pr-footer-badges-evidence` | Model/Harness PR footer badges and before/after screenshots in the PR description pinned to the commit SHA |
@@ -349,9 +349,9 @@ pnpm run catalog:check
 | `radar-ia` | daily/weekly AI radar digests |
 | `rea` | rea-agents setup, MCP readiness, native decompilation/xrefs, JS/Electron ASAR/IPC analysis, .NET assemblies, and browser observations |
 | `react-native-expo` | Build and review React Native apps on Expo: Expo Router navigation, permissions, EAS builds, Reanimated 4, FlashList, expo-image, offline state |
-| `readme-standard` | Create or audit a project README |
+| `readme-standard` | Create or audit a project README.md to one standard: centered header with a repo-specific hero image, badges, navigation, mandatory UI screenshots or demo GIF, fixed section order, verified commands |
 | `refactoring` | legacy discovery, characterization tests, seams, strangler migrations, and post-refactor follow-up |
-| `release-autoupdate` | Tauri 2 desktop releases and in-app auto-updates: audit a repo against the baseline, draft-first signed matrix builds, a verified latest |
+| `release-autoupdate` | Tauri 2 desktop releases and in-app auto-updates: audit a repo against the baseline, draft-first signed matrix builds, a verified latest.json, and an updater that asks before installing |
 | `requirements-planning` | interviews, acceptance criteria, PRDs, specs, agent briefs, vertical slices, and triage |
 | `rust-engineering` | Build, review, fix Rust services and libraries: ownership and borrow errors, idiomatic APIs, unsafe blocks, Result and thiserror, Tokio fan-out, timeouts, shutdown, clippy, Axum or Tonic |
 | `security-ops` | CVE scans, lockfile advisories, provenance, vulnerability audits, pen tests, least privilege, LGPD/GDPR, vetting MCP servers/plugins (prompt injection, data exfiltration, unpinned npx) |

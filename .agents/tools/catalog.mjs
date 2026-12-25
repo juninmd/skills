@@ -5,11 +5,15 @@ import { listSkills } from "./skill-metadata.mjs";
 export const CATALOG_START = "<!-- skill-catalog:start -->";
 export const CATALOG_END = "<!-- skill-catalog:end -->";
 
-function summarize(description) {
+export function summarize(description) {
   // Trigger phrases steer model routing; the catalog row describes scope for humans.
-  const normalized = description.replace(/\s+/g, " ").replace(/\s*Trigger on .*$/i, "").trim();
+  const normalized = description
+    .replace(/\s+/g, " ")
+    .replace(/^\s*Trigger on\b[^:]*:\s*/i, "")
+    .replace(/\s*Trigger on .*$/i, "")
+    .trim();
   const useFor = normalized.match(/\bUse for (.+?)(?:\.$|$)/i)?.[1];
-  return useFor ?? normalized.split(".")[0];
+  return useFor ?? normalized.split(/\.(?=\s|$)/)[0];
 }
 
 export function renderCatalog(skills) {

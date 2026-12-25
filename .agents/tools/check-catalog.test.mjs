@@ -8,6 +8,7 @@ import {
   CATALOG_START,
   renderCatalog,
   replaceCatalog,
+  summarize,
   writeCatalog,
 } from "./catalog.mjs";
 import { checkCatalog } from "./check-catalog.mjs";
@@ -91,4 +92,43 @@ test("keeps trigger phrases out of the catalog summary", () => {
     metadata: { description: "Validate sample behavior. Use for metadata and catalog tests. Trigger on 'check the catalog', 'is it stale'." },
   }];
   assert.match(renderCatalog(withTriggers), /\| `sample-skill` \| metadata and catalog tests \|/);
+});
+
+test("summarizes the scope after a leading trigger clause", () => {
+  assert.equal(
+    summarize("Trigger on 'browser extension', 'manifest v3': content scripts, service workers, permissions. Not frontend-engineering."),
+    "content scripts, service workers, permissions",
+  );
+});
+
+test("does not truncate summaries at dots inside tokens", () => {
+  assert.equal(summarize("Build and fix .NET services. Trigger on 'x'."), "Build and fix .NET services");
+  assert.equal(summarize("Diagnose http.Server timeouts. Trigger on 'x'."), "Diagnose http.Server timeouts");
+  assert.equal(summarize("Audit README.md conventions. Trigger on 'x'."), "Audit README.md conventions");
+});
+
+test("reports skills whose catalog summary is empty", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "skill-empty-summary-"));
+  const skillDirectory = path.join(root, ".agents", "skills", "sample-skill");
+  fs.mkdirSync(skillDirectory, { recursive: true });
+  fs.writeFileSync(
+    path.join(skillDirectory, "SKILL.md"),
+    `---
+name: sample-skill
+description: "Trigger on 'x', 'y'."
+---
+`,
+  );
+  fs.writeFileSync(
+    path.join(root, "README.md"),
+    `1 skills\n${CATALOG_START}\n${CATALOG_END}\n`,
+  );
+
+  assert.ok(
+    checkCatalog(root).some((error) =>
+      error.includes(
+        'catalog summary for sample-skill is empty; write the skill scope before or after the "Trigger on" clause in .agents/skills/sample-skill/SKILL.md, then run pnpm run catalog:generate',
+      ),
+    ),
+  );
 });
