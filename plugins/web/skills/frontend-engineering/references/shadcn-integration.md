@@ -21,7 +21,7 @@ shadcn/ui provides copy-paste primitives built on top of Radix UI and styled wit
 | **Data Display** | Table, Badge, Avatar, Progress, Skeleton, Calendar | Rendering collections, entities, and status |
 | **Navigation** | Navigation Menu, Breadcrumb, Pagination, Menubar | Route traversal and hierarchy wayfinding |
 | **Overlays** | Dialog, Sheet, Popover, Tooltip, Alert Dialog, Hover Card, Drawer | Contextual layers, modals, slide-overs |
-| **Feedback** | Alert, Toast, Sonner, Command, Context Menu, Dropdown Menu | System responses, quick-actions, toasts |
+| **Feedback** | Alert, Toast, Command, Context Menu, Dropdown Menu | System responses, quick-actions, toasts |
 
 ## Architecture and Class Merging
 

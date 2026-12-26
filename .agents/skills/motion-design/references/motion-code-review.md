@@ -3,100 +3,104 @@
 Adversarial review criteria and verification checklist for UI motion, animation, and interaction code.
 
 ## Contents
-- Review Checklist and Mandatory Gates
-- Critical Anti-Patterns
-- Easing and Physics Evaluation
-- Reduced Motion and Accessibility
-- Output Format for Review Findings
+- Mandatory gates
+- Critical anti-patterns
+- Easing and physics evaluation
+- Reduced motion and accessibility
+- Output format for review findings
+- Decision table
 
-## Review Checklist and Mandatory Gates
+## Mandatory gates
 
-Evaluate motion pull requests against these mandatory gates:
-
-| Gate | Check | Action if Failed |
+| Gate | Check | Action if failed |
 |---|---|---|
-| **Property Gate** | Does the transition touch anything other than `transform`, `opacity`, or `clip-path`? | **Reject.** Animate transforms or CSS Grid rows instead of layout dimensions. |
-| **Blanket Rule** | Does code contain `transition: all`? | **Reject.** Require explicit property enumeration (e.g. `transition: transform 150ms ease, opacity 120ms ease`). |
-| **Duration Gate** | Does an interactive transition exceed 350ms without gesture physics? | **Flag.** Shorten duration to 150ms–250ms to maintain interface responsiveness. |
-| **Accessibility Gate** | Is there a fallback for `prefers-reduced-motion`? | **Reject.** Provide reduced motion override or zero-duration transition. |
-| **Hover Gate** | Are hover transitions applied to touch devices? | **Flag.** Scope hover states inside `@media (hover: hover) and (pointer: fine)`. |
-| **Interruptibility Gate** | Can the user click away or trigger reverse state mid-flight without snapping? | **Flag.** Ensure spring physics or exit handlers preserve current velocity and progress. |
+| **Property gate** | Does the transition touch anything other than `transform`, `opacity`, or `clip-path`? | **Reject.** Animate transforms or CSS Grid rows instead of layout dimensions. |
+| **Blanket rule** | Does code contain `transition: all`? | **Reject.** Require explicit property enumeration (for example `transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), opacity 150ms ease`). |
+| **Duration gate** | Does an interactive transition exceed 350ms without gesture physics? | **Flag.** Shorten to 150–250ms to maintain responsiveness. |
+| **Easing gate** | Does an entrance use ease-in, linear spatial motion, or dated bounce/elastic? | **Flag.** Use exponential ease-out for arrivals; faster exit. |
+| **Reduced-motion gate** | Is there a `prefers-reduced-motion: reduce` fallback that disables or replaces movement? | **Reject.** Provide reduced-motion override or instant/fade path. |
+| **Autoplay gate** | Does autoplaying motion lasting more than 5 seconds sit alongside content with no pause/stop/hide control? | **Reject.** Add controls. |
+| **Hover gate** | Are hover transitions applied to touch devices? | **Flag.** Scope hover states inside `@media (hover: hover) and (pointer: fine)`. |
+| **Interruptibility gate** | Can the user click away or trigger reverse state mid-flight without snapping? | **Flag.** Preserve current progress/velocity or reverse from current state. |
+| **Gesture gate** | Is a drag or swipe the only way to act? | **Reject.** Add single-pointer and keyboard alternative. |
 
-## Critical Anti-Patterns
+## Critical anti-patterns
 
-### 1. Animating Geometric Layout Properties
+### 1. Animating geometric layout properties
+
 ```css
-/* REJECT: Causes layout reflow on every single frame */
-.drawer {
-  transition: width 300ms ease, left 300ms ease;
-  width: 320px;
-  left: 0;
-}
+/* Reject: causes layout reflow every frame */
+.drawer { transition: width 300ms ease, left 300ms ease; }
 
-/* ACCEPT: Compositor-only translation */
+/* Accept: compositor-only translation with explicit properties */
 .drawer {
-  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1), opacity 150ms ease;
   transform: translate3d(0, 0, 0);
-  will-change: transform;
 }
 ```
 
-### 2. The `transition: all` Trap
-`transition: all` inadvertently animates properties like `color`, `background-color`, `border-color`, and `display`, causing unintended delays during theme toggles or dynamic DOM mutations:
+Do not apply `will-change` globally; set it only while an element is actively animating and remove it when settled.
+
+### 2. The `transition: all` trap
+
+`transition: all` animates unintended properties such as color, background, border, and display, causing delays during theme switches or DOM changes.
 
 ```css
-/* REJECT */
-.button {
-  transition: all 0.2s ease;
-}
+/* Reject */
+.button { transition: all 0.2s ease; }
 
-/* ACCEPT */
+/* Accept */
 .button {
   transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease;
 }
 ```
 
-### 3. Asymmetric Sluggish Exits
-Elements leaving the screen should exit faster than they entered. Users want to proceed to the next task:
-- Entry: 240ms ease-out or responsive spring.
-- Exit: 140ms–180ms ease-in or snappy spring.
+### 3. Sluggish exits and bouncing entrances
 
-## Easing and Physics Evaluation
+Elements leaving should exit faster than they entered. Entry: about 240ms exponential ease-out or responsive spring. Exit: 140–180ms ease-in or snappy spring. Avoid bounce/elastic on utilitarian controls.
 
-- **Linear Easing on UI Movement:** Never use `transition-timing-function: linear` for spatial motion. Linear movement looks mechanical and robotic. Reserve linear only for continuous spinners or opacity fades.
-- **Ease-in on Entrance:** Never use standard `ease-in` for elements entering the viewport. It causes a sluggish delay before the user sees content. Entrances must start fast with `ease-out` or high-stiffness springs.
+## Easing and physics evaluation
 
-## Reduced Motion and Accessibility
+- **Ease-in on entrance:** never; it delays the content the user is waiting for.
+- **Linear spatial motion:** never for UI movement; reserve linear for spinners and opacity fades.
+- **Exponential ease-out:** preferred for arrivals: `cubic-bezier(0.16, 1, 0.3, 1)`.
+- **Springs:** use for direct manipulation and interrupted transitions; preserve release velocity.
+- **Long loops:** stop decorative loops; if longer than 5 seconds with content, add pause/stop/hide.
 
-Ensure animations do not trigger vestibular discomfort:
+## Reduced motion and accessibility
+
 - Disable parallax scrolling, full-screen zooms, and rotational spins when reduced motion is requested.
-- Simple fades (`opacity`) are acceptable if needed to convey state changes without sudden visual flicker.
+- Simple opacity fades are acceptable when a state change needs emphasis without movement.
+- Gesture-only actions need keyboard/single-pointer alternatives.
+- Hover effects must not stick on touch devices.
 
-```tsx
-// React / Framer Motion pattern
-import { useReducedMotion } from "framer-motion";
-
-export function AnimatedCard({ children }) {
-  const shouldReduceMotion = useReducedMotion();
-
-  const transition = shouldReduceMotion
-    ? { duration: 0 }
-    : { type: "spring", stiffness: 350, damping: 28 };
-
-  return (
-    <motion.div animate={{ scale: 1, opacity: 1 }} transition={transition}>
-      {children}
-    </motion.div>
-  );
+```css
+@media (prefers-reduced-motion: reduce) {
+  .animated-card { transition: opacity 120ms linear; transform: none; }
 }
 ```
 
-## Output Format for Review Findings
+## Output format for review findings
 
-Report motion code review findings in a structured diff table with file locations:
+Report findings in a structured table with file locations:
 
-| Location | Before | Proposed Fix | Rationale / Impact |
+| Location | Before | Proposed fix | Rationale / impact |
 |---|---|---|---|
-| `src/components/Sheet.tsx:42` | `transition: height 0.4s` | Use CSS Grid row animation or `transform: translateY()` | Eliminates CPU layout thrashing during sheet expansion. |
-| `src/styles/button.css:12` | `transition: all 0.25s ease-in` | `transition: transform 100ms ease-out` | Eliminates sluggish click latency and hover stickiness on touch. |
-| `src/components/Modal.tsx:18` | No reduced motion check | Wrap with `useReducedMotion()` fallback | Prevents vestibular disorientation for users with motion sensitivity. |
+| `src/components/Sheet.tsx:42` | `transition: height 0.4s` | CSS Grid row reveal or `transform: translateY()` | Eliminates layout thrash during expansion |
+| `src/styles/button.css:12` | `transition: all 0.25s ease-in` | `transition: transform 100ms ease-out` | Removes sluggish click latency and sticky touch hover |
+| `src/components/Modal.tsx:18` | No reduced-motion check | Add `prefers-reduced-motion` branch | Prevents vestibular discomfort |
+| `src/components/Carousel.tsx:30` | Swipe-only navigation | Add previous/next buttons and keyboard arrows | Meets WCAG 2.5.7 |
+
+## Decision table
+
+| Finding | Severity | Fix |
+|---|---|---|
+| Animated `width`/`height`/`top`/`left`/`padding`/`margin` | Blocker | Move to transform/opacity or grid-rows |
+| `transition: all` | Blocker | List exact properties |
+| Missing reduced-motion path | Blocker | Add reduced-motion media query or hook |
+| Autoplay > 5s with no pause control | Blocker | Add pause/stop/hide control |
+| Gesture-only interaction | Blocker | Add button and keyboard alternative |
+| Bounce/elastic on primary controls | Major | Switch to exponential ease-out |
+| Exit slower than enter | Minor | Shorten exit; keep entry longer |
+| `will-change` on many nodes | Minor | Scope to active animation only |
+| Hover effects on touch | Minor | Wrap in hover/pointer media query |

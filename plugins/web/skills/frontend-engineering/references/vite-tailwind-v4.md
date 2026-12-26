@@ -1,6 +1,6 @@
 # Tailwind CSS v4 with Vite
 
-Use when wiring Tailwind v4 into a Vite project. This file covers the package, the Vite plugin, and the CSS entry only. Tokens, namespaces, migration, and class detection belong to [tailwind-v4](tailwind-v4.md).
+Use when wiring Tailwind v4 into a Vite project. This file covers the package, the Vite plugin, and the CSS entry only. Tokens, namespaces, migration, and class detection belong to `tailwind-v4.md`.
 
 ## Contents
 - Install
@@ -40,7 +40,7 @@ Import that stylesheet from the app entry (`main.tsx` or `main.ts`). Do not add 
 npx vite build
 ```
 
-The build succeeds and the emitted CSS contains the utilities used by the app. If a class is missing, check source detection in [tailwind-v4](tailwind-v4.md) before touching the Vite config.
+The build succeeds and the emitted CSS contains the utilities used by the app. If a class is missing, check source detection in `tailwind-v4.md` before touching the Vite config.
 
 ## Sources
 - Tailwind CSS Vite installation - https://tailwindcss.com/docs/installation/using-vite - plugin package, `plugins: [tailwindcss()]`, and the single `@import` entry.

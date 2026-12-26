@@ -25,6 +25,18 @@
       {
         "prompt": "Run a screen-by-screen visual and functional browser audit across loading, empty, error, and data states at desktop and narrow mobile, scrolling top to bottom for sticky header overlaps, horizontal scroll, and dead space with a matrix, before/after captures, and axe",
         "top_k": 3
+      },
+      {
+        "prompt": "Declutter this dashboard with a candid verdict, fewer boxes and badges, one question per view, and before and after screenshots",
+        "top_k": 3
+      },
+      {
+        "prompt": "Make the app feel premium and minimal: remove boxes inside boxes, glow buttons and badge soup, keep one accent and one primary action per screen",
+        "top_k": 3
+      },
+      {
+        "prompt": "Give me a candid design verdict on whether this UI is focused enough and simplify every screen with before and after captures",
+        "top_k": 3
       }
     ],
     "negative": [
@@ -43,6 +55,10 @@
       {
         "prompt": "Add a Playwright end-to-end test for the checkout flow",
         "owner": "test-engineering"
+      },
+      {
+        "prompt": "Pitch 3-5 improvements to this repository in a clickable prototype without changing code",
+        "owner": "opportunity-prototype"
       }
     ]
   }

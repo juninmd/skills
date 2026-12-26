@@ -1,6 +1,6 @@
 # React 19 APIs and Effect Discipline
 
-Use when the repository runs React 19 and the task touches forms, data fetching, Effects, or memoization. Read the installed `react` version first: every API below has a minimum minor. Runtime optimization order belongs to [frontend-optimization](frontend-optimization.md); component API shape belongs to [react-composition](react-composition.md).
+Use when the repository runs React 19 and the task touches forms, data fetching, Effects, or memoization. Read the installed `react` version first: every API below has a minimum minor. Runtime optimization order belongs to `frontend-optimization.md`; component API shape belongs to `react-composition.md`.
 
 ## Contents
 - Version gate
@@ -74,9 +74,9 @@ function Form() {
 }
 ```
 
-- `useOptimistic(value, reducer?)` returns `[optimisticValue, addOptimistic]`. The optimistic value reverts when the Action settles; do not add a second state to undo it. Snapshot-and-rollback for non-Action mutations is in [state-recipes](state-recipes.md).
+- `useOptimistic(value, reducer?)` returns `[optimisticValue, addOptimistic]`. The optimistic value reverts when the Action settles; do not add a second state to undo it. Snapshot-and-rollback for non-Action mutations is in `ui-states.md`.
 - Read `isPending` from `useTransition` to keep the previous UI visible while a transition runs; `startTransition(async () => { await save(); })` is an Action, not a render-phase call.
-- Return expected validation failures as state; throw only for the unexpected. A `'use server'` action is still a public endpoint — see [frontend-optimization](frontend-optimization.md).
+- Return expected validation failures as state; throw only for the unexpected. A `'use server'` action is still a public endpoint — see `frontend-optimization.md`.
 
 ## `use()` and context
 `use(promise | context)` is the exception to the hook rules: it may run after an early return and inside a condition.
@@ -217,4 +217,3 @@ Memoization policy with the compiler on:
 - Rules of React - https://react.dev/reference/rules - pure components, hook call rules, component identity.
 - You Might Not Need an Effect - https://react.dev/learn/you-might-not-need-an-effect - effect-removal decision table.
 - `useEffectEvent` reference - https://react.dev/reference/react/useEffectEvent - allowed call sites and dependency-array rule.
-- Vercel react-best-practices - https://github.com/vercel-labs/agent-skills/tree/main/skills/react-best-practices - effect discipline and memoization ideas adapted in own words (MIT).

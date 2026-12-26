@@ -64,7 +64,10 @@ Record the baseline findings. A warning is accepted only when the manifest or co
 - Content scripts and page messages are untrusted input at every boundary; validate sender, type, and shape against an allow-list.
 - No remote code, inline script, or string-to-code execution; local bundles and a strict extension-page CSP only.
 - Unit tests cover pure validation and matching logic; a real-browser smoke test covers injection, denial, and worker restart.
-- Visual and accessibility work on extension pages belongs to `frontend-engineering`; dependency and secret audits belong to `security-ops`.
+- No secrets, private API keys, or privileged tokens ship in any extension page, content script, or bundle.
+- Validate URL protocols before navigation or `src`/`href` assignment (reject `javascript:` and `data:`); external `target="_blank"` links use `rel="noopener noreferrer"`; never sink page or message data into `innerHTML`, `eval`, or function constructors.
+- Serve a restrictive extension-page CSP without remote code; keep all scripts local and sanitize any rich HTML with an allow-list.
+- Visual, accessibility, and visual-evidence work on extension pages belongs to `frontend-engineering` and `frontend-ui-audit`; dependency and secret audits belong to `security-ops`.
 
 ## Challenge
 
@@ -80,4 +83,5 @@ Pass: `activeTab` or a narrow optional permission requested from the click, queu
 - [ ] Content scripts treat DOM and page messages as untrusted, never sink them into HTML or dynamic code, and hold no secrets.
 - [ ] Message types are validated for sender, shape, and async reply; unknown messages are rejected.
 - [ ] All scripts are local; CSP blocks `unsafe-eval`, `unsafe-inline`, remote script sources, and inline handlers.
+- [ ] No secrets in page/content-script bundles; link protocols are validated and external `_blank` links use `noopener noreferrer`.
 - [ ] Guard exits 0 under `--strict`, unit tests cover validation and matching, browser smoke tests pass, and the package holds only needed files.

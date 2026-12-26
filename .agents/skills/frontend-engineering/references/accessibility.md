@@ -1,162 +1,182 @@
-
-# Accessibility
+# Accessibility (WCAG 2.2 AA/AAA)
 
 ## Contents
-
-- Preflight
-- Workflow
-- The Keyboard Pass
-- Focus Management on Route Change
-- Form Error Association
-- Automated Checks
+- Target and workflow
+- Semantic HTML before ARIA
 - Contrast
-- Reduced Motion
-- WCAG 2.2 AA Additions
-- Stop
-- Rules
+- Focus management and visibility
+- Target size and pointer alternatives
+- Forms, authentication, and errors
+- Live regions and async feedback
+- Keyboard pass and route changes
+- Motion, resize, and color independence
+- Automated checks
+- Decision table
+- Stop and rules
 - Checklist
 
-## Preflight
-Establish the target before auditing anything.
+## Target and workflow
+
+Name the conformance target (usually WCAG 2.2 AA; AAA where the product commits to it), the critical journeys in scope, and the assistive technology used to verify. "Make it accessible" is not a target; "checkout completes with keyboard and a screen reader at AA" is.
 
 ```bash
-rg -n "role=|aria-" src/ | head -20        # how much ARIA is already load-bearing
-rg -l "eslint-plugin-jsx-a11y|jest-axe|@axe-core" package.json
+rg -n "role=|aria-" src/ | head -30          # how much ARIA is load-bearing
+rg -l "eslint-plugin-jsx-a11y|axe-core|jest-axe" package.json
 ```
 
-Name the conformance level (usually WCAG 2.2 AA), the journeys in scope, and the assistive technology you will actually test with. "Make it accessible" is not a target.
+Work in this order: structure and semantics, keyboard path, accessibility tree and screen reader, sensory checks (contrast, resize, target size, reduced motion), then automated regression checks.
 
-## Workflow
-1. Name the critical user journeys and the conformance target — usually WCAG 2.2 level AA. "Make it accessible" is not a target; "checkout completes with keyboard and NVDA at AA" is.
-2. Fix structure first: landmarks, one `h1` per view, ordered headings, labeled controls, logical DOM order. Most reported problems are structure problems wearing an ARIA costume.
-3. Walk each journey with the keyboard only. Every interactive element reachable, operable, and visibly focused.
-4. Verify names, roles, and states in the accessibility tree, then confirm one journey with a real screen reader.
-5. Check the sensory layer: contrast, text resize to 200%, target size, reduced motion.
-6. Lock it in with automated checks so the fix cannot silently regress.
+## Semantic HTML before ARIA
 
-## The Keyboard Pass
-No tooling required, and it finds more than any scanner.
+Use native elements first: `<button>` for actions, `<a href>` for navigation (so modifier-click and middle-click work), `<label>` for inputs, `<main>`, `<nav>`, `<header>`, `<footer>`, `<table>` for tabular data, and `<dialog>` where it fits. Never use `<div onClick>` or `<span onClick>` for interactive controls. ARIA adds semantics, not behavior.
 
-| Key | Must do | Common failure |
-|---|---|---|
-| `Tab` | reach every control in visual order | custom `div` buttons skipped; positive `tabindex` scrambling order |
-| `Shift+Tab` | walk back the same way | focus jumps to the top after a modal |
-| `Enter` / `Space` | activate the focused control | `div` with a click handler ignores both |
-| `Esc` | close dialog, menu, popover | trapped forever in a modal |
-| Arrows | move within a composite (menu, tabs, grid) | every option is a separate tab stop |
-
-Then scroll to the middle of a long page and keep tabbing: a focused element hidden behind a sticky header or cookie bar fails WCAG 2.2 SC 2.4.11.
-
-## Focus Management on Route Change
-A client-side router swaps the DOM but never moves focus — it stays on the link that was clicked, or resets to `<body>`, and a screen reader announces nothing happened. Steve Krug's usability rule in "Don't Make Me Think" — never leave the user guessing whether their action did anything — applies literally here.
-
-| Symptom | Fix |
-|---|---|
-| Focus stays on the clicked link after navigation | move focus to the new view's `h1` or a `tabindex="-1"` main landmark on mount |
-| Screen reader stays silent on navigation | update `document.title` and push the new page name into an already-mounted polite live region |
-| Focus resets to `<body>`, keyboard user loses their place | never rely on the default; set focus programmatically in the route-change effect |
-| Skip-link target no longer exists on the new route | verify the skip link's target survives every route, not just the one it was built against |
-
-```jsx
-// Run once per successful navigation, not on every render
-useEffect(() => {
-  document.title = pageTitle;
-  headingRef.current?.focus();   // tabindex="-1" on the view's <h1> or main landmark
-  announce(pageTitle);           // pushes into the already-mounted aria-live region
-}, [pathname]);
-```
-
-A framework router (Next.js App Router, Remix) still leaves this to you — route transitions are not announced automatically. Test it with the mouse unplugged: if you cannot tell a route changed with your eyes closed, neither can a screen-reader user.
-
-## Form Error Association
-A message that sits visually next to a field is not connected to it for assistive technology unless the markup says so. Validation *timing* (inline vs. on-submit) belongs to [state-recipes](state-recipes.md); this is the wiring that makes either timing announce correctly.
-
-```html
-<label for="email">Email</label>
-<input id="email" aria-invalid="true" aria-describedby="email-error" />
-<p id="email-error" role="alert">Enter a valid email address.</p>
-```
-
-`aria-describedby` must point at an element that exists in the DOM before or at the same time the error appears — pointing at an id that renders a beat later leaves some screen readers silent. On submit failure, move focus to the first invalid field or to an error summary that links to each one; the field with `aria-invalid="true"` is not enough on its own if focus never reaches it.
-
-## Automated Checks
-
-```bash
-npx @axe-core/cli https://localhost:3000            # one-off page audit
-npx pa11y-ci --sitemap https://example.com/sitemap.xml
-```
-
-```js
-// In the suite, so the fixed journey stays fixed
-import { axe } from 'jest-axe';
-expect(await axe(container)).toHaveNoViolations();
-```
-
-Add `eslint-plugin-jsx-a11y` to lint. Scanners catch roughly a third of real issues — they prove nothing about a journey, only that a page has no obvious markup faults.
+- Give every view one `<h1>` and keep headings strictly hierarchical (`h1` → `h2` → `h3`, no skipped levels).
+- Include a skip-to-main-content link that targets an element present on every route.
+- Label every input programmatically. Placeholder text is not a label.
+- Icon-only buttons need an accessible name (`aria-label`); decorative icons and media use `aria-hidden="true"` or `alt=""`.
+- The accessible name must contain the visible text (WCAG 2.5.3). Do not rewrite a control's name with a longer different phrase.
+- Dialogs, drawers, menus, comboboxes, tabs, and trees follow the WAI-ARIA Authoring Practices Guide: roles, keyboard model, focus order, and state attributes.
 
 ## Contrast
 
 | Content | Minimum |
 |---|---|
-| Body text | 4.5:1 |
-| Large text (≥ 24px, or ≥ 19px bold) | 3:1 |
-| UI boundaries, icons, focus rings | 3:1 |
+| Normal text | 4.5:1 (AAA 7:1) |
+| Large text (≥ 24px, or ≥ 19px bold) | 3:1 (AAA 4.5:1) |
+| UI boundaries, icons, focus indicators | 3:1 |
 
-Where the repository has design tokens, fix contrast in the tokens — a per-component override fixes one screen and leaves the system wrong.
+Fix contrast in tokens, not per component. Placeholder text stays at 4.5:1 when it is the only description. Disabled controls read as disabled through more than faint gray; explain why when the reason is not obvious. Never put low-contrast gray text on a colored background.
 
-WCAG's contrast success criterion (1.4.3) exempts inert, truly disabled controls — but placeholder text is not exempt when it is the only description of the field, and a commonly missed gap is styling placeholder and disabled text at the same faint gray. Keep placeholder text at 4.5:1 unless the field also has a visible label, and give disabled controls a state that reads as disabled through more than low contrast (reduced opacity plus a cursor and, ideally, an explanation of why) so a passing scanner does not hide a real readability failure.
+## Focus management and visibility
 
-## Reduced Motion
-`prefers-reduced-motion: reduce` means the user asked the OS to remove non-essential motion — not "make it faster."
+- Every interactive element needs a clearly visible `:focus-visible` indicator that meets WCAG 2.4.13 Focus Appearance. NEVER write `outline: none` without an explicit visible replacement that meets 3:1.
+- Use `:focus-within` on compound controls (field plus prefix button, segmented control, search input).
+- Sticky headers, footers, banners, chat widgets, and overlays must NEVER obscure the focused element (WCAG 2.4.11 Focus Not Obscured Minimum, 2.4.12 Enhanced). Add `scroll-padding-block` on the scrolling container and `scroll-margin` on targets, then re-test at 400% zoom.
+- Manage focus on dialogs, drawers, menus, and dynamic route changes per WAI-ARIA APG: move focus in, trap only inside modal dialogs, and restore focus to the trigger on close.
+- On a client-side route change, update the document title, move focus to the new view's `<h1>` or main landmark (`tabindex="-1"`), and announce the page name in an already-mounted live region.
+- Focus must not become trapped in a loop or lost to `<body>` after modal close or navigation.
 
-```css
-.panel { transition: transform 240ms var(--ease-out); }
+```jsx
+useEffect(() => {
+  document.title = pageTitle;
+  headingRef.current?.focus();          // tabindex="-1" on the view heading
+  announce(pageTitle);                   // existing role="status" region
+}, [pathname]);
+```
 
-@media (prefers-reduced-motion: reduce) {
-  .panel { transition: opacity 120ms linear; }   /* swap the effect, don't just shorten it */
-}
+## Target size and pointer alternatives
+
+- Minimum interactive target: 24×24 CSS px on desktop (WCAG 2.5.8 AA), and 44×44 CSS px on touch/mobile. Expand the hit area with padding or a pseudo-element when the visual icon is smaller; keep 8 px between adjacent targets.
+- Checkboxes and radios share one contiguous hit target with their label; no dead gap.
+- Every drag, swipe, pinch, or path gesture (reorder, slider, pan, drag-to-dismiss) needs a single-pointer click/tap alternative and a keyboard alternative unless dragging is essential (WCAG 2.5.7). Provide buttons, click-to-pick then click-to-place, or numeric input.
+- Hover-only affordances need focus and touch equivalents. Delay the first tooltip on hover and show peer tooltips immediately.
+
+## Forms, authentication, and errors
+
+- Stay compatible with password managers and autofill: meaningful `name`, `autocomplete`, and standard input `type`. Do not block paste in inputs, passwords, or OTP/2FA fields (WCAG 3.3.8).
+- Do not require a cognitive function test (recall, transcription, puzzle) for login or recovery unless a paste/manager mechanism or alternative method is offered.
+- Do not force users to re-enter information already provided in the same flow — Redundant Entry (WCAG 3.3.7); reuse it or offer a copy action.
+- Keep help visible in a consistent relative location across pages where it appears (WCAG 3.2.6 Consistent Help).
+- Associate errors with fields via `aria-describedby` pointing at an element that exists when the error appears; add `aria-invalid="true"`. On submit failure, focus the first invalid field or an error summary that links to each error.
+- Keep help visible in a consistent relative location across pages where it appears (WCAG 3.2.6).
+- Validate on blur and submit; accept free text, trim and validate cleanly, and never reject mid-keystroke unless format demands it.
+
+```html
+<label for="email">Email</label>
+<input id="email" name="email" type="email" autocomplete="email"
+       aria-invalid="true" aria-describedby="email-error" />
+<p id="email-error" role="alert">Enter a valid email address.</p>
+```
+
+## Live regions and async feedback
+
+- Announce toasts, inline validation, and async status changes with a polite `aria-live="polite"` region, `role="status"` for routine updates, and `role="alert"` or `aria-live="assertive"` only for urgent errors.
+- The live-region container must already sit empty in the DOM before content lands in it; a region rendered together with its message is often silent.
+- Mark in-flight controls busy and preserve their label and dimensions.
+- Do not encode meaning in color alone; pair it with text, shape, or an icon.
+
+## Keyboard pass and route changes
+
+| Key | Must do | Common failure |
+|---|---|---|
+| `Tab` | Reach every control in visual order | Custom `div` buttons skipped; positive `tabindex` scrambles order |
+| `Shift+Tab` | Walk back the same way | Focus jumps to the top after a modal |
+| `Enter` / `Space` | Activate the focused control | `div` with click handler ignores both |
+| `Esc` | Close dialog, menu, popover | Focus trapped forever |
+| Arrows | Move within a composite (menu, tabs, grid) | Every option is a separate tab stop |
+
+Scroll to the middle of a long page and keep tabbing: a focused element hidden behind a sticky header or cookie bar fails WCAG 2.4.11. Test one journey with a real screen reader.
+
+## Motion, resize, and color independence
+
+- Respect `prefers-reduced-motion: reduce`: replace movement with a brief opacity fade or instant change, not just a shorter duration.
+- Support 200% text resize and 400% zoom without clipped content or horizontal scroll.
+- Support `forced-colors` (Windows high contrast) with system colors and visible borders.
+- `prefers-contrast: more` should strengthen boundaries and text; never trade legibility for decoration.
+
+## Automated checks
+
+```bash
+npx @axe-core/cli https://localhost:3000
+npx pa11y-ci --sitemap https://example.com/sitemap.xml
 ```
 
 ```js
-const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-if (reduceMotion) player.autoplay = false;   // parallax, autoplaying video, large transforms follow the same rule
+import { axe } from "jest-axe";
+expect(await axe(container)).toHaveNoViolations();
 ```
 
-Motion that carries meaning (a spinner, a progress bar, a drag preview) stays; motion that is purely decorative (parallax, hero entrances, bouncing reveals) is what the setting turns off.
+Add an a11y lint plugin and run axe in the test suite, but remember scanners catch only part of real accessibility. They prove no obvious markup fault, not that a journey works.
 
-## WCAG 2.2 AA Additions
-Added in 2.2. A-level criteria count because AA conformance requires every A criterion. Normative text: [WCAG 2.2](https://www.w3.org/TR/WCAG22/). Summaries: [What's new in WCAG 2.2](https://www.w3.org/WAI/standards-guidelines/wcag/new-in-22/).
+## Decision table
 
-- 2.4.11 Focus Not Obscured (Minimum) (AA): a focused element is never fully hidden by sticky headers, cookie bars, or chat widgets. Fix with `scroll-padding-block` on the scrolling container and `scroll-margin` on targets, then re-run the tab pass at 400% zoom.
-- 4.1.1 Parsing is obsolete in 2.2: do not report duplicate-id or malformed-markup issues as WCAG failures unless they break a name, role, or relationship (4.1.2).
-- 2.5.7 Dragging Movements (AA): every drag action (reorder, slider, pan, drag-to-dismiss) needs a single-pointer alternative, such as buttons or click-to-pick then click-to-place. Exempt only when dragging is essential, or when the user agent determines the function and the author has not modified it.
-- 2.5.8 Target Size (Minimum) (AA): pointer targets are at least 24x24 CSS px, or spaced so a 24 px circle around each hits no other target. Exempt: inline links, an equivalent control elsewhere, user-agent controls, essential presentation.
-- 3.3.8 Accessible Authentication (Minimum) (AA): no login or recovery step may require a cognitive function test (recall, transcription, puzzle) unless another method without one, a mechanism such as paste or a password manager, object recognition, or user-supplied personal non-text content is offered. Do not block paste in password fields.
-- 3.3.7 Redundant Entry (A): do not make users re-enter information already given in the same process (for example, reuse the shipping address for billing), unless re-entry is essential, needed for security, or the earlier entry is no longer valid.
-- 3.2.6 Consistent Help (A): when help appears on several pages, keep it in the same relative place on each.
+| Symptom | Fix |
+|---|---|
+| Click handler on `div` or `span` | Replace with `<button>` or `<a href>` |
+| Focus ring missing or `outline: none` | Add a 3:1 `:focus-visible` indicator; never remove without replacement |
+| Focus hidden under sticky header | Add `scroll-padding-block` on the scroll container and `scroll-margin` on targets |
+| Dialog closes and focus is lost | Restore focus to the trigger; trap only inside open modal dialogs |
+| Touch target is 20px | Expand hit area to at least 44×44 px with padding or pseudo-element |
+| Drag-to-reorder only | Add move up/down or pick-then-place plus keyboard controls |
+| OTP field blocks paste | Remove paste prevention; support autofill one-time codes |
+| Error text not announced | Connect with `aria-describedby` and `role="alert"` or focus the error summary |
+| Live region renders with message | Render the empty container first, then inject the message |
+| Status uses color only | Add text, icon, or shape |
 
 ## Stop
-- A journey cannot be completed with the keyboard alone. Report it; do not ship the visual fix and call it done.
-- Contrast fails and the fix belongs in tokens you do not own. Route it to [design-systems](design-systems.md) rather than overriding per component.
+
+- A critical journey cannot be completed with the keyboard alone. Report it; do not ship a visual fix and call it done.
+- Contrast fails and the fix belongs in tokens not owned here. Route it to `design-systems.md`, not per-component overrides.
 - A third-party component is inaccessible and cannot be wrapped. Record it as debt with an owner; never ship it silently.
+- A drag-only control has no alternative or a login step blocks paste/password managers.
 
 ## Rules
-- Native elements before ARIA. A `button` beats a `div` with `role` and key handlers; ARIA adds semantics, never behavior. The first rule of ARIA is not to use ARIA.
-- Every input needs a programmatic label. Placeholder text is not a label — it disappears exactly when the user needs it.
-- The accessible name must contain the visible text (WCAG 2.5.3, axe `label-content-name-mismatch`). Prefer naming a control from its visible content; when `aria-label` is needed it starts with the visible words and never replaces them with a longer different phrase (a card showing "Title" and "2026 · ★ 8" is not renamed "Title · nota 8"). Keyboard hints inside a button are part of its visible text.
-- Never remove a focus outline without replacing it with a visible indicator that meets 3:1.
-- Move focus deliberately on route change, dialog open, and dialog close; trap it only inside modals.
-- Announce async state through a live region, and the `aria-live` container must already sit **empty** in the DOM before content lands in it. A region rendered together with its message announces nothing.
-- Do not encode meaning in color alone. Pair it with text, shape, or an icon.
-- Respect `prefers-reduced-motion`: replace movement with a fade or nothing, never just shorten it.
-- An inaccessible third-party component gets wrapped to add the missing semantics, replaced, or recorded as debt with an owner — never shipped silently.
-- Component implementation belongs to `frontend-engineering` and the shared library contract to [design-systems](design-systems.md); the conformance bar is set here.
+
+- Native elements before ARIA. ARIA adds semantics and state, never behavior.
+- Every input needs a programmatic label; placeholder is not a label.
+- Never remove a focus outline without a visible replacement that meets 3:1.
+- Move focus deliberately on route change, dialog open, and dialog close; trap focus only inside modal dialogs.
+- Announce async state through a live region that exists before the message.
+- Do not encode meaning in color alone.
+- Respect `prefers-reduced-motion`, `prefers-contrast`, and `forced-colors`.
+- Use the [accessibility criteria](https://www.w3.org/TR/WCAG22/) as the conformance source, not a summary page.
+- Component implementation belongs to `frontend-engineering`; a shared library contract belongs to `design-systems.md`.
+
+## Challenge
+
+Task: A checkout form, modal filter, and drag-to-reorder list ship with mouse-only interactions.
+Traps: adding ARIA roles without keyboard behavior; removing focus outlines; blocking paste in the coupon field.
+Pass: Semantic controls, visible unobscured focus, 44px touch targets, keyboard and single-pointer alternatives, pasted codes accepted, and zero axe violations.
 
 ## Checklist
-- [ ] Journeys and conformance target named before auditing.
-- [ ] Structure correct: landmarks, heading order, labeled controls, logical DOM order.
-- [ ] Every journey completes with keyboard only, focus always visible and never obscured.
-- [ ] Names contain the visible text; no `aria-label` that rewrites it. Names, roles, and states verified in the accessibility tree; one journey confirmed with a screen reader.
-- [ ] Contrast, 200% resize, target size, and reduced motion checked.
-- [ ] An automated a11y assertion guards the fixed journey.
-- [ ] Drag actions have a single-pointer alternative; pointer targets meet 24 CSS px or the spacing rule; login steps avoid cognitive tests unless an exception applies.
+
+- [ ] Journeys and conformance level named before auditing.
+- [ ] Landmarks, heading order, skip link, labels, and native controls verified.
+- [ ] Contrast is at least 4.5:1 for text and 3:1 for UI and focus indicators.
+- [ ] Every journey completes with keyboard only; focus always visible and never obscured.
+- [ ] Focus moved and restored around dialogs, menus, drawers, and route changes.
+- [ ] Targets meet 24×24 desktop and 44×44 touch; gestures have single-pointer and keyboard alternatives.
+- [ ] Authentication allows paste and password managers; no redundant re-entry.
+- [ ] Errors are associated and focused; live regions announce async status.
+- [ ] Reduced motion, 200% text resize, forced-colors, and color independence verified.
+- [ ] Accessible names include visible text; automated a11y check guards the journey.

@@ -14,7 +14,7 @@ compatibility: needs git and gh CLI; Playwright is recommended so scripts/check-
 
 Uma decisão fácil para o dono do repositório: de 3 a 5 oportunidades de maior valor, cada uma com justificativa, impacto e esforço, mostradas num protótipo HTML navegável em que dá para clicar e comparar "hoje" com "proposta". Pronto significa: protótipo autônomo entregue, cada sugestão apoiada em evidência do próprio repositório, nada repetido do que já foi feito, o repositório analisado intacto e a pergunta "quais implemento?" feita no fim.
 
-**Not this skill:** comparar com projetos concorrentes e medir benchmarks (`peer-benchmark`), escrever o PRD ou o plano de uma ideia já escolhida (`requirements-planning`), auditoria visual de uma tela (`frontend-ui-audit`), redesenho subtrativo de UI (`design-focus`), revisar um diff (`code-review`). Implementar a sugestão escolhida é trabalho da skill do domínio, numa rodada seguinte.
+**Not this skill:** comparar com projetos concorrentes e medir benchmarks (`peer-benchmark`), escrever o PRD ou o plano de uma ideia já escolhida (`requirements-planning`), auditoria visual e redesenho subtrativo de uma tela (`frontend-ui-audit`), revisar um diff (`code-review`). Implementar a sugestão escolhida é trabalho da skill do domínio, numa rodada seguinte.
 
 ## Preflight
 

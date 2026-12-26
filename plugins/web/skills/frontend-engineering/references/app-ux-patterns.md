@@ -32,7 +32,7 @@ Use when building or redesigning an app UI and the brief leaves experience decis
 - Count decisions: the main task takes the fewest screens possible (booking in two). Offer "repeat last", sensible defaults, and a persistent floating primary action.
 - Destructive or completing actions can use swipe-to-confirm; the keyboard and screen readers activate it directly (Enter), so it is never gesture-only.
 - Confirm success with a short celebration (check drawn, small confetti loaded on demand), disabled under reduced motion.
-- Every list has designed empty, loading (skeleton), and error states; see [ui-state-design](ui-state-design.md).
+- Every list has designed empty, loading (skeleton), and error states; see `ui-states.md`.
 
 ## Motion that explains
 Name each motion by the job it does, then cap it:
@@ -49,12 +49,12 @@ Name each motion by the job it does, then cap it:
 
 ## Touch and mobile
 - Targets at least 44px, form fields at 16px (no iOS zoom), fixed bottom action bar on phones, safe-area insets as tokens (`--sat`, `--sab`).
-- Big calendar cells, one-thumb reach for primary actions. More in [mobile-web-polish](mobile-web-polish.md).
+- Big calendar cells, one-thumb reach for primary actions. More in `layout-and-responsive.md`.
 
 ## Keyboard and power use
 - Command palette on Ctrl/Cmd+K that runs actions (navigate, change theme, sign out), not just search.
 - Viewer-style apps: arrows to move, wheel/pinch/+/- zoom at the cursor, double-click toggles fit and 100%, shortcuts table in the README.
-- Radix primitives for dialog, menu, tabs, tooltip: focus trap, Esc, return focus, ARIA come free.
+- Use the repository primitives for dialog, menu, tabs, and tooltip: focus trap, Esc, focus return, and ARIA come from them.
 - Label always visible; error tied to the field with `aria-describedby`.
 
 ## Live data and status color

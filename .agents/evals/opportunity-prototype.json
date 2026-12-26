@@ -41,8 +41,8 @@
         "owner": "requirements-planning"
       },
       {
-        "prompt": "Declutter this dashboard: would Jobs like this screen? Make it Apple-clean",
-        "owner": "design-focus"
+        "prompt": "Declutter this dashboard: remove nested cards and badge soup, keep one accent and one primary action",
+        "owner": "frontend-ui-audit"
       },
       {
         "prompt": "Audit this UI for drift: check loading, empty and error states and mobile scroll",

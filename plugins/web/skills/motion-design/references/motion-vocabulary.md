@@ -3,45 +3,47 @@
 Standard terminology and definitions for describing UI movement, animation physics, and choreographic timing.
 
 ## Contents
-- Physical Dynamics and Parameters
-- Choreography and Continuity
-- Perceptual Quality Descriptors
-- Artifacts and Degradation
+- Physical dynamics and parameters
+- Choreography and continuity
+- Perceptual quality descriptors
+- Artifacts and degradation
 
-## Physical Dynamics and Parameters
+## Physical dynamics and parameters
 
-| Term | Definition | Impact on Interface |
+| Term | Definition | Impact on interface |
 |---|---|---|
-| **Stiffness (Tension)** | The strength of the simulated spring pulling the object toward its target. | Higher stiffness accelerates initial movement; lower stiffness creates lazy, floating transitions. |
-| **Damping** | The frictional force resisting spring motion and dissipating energy over time. | **Critical damping:** Stops at target with zero overshoot.<br>**Under-damping:** Bounces past target before resting.<br>**Over-damping:** Sluggish approach without bounce. |
-| **Mass** | The simulated weight and inertia of the animated object. | Higher mass increases resistance to acceleration and deceleration; heavier objects feel larger and deliberate. |
-| **Initial Velocity** | The momentum imparted into an element at the moment of touch release or drag throw. | Preserving gesture velocity into spring deceleration prevents unnatural jarring halts. |
-| **Settling Time** | The elapsed time until an animated value stays within an imperceptible distance (epsilon threshold) from the target. | Animations must complete layout and event-dispatching once settled to release thread resources. |
+| **Stiffness (tension)** | Strength of the simulated spring pulling the object toward its target | Higher stiffness accelerates initial movement; lower stiffness feels lazy or floating |
+| **Damping** | Friction resisting spring motion and dissipating energy | **Critical damping:** stops at target with zero overshoot. **Under-damping:** bounces past target. **Over-damping:** sluggish approach without bounce |
+| **Mass** | Simulated weight and inertia of the animated object | Higher mass resists acceleration/deceleration; heavier objects feel larger and deliberate |
+| **Initial velocity** | Momentum at the moment of touch release or drag throw | Preserving gesture velocity into deceleration prevents jarring halts |
+| **Settling time** | Elapsed time until the animated value stays within an imperceptible distance from the target | Animations must settle and release resources cleanly |
 
-## Choreography and Continuity
+## Choreography and continuity
 
 | Term | Definition | Application |
 |---|---|---|
-| **Spatial Continuity** | Maintaining consistent geometric origin and destination across view updates. | If a card expands into a full dialog, it animates from its initial bounding box rather than appearing from viewport center. |
-| **Stagger** | Introducing a slight, sequential delay between neighboring elements in a collection. | Guides the eye through content hierarchically. Target 20ms–50ms offsets; cap total stagger under 250ms. |
-| **Lead and Follow** | Primary elements begin moving before secondary elements follow. | A container expands first, then its inner child icons settle into their slots. |
-| **Anticipation** | A subtle, brief movement in the opposite direction before the primary action. | Indicates an impending energetic state change (e.g. slight compression before a badge pops). Use sparingly. |
-| **Overshoot** | Traveling momentarily past the target value before springing back. | Gives mechanical tactility to toggles and badges. Keep overshoot amplitude under 5% to avoid cartoonish feel. |
+| **Spatial continuity** | Consistent geometric origin and destination across view updates | A card expanding into a dialog animates from its bounding box rather than viewport center |
+| **Stagger** | Slight sequential delay between neighboring elements | Guides the eye; target 20–50ms offsets, cap total stagger under 250ms |
+| **Lead and follow** | Primary elements move before secondary elements | Container expands first, then inner icons settle |
+| **Anticipation** | Subtle brief movement opposite the primary action | Use sparingly for energetic state changes |
+| **Overshoot** | Momentary travel past the target before settling | Keep under 5% and avoid on utilitarian controls |
 
-## Perceptual Quality Descriptors
+## Perceptual quality descriptors
 
-| Descriptor | Physical Characteristic | How to Achieve |
+| Descriptor | Physical characteristic | How to achieve |
 |---|---|---|
-| **Snappy** | Fast initial impulse, quick critical settle, zero lingering bounce. | High stiffness (350–500), high damping ratio (30–38), mass <= 0.8. |
-| **Gentle** | Smooth acceleration, prolonged soft deceleration. | Moderate stiffness (180–240), critical damping (24–28), cubic-bezier(0.16, 1, 0.3, 1). |
-| **Crisp** | Linear or cubic onset with sharp arrival. | Short duration (120ms–180ms), ease-out curve, minimal travel distance (<= 8px). |
-| **Rubber Banding** | Logarithmic or exponential resistance when dragging past boundaries. | Displacement = $\Delta x \cdot (1 - \frac{1}{\frac{\Delta x \cdot c}{d} + 1})$. |
+| **Snappy** | Fast initial impulse, quick critical settle, zero bounce | High stiffness (350–500), high damping (30–38), mass ≤ 0.8 |
+| **Gentle** | Smooth acceleration, soft deceleration | Moderate stiffness (180–240), critical damping, exponential ease-out |
+| **Crisp** | Sharp onset with short arrival | 120–180ms exponential ease-out, minimal travel (≤ 8px) |
+| **Exponential ease-out** | Fast start with gradual deceleration | `cubic-bezier(0.16, 1, 0.3, 1)`, ease-out-quart, or ease-out-quint |
+| **Rubber banding** | Progressive resistance when dragging past bounds | Displacement formula with resistance coefficient |
 
-## Artifacts and Degradation
+## Artifacts and degradation
 
-| Defect | Root Cause | Remedy |
+| Defect | Root cause | Remedy |
 |---|---|---|
-| **Jank** | Dropped frames caused by JavaScript blocking the main thread or expensive repaints during animation. | Move transitions to compositor thread (`transform`, `opacity`); profile with performance timeline. |
-| **Layout Thrashing** | Repeatedly interleaving DOM reads (`offsetHeight`) and DOM writes (`style.width`) in a single frame. | Batch reads first, then writes; prefer CSS transform scale over width/height manipulation. |
-| **State Drift / Pop-in** | Elements snapping instantly to default state when an animation promise finishes or unmounts abruptly. | Coordinate state transitions via exit animations (`AnimatePresence`) and matching initial values. |
-| **Sticky Hover** | Mobile browser applying `:hover` styles on touch tap that persist until the user taps elsewhere. | Wrap hover selectors inside `@media (hover: hover) and (pointer: fine)`. |
+| **Jank** | Dropped frames from JS blocking main thread or expensive repaints | Move transitions to compositor (`transform`, `opacity`); profile with performance timeline |
+| **Layout thrashing** | Interleaved DOM reads (`offsetHeight`) and writes (`style.width`) in one frame | Batch reads then writes; prefer transforms over width/height |
+| **Pop-in / state drift** | Elements snapping to default state when animation unmounts abruptly | Coordinate exit transitions and matching initial values |
+| **Sticky hover** | Mobile browser keeps `:hover` after tap | Wrap hover selectors in `@media (hover: hover) and (pointer: fine)` |
+| **Undisclosed autoplay** | Motion over 5 seconds with no control | Add pause/stop/hide control and reduced-motion path |

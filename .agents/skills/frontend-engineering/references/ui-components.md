@@ -2,7 +2,7 @@
 
 Consolidated guidance for building reusable web components. Replaces the former `ui-flow.md`, `ui-best-practices.md`, `ui-design-guidelines.md`, and the shadcn `BEST_PRACTICES.md`.
 
-Accessibility rules are not repeated here — use the [accessibility](accessibility.md) skill. Runtime and bundle cost belong to `performance-engineering`. Visual system decisions (type scale, palette, motion durations) belong to [frontend-design](frontend-design.md).
+Accessibility rules are not repeated here — use the `accessibility.md` skill. Runtime and bundle cost belong to `performance-engineering`. Visual system decisions (type scale, palette, motion durations) belong to `visual-craft.md`.
 
 ## 1. Stack Selection
 - Preserve the repository framework, bundler, styling system, package manager, and test runner.
@@ -59,4 +59,4 @@ Container queries do not replace media queries — a component still needs a pag
 - **Type errors after add** — install the Radix peer dependencies and confirm the `@types/react` major matches the installed React.
 
 ## 6. Discovering Libraries
-When the repository has no library for a need (date picker, data table, chart, animation, command menu), browse the [Dev Design Library](https://devdesignlibrary.com/) aggregator for candidates before hand-rolling. It is a directory, not an endorsement: shortlist two or three, then check maintenance, bundle size, accessibility, and license per `stack-selection` before adding one. Do not add a second component stack for it.
+When the repository has no library for a need (date picker, data table, chart, animation, command menu), shortlist two or three maintained candidates before hand-rolling. Check maintenance cadence, bundle size, accessibility, browser support, and license per `stack-selection` before adding one. Do not add a second component stack for it.
