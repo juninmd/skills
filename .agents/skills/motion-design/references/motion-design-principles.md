@@ -3,88 +3,117 @@
 Foundational guidelines for purposeful UI animation, timing, physics, and polish in web applications.
 
 ## Contents
-- Core Philosophy
-- The Motion Decision Framework
-- Duration and Timing Budgets
-- Spring Physics vs Easing Curves
-- Transform and Clip-Path Discipline
-- State Interruptibility
-- Code Review Format
+- Core philosophy
+- The motion decision framework
+- Duration and timing budgets
+- Exponential easing and spring physics
+- Transform and clip-path discipline
+- State interruptibility
+- Reduced motion and autoplaying controls
+- Decision table
+- Code review format
 
-## Core Philosophy
+## Core philosophy
 
 Motion in software is functional communication, not decoration. When an interface moves well:
-- **Spatial continuity is preserved:** Users understand where elements originated and where they traveled.
-- **Physical plausibility builds trust:** Objects feel like they have mass, friction, and responsive reactivity.
-- **Unseen details compound:** Polish is the cumulative effect of invisible correctness—settling curves that match interaction speed, absence of layout shifts, and predictable state changes.
 
-Beauty and fluidity provide distinct leverage: software that feels tactile and responsive reduces cognitive load and creates an immediate sense of craft.
+- **Spatial continuity is preserved:** users understand where elements originated and where they traveled.
+- **Physical plausibility builds trust:** objects feel like they have mass, friction, and responsive reactivity.
+- **Unseen details compound:** polish is the cumulative effect of invisible correctness — settling curves that match interaction speed, no layout shifts, and predictable state changes.
 
-## The Motion Decision Framework
+If an animation exists only to call attention to itself, omit it.
 
-Before writing an animation or transition, evaluate the interaction against three criteria:
+## The motion decision framework
 
 | Criterion | Question | Guidance |
 |---|---|---|
-| **Purpose** | Does this motion explain spatial hierarchy, confirm an action, or orient the user? | If an animation exists solely to call attention to itself, omit it. |
-| **Frequency** | How often does the user trigger this action per session? | High-frequency interactions (typing, hovering lists, clicking tabs) require near-instant transitions (<150ms). Low-frequency actions (opening modals, completing checkouts) can afford richer choreography (200–350ms). |
-| **Direct Manipulation** | Is the user dragging, swiping, or directly touching the element? | Direct interactions require continuous 1:1 spring physics with momentum preservation, never static duration easings. |
+| **Purpose** | Does this motion explain spatial hierarchy, confirm an action, or orient the user? | If it only decorates, omit it. |
+| **Frequency** | How often does the user trigger it per session? | High-frequency interactions (typing, hovering lists, clicking tabs) need near-instant transitions (<150ms). Low-frequency actions (opening modals, completing checkouts) can afford richer choreography (200–350ms). |
+| **Direct manipulation** | Is the user dragging, swiping, or touching the element? | Direct interactions require continuous 1:1 tracking with momentum preservation, never static duration easings. |
 
-## Duration and Timing Budgets
+## Duration and timing budgets
 
-Set animation durations based on the physical distance traveled and interaction scale:
-
-| Scale | Target Duration | Appropriate Scenarios |
+| Scale | Target duration | Scenarios |
 |---|---|---|
-| **Micro** | 100ms – 150ms | Button active press, hover highlights, checkbox toggles, icon micro-rotations. |
-| **Component** | 180ms – 260ms | Dropdown menus, tooltips, toast entries, accordion panels, popovers. |
-| **Macro / Container** | 250ms – 360ms | Dialog overlays, slide-over drawer sheets, full-page route transitions. |
-| **Sluggish (>400ms)** | Avoid | Any transition exceeding 400ms feels laggy and blocks user momentum unless tied to active physics gestures. |
+| **Micro** | 100–150ms | Button press, hover highlight, checkbox toggle, icon micro-rotation |
+| **Component** | 180–260ms | Dropdowns, tooltips, toasts, accordion panels, popovers |
+| **Macro / container** | 250–350ms | Dialog overlays, slide-over drawers, route transitions |
+| **Sluggish (>400ms)** | Avoid | Exceeding 400ms feels laggy unless tied to active physics gestures |
 
-## Spring Physics vs Easing Curves
+Exits should be faster than entrances; a frequent action over 350ms is a defect.
 
-Choose timing models based on whether the transition is autonomous or interactive:
+## Exponential easing and spring physics
 
-### Spring Physics (Interactive / Responsive)
-Springs calculate motion from velocity, stiffness, and damping. Use springs when:
+Use the timing model that matches whether the transition is autonomous or interactive.
+
+### Exponential ease-out curves (autonomous transitions)
+
+- **Enter:** fast start, gradual deceleration. Prefer exponential ease-out curves: `cubic-bezier(0.16, 1, 0.3, 1)` (ease-out-expo), ease-out-quart, or ease-out-quint. `ease-out` is the minimum fallback.
+- **Exit:** slow start, accelerating exit, faster than entry: `cubic-bezier(0.7, 0, 0.84, 0)` or `ease-in`.
+- **Never use ease-in for entering content:** it delays the moment the user sees the result.
+- **Avoid bounce/elastic easing** for utilitarian UI: dated overshoot reads as toy-like and delays interaction. Reserve subtle spring overshoot (under 5%) for playful accents only.
+- **Linear** is reserved for continuous spinners and opacity-only fades; spatial movement needs deceleration.
+
+### Springs (interactive / gesture-driven)
+
+Springs calculate motion from velocity, stiffness, and damping. Use a spring or velocity-preserving model when:
+
 - An interaction can be interrupted mid-flight.
-- The user imparts initial velocity through a drag or swipe release.
-- Elements should settle naturally without arbitrary millisecond duration timers.
+- The user imparts velocity through drag or swipe release.
+- Elements should settle naturally without arbitrary millisecond timers.
 
-```typescript
-// Typical motion/react spring configurations
-const snappySpring = { type: "spring", stiffness: 400, damping: 30 }; // High responsiveness, zero bounce
-const gentleSpring = { type: "spring", stiffness: 200, damping: 24 }; // Natural floating reveal
-const bouncySpring = { type: "spring", stiffness: 350, damping: 18 }; // Playful accents only (badges, hearts)
-```
+Typical spring profiles:
 
-### Easing Curves (Autonomous / System-Driven)
-Use cubic-bezier easing for predetermined system state transitions:
-- **Ease-out (Entry):** Fast start, gradual deceleration. `cubic-bezier(0.16, 1, 0.3, 1)` or `ease-out`. Elements entering the viewport should appear quickly and glide into place.
-- **Ease-in (Exit):** Slow start, accelerating exit. `cubic-bezier(0.7, 0, 0.84, 0)` or `ease-in`. Elements departing should leave rapidly.
-- **Symmetric ease-in-out:** Reserve for looping animations or state changes where the element stays visible throughout (e.g. rotating progress wheels).
+| Profile | Stiffness | Damping | Mass | Character |
+|---|---|---|---|---|
+| Snappy | 420 | 34 | 0.8 | Responsive, efficient, no bounce; productivity tools and frequent actions |
+| Gentle | 220 | 26 | 1.0 | Soft deceleration, smooth arrival; editorial reading views |
+| Tactile | 360 | 22 | 0.9 | Subtle 3–5% overshoot; toggles and playful micro-interactions only |
 
-## Transform and Clip-Path Discipline
+## Transform and clip-path discipline
 
-Animate only properties handled on the compositor thread:
+Animate only properties handled by the compositor:
 
-- **Strictly Allowed:** `transform` (`translate3d`, `scale`, `rotate`) and `opacity`.
-- **Prohibited for Motion:** `width`, `height`, `top`, `left`, `margin`, `padding`, `border-width`. These force browser layout recalculation and paint cycles, causing frame drops.
-- **Reveals and Expansions:** Use `clip-path` (e.g. `inset(0 0 100% 0)` to `inset(0 0 0% 0)`) or modern CSS `grid-template-rows: 0fr` to `1fr` instead of animating `height: auto`.
+- **Allowed:** `transform` (`translate3d`, `scale`, `rotate`), `opacity`, and `clip-path` where GPU-accelerated.
+- **Prohibited for motion:** `width`, `height`, `top`, `left`, `margin`, `padding`, `border-width`. These trigger layout and paint work on every frame.
+- **Never `transition: all`:** list exact properties. Use `transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), opacity 150ms ease`.
+- **Reveals and expansions:** use `clip-path` or CSS `grid-template-rows: 0fr` → `1fr` instead of animating `height: auto`.
 
-## State Interruptibility
+## State interruptibility
 
-Animations must never lock the interface or restart abruptly if another event arrives while in flight:
-- Clicking a closing dropdown must reverse its trajectory smoothly without jumping to the start frame.
-- In spring physics, pass current velocity into the new spring target.
-- Avoid unconditional `animation-fill-mode: forwards` hacks that break synchronization between DOM layout and visual representation.
+Animations must never lock the interface or restart abruptly when a new event arrives:
 
-## Code Review Format
+- Clicking a closing dropdown reverses its trajectory smoothly without jumping to the start frame.
+- Pass current velocity into a new spring target; do not restart from zero.
+- Avoid unconditional `animation-fill-mode: forwards` hacks that desynchronize layout from the visual position.
+- Preserve pointer capture and handle `pointercancel` for drag gestures.
 
-When evaluating motion in code reviews, present observations using this structured comparison:
+## Reduced motion and autoplaying controls
 
-| Before | After | Operational Impact |
+- Always honor `@media (prefers-reduced-motion: reduce)`: disable non-essential motion or replace movement with a brief opacity fade or instant state change. Do not merely shorten movement.
+- Keep meaningful indicators (spinner, progress bar, drag preview) when motion carries state; disable decorative parallax, hero entrances, rotational spins, and bouncing reveals.
+- Autoplaying motion lasting more than 5 seconds alongside content needs pause, stop, or hide controls.
+- Prefer CSS animations/transitions and the Web Animations API over heavy JavaScript animation loops.
+- Honor `prefers-contrast` and `forced-colors`; avoid relying on animation for meaning.
+
+## Decision table
+
+| Need | Choose |
+|---|---|
+| Button press or hover feedback | CSS transform/opacity, 100–150ms, explicit properties |
+| Dropdown, popover, toast | CSS transition or Web Animations API, 180–260ms exponential ease-out |
+| Accordable height reveal | CSS grid rows `0fr` → `1fr` |
+| Draggable sheet with release velocity | Spring with velocity continuity and rubber-band bounds |
+| Shared element between routes | View Transitions API as progressive enhancement with reduced-motion branch |
+| Long decorative loop | Don't; add real progress or remove it. If longer than 5s, add pause/stop/hide |
+| Interrupted closing animation | Reverse from current state/velocity, never jump to start |
+| Touch hover | Scope hover styles to fine pointers; use pressed state for touch |
+
+## Code review format
+
+| Before | After | Operational impact |
 |---|---|---|
-| `transition: all 0.3s ease;` | `transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), opacity 150ms ease;` | Prevents layout thrashing on color/dimension changes; eliminates sluggish delay. |
-| `animate({ height: 'auto' })` | Animate CSS Grid `grid-template-rows` or `transform: scaleY()` with masked content. | Keeps frame rate at 60/120fps by avoiding forced reflows. |
-| Modal pops in with 500ms bounce | Modal enters with 220ms ease-out, scale `0.97 -> 1.0`, opacity `0 -> 1`. | Removes visual distraction and allows immediate user interaction. |
+| `transition: all 0.3s ease;` | `transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), opacity 150ms ease;` | Prevents layout thrash on unrelated properties |
+| Animate `height: auto` in JS | CSS Grid `grid-template-rows` or `clip-path` reveal | Keeps frame rate without forced reflow |
+| Modal pops in with 500ms bounce | 220ms exponential ease-out, scale `0.97 → 1`, opacity `0 → 1` | Removes visual distraction and allows immediate interaction |
+| Decorative loop runs forever | Stop, or add pause/stop/hide after 5s | Meets user control expectations |

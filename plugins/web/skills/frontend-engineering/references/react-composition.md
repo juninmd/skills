@@ -1,6 +1,6 @@
 # React Composition and Component API Design
 
-Use when designing or reviewing a component's public API: prop shape, compound components, slots, and provider boundaries. Token architecture belongs to [design-systems](design-systems.md), base primitives to [shadcn-integration](shadcn-integration.md), state modeling to [state-recipes](state-recipes.md), and render cost to [frontend-optimization](frontend-optimization.md).
+Use when designing or reviewing a component's public API: prop shape, compound components, slots, and provider boundaries. Token architecture belongs to `design-systems.md`, base primitives to `shadcn-integration.md`, state modeling to `ui-states.md`, and render cost to `frontend-optimization.md`.
 
 ## Contents
 - Choose the pattern
@@ -44,7 +44,7 @@ export function Button({ variant = "primary", size = "md", className, ...rest }:
 ```
 
 - Two independent booleans are already four states; a named union makes the valid states visible at the call site and lets `switch` exhaustiveness catch a new case.
-- Keep the union small and intent-named (`danger`, not `red`). Appearance names become false at the first rebrand and then cannot change without a breaking release. Naming policy: [design-systems](design-systems.md).
+- Keep the union small and intent-named (`danger`, not `red`). Appearance names become false at the first rebrand and then cannot change without a breaking release. Naming policy: `design-systems.md`.
 - Use explicit variant components only when the markup differs structurally; otherwise the union avoids duplicate component trees.
 
 ## Compound components
@@ -159,7 +159,6 @@ export function Card({ variant = "flat", className, ...rest }: CardProps) {
 - The patch reaches for `forwardRef` or `<Context.Provider>` in a React 19 codebase. Use the current API.
 
 ## Sources
-- Vercel composition-patterns - https://github.com/vercel-labs/agent-skills/tree/main/skills/composition-patterns - boolean-prop collapse, compound components, provider interfaces, and slot-versus-render-prop rules adapted in own words (MIT).
 - React: Passing Data Deeply with Context - https://react.dev/learn/passing-data-deeply-with-context - provider scope and the cost of context changes.
 - React: Passing Props to a Component - https://react.dev/learn/passing-props-to-a-component - `children` and slot composition.
 - React: `useContext` - https://react.dev/reference/react/useContext - consumer updates and the null-provider guard.

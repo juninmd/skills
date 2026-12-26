@@ -10,7 +10,7 @@
 - 6. Non-urgent updates and hoisting (MEDIUM)
 - 7. Work after the response and cache scope (MEDIUM)
 
-Open this for slow UI, a heavy bundle, or any Server Action. Fix from the top of the priority list down: one removed waterfall outweighs a hundred memoized callbacks. For App Router semantics (caching, revalidation, async request APIs) see [nextjs-app-router](nextjs-app-router.md); for measuring Core Web Vitals hand off to `performance-engineering`.
+Open this for slow UI, a heavy bundle, or any Server Action. Fix from the top of the priority list down: one removed waterfall outweighs a hundred memoized callbacks. For App Router semantics (caching, revalidation, async request APIs) see `nextjs-app-router.md`; for measuring Core Web Vitals hand off to `performance-engineering`.
 
 ## Priority order
 
@@ -98,7 +98,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
 }
 ```
 
-- `Promise.all` rejects on the first failure. Use `Promise.allSettled` when the page should render the parts that succeeded (the partial state in [ui-state-design](ui-state-design.md)).
+- `Promise.all` rejects on the first failure. Use `Promise.allSettled` when the page should render the parts that succeeded (the partial state in `ui-states.md`).
 
 ## 3. Bundle size: barrels and dynamic imports (CRITICAL)
 
@@ -213,4 +213,3 @@ export async function POST(req: Request) {
 - Data reused across requests (config, a slow lookup) needs a bounded cache with a TTL, keyed so one user's data never serves another.
 - Client: `{ passive: true }` on scroll and touch listeners that never call `preventDefault`; `toSorted()` instead of sorting a prop or state array in place; a `Set` or `Map` for repeated membership checks during render.
 
-Adapted in part from vercel-labs/agent-skills/react-best-practices (MIT, © Vercel).

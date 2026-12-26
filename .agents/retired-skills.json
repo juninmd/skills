@@ -13,6 +13,7 @@
   "data-analysis": "data-engineering",
   "deploy-ghcr-manual": "cloud-devops",
   "deploy-sync-guard": "cloud-devops",
+  "design-focus": "frontend-ui-audit",
   "design-systems": "frontend-engineering",
   "diagnostics": "observability",
   "diagrams-as-code": "documentation",

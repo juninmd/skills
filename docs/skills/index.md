@@ -1,6 +1,6 @@
 # Skills
 
-The catalog contains 65 domain skills. They are intentionally broader than single-tool skills so the model has fewer overlapping routes, while reference files preserve depth. Retired skill names are mapped to their owner in `.agents/retired-skills.json`. The catalog is capped at 65 skills (`pnpm run catalog:check` enforces it); a skill that straddles two domains is split along the domain line rather than stretched.
+The catalog contains 64 domain skills. They are intentionally broader than single-tool skills so the model has fewer overlapping routes, while reference files preserve depth. Retired skill names are mapped to their owner in `.agents/retired-skills.json`. The catalog is capped at 65 skills (`pnpm run catalog:check` enforces it); a skill that straddles two domains is split along the domain line rather than stretched.
 
 <!-- skill-catalog:start -->
 | Skill | Use it for |
@@ -20,7 +20,6 @@ The catalog contains 65 domain skills. They are intentionally broader than singl
 | `cloud-devops` | GitHub Actions OIDC, Helm, canary/feature-flag rollouts, sync drift |
 | `code-review` | adversarial review, sibling bug variants, and verifying PR review comments |
 | `data-engineering` | PostgreSQL, MySQL, zero-downtime DDL, query plans, indexes, PITR backups, and pandas profiling |
-| `design-focus` | Subtractive product-design pass in the Steve Jobs spirit: candid verdict, one idea per view, fewer boxes and badges, before/after shots |
 | `documentation` | docs verification, runbooks, ADRs, guides, Mermaid, ASCII figures for PRs, code snippet images, PDF/DOCX, OpenAPI |
 | `dotnet-engineering` | Build and fix .NET services: ASP.NET dependency injection, async and CancellationToken, EF Core N+1 and migrations, HttpClient lifetime, xUnit tests, dotnet format |
 | `electron-desktop` | multi-process boundaries, contextIsolation, sandbox, preload contextBridge, IPC contracts, renderer services, and native performance |
@@ -28,7 +27,7 @@ The catalog contains 65 domain skills. They are intentionally broader than singl
 | `finops-cost` | cost attribution, idle-resource sweeps, rightsizing analysis, K8s CPU throttling, prompt caching, and hard spend guardrails |
 | `flutter` | Build and review Flutter apps: widget rebuild cost, Riverpod or Bloc state, GoRouter, Dio networking, ARB localization, Impeller jank |
 | `frontend-engineering` | React, Next.js, Vite, Tailwind, WCAG, i18n/RTL, anti-slop styling, UI states, frontend builds, masonry |
-| `frontend-ui-audit` | Forensic visual and functional audit of screens, cards, and components: browser checks across loading/empty/error/data states, mobile scroll, sticky overlaps, dead space, ghost styles, !important overrides, hover jumps, clipped focus rings, layout drift |
+| `frontend-ui-audit` | Audit, declutter, redesign screens, cards, components: browser checks, states, mobile scroll, sticky overlaps, dead space, ghost styles, overrides, focus, layout drift, premium minimal boxes, badges, glow, accent, primary, dashboard, verdict, screenshot |
 | `git-workflow` | Operate Git safely: branches, worktrees, merged-branch cleanup, rebase conflicts, reflog recovery, bisect, commits, and manual release tags |
 | `go-engineering` | Build and fix Go services: goroutine leaks, data races, context cancellation, http.Server timeouts, graceful shutdown, errgroup, slog, gofmt, go vet, golangci-lint |
 | `goldsrc-modding` | Valve 220 .map geometry, ZHLT/VHLT compiles, BSP30 lumps, CS 1.6 entities, and Pawn (.sma/.amxx) natives, forwards, precache, and crashes |

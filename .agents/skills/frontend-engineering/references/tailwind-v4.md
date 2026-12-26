@@ -1,6 +1,6 @@
 # Tailwind CSS v4
 
-Use when the project runs Tailwind 4.x and the task changes tokens, utilities, theme behavior, or build wiring. Vite plugin wiring and the CSS entry live in [vite-tailwind-v4](vite-tailwind-v4.md); this file owns the CSS-first configuration, migration traps, and class detection. Design-token layering belongs to [design-systems](design-systems.md).
+Use when the project runs Tailwind 4.x and the task changes tokens, utilities, theme behavior, or build wiring. Vite plugin wiring and the CSS entry live in `vite-tailwind-v4.md`; this file owns the CSS-first configuration, migration traps, and class detection. Design-token layering belongs to `design-systems.md`.
 
 ## Contents
 - Version gate
@@ -46,7 +46,7 @@ Design tokens are CSS variables in a top-level `@theme` block. Each variable in 
 
 @theme {
   --color-mint-500: oklch(0.72 0.11 178);
-  --font-display: "Geist", sans-serif;
+  --font-display: "Display", sans-serif;
   --breakpoint-3xl: 120rem;
   --spacing: 0.25rem;
   --animate-wiggle: wiggle 1s ease-in-out infinite;
@@ -172,5 +172,3 @@ const tone = {
 - Detecting classes in source files - https://tailwindcss.com/docs/detecting-classes-in-source-files - plain-text scanning, `@source`, `@source not`, `@source inline`, `source(none)`.
 - Tailwind dark mode - https://tailwindcss.com/docs/dark-mode - `@custom-variant dark` forms.
 - Tailwind releases - https://github.com/tailwindlabs/tailwindcss/releases - 4.2 logical utilities and neutral palettes.
-- wshobson/agents tailwind-design-system - https://github.com/wshobson/agents - token grouping, class-detection, and component-extraction rules adapted in own words.
-- rekryt/skill-tailwind - https://github.com/rekryt/skill-tailwind - migration and custom-utility organization ideas adapted in own words.

@@ -7,6 +7,7 @@
 - [Service Worker Lifecycle](#service-worker-lifecycle)
 - [Message Validation](#message-validation)
 - [Content Script DOM Safety](#content-script-dom-safety)
+- [Extension-Page Security](#extension-page-security)
 - [Real-Browser Verification](#real-browser-verification)
 
 ## Permissions and Host Access
@@ -102,6 +103,14 @@ panel.replaceChildren(row);
 ```
 
 Avoid `innerHTML`, `outerHTML`, `insertAdjacentHTML`, and attribute writes derived from page data. If a page posts custom events or `postMessage` data to the content script, validate `origin`, `source`, and shape before using it. Never place API keys, session tokens, or privileged URLs in content-script bundles.
+
+## Extension-Page Security
+
+- Never put private API keys, session tokens, or privileged URLs in extension pages, content scripts, or packaged bundles; only public runtime identifiers may appear client-side.
+- Validate every user-supplied or page-supplied URL before assigning `href` or `src`: allow only expected protocols (`http:`, `https:`, extension-relative) and reject `javascript:`, `data:`, and `vbscript:`. Add `rel="noopener noreferrer"` to external links that use `target="_blank"`.
+- Render untrusted text with `textContent` and DOM builders, never `innerHTML`, `insertAdjacentHTML`, or framework raw-HTML sinks. If rich HTML is unavoidable, sanitize it with an allow-list before rendering.
+- Keep the extension-page CSP restrictive (`script-src 'self'`), ship no remote scripts, inline handlers, or string-to-code execution, and never relax CSP to load a dependency.
+- Treat popup, side panel, and options pages as normal web UI for accessibility and focus: semantic buttons and labels, visible focus, 44px touch targets, and reduced-motion support belong to `frontend-engineering`.
 
 ## Real-Browser Verification
 

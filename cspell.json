@@ -1878,7 +1878,20 @@
     "Processando",
     "concluiu",
     "avisou",
-    "guardou"
+    "guardou",
+    "vbscript",
+    "affordances",
+    "pointercancel",
+    "Flexbox",
+    "minmax",
+    "truncatable",
+    "scroller",
+    "subgrid",
+    "retryability",
+    "unitless",
+    "unlayered",
+    "desynchronize",
+    "subpaths"
   ],
   "ignorePaths": [
     "node_modules/**"

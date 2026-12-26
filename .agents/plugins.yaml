@@ -53,7 +53,7 @@ contexts:
   web:
     name: juninmd-web
     displayName: JuninMD Web UI
-    description: "For web interfaces: React, Next.js, Vite, Tailwind, WCAG, LCP/INP/CLS, Lighthouse, UI audits, motion with springs and reduced-motion paths, and Manifest V3 browser extensions."
+    description: "For web interfaces: React, Next.js, Vite, Tailwind, WCAG 2.2, visual craft, OKLCH, forms, UI audit and declutter passes, motion, Core Web Vitals, bundle budgets, and Manifest V3 extensions."
     keywords:
       - frontend
       - react
@@ -69,7 +69,6 @@ contexts:
       - web-vitals
       - frontend-ui-audit
       - motion-design
-      - design-focus
       - browser-extension
   mobile:
     name: juninmd-mobile

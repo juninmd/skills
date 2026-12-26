@@ -1,25 +1,27 @@
 # Web Animation Recipes
 
-Production-ready implementation patterns for CSS transitions, `motion/react`, and Web Animations API.
+Production-ready patterns using CSS transitions, CSS animations, the Web Animations API, and native platform primitives.
 
 ## Contents
-- CSS-Only Accordion and Height Reveal
-- Dialog and Modal Overlays
-- Staggered List Transitions
-- Shared Layout and Morphed Elements
-- Tactile Micro-Interactions
-- Motion Reduction Fallbacks
+- CSS-only accordion and height reveal
+- Native dialog and popover entry
+- Staggered list transitions
+- Shared indicators and View Transitions
+- Tactile micro-interactions
+- Reduced-motion fallbacks
+- Explicit transition properties
+- Decision table
 
-## CSS-Only Accordion and Height Reveal
+## CSS-only accordion and height reveal
 
-Avoid animating `height: auto` directly with JavaScript. Use CSS Grid row interpolation (Baseline Widely Available; prefer it over `interpolate-size: allow-keywords`, which is Chromium-only, and pair `@starting-style` + `transition-behavior: allow-discrete` only for Baseline Newly Available discrete entry transitions with graceful fallback):
+Avoid animating `height: auto` directly. Use CSS Grid row interpolation; prefer it over `interpolate-size: allow-keywords` (limited availability) and pair `@starting-style` + `transition-behavior: allow-discrete` only for discrete entry transitions with graceful fallback.
 
 ```html
 <div class="accordion-item">
-  <button class="accordion-trigger" aria-expanded="false">Toggle Section</button>
-  <div class="accordion-content">
+  <button class="accordion-trigger" aria-expanded="false" aria-controls="panel-1">Toggle section</button>
+  <div class="accordion-content" id="panel-1">
     <div class="accordion-inner">
-      <p>Collapsible text content rendered here without layout thrashing.</p>
+      <p>Collapsible text content without layout thrashing.</p>
     </div>
   </div>
 </div>
@@ -30,173 +32,120 @@ Avoid animating `height: auto` directly with JavaScript. Use CSS Grid row interp
   grid-template-rows: 0fr;
   transition: grid-template-rows 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }
-
-.accordion-content[data-open="true"] {
-  grid-template-rows: 1fr;
-}
-
-.accordion-inner {
-  overflow: hidden;
-}
+.accordion-content[data-open="true"] { grid-template-rows: 1fr; }
+.accordion-inner { overflow: hidden; }
 </style>
 ```
 
-## Dialog and Modal Overlays
+Click handlers update `aria-expanded` and `data-open`; keyboard behavior follows native button activation.
 
-Subtle translation, scale, and opacity provide clean depth without visual clutter:
+## Native dialog and popover entry
 
-```tsx
-// Using motion/react
-import { motion, AnimatePresence } from "motion/react";
-
-export function Modal({ isOpen, onClose, children }) {
-  return (
-    <AnimatePresence>
-      {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center">
-          {/* Backdrop */}
-          <motion.div
-            className="fixed inset-0 bg-black/40 backdrop-blur-sm"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.18, ease: "easeOut" }}
-            onClick={onClose}
-          />
-
-          {/* Modal Card */}
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            className="relative z-10 w-full max-w-lg rounded-xl bg-background p-6 shadow-xl"
-            initial={{ opacity: 0, scale: 0.97, y: 8 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.98, y: 4 }}
-            transition={{
-              type: "spring",
-              stiffness: 420,
-              damping: 32,
-              mass: 0.8,
-            }}
-          >
-            {children}
-          </motion.div>
-        </div>
-      )}
-    </AnimatePresence>
-  );
-}
-```
-
-## Staggered List Transitions
-
-When rendering collections, stagger entry to guide eye tracking. Cap the cumulative delay so lists never feel sluggish:
-
-```tsx
-const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.04,
-      delayChildren: 0.02,
-    },
-  },
-};
-
-const itemVariants = {
-  hidden: { opacity: 0, y: 12 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      type: "spring",
-      stiffness: 350,
-      damping: 26,
-    },
-  },
-};
-
-export function StaggeredList({ items }) {
-  return (
-    <motion.ul variants={containerVariants} initial="hidden" animate="visible">
-      {items.map((item) => (
-        <motion.li key={item.id} variants={itemVariants} className="p-3">
-          {item.title}
-        </motion.li>
-      ))}
-    </motion.ul>
-  );
-}
-```
-
-## Shared Layout and Morphed Elements
-
-Use `motion/react`'s `layoutId` or the browser View Transitions API for seamless morphing between views (e.g. active tab indicator):
-
-```tsx
-import { useState } from "react";
-import { motion } from "motion/react";
-
-const tabs = ["Overview", "Activity", "Settings"];
-
-export function TabBar() {
-  const [activeTab, setActiveTab] = useState(tabs[0]);
-
-  return (
-    <nav className="flex space-x-1 rounded-lg bg-muted p-1">
-      {tabs.map((tab) => (
-        <button
-          key={tab}
-          onClick={() => setActiveTab(tab)}
-          className="relative px-3 py-1.5 text-sm font-medium transition-colors"
-        >
-          {activeTab === tab && (
-            <motion.div
-              layoutId="active-indicator"
-              className="absolute inset-0 rounded-md bg-background shadow-sm"
-              transition={{ type: "spring", stiffness: 450, damping: 35 }}
-            />
-          )}
-          <span className="relative z-10">{tab}</span>
-        </button>
-      ))}
-    </nav>
-  );
-}
-```
-
-## Tactile Micro-Interactions
-
-Buttons and interactive triggers should give immediate tactile feedback on press:
+Use native `<dialog>` and `popover` for top-layer surfaces, then animate opacity and transform only.
 
 ```css
-/* Tactile Press Utility */
-.interactive-tap {
-  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 120ms ease;
-  will-change: transform;
+dialog, [popover] {
+  opacity: 0;
+  transform: translateY(8px) scale(0.98);
+  transition: opacity 160ms ease, transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }
-
-.interactive-tap:active {
-  transform: scale(0.97) translateY(1px);
+dialog:open, [popover]:popover-open { opacity: 1; transform: translateY(0) scale(1); }
+@starting-style {
+  dialog:open, [popover]:popover-open { opacity: 0; transform: translateY(8px) scale(0.98); }
 }
 ```
 
-## Motion Reduction Fallbacks
+If the browser lacks `@starting-style`, the surface still appears instantly; never gate usability on entry motion.
 
-Always respect reduced motion preferences. When `prefers-reduced-motion` is active:
-1. Replace multi-property movement with instantaneous display or simple opacity fades.
-2. In `motion/react`, set duration to `0` or wrap components with `useReducedMotion()`.
+## Staggered list transitions
+
+Stagger only small, infrequent collections. Use CSS custom properties for delay and cap total stagger under about 250ms.
+
+```css
+.item {
+  animation: item-in 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--index, 0) * 35ms);
+}
+@keyframes item-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .item { animation: none; }
+}
+```
+
+Do not stagger long lists or increment delay without a cap; the user should not wait to see the content.
+
+## Shared indicators and View Transitions
+
+Animate an active tab indicator with `transform` inside a fixed-size wrapper, or use the View Transitions API as progressive enhancement.
+
+```js
+const update = () => setActive(next);
+if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  update();
+} else {
+  document.startViewTransition(update);
+}
+```
+
+Name shared elements with `view-transition-name` and keep transitions interruptible; never block navigation on an animation.
+
+## Tactile micro-interactions
+
+Buttons and interactive triggers give immediate feedback on press:
+
+```css
+.interactive-tap {
+  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), opacity 120ms ease;
+}
+.interactive-tap:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) {
+  .interactive-tap:hover { transform: translateY(-1px); }
+}
+```
+
+Keep pressed state dimension-neutral; do not change border width, padding, or font weight on interaction.
+
+## Reduced-motion fallbacks
+
+When `prefers-reduced-motion: reduce` is active:
+
+1. Disable non-essential movement, parallax, large transforms, and looping decorative animations.
+2. Replace needed feedback with instantaneous state or a brief opacity fade.
+3. Keep meaningful progress indicators and drag previews.
 
 ```css
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
+  .panel { transition: opacity 120ms linear; }
+  * { scroll-behavior: auto !important; }
 }
 ```
+
+## Explicit transition properties
+
+Never write `transition: all`; list exact properties and use design tokens.
+
+```css
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 140ms;
+  --dur-normal: 220ms;
+}
+.drawer {
+  transition: transform var(--dur-normal) var(--ease-out), opacity var(--dur-fast) ease;
+}
+```
+
+## Decision table
+
+| Interaction | Recipe |
+|---|---|
+| Accordion or disclosure | CSS grid rows `0fr` → `1fr` with `aria-expanded` |
+| Modal or popover | Native dialog/popover plus transform/opacity entry |
+| Small list arrival | Capped CSS stagger; no stagger on long lists |
+| Active tab indicator | Shared transform or View Transition |
+| Press feedback | Scale 0.97, 120ms, no layout properties |
+| Reduced motion | Disable movement, keep opacity or instant change |
+| Large loop or >5s motion | Pause/stop/hide control plus reduced-motion branch |

@@ -56,27 +56,32 @@ export function useToastHeight() {
 
 ## Swipe-to-Dismiss Gesture
 
-Allow users to flick toasts away naturally with distance and velocity thresholds:
+Allow users to flick toasts away with distance and velocity thresholds while keeping a visible dismiss button for keyboard and single-pointer users:
 
 ```tsx
-import { motion } from "framer-motion";
-
 export function SwipeableToast({ onDismiss, children }) {
+  const start = useRef<{ x: number; t: number } | null>(null);
+
   return (
-    <motion.div
-      drag="x"
-      dragConstraints={{ left: 0, right: 0 }}
-      dragElastic={{ left: 0.8, right: 0.8 }}
-      onDragEnd={(_, info) => {
-        // Dismiss if dragged past 80px or flicked with velocity > 400px/s
-        if (Math.abs(info.offset.x) > 80 || Math.abs(info.velocity.x) > 400) {
-          onDismiss();
-        }
+    <div
+      onPointerDown={(e) => {
+        if (e.pointerType === "mouse") return;
+        e.currentTarget.setPointerCapture(e.pointerId);
+        start.current = { x: e.clientX, t: performance.now() };
+      }}
+      onPointerUp={(e) => {
+        if (!start.current) return;
+        const dx = e.clientX - start.current.x;
+        const dt = Math.max(performance.now() - start.current.t, 1);
+        const velocity = Math.abs(dx / dt) * 1000; // px/s
+        start.current = null;
+        if (Math.abs(dx) > 80 || velocity > 400) onDismiss();
       }}
       className="cursor-grab active:cursor-grabbing"
     >
       {children}
-    </motion.div>
+      <button type="button" onClick={onDismiss} aria-label="Dismiss notification">Dismiss</button>
+    </div>
   );
 }
 ```
@@ -86,12 +91,12 @@ export function SwipeableToast({ onDismiss, children }) {
 Coordinate multi-state network operations within a single toast instance rather than dismissing and spawning disconnected toasts:
 
 ```typescript
-import { toast } from "sonner";
+import { toast } from "your-ui-kit";
 
 export async function handleFileExport(exportTask: () => Promise<void>) {
   toast.promise(exportTask(), {
-    loading: "Generating financial report...",
-    success: () => "Report exported successfully.",
+    loading: "Generating financial report…",
+    success: () => "Report exported.",
     error: (err) => `Export failed: ${err.message}`,
   });
 }
