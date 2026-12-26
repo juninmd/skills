@@ -27,11 +27,11 @@ Name the styling stack (Tailwind, CSS Modules, styled-components, plain CSS), wh
 
 ## Workflow
 
-1. **Capture before.** Walk every screen at desktop (`1280×800`) and narrow mobile (`390×844`, also `320×667`), in light and dark themes when supported, with seeded data in each state worth showing (`data`, `loading`, `empty`, `error`). Scroll top to bottom for sticky overlaps, dead space, horizontal scroll, and clipped text. Recipe: [declutter-pass.md](references/declutter-pass.md).
-2. **Diagnose.** Read the component, its parent container, and the capture. Walk the eight groups in [anti-pattern-catalog.md](references/anti-pattern-catalog.md) and the browser checks in [browser-homologation.md](references/browser-homologation.md). Record each hit as `group / element or class / defect / why`; no hit without a cited element and no group skipped silently.
+1. **Capture before.** Walk every screen at desktop (`1280×800`) and narrow mobile (`390×844`, also `320×667`, with touch/coarse-pointer emulation), in light and dark themes when supported, with seeded data in each state worth showing (`data`, `loading`, `empty`, `error`, plus empty and single-page results). Scroll top to bottom for sticky overlaps, dead space, horizontal scroll, and clipped text. Recipe: [declutter-pass.md](references/declutter-pass.md).
+2. **Diagnose.** Read the component, its parent container, and the capture. Walk the nine groups in [anti-pattern-catalog.md](references/anti-pattern-catalog.md) and the visual-QA guardrails plus browser checks in [browser-homologation.md](references/browser-homologation.md). Record each hit as `group / element or class / defect / why`; no hit without a cited element and no group skipped silently.
 3. **Verdict and subtract.** For each screen write one line: the one question it answers, its primary action, and whether it would ship as is. Count nested borders, equal-weight buttons, badges, duplicate headings, and helper lines. List what is deleted, merged, quieted, then restyled, in that order; a removal must answer "what breaks?" with nothing. Information users act on moves, it does not vanish.
 4. **Rank and fix.** Fix first what breaks content (stretched media, overlap, horizontal scroll, clipped focus, unreadable overlays), then layout drift, then polish. Use the smallest diff that clears each finding at the parent or token: reuse tokens and components, keep public props and business logic, add no dependency. Resolve colors with token steps or `color-mix()`, not per-component forks; respect cascade layer order and confirm with computed style.
-5. **Verify in a browser.** Re-capture the same viewports, themes, states, and scroll positions. Run keyboard-only pass, `axe`, overflow check (`scrollWidth <= innerWidth + 1`), touch-target audit (no new target under 44 px on mobile; 24×24 desktop minimum), lint, types, tests, and the production build. Confirm hover/focus/loading/disabled change no dimension and console/network stay clean.
+5. **Verify in a browser.** Re-capture the same viewports, themes, states, and scroll positions. Run keyboard-only pass, `axe`, overflow check (`scrollWidth <= innerWidth + 1`), touch-target audit (no new target under 44 px on mobile; 24×24 desktop minimum), the visual-QA guardrails table in [browser-homologation.md](references/browser-homologation.md), lint, types, tests, and the production build. Confirm hover/focus/loading/disabled change no dimension and console/network stay clean.
 6. **Report** in the format below, with a per-screen before/after image (desktop above, mobile below) and every unverified state, skin, or device named.
 
 ## Decision Table
@@ -76,6 +76,7 @@ Name the styling stack (Tailwind, CSS Modules, styled-components, plain CSS), wh
 - Never trade away accessibility for looks: contrast (4.5:1 text, 3:1 UI), focus rings, 44 px touch targets, and behavior stay intact.
 - One accent color and one spacing scale per app; extend the existing tokens instead of forking values.
 - Override in the cascade layer that wins; confirm with computed styles, not source reading.
+- A clipped label, bleed-through sticky header, floating overlap, mid-word identifier break, hidden touch dismiss, or missing badge bounds is a defect at both 320–390 px and desktop.
 - Be honest in the verdict: name what is still wrong, not only what improved.
 - Hand missing component systems, i18n, or accessibility programs to `frontend-engineering`; motion tuning to `motion-design`; field metrics to `web-vitals`.
 
@@ -93,5 +94,9 @@ Pass: one hero question, stats as one inline strip, one filled button, dot-and-w
 - [ ] Fixes made at parent or token; props, behavior, and accessible names untouched; no new dependency.
 - [ ] Overrides live in one late layer or token file; no per-component color forks.
 - [ ] Keyboard, focus visibility, axe, overflow, contrast, and 44 px touch targets verified.
+- [ ] Coarse-pointer keycaps/glyphs hidden; dialogs/palettes expose >=44px dismiss; bottom nav has <=5 destinations with in-bounds badges; settings switches stay inline.
+- [ ] Horizontal tab/chip strips fade/pad without clipping; pagination, breadcrumbs, and identifiers never break mid-word; placeholders truncate cleanly at 375–390px.
+- [ ] Sticky headers use opaque/frosted backdrops with no bleed; floating pills/FABs/bottom bars never cover content; autocomplete popovers never slice headings; drawers are full width or full scrim.
+- [ ] Pagination hidden on empty/single-page results; non-text contrast passes 3:1 in both themes; multi-select uses square checkboxes; no double outlines or ambiguous toggles; labels use consistent casing; overlays stay behind content under reduced motion.
 - [ ] After captures use the same data, states, viewports, themes, and scroll positions.
 - [ ] Lint, types, tests, and production build pass; unverified items named.

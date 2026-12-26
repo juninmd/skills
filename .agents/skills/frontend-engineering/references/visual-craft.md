@@ -7,6 +7,7 @@
 - Anti-slop bans
 - Typography and measure
 - Interface copywriting
+- Decorative overlays and label casing
 - Resilient content
 - Hero and opening screen
 - Decision table
@@ -80,7 +81,7 @@ Flag and rewrite these unless the brief explicitly justifies them. A ban kept on
 | Ban | Rewrite |
 |---|---|
 | Colored side-stripe borders (`border-left` or `border-right` at 2px or more) as decorative accents on cards, alerts, or list items | Use spacing, a tinted surface, a leading icon with a label, or plain copy |
-| Gradient-filled text (`background-clip: text` with a gradient) | Solid ink token with hierarchy from scale, weight, and color |
+| Gradient-filled text (`background-clip: text` with a gradient), including loud decorative gradients on section or results headings | Solid ink token with hierarchy from scale, weight, and color |
 | Default purple or violet-on-black neon glows and gratuitous dark-mode halos | Neutral surfaces with a deliberate hue and readable mid-tones |
 | Decorative glassmorphism (`backdrop-filter: blur` plus translucent borders) as a default card style | Flat or subtly raised surface; reserve blur only for purposeful overlays such as a modal scrim |
 | Lazy card wrapping or nested cards (cards inside cards) | Whitespace, subtle dividers, typographic hierarchy, or edge-to-edge bands |
@@ -89,6 +90,7 @@ Flag and rewrite these unless the brief explicitly justifies them. A ban kept on
 | Modal-as-first-thought for every interaction | Inline editing, progressive disclosure, slide-over panels, or a dedicated route before a modal |
 | Gray text on colored backgrounds | Tinted dark or light inks with verified contrast |
 | Eyebrow labels over every heading, pulsing icons, glowing text, redundant section separators, mixed serif/sans in product UI, or content that starts hidden behind scroll reveal | Delete the chrome; one clear heading; visible at rest; one typeface with a restricted brand serif slot |
+| Ambient or seasonal decorative overlay above content, buttons, badges, or readable copy | Keep it strictly behind interactive surfaces with `pointer-events: none` and low opacity; never intersect controls or readable text; disable under `prefers-reduced-motion` (`motion-design`) |
 
 Audit for slop:
 
@@ -132,6 +134,12 @@ table, .numeric { font-variant-numeric: tabular-nums; }
 - Empty states guide the user toward the next useful action ("No invoices yet. Create your first invoice.").
 - Errors preserve the user's input and offer the fixing action. Do not disable a control without an explanation and a path forward.
 
+## Decorative overlays and label casing
+
+- Ambient and seasonal overlays stay strictly behind interactive surfaces: `pointer-events: none`, low opacity, never intersecting buttons, badges, or readable copy, and disabled under `prefers-reduced-motion` (`motion-design`).
+- Audit rendered data labels (weekdays, genres, statuses) for consistent capitalization across peers; one casing rule per set, never Title Case mixed with sentence case in the same collection.
+- Section and results headings use solid ink; no loud decorative text gradient.
+
 ## Resilient content
 
 - Always handle empty, loading, error, partial, and extreme-length content: very short and very long strings, null fields, missing translations, and stale data.
@@ -174,12 +182,16 @@ table, .numeric { font-variant-numeric: tabular-nums; }
 | Body lines run past 75ch on a wide screen | Cap the reading column and re-check headings |
 | Numbers shift width while updating | Apply `tabular-nums` |
 | CTA says "Submit" or error says "Something went wrong" | Use the concrete verb and state cause plus fix |
+| Section or results heading uses a loud decorative text gradient | Solid ink token with hierarchy from scale and weight |
+| Ambient/seasonal overlay crosses buttons or readable copy | Put it behind content with `pointer-events: none` and low opacity; disable under reduced motion |
+| Weekday, genre, or status labels mix capitalization | Normalize to one casing rule across the peer set |
 
 ## Stop
 
 - The design has no stated audience, usage context, and color strategy. Stop; the result will default to a template.
 - A ban from the table appears without a written reason in the brief or design read.
 - Contrast fails, text is unreadable on a colored surface, or a long string breaks the box.
+- A decorative or seasonal overlay intersects controls or readable copy, or label capitalization is inconsistent within a set.
 - The repository's design system forbids the change. Keep the system and report the conflict.
 
 ## Rules
@@ -198,5 +210,6 @@ table, .numeric { font-variant-numeric: tabular-nums; }
 - [ ] Every anti-slop ban walked; any kept item has a written reason.
 - [ ] Type scale ratio ≥ 1.25, measure 65–75ch, `tabular-nums`, and `text-wrap` applied.
 - [ ] Copy uses specific action labels, consistent verbs, helpful errors, and guided empty states.
+- [ ] Data labels share one casing rule; section/results headings use solid ink; decorative overlays stay behind content and respect reduced motion.
 - [ ] Resilient content tested with short, long, null, loading, empty, and error values; `min-w-0` set.
 - [ ] Opening screen fits its format; one primary action; no nested cards or KPI strip.

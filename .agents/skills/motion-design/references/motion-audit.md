@@ -17,13 +17,15 @@ Sweep the repository for existing animation configurations and libraries:
 1. **Package scan:** search `package.json` for motion, spring, or animation libraries; note which one the repository already uses.
 2. **CSS inspection:** search styles for `transition: all`, keyframe declarations, layout property transitions, and `animate-*` classes.
 3. **Motion inventory:** list every transition/animation with its job, duration, easing, properties, and reduced-motion handling.
-4. **Reduced-motion check:** verify `@media (prefers-reduced-motion)` or an equivalent hook exists globally and in custom components.
+4. **Reduced-motion check:** verify `@media (prefers-reduced-motion)` or an equivalent hook exists globally and in custom components, including decorative and seasonal overlays.
 5. **Autoplay check:** find loops or autoplaying motion lasting longer than 5 seconds alongside content; confirm pause/stop/hide controls.
+6. **Decorative overlay check:** find ambient, seasonal, and textured layers; confirm `pointer-events: none`, low opacity, stacking behind interactive surfaces, zero intersection with buttons, badges, or readable copy, and disabled under reduced motion.
 
 ```bash
 rg -n "transition:\s*all" src/
 rg -n "transition:.*(height|width|top|left|margin|padding)" src/
 rg -n "prefers-reduced-motion|animation:|@keyframes" src | head -40
+rg -n "pointer-events:\s*none|seasonal|ambient|decorative.*overlay" src | head -40
 ```
 
 ## Audit phase 2: high-impact opportunities
@@ -43,6 +45,7 @@ rg -n "prefers-reduced-motion|animation:|@keyframes" src | head -40
 - **Excessive bounce:** springs oscillating more than once or twice on utilitarian inputs, modals, and buttons.
 - **Uncapped stagger:** long lists where each item's delay makes the bottom wait seconds.
 - **Decorative loops:** background motion competing with content; anything >5s needs pause/stop/hide.
+- **Decorative overlays:** ambient or seasonal layers crossing buttons, badges, or readable copy, intercepting pointer events, or ignoring reduced motion.
 - **Forced synchronous layouts:** JS animation loops measuring dimensions every tick.
 - **Layout/paint properties:** transitions on `width`, `height`, `top`, `left`, `margin`, `padding`, or `transition: all`.
 
@@ -77,6 +80,7 @@ Score 1 (poor) to 5 (excellent) across five dimensions:
 | Missing reduced-motion path | P0 | Add reduced-motion branch in the same change |
 | Gesture-only action | P0 | Add click/tap and keyboard alternative |
 | Autoplay >5s without pause | P0 | Add pause/stop/hide control |
+| Seasonal/ambient overlay crosses controls or ignores reduced motion | P0 | Move behind content with `pointer-events: none`; keep low opacity; disable under reduced motion |
 | Sluggish transition >350ms on frequent action | P1 | Shorten; exponential ease-out for arrival |
 | Uncapped stagger on long list | P1 | Cap total stagger or stagger only first few items |
 | Bounce/elastic on utilitarian UI | P2 | Replace with exponential ease-out curve |

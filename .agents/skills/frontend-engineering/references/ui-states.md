@@ -2,6 +2,7 @@
 
 ## Contents
 - State set
+- Pagination visibility
 - Model status as one value
 - Races and out-of-order responses
 - Optimistic updates and rollback
@@ -34,6 +35,10 @@ List every state before writing markup; the happy path will get built regardless
 | Success | Confirmation with undo where it fits | Toast disappears before it can be read |
 
 Resilient content rules (empty, error, partial, extreme length, `min-w-0`) live in `visual-craft.md`.
+
+## Pagination visibility
+
+Pagination chrome belongs to a multi-page result set. Never render `Prev / Page 1 / Next` controls when `totalResults === 0` or `totalPages <= 1`; empty, filtered-empty, single-page, loading, and error states omit pagination entirely. Render it only when `totalResults > 0 && totalPages > 1`.
 
 ## Model status as one value
 
@@ -165,6 +170,7 @@ Every claim needs an artifact or an observed check; a verbal summary is not evid
 | Toast disappears before reading | Longer duration, pause on hover/focus, or persistent status for errors |
 | Error loses user's input | Preserve input in state and restore it on failure |
 | State change silent to screen reader | Announce through an existing live region |
+| `Prev / Page 1 / Next` shown on empty or single-page results | Hide pagination when `totalResults === 0` or `totalPages <= 1` |
 
 ## Stop
 
@@ -174,6 +180,7 @@ Every claim needs an artifact or an observed check; a verbal summary is not evid
 - An error discards input or says only "Something went wrong".
 - A disabled control has no explanation and no path forward.
 - Only the happy path is implemented or tested.
+- Pagination renders for an empty or single-page result set.
 
 ## Rules
 
@@ -181,6 +188,7 @@ Every claim needs an artifact or an observed check; a verbal summary is not evid
 - Destructive actions need confirmation naming the target or an undo window; prefer undo.
 - Errors give cause, retryability, and next action; optimistic updates roll back visibly.
 - Keep one action vocabulary across the flow; loading labels end with `…`.
+- Pagination appears only when `totalResults > 0 && totalPages > 1`.
 - Every UI claim cites a concrete check or artifact; success states need confirmation.
 - Route semantics and announcements to `frontend-engineering` implementation and `accessibility.md`.
 
@@ -196,6 +204,7 @@ Pass: One status union, stale request keying, preserved layout during refresh, i
 - [ ] Status is one value with named cases; contradictory combinations are unrepresentable.
 - [ ] Late responses cannot overwrite current data; cancel restores controls.
 - [ ] Empty separates first-run, no results, forbidden, and failed.
+- [ ] Pagination is hidden when `totalResults === 0` or `totalPages <= 1`.
 - [ ] Errors give cause, retryability, and next action; input is preserved.
 - [ ] Optimistic updates snapshot, reconcile, roll back visibly, and expose retry.
 - [ ] Loading durations follow bands and never flash or shift layout.

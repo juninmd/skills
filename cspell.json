@@ -1892,7 +1892,10 @@
     "unitless",
     "unlayered",
     "desynchronize",
-    "subpaths"
+    "subpaths",
+    "keycap",
+    "keycaps",
+    "unclipped"
   ],
   "ignorePaths": [
     "node_modules/**"
