@@ -60,6 +60,7 @@ See [Reference Map](references/TOPIC_MAP.md) for full summaries.
 - The animation blocks input or cannot be interrupted mid-flight.
 - Autoplaying motion over 5 seconds alongside content has no pause/stop/hide control.
 - A gesture is the only way to perform an action; provide single-pointer and keyboard alternatives.
+- An ambient or seasonal overlay sits above interactive surfaces or readable copy, or keeps moving under reduced motion.
 
 ## Rules
 
@@ -67,6 +68,7 @@ See [Reference Map](references/TOPIC_MAP.md) for full summaries.
 - Motion over 350ms on a frequent action is a defect; keep entrances longer than exits, and avoid bounce/elastic easing for utilitarian controls.
 - Use explicit property lists (`transition: transform 180ms var(--ease-out), opacity 150ms ease`), never `transition: all`.
 - Honor `prefers-reduced-motion: reduce`, `prefers-contrast`, and pause controls for motion longer than 5 seconds.
+- Ambient and seasonal overlays stay strictly behind interactive surfaces with `pointer-events: none` and low opacity, never intersect buttons, badges, or readable copy, and are disabled under `prefers-reduced-motion: reduce`.
 - Prefer CSS and Web Animations API over heavy JS animation loops; do not add an animation library when CSS or the existing one does the job.
 - Verify on a throttled CPU, not only on a fast laptop; test touch hover scoping and gesture cancel paths.
 
@@ -83,6 +85,7 @@ Pass: Compositor-only transforms, interrupted mid-flight, CPU throttled 4x, redu
 - [ ] Only compositor-friendly properties animate; no `transition: all`; no layout properties.
 - [ ] Interruptible mid-flight without a jump; velocity preserved on gestures.
 - [ ] `prefers-reduced-motion: reduce` tested; movement replaced with fade or instant.
+- [ ] Seasonal/decorative overlays use `pointer-events: none`, stay behind content, never intersect controls or copy, and stop under reduced motion.
 - [ ] Motion longer than 5s with content has pause/stop/hide controls.
 - [ ] Checked at 4x CPU throttle with zero layout thrash; mechanism chosen before code.
 - [ ] Drag/swipe gestures have a single-pointer and keyboard alternative.

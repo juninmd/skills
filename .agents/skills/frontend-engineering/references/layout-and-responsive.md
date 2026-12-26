@@ -6,6 +6,9 @@
 - Safe areas and mobile viewport
 - Overflow hygiene
 - Anchors and sticky headers
+- Scrollable strips and wrapping navigation
+- Sticky chrome, popovers, and floating elements
+- Touch chrome and mobile navigation
 - Touch hover and scrolling
 - Decision table
 - Stop and rules
@@ -85,6 +88,53 @@ html { scroll-padding-top: 5rem; scroll-padding-block: 5rem; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 ```
 
+## Scrollable strips and wrapping navigation
+
+- Horizontal scrollable tab, filter, and chip strips must never hard-clip labels or icons. Use `overflow-x: auto` with `scroll-padding-inline` matching the inset, proper start/end padding, and subtle edge fade masks (`mask-image: linear-gradient(...)`), or wrap the items cleanly when they fit. Verify first, last, and active items are fully readable at start, middle, and end.
+- Never wrap Prev/Next pagination cards, breadcrumbs, or identifier titles mid-word or mid-identifier. Avoid cramped 50%/50% two-column pagination on narrow mobile; stack cards full width there, and on any single-line title use `min-width: 0`, `overflow-wrap: normal`, and a clean ellipsis with the full text still available.
+- Do not hide clipped labels behind an outer `overflow: hidden`; fix the strip padding, mask, or layout instead.
+
+```css
+.strip {
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  padding-inline: var(--space-4);
+  scroll-padding-inline: var(--space-4);
+  mask-image: linear-gradient(to right, transparent, black var(--space-3), black calc(100% - var(--space-3)), transparent);
+}
+.pager__title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; overflow-wrap: normal; }
+@media (max-width: 640px) { .pager { grid-template-columns: 1fr; } }
+```
+
+## Sticky chrome, popovers, and floating elements
+
+- Sticky headers and toolbars MUST have an opaque or high-opacity frosted backdrop (`background` plus `backdrop-filter`) so scrolling text never bleeds through behind controls. Test with dense text scrolled directly underneath.
+- Never float persistent status pills, FABs, or bottom bars over cards, covers, progress bars, or form inputs. Dock status indicators into the header, sidebar, or rail; when a persistent bottom bar is unavoidable, reserve page padding of `bar height + env(safe-area-inset-bottom)`.
+- Search autocomplete and quick-filter popovers sit on an opaque elevated surface anchored to the field and never awkwardly bisect or slice page headings. Check them open at every scroll position and viewport.
+
+```css
+.sticky-header {
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.page { padding-bottom: calc(var(--bottom-bar-height) + env(safe-area-inset-bottom)); }
+```
+
+## Touch chrome and mobile navigation
+
+- Hide desktop keyboard-shortcut chrome (`⌘K`, `Ctrl+K`, `/`, `Esc`, `↑↓`, `Enter` keycaps and command-palette `⌘` glyph buttons) under `@media (pointer: coarse)` and narrow mobile viewports. Keep the shortcut discoverable on keyboard and pointer-fine devices only.
+- Dialogs, command palettes, and sheets on touch need an explicit dismiss button (`×` or Close, accessible name, at least 44×44 px) inside the surface; never rely on an `Esc` keycap as the only visible close affordance.
+- Limit mobile bottom navigation bars to 4–5 primary destinations; move secondary actions into a More sheet or the top bar. Never cram 7–8 unlabeled icons into a horizontally scrolling floating pill. Counter and notification badges stay cleanly inside the bar bounds without clipping or protruding over the top border.
+- Mobile side drawers at `<= 640px` span `100%` width or use a clean full scrim, never leaving a narrow sliver that exposes cropped background icons.
+- Keep search and input placeholders concise, or shorten the copy on narrow viewports, with `text-overflow: ellipsis` so placeholders never clip mid-character at 375–390 px. In compact reader/detail top bars on mobile, prioritize essential identifiers (chapter/item number) over long prefixes so truncation never hides the meaningful number.
+
+```css
+@media (pointer: coarse) { .keycap, .command-glyph { display: none; } }
+@media (max-width: 640px) { .drawer { width: 100%; } }
+```
+
 ## Touch hover and scrolling
 
 - Scope hover effects to `@media (hover: hover) and (pointer: fine)` so touch taps do not leave sticky hover.
@@ -108,6 +158,17 @@ html { scroll-padding-top: 5rem; scroll-padding-block: 5rem; }
 | Hover sticks after tap | Move hover into `@media (hover: hover) and (pointer: fine)` |
 | Modal scroll pulls background page | `overscroll-behavior: contain` |
 | Three-column card grid becomes slivers at 360px | Auto-fit with `minmax(min(18rem, 100%), 1fr)` |
+| Horizontal tab/chip strip clips first, last, or active label | Add `scroll-padding-inline`, start/end padding, edge fade mask, or wrap |
+| 50/50 pagination cards break identifiers at 360px | Stack full width on mobile; use `min-w-0`, `overflow-wrap: normal`, ellipsis |
+| Desktop keycaps or command glyph on touch viewport | Hide under `@media (pointer: coarse)`; add explicit 44px dialog dismiss |
+| Bottom nav has 7–8 unlabeled icons | Limit to 4–5 destinations; move the rest to a More sheet or top bar |
+| Bottom-nav badge clips or protrudes over the bar | Keep badge inside bar bounds and reserve icon space |
+| Mobile drawer leaves a sliver of cropped background | Full-width drawer or full scrim at `<= 640px` |
+| Search placeholder clips at 375px | Shorter placeholder or ellipsis; verify 375–390px |
+| Long prefix hides chapter/item number on mobile | Prioritize the identifier in the compact header |
+| Sticky header lets scrolling text bleed through | Opaque or high-opacity background plus backdrop blur |
+| Floating status pill or FAB covers cards/inputs | Dock into header/sidebar or reserve bottom padding |
+| Autocomplete popover slices a heading | Opaque elevated surface anchored below the field |
 
 ## Stop
 
@@ -115,6 +176,10 @@ html { scroll-padding-top: 5rem; scroll-padding-block: 5rem; }
 - Full-bleed mobile UI ignores safe-area insets or relies on bare `100vh`.
 - Image or media boxes have no reserved dimensions and shift layout.
 - Reading order matters but masonry/multi-column reorders visual flow.
+- A touch/mobile view shows desktop keyboard-shortcut chrome or has no visible dismiss control.
+- Horizontal strips clip labels, pagination/identifier text breaks mid-word, or a mode hides the meaningful mobile title.
+- Sticky chrome is translucent enough for text to bleed through, or a floating element overlaps cards, covers, progress bars, or inputs.
+- Mobile bottom nav exceeds 5 destinations or its badges leave the bar bounds.
 
 ## Rules
 
@@ -122,6 +187,8 @@ html { scroll-padding-top: 5rem; scroll-padding-block: 5rem; }
 - One spacing scale and one radius formula; extend the existing tokens.
 - Layout is CSS, not JavaScript measurement, unless a measured behavior (virtualization, drag) requires it.
 - Safe areas and zoom (200% text, 400% zoom) must keep content usable.
+- Hide keyboard-only affordances on coarse pointers; touch surfaces need a visible dismiss control.
+- Reserve layout space for floating UI and dock status indicators instead of overlaying content.
 - Route variable-height card grids to `masonry-layouts.md`, component tokens to `design-systems.md`, and easing to `motion-design`.
 
 ## Checklist
@@ -132,5 +199,9 @@ html { scroll-padding-top: 5rem; scroll-padding-block: 5rem; }
 - [ ] Safe-area insets and `100dvh` handle mobile chrome and cutouts.
 - [ ] Zoom, narrow mobile, and desktop show zero horizontal overflow or clipped content.
 - [ ] Anchor targets and focused elements are never obscured by sticky chrome.
+- [ ] Sticky headers use an opaque/frosted backdrop; floating status/FAB/bottom bars never overlap content.
+- [ ] Horizontal strips fade/pad or wrap without clipping; pagination, breadcrumbs, and identifiers never break mid-word.
+- [ ] Coarse-pointer keycaps/glyphs hidden; touch dialogs have a >=44px dismiss; bottom nav has <=5 destinations with in-bounds badges.
+- [ ] Mobile drawers span full width or use a full scrim; compact headers prioritize identifiers; placeholders truncate cleanly at 375–390px.
 - [ ] Hover is pointer-only; touch-action and overscroll behavior verified.
 - [ ] Media reserves dimensions; long strings wrap or truncate with full text accessible.

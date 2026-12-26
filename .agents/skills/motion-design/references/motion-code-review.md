@@ -23,6 +23,7 @@ Adversarial review criteria and verification checklist for UI motion, animation,
 | **Hover gate** | Are hover transitions applied to touch devices? | **Flag.** Scope hover states inside `@media (hover: hover) and (pointer: fine)`. |
 | **Interruptibility gate** | Can the user click away or trigger reverse state mid-flight without snapping? | **Flag.** Preserve current progress/velocity or reverse from current state. |
 | **Gesture gate** | Is a drag or swipe the only way to act? | **Reject.** Add single-pointer and keyboard alternative. |
+| **Decorative overlay gate** | Does an ambient or seasonal overlay sit above interactive surfaces or readable copy, or move under reduced motion? | **Reject.** Keep it behind content with `pointer-events: none` and low opacity, never intersect buttons, badges, or copy, and disable under `prefers-reduced-motion: reduce`. |
 
 ## Critical anti-patterns
 
@@ -71,6 +72,7 @@ Elements leaving should exit faster than they entered. Entry: about 240ms expone
 
 - Disable parallax scrolling, full-screen zooms, and rotational spins when reduced motion is requested.
 - Simple opacity fades are acceptable when a state change needs emphasis without movement.
+- Seasonal and ambient overlays obey the same reduced-motion switch, use `pointer-events: none`, stay strictly behind interactive surfaces with low opacity, and never intersect buttons, badges, or readable copy; verify hit-testing with the overlay rendered.
 - Gesture-only actions need keyboard/single-pointer alternatives.
 - Hover effects must not stick on touch devices.
 
@@ -100,6 +102,7 @@ Report findings in a structured table with file locations:
 | Missing reduced-motion path | Blocker | Add reduced-motion media query or hook |
 | Autoplay > 5s with no pause control | Blocker | Add pause/stop/hide control |
 | Gesture-only interaction | Blocker | Add button and keyboard alternative |
+| Seasonal/decorative overlay above controls or copy, or animated under reduced motion | Blocker | Move behind surfaces with `pointer-events: none` and low opacity; disable with reduced motion |
 | Bounce/elastic on primary controls | Major | Switch to exponential ease-out |
 | Exit slower than enter | Minor | Shorten exit; keep entry longer |
 | `will-change` on many nodes | Minor | Scope to active animation only |

@@ -30,6 +30,12 @@
 | Equal-weight buttons | The user must guess the main path |
 | Modal for a simple edit | Interrupts context; inline editing or disclosure is lighter |
 | Emoji or mixed icon sets | Visual noise and inconsistent semantics |
+| Desktop shortcut keycaps or command glyphs on touch | Not a touch affordance; hide on coarse pointer and add a real dismiss button |
+| Floating status pill, FAB, or bottom bar over content | Dock the status or reserve space; never overlap cards, covers, progress, or inputs |
+| Bottom nav with 7–8 unlabeled icons | 4–5 primary destinations plus a More sheet or top bar |
+| Translucent sticky header letting content bleed through | Opaque or high-opacity frosted backdrop |
+| Redundant pagination on empty or single-page results | Hide when `totalResults === 0` or `totalPages <= 1` |
+| Loud gradient heading or seasonal overlay crossing controls | Solid ink heading; overlay stays behind content with `pointer-events: none` |
 
 ## Verdict rubric
 
@@ -59,11 +65,12 @@ Serve the built app statically and mock the API in the browser so every screen h
 ```bash
 node walk.cjs out/before/desktop-light 1280 800 light
 node walk.cjs out/before/mobile-light 390 844 light
+node walk.cjs out/before/mobile-narrow-light 375 812 light
 node walk.cjs out/before/desktop-dark 1280 800 dark
 node walk.cjs out/before/mobile-dark 390 844 dark
 ```
 
-The script uses Playwright: `page.route('**/api/**', ...)` returns JSON fixtures, `page.screenshot({ path })` writes one file per screen with the same names in both runs. Cover login, empty, filled, a modal or picker, settings, and any list screen. Use `isMobile` and `hasTouch` for 390px. Capture focus, error, empty, and loading states when the screen supports them.
+The script uses Playwright: `page.route('**/api/**', ...)` returns JSON fixtures, `page.screenshot({ path })` writes one file per screen with the same names in both runs. Cover login, empty, filled, a modal or picker, settings, and any list screen, including empty and single-page result sets. Use `isMobile`, `hasTouch`, and coarse-pointer emulation for 320/375/390px. Capture focus, error, empty, and loading states when the screen supports them, scroll sticky chrome over dense text, and open autocomplete popovers, dialogs, drawers, settings rows, and bottom nav in both themes. Apply the visual-QA guardrails in `browser-homologation.md` before scoring.
 
 ## Audit script
 
@@ -81,7 +88,7 @@ After each screen, evaluate in the page and print one line:
 });
 ```
 
-Overflow must be 0; compare the small-target count with the before run and never add to it. Keyboard pass and `axe` results are recorded beside the counts.
+Overflow must be 0; compare the small-target count with the before run and never add to it. Keyboard pass and `axe` results are recorded beside the counts. Record the visual-QA guardrail outcomes explicitly: keycaps/glyphs hidden on coarse pointer, dialog/palette dismiss >=44px, horizontal strips unclipped, pagination/breadcrumb/identifier word breaks, sticky bleed, floating overlaps, bottom-nav count and badge bounds, placeholder/header title fit, pagination on empty/single-page, non-text contrast in both themes, checkbox shape, double outlines, settings switch row alignment, drawer width, overlay hit-testing under reduced motion, and label casing.
 
 ## Composite evidence
 

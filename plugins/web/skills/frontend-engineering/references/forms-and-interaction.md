@@ -3,6 +3,7 @@
 ## Contents
 - Form ergonomics
 - Touch and scroll discipline
+- Touch chrome and control semantics
 - URL and state architecture
 - Destructive actions and optimistic UI
 - Dark mode and native controls
@@ -62,6 +63,24 @@ input, select, textarea { font-size: 16px; }
 ```css
 button, a, [role="button"] { touch-action: manipulation; }
 .sheet, .modal-scroll { overscroll-behavior: contain; }
+```
+
+## Touch chrome and control semantics
+
+- Hide desktop keyboard-shortcut keycaps (`⌘K`, `Ctrl+K`, `/`, `Esc`, `↑↓`, `Enter`) and command-palette glyph buttons (`⌘`) under `@media (pointer: coarse)` and mobile viewports. On touch, dialogs and command palettes still need an explicit dismiss button (`×` or Close, accessible name, at least 44×44 px) inside the surface instead of relying on an `Esc` keycap.
+- Keep search and input placeholders concise, or shorten them on narrow viewports, with `text-overflow: ellipsis` so placeholders never clip mid-character at 375–390 px. Placeholders remain hints and never replace a visible label.
+- Multi-select filter options use square checkbox indicators, never circular radio-like markers; circular radios stay single-choice.
+- Avoid ambiguous single-pill toggle labels that show both states at once (such as `desc / asc`) without making the active direction unmistakable. Use a segmented control, a label that states the active direction, and matching `aria-pressed` or selected state.
+- Settings rows with a toggle switch keep the label and description on the left and the switch aligned right on the same row at every width; never drop the switch onto an orphan blank row on mobile. Set `min-width: 0` on the text and `flex-shrink: 0` on the switch.
+- Search autocomplete and quick-filter popovers sit on an opaque elevated surface anchored to the input; never let them sit translucently over or awkwardly slice a page heading.
+
+```css
+@media (pointer: coarse) { .keycap, .command-glyph { display: none; } }
+.input::placeholder { text-overflow: ellipsis; }
+.settings-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.settings-row__text { min-width: 0; }
+.settings-row__switch { flex-shrink: 0; }
+.multi-select input[type="checkbox"] { border-radius: 4px; }
 ```
 
 ## URL and state architecture
@@ -130,6 +149,12 @@ const formatter = new Intl.DateTimeFormat(locale, {
 | Dropdown unreadable in Windows dark mode | Style native `<select>` background and text; set `color-scheme` |
 | Date shifts between server and client | Format with explicit locale and timezone on one side |
 | Unsaved changes vanish on navigation | Warn before unload or route change and preserve drafts |
+| Keycaps or command glyph appear on touch | Hide under `@media (pointer: coarse)`; add 44px dismiss button in dialogs/palettes |
+| Placeholder clips mid-character at 375–390px | Shorter responsive copy plus `text-overflow: ellipsis` |
+| Multi-select options render circular indicators | Square checkboxes for multi-select; circles only for single-choice radios |
+| Single-pill toggle shows `desc / asc` with no clear active direction | Visible active state plus `aria-pressed`/selected state |
+| Settings switch drops below its label on mobile | Keep label left and switch right on one flex row |
+| Autocomplete popover slices a heading | Opaque elevated surface anchored below the input |
 
 ## Stop
 
@@ -138,12 +163,16 @@ const formatter = new Intl.DateTimeFormat(locale, {
 - Shareable view state lives only in component memory and breaks Back/Forward.
 - Destructive actions fire before the user confirms or has an undo window.
 - Hydration warnings are suppressed on a parent or fixed by blanking content.
+- Touch dialogs rely on an `Esc` keycap instead of a visible >=44px dismiss control.
+- Multi-select options mimic radios, settings switches orphan onto an empty row, or a pill toggle hides which direction is active.
 
 ## Rules
 
 - Preserve user work across errors, retries, navigation, and session refresh.
 - Validate on blur and submit; re-validate on the server regardless of client checks.
 - Keep one action name across button, pending label, toast, and history.
+- Touch surfaces hide desktop shortcut chrome and always show a visible dismiss control.
+- Placeholders are hints, never labels, and never clip mid-character; control shape and active state match semantics.
 - Use the `Intl.*` APIs instead of hand-built formats.
 - Native controls remain keyboard, screen reader, and password-manager compatible.
 - Hand visual polish to `frontend-ui-audit`, motion timing to `motion-design`, and URL routing contracts to the framework guide.
@@ -156,6 +185,9 @@ const formatter = new Intl.DateTimeFormat(locale, {
 - [ ] Checkbox and radio labels share one contiguous hit target.
 - [ ] Enter and Cmd/Ctrl+Enter submit correctly.
 - [ ] Touch, overscroll, drag selection, tooltip delay, and autofocus behavior verified.
+- [ ] Coarse-pointer keycaps/glyphs hidden; dialogs/palettes expose a >=44px dismiss button.
+- [ ] Placeholders are concise/ellipsized at 375–390px; multi-select uses square checkboxes; pill toggles show one unmistakable active direction.
+- [ ] Settings switches stay aligned right on the same row on mobile; autocomplete popovers are opaque and never slice headings.
 - [ ] Shareable state lives in the URL; stale responses cannot overwrite the view.
 - [ ] Destructive actions confirm or offer Undo; optimistic updates roll back visibly.
 - [ ] `color-scheme`, `theme-color`, native `<select>`, and theme flash are handled.

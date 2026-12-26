@@ -22,6 +22,8 @@ Each row is a defect to cite and fix. Utility classes are Tailwind; translate to
 | Carousel arrows overlap titles or buttons | Reserve horizontal padding or place controls outside the text area |
 | Text, badges, or rank numbers on an image are unreadable | Solid scrim or token surface behind the text; contrast ≥ 4.5:1 |
 | Images or video without dimensions cause CLS | Explicit `width`/`height` or `aspect-ratio` on every media box |
+| Ambient or seasonal decorative overlay crosses buttons, badges, or readable copy; keeps moving under reduced motion | Keep it strictly behind interactive surfaces with `pointer-events: none` and low opacity; never intersect controls or copy; disable under `prefers-reduced-motion` |
+| Search autocomplete or quick-filter popover is translucent or slices a page heading | Opaque elevated surface anchored to the field; never awkwardly bisect or cover headings |
 
 ## 2. Density, dead space, wide screens
 
@@ -31,6 +33,8 @@ Each row is a defect to cite and fix. Utility classes are Tailwind; translate to
 | Segmented control or tab pill stretched `w-full` with few items | `w-fit`; if it must span, use underline tabs with a subtle `border-b` |
 | Toolbars, lists, or cards stretch on 1440 px+ with over half the row empty | One `max-w-*` on the main container, or move metadata and actions to the right of the card |
 | Toolbar split into disconnected rows; header actions ("Clear all", "View library") float mid-screen | One row: `flex items-center justify-between`, actions right-aligned on the title baseline |
+| Mobile bottom nav crams 7–8 unlabeled icons into a scrolling floating pill | 4–5 primary destinations max; move secondary actions into a More sheet or top bar |
+| Bottom-nav notification or counter badge clips or protrudes over the bar border | Keep the badge cleanly inside bar bounds and reserve icon space; verify at 320–390 px |
 
 ## 3. Spacing, grid, alignment
 
@@ -42,6 +46,11 @@ Each row is a defect to cite and fix. Utility classes are Tailwind; translate to
 | Siblings in a list differ in left axis, height, padding, or border | One shared item style; `items-stretch` on the grid |
 | Flex or grid child overflows on long text; fixed `width`/`height` break fluid layout | `min-w-0` on the child; `max-width` plus fluid sizing |
 | Uniform padding on every section kills rhythm | Tighter spacing inside related clusters, wider spacing between sections |
+| Scrollable horizontal tab/chip strip hard-clips first, last, or active label or icon | `scroll-padding-inline`, start/end padding, subtle edge fade mask (`mask-image: linear-gradient(...)`), or clean wrap |
+| Prev/Next pagination cards or breadcrumbs break identifiers mid-word on mobile | Stack cards full width on narrow mobile; use `min-width: 0`, `overflow-wrap: normal`, and clean ellipsis with full text available |
+| Settings row drops its toggle switch onto an orphan blank row on mobile | Keep label and description left, switch aligned right on the same row |
+| Mobile side drawer (`<= 640px`) leaves a narrow sliver of cropped background icons | Span `100%` width or show a clean full scrim |
+| Compact mobile reader/detail header truncates away the meaningful identifier | Prioritize chapter/item number over the long prefix |
 
 ## 4. Identity, action hierarchy, and anti-slop
 
@@ -51,7 +60,7 @@ Each row is a defect to cite and fix. Utility classes are Tailwind; translate to
 | Several filled buttons in one section | At most one primary CTA; other actions outline or ghost at one fixed height (`h-9`); view toggles and filters grouped |
 | Buttons, inputs, selects, cards of one level differ in height, padding, type, or radius | One size and radius token per level |
 | Colored side-stripe border (`border-left`/`border-right` ≥ 2px) as decoration on a card or alert | Remove the stripe; use spacing, tint, or a labeled leading icon |
-| Gradient-filled text (`bg-clip-text` with gradient) | Solid ink token with hierarchy from scale, weight, and color |
+| Gradient-filled text (`bg-clip-text` with gradient), including loud decorative gradients on section or results headings | Solid ink token with hierarchy from scale, weight, and color |
 | Purple/violet-on-black neon glow or gratuitous dark halo | Deliberate hue with readable mid-tones |
 | Decorative glassmorphism (`backdrop-blur` plus translucent border) on default cards | Flat or raised token surface; blur only for purposeful overlays |
 | Nested cards (card inside a card) with repeated borders | One surface or a hairline divider; let spacing group |
@@ -60,6 +69,8 @@ Each row is a defect to cite and fix. Utility classes are Tailwind; translate to
 | Modal used as first thought for simple edits | Inline edit, disclosure, slide-over, or dedicated route |
 | Gray text on a colored background | Tinted dark/light ink with verified contrast |
 | Toolbar of labelled buttons with no hierarchy | Icon-only with accessible names; active view keeps its label |
+| Single-pill toggle label shows both directions (`desc / asc`) with no clear active state | Make the active direction unmistakable with visible state text/icon and matching `aria-pressed` or selected state |
+| Rendered weekday, genre, or status labels mix capitalization across peers | Normalize to one casing rule per data set |
 
 ## 5. Typography, numbers, raw data
 
@@ -73,6 +84,7 @@ Each row is a defect to cite and fix. Utility classes are Tailwind; translate to
 | Four or more type sizes or mixed serif/sans in product UI | One typeface and a tight ladder; brand serif restricted to its slot |
 | Eyebrow labels, pulsing icons, or scroll-reveal hiding content | Delete the chrome; content visible at rest |
 | Placeholder used as the only label, or vague "Submit" copy | Visible label; specific action verbs and helpful empty/error copy |
+| Search or input placeholder clips mid-character at 375–390 px | Keep copy concise or shorten it on narrow viewports with `text-overflow: ellipsis` |
 
 ## 6. CSS hygiene, geometry, surfaces
 
@@ -87,12 +99,18 @@ Each row is a defect to cite and fix. Utility classes are Tailwind; translate to
 | Anchor target hidden under sticky header | `scroll-margin-top` on target and `scroll-padding-block` on scroller |
 | Full-bleed mobile bar under notch/home indicator | `viewport-fit=cover` and `env(safe-area-inset-*)` |
 | Fixed header/footer obscures focused element | Add scroll padding; verify keyboard pass at 400% zoom |
+| Sticky header or toolbar translucent enough for scrolled text to bleed through | Opaque or high-opacity frosted `background` plus `backdrop-filter` |
+| Persistent status pill, FAB, or bottom bar floats over cards, covers, progress bars, or inputs | Dock status into header/sidebar/rail or reserve bottom padding equal to bar height + `env(safe-area-inset-bottom)` |
+| Active border and focus ring stack into uneven double outlines on tabs or pills | One dimension-neutral active state plus a clean offset `:focus-visible` ring |
+| Desktop shortcut keycaps (`⌘K`, `Ctrl+K`, `/`, `Esc`, `↑↓`, `Enter`) or command-palette `⌘` glyph button remain on touch/coarse-pointer viewports | Hide under `@media (pointer: coarse)` and narrow mobile; add a visible >=44px dismiss button inside dialogs/palettes |
 
 ## 7. Contrast and accessibility (WCAG 2.2)
 
 | Defect | Fix |
 |---|---|
 | Text under 4.5:1 (check placeholders and secondary text); borders, icons, focus rings under 3:1 | Raise the token, not one instance |
+| Progress bar empty track, light-mode search trigger, or icon button below 3:1 in either theme | Raise the semantic token; verify non-text contrast >=3:1 in BOTH light and dark themes |
+| Multi-select filter options use circular radio-like indicators | Square checkbox indicators; reserve circles for single-choice radios |
 | Color is the only error or status signal | Add an icon or text |
 | `:focus` used, or the focus ring clipped by `overflow-hidden` | `:focus-visible`; move the ring inside or lift the clipping |
 | Small hit targets | At least 24×24 px (WCAG 2.2 AA minimum); 44×44 px on touch as the platform guideline; grow the hit area with padding or a pseudo-element, not the visual size |
@@ -114,6 +132,7 @@ Each row is a defect to cite and fix. Utility classes are Tailwind; translate to
 | Form error only in a banner; submit disabled until every field touched | Inline error with `aria-describedby`; focus first invalid field; allow submit to surface errors |
 | `user-scalable=no` or input font under 16px | Enable pinch zoom and keep mobile inputs ≥ 16px |
 | Unsaved changes lost on navigation | Warn and preserve drafts |
+| Dialog or palette on touch relies on an `Esc` keycap as the only visible close affordance | Add an explicit touch-friendly dismiss button (`×` or Close, >=44px target) inside the surface |
 
 ## 9. States, copy, and dark mode
 
@@ -126,3 +145,4 @@ Each row is a defect to cite and fix. Utility classes are Tailwind; translate to
 | Dropdown unreadable in Windows dark mode | Set `color-scheme`, style native `<select>` background/text |
 | Theme flashes on load | Apply theme before first paint; default to `prefers-color-scheme` |
 | Hard-coded date/number/currency format | Use `Intl.DateTimeFormat` / `Intl.NumberFormat` with explicit locale and timezone |
+| Redundant pagination (`Prev` / `Page 1` / `Next`) shown for empty or single-page results | Hide when `totalResults === 0` or `totalPages <= 1`; render only for multi-page results |

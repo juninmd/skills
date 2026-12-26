@@ -47,11 +47,15 @@ Use native elements first: `<button>` for actions, `<a href>` for navigation (so
 
 Fix contrast in tokens, not per component. Placeholder text stays at 4.5:1 when it is the only description. Disabled controls read as disabled through more than faint gray; explain why when the reason is not obvious. Never put low-contrast gray text on a colored background.
 
+Non-text controls meet at least 3:1 against adjacent colors in BOTH light and dark themes: progress bar empty tracks, light-mode search triggers, icon buttons, input borders, and toggle tracks. Check each theme separately; a token that passes only in dark mode is unfinished.
+
 ## Focus management and visibility
 
 - Every interactive element needs a clearly visible `:focus-visible` indicator that meets WCAG 2.4.13 Focus Appearance. NEVER write `outline: none` without an explicit visible replacement that meets 3:1.
 - Use `:focus-within` on compound controls (field plus prefix button, segmented control, search input).
 - Sticky headers, footers, banners, chat widgets, and overlays must NEVER obscure the focused element (WCAG 2.4.11 Focus Not Obscured Minimum, 2.4.12 Enhanced). Add `scroll-padding-block` on the scrolling container and `scroll-margin` on targets, then re-test at 400% zoom.
+- Never stack a conflicting active border with a focus ring into uneven double outlines on tabs or pills; keep one dimension-neutral active state and a clean offset `:focus-visible` ring.
+- Control shape and state mirror semantics: square checkboxes for multi-select, round radios for single choice, and one unmistakable active state on toggles (`forms-and-interaction.md`).
 - Manage focus on dialogs, drawers, menus, and dynamic route changes per WAI-ARIA APG: move focus in, trap only inside modal dialogs, and restore focus to the trigger on close.
 - On a client-side route change, update the document title, move focus to the new view's `<h1>` or main landmark (`tabindex="-1"`), and announce the page name in an already-mounted live region.
 - Focus must not become trapped in a loop or lost to `<body>` after modal close or navigation.
@@ -142,6 +146,8 @@ Add an a11y lint plugin and run axe in the test suite, but remember scanners cat
 | Error text not announced | Connect with `aria-describedby` and `role="alert"` or focus the error summary |
 | Live region renders with message | Render the empty container first, then inject the message |
 | Status uses color only | Add text, icon, or shape |
+| Progress track, search trigger, or icon button under 3:1 in one theme | Raise the semantic token; verify >=3:1 in both light and dark themes |
+| Active tab/pill border plus focus ring creates uneven double outlines | Keep one dimension-neutral active state and a clean offset `:focus-visible` ring |
 
 ## Stop
 
@@ -149,12 +155,15 @@ Add an a11y lint plugin and run axe in the test suite, but remember scanners cat
 - Contrast fails and the fix belongs in tokens not owned here. Route it to `design-systems.md`, not per-component overrides.
 - A third-party component is inaccessible and cannot be wrapped. Record it as debt with an owner; never ship it silently.
 - A drag-only control has no alternative or a login step blocks paste/password managers.
+- A non-text control fails 3:1 in either theme, or an active border and focus ring stack into a double outline.
 
 ## Rules
 
 - Native elements before ARIA. ARIA adds semantics and state, never behavior.
 - Every input needs a programmatic label; placeholder is not a label.
 - Never remove a focus outline without a visible replacement that meets 3:1.
+- Non-text UI (progress tracks, search triggers, icon buttons) stays at 3:1 or more in both themes; focus uses one clean ring.
+- Control shape and toggle state match semantics; no active/focus double outlines.
 - Move focus deliberately on route change, dialog open, and dialog close; trap focus only inside modal dialogs.
 - Announce async state through a live region that exists before the message.
 - Do not encode meaning in color alone.
@@ -172,7 +181,9 @@ Pass: Semantic controls, visible unobscured focus, 44px touch targets, keyboard 
 
 - [ ] Journeys and conformance level named before auditing.
 - [ ] Landmarks, heading order, skip link, labels, and native controls verified.
-- [ ] Contrast is at least 4.5:1 for text and 3:1 for UI and focus indicators.
+- [ ] Contrast is at least 4.5:1 for text and 3:1 for UI and focus indicators in both themes.
+- [ ] Non-text controls (progress tracks, search triggers, icon buttons) pass 3:1 in light and dark; no double active+focus outlines.
+- [ ] Multi-select uses square checkboxes, radios stay round, and pill toggles show one unmistakable active state.
 - [ ] Every journey completes with keyboard only; focus always visible and never obscured.
 - [ ] Focus moved and restored around dialogs, menus, drawers, and route changes.
 - [ ] Targets meet 24×24 desktop and 44×44 touch; gestures have single-pointer and keyboard alternatives.
