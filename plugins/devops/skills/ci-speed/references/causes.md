@@ -12,9 +12,9 @@ Check each row against the workflow files (`audit` prints candidate lines by row
 |---|---|---|---|
 | 1 | Cache never saved on the default or base branch, so a pull request's first run starts cold (a PR run restores from its own branch, the default branch and its base, and saves only to its own merge ref) | "Cache not found" on most first PR runs; `gh api repos/OWNER/NAME/actions/caches` shows no entry for the default branch | Cache |
 | 2 | Cache key misses the toolchain or tool version, so a hit restores files the new version cannot use | Restore reports a hit while the compiler cache's own hit rate (sccache, ccache) is near 0%; key built from the lockfile alone | Cache |
-| 3 | Parallel jobs share one cache key; the first to save wins, and a saved cache cannot change | Same key in several jobs; one job's setup much slower than the rest | Cache |
+| 3 | Parallel jobs, matrix legs, or pull requests and main write one cache key; the first to save wins, and a saved cache cannot change | Same key in several jobs; pull requests writing a key main saves; one job's setup much slower than the rest | Cache |
 | 4 | Repository cache cap (10 GB unless raised) evicts least-recently-used entries | `gh api repos/OWNER/NAME/actions/cache/usage` near the cap; caches vanish before 7 days after last use. A manual deletion looks the same: say "likely" | Cache |
-| 5 | A cache slower than the work it saves (`node_modules` restore against a filtered install) | Whole setup on hits, partial hits and misses, weighted by frequency, against an uncached install | Cache |
+| 5 | A cache slower than the work it saves (`node_modules` restore against a filtered install) | Whole setup on hits, partial hits and misses, weighted by frequency, against an uncached install; hits that still install or download | Cache |
 | 6 | Many tiny jobs each pay setup (checkout, toolchain, install) | Jobs whose running time is a small share of their total | Workflow shape |
 | 7 | Superseded runs keep going after a newer push | No `concurrency` group; runs still running when a newer push to the same PR started | Workflow shape |
 | 8 | A `needs` chain that passes no data and gates nothing | Jobs waiting on others with no artifact or output used; a deploy after tests is a gate | Workflow shape |
@@ -34,9 +34,9 @@ Check each row against the workflow files (`audit` prints candidate lines by row
 | 22 | No cache at all for dependencies or build outputs | Install or compile steps take minutes, no cache step, setup actions' `cache` inputs off | Cache |
 | 23 | Docker images rebuilt from scratch every run | `docker build` or `build-push-action` with no `cache-from`; layers rebuilt in the logs | Cache |
 | 24 | A hung job runs until the default `timeout-minutes` of 360 | Jobs with no `timeout-minutes`; failed or cancelled jobs far longer than the median; a step silent for most of its time before a timeout is a suspected hang | Workflow shape |
-| 25 | One shard finishes well after the others | Per-shard running time in `split`; per-file test time | Slow tests |
+| 25 | One shard finishes well after the others | Per-shard running time in `split`; per-file test time | Slow tests, Parallelism (balance by recorded durations) |
 | 26 | One long job on the slowest path runs serially while runners sit idle | `split` critical path is one job; its test step dominates; waiting share low | Parallelism |
-| 27 | Superseded runs of a whole-state job on the default branch keep going (a secret scan that reads the full history, a `:latest` image build): the newest run covers what the older ones checked | Push-triggered scan or build with no `concurrency`; `audit` row 27; runs of it created minutes apart on the same branch | Workflow shape |
+| 27 | Repeated whole-state runs on the default branch overlap on every push (a secret scan that reads the full history, a `:latest` image build): newer work duplicates or waits on what an older run already checks | Push-triggered scan or build with no change gate; `audit` row 27; runs of it created minutes apart on the same branch | Workflow shape (change-gate or schedule; never cancel default-branch runs) |
 | 28 | Every image or package in the repository rebuilt on each push when one changed | Several build steps in one job, or a matrix whose legs skip by a step-level `if:` (a leg still takes a runner and bills a minute); `audit` row 28 | Workflow shape |
 | 29 | Jobs that never started: no runner, no steps, failed in seconds | `split` "jobs that never started"; the job's annotation names an Actions budget or spending limit | None in the workflow: a person lifts the limit. Not billed and not a test failure; measure only up to the block |
 

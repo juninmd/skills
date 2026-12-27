@@ -62,7 +62,9 @@ node "$M" audit --dir .github/workflows          # clues: file:line, causes.md r
 
 | Symptom | Cause family | Open |
 |---|---|---|
-| Waiting share high on the slowest path | runner or concurrency limit | [causes](references/causes.md) rows 19, 7 |
+| Waiting share high on the slowest path | runner or concurrency limit | [causes](references/causes.md) rows 19, 7; [runners](references/runners.md) |
+| Choosing checks per PR tier, required gate, nightly fallback, or path-based skipping | selective CI | [selection](references/selection.md) |
+| Bigger runner versus more shards, native-architecture builds, or pre-baked toolchain images | runner hardware or image | [runners](references/runners.md) |
 | Setup share high, cache logs say "not found" | dependency or build cache | [fixes](references/fixes.md) Cache |
 | Many short jobs, long `needs` chains, old runs keep going | workflow shape | [fixes](references/fixes.md) Workflow shape |
 | Test step dominates, one shard lags | slow tests | [fixes](references/fixes.md) Slow tests |
@@ -89,6 +91,9 @@ Reference map: [references/TOPIC_MAP.md](references/TOPIC_MAP.md).
 ## Rules
 
 - Time CI's own runs on the same workflow, event, runner label, and cache state—never substitute local timings or a single branch run.
+- Optimize workflow, caching, and test execution before changing runner hardware. One job writes each cache key on main; pull requests restore read-only where supported, and a cache that costs more than it saves is removed. A runner or runner-image change is proved with separate same-workload cohorts, never `compare` across runner labels.
+- Selecting checks fails closed: unknown or unmapped diff, or any lockfile, shared config, build/test infrastructure, or CI workflow change runs the full suite. Never put workflow-level `paths:` filters on a required status check; one always-run gate job (`if: always()`) fails when a dependency is `skipped` or `cancelled`.
+- Cancel superseded pull request runs only; never cancel main/default-branch runs. Shards balance by recorded durations, and merged reports prove every baseline test ran once by name.
 - Compare at the median with exact intervals and print slowest runs and failed runs alongside; name the cause of every post-change failure.
 - Preserve every test by name (same count is not proof); any assertion or expected-value change goes to a person.
 - Never add `pull_request_target` or widen `permissions`.

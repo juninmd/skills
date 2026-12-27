@@ -3,7 +3,7 @@
 Guidelines for building efficient pipelines in GitHub Actions and GitLab CI.
 
 ## 1. Pipeline Design
-- **Failing Fast:** Sequence faster jobs (linting, unit tests) before slower integration or deployment jobs.
+- **Parallel Independent Checks:** Run independent lint, type, unit, and integration checks in parallel jobs without `needs:` chaining so the critical path is the slowest check, not their sum. Add `needs:` only for a real artifact/output dependency or a deploy gate, and fan results into one required gate; see [ci-pipeline-patterns.md](ci-pipeline-patterns.md) for two-tier gates and image build policies.
 - **Triggers:** Define explicit triggers (PRs, merges to main). Avoid unnecessary branch-push triggers.
 - **Environment Separation:** Securely manage secrets and variables across test, staging, and prod.
 
