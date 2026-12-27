@@ -77,7 +77,7 @@ Compare the running `imageID` digest against the artifact just built. With mutab
 - Full index: [Reference Map](references/TOPIC_MAP.md).
 - After a merge reaches production: [post-merge-canary.md](references/post-merge-canary.md) (SHA-matched deploy, baseline, watch window, rollback trigger).
 - Known CI/K8s/IaC outage patterns: [real-world-cases.md](references/real-world-cases.md).
-- Pipeline or runner design: [ci-cd-best-practices.md](references/ci-cd-best-practices.md); official GitHub Actions syntax/OIDC/triggers: [github-actions-docs.md](references/github-actions-docs.md).
+- Pipeline or runner design: [ci-cd-best-practices.md](references/ci-cd-best-practices.md); two-tier required gate, nightly safety net, and conditional container-image rebuilds: [ci-pipeline-patterns.md](references/ci-pipeline-patterns.md); official GitHub Actions syntax/OIDC/triggers: [github-actions-docs.md](references/github-actions-docs.md).
 - Dockerfiles and container operations: [dockerfile-standards.md](references/dockerfile-standards.md), [docker-operations.md](references/docker-operations.md).
 - Smaller images (base choice, musl blockers, production-only dependencies, measuring): [image-size.md](references/image-size.md).
 - Helm charts, probes, and lifecycle: [helm-standards.md](references/helm-standards.md), [helm-workflow.md](references/helm-workflow.md).
@@ -95,6 +95,7 @@ Compare the running `imageID` digest against the artifact just built. With mutab
 ## Rules
 
 - Route CI speedup to `ci-speed`, security scans to `security-ops`, telemetry/incidents to `observability`, live acceptance proof to `homologate`, shell scripts to `tooling-dev`, PR delivery to `finishing-dev`, and git history to `git-workflow`.
+- Run independent checks in parallel, never serial `needs:` chains for ordering. Required checks sit behind one always-run gate (`if: always()`) that fails on failed, cancelled, or skipped dependencies; never use workflow-level `paths:` filters on a required check, and never cancel default-branch runs.
 - No `apply`, deploy, deletion, or production mutation without explicit confirmation.
 - Use short-lived identity/OIDC; never put credentials in manifests or workflow logs.
 - Build once and promote the same immutable artifact by digest across environments.

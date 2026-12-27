@@ -4,7 +4,8 @@ Read only the files needed for the current task.
 
 | Reference | Topic / Description |
 |---|---|
-| [`ci-cd-best-practices.md`](ci-cd-best-practices.md) | Designing or reviewing a GitHub Actions/GitLab CI pipeline: job ordering, caching, reusable workflows, matrix builds |
+| [`ci-cd-best-practices.md`](ci-cd-best-practices.md) | Designing or reviewing a GitHub Actions/GitLab CI pipeline: caching, reusable workflows, matrix builds |
+| [`ci-pipeline-patterns.md`](ci-pipeline-patterns.md) | Two-tier CI gate and nightly safety net, parallel independent checks, persistent image build cache, conditional rebuild/deploy with safe fallback |
 | [`cloud-patterns.md`](cloud-patterns.md) | Designing cloud infrastructure topology: HA/multi-AZ, three-tier networking, strangler fig, circuit breaker, DR/RPO-RTO |
 | [`deploy-sync-guard.md`](deploy-sync-guard.md) | ArgoCD/GitOps reports Synced and Healthy but the running pod may still serve stale code—diagnosing build/rollout/content drift |
 | [`docker-operations.md`](docker-operations.md) | Managing local containers or Compose stacks day to day: status, logs, cleanup, service health, secrets handling |
