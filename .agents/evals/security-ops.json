@@ -33,6 +33,30 @@
       {
         "prompt": "Review a dependency upgrade using the exact lockfile, direct and transitive advisories, registry publication age, provenance, and full CI build scope",
         "top_k": 3
+      },
+      {
+        "prompt": "I leaked a key in a public commit, what do I do",
+        "top_k": 3
+      },
+      {
+        "prompt": "Can I trust this plugin before I install it",
+        "top_k": 3
+      },
+      {
+        "prompt": "Do a vulnerability audit of this service",
+        "top_k": 3
+      },
+      {
+        "prompt": "Check this MCP server for prompt injection",
+        "top_k": 3
+      },
+      {
+        "prompt": "Is this pentest scanner repo dangerous for my k3s cluster or VM",
+        "top_k": 3
+      },
+      {
+        "prompt": "Can I run the proof of concept commands this security scanner printed",
+        "top_k": 3
       }
     ],
     "negative": [

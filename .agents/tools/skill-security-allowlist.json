@@ -679,6 +679,34 @@
     "reason": "vetting grep pattern includes curl to inspect suspicious scripts"
   },
   {
+    "file": ".agents/skills/security-ops/references/offensive-tool-containment.md",
+    "rule": "curl",
+    "text": "| \"Proof of concept\" text built from scanned lines | A scanned file holds `http://example.com/$(...)` or `10.0.0.1; ...`; the scanner prints it unquoted and whoever pastes it runs the attacker's shell | Treat every generated command as attacker-controlled text; never execute it, not even a harmless-looking `curl` |",
+    "count": 1,
+    "reason": "warns never to run a generated command, even curl"
+  },
+  {
+    "file": ".agents/skills/security-ops/references/offensive-tool-containment.md",
+    "rule": "ssh-dir",
+    "text": "rg -n 'serviceaccount|docker\\.sock|privileged|hostNetwork|hostPath|\\.kube|\\.aws|\\.ssh' TOOLKIT",
+    "count": 1,
+    "reason": "static search for tools that touch SSH credentials; opens no key"
+  },
+  {
+    "file": ".agents/skills/security-ops/references/offensive-tool-containment.md",
+    "rule": "curl",
+    "text": "rg -n '(nmap|curl|hydra|sqlmap|ssh) .*(\\{|%s|\\$|[\"'\"'\"'] *\\+)' TOOLKIT",
+    "count": 1,
+    "reason": "static search pattern for commands a toolkit prints"
+  },
+  {
+    "file": ".agents/skills/security-ops/references/offensive-tool-containment.md",
+    "rule": "curl",
+    "text": "Expect `exit 2`. It prevents accidents; it does not see inside a script file, a variable, an encoded command, or code passed to an interpreter, and it does not cover plain `curl` or `ssh` lines from a report. The contained run is the boundary.",
+    "count": 1,
+    "reason": "states that the guard hook does not cover plain curl lines"
+  },
+  {
     "file": ".agents/skills/stack-selection/references/stack-rationale.md",
     "rule": "env-file",
     "text": "**Secrets live in the host's manager.** Rotation, audit, and least privilege come from the platform. A `.env` file is a local development convenience; committing one is a `security-ops` veto and a credential rotation.",
