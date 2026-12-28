@@ -442,6 +442,7 @@ CI=true pnpm run validate
 | Check | Evidence it provides |
 |---|---|
 | Structure | Valid frontmatter, skill names, required sections, and local references |
+| Skill security | Scans `.agents/skills` for environment reads, dotenv access, SSH paths, invisible Unicode, and `curl` calls; reviewed exceptions live in the security allowlist |
 | Maturity | Each skill has a purpose, a gate per step, and a challenge |
 | Catalog | README and docs tables match the skill descriptions |
 | Budgets | Descriptions and skill bodies stay within the configured limits |
