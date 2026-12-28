@@ -1,6 +1,6 @@
 # Skills
 
-The catalog contains 64 domain skills. They are intentionally broader than single-tool skills so the model has fewer overlapping routes, while reference files preserve depth. Retired skill names are mapped to their owner in `.agents/retired-skills.json`. The catalog is capped at 65 skills (`pnpm run catalog:check` enforces it); a skill that straddles two domains is split along the domain line rather than stretched.
+The catalog contains 65 domain skills. They are intentionally broader than single-tool skills so the model has fewer overlapping routes, while reference files preserve depth. Retired skill names are mapped to their owner in `.agents/retired-skills.json`. The catalog is capped at 65 skills (`pnpm run catalog:check` enforces it); a skill that straddles two domains is split along the domain line rather than stretched.
 
 <!-- skill-catalog:start -->
 | Skill | Use it for |
@@ -23,6 +23,7 @@ The catalog contains 64 domain skills. They are intentionally broader than singl
 | `documentation` | docs verification, runbooks, ADRs, guides, Mermaid, ASCII figures for PRs, code snippet images, PDF/DOCX, OpenAPI |
 | `dotnet-engineering` | Build and fix .NET services: ASP.NET dependency injection, async and CancellationToken, EF Core N+1 and migrations, HttpClient lifetime, xUnit tests, dotnet format |
 | `electron-desktop` | multi-process boundaries, contextIsolation, sandbox, preload contextBridge, IPC contracts, renderer services, and native performance |
+| `feature-innovation` | autonomous innovation waves: mine merged PRs and white-space for one net-new user-facing feature with no conflicting active PR; ship failing-first tests, independent review, Before/After PNGs, ready PR (never merged) |
 | `finishing-dev` | any pull request: review subagents, fixes, tests, CI, evidence, default branch |
 | `finops-cost` | cost attribution, idle-resource sweeps, rightsizing analysis, K8s CPU throttling, prompt caching, and hard spend guardrails |
 | `flutter` | Build and review Flutter apps: widget rebuild cost, Riverpod or Bloc state, GoRouter, Dio networking, ARB localization, Impeller jank |

@@ -23,6 +23,7 @@ Task list, loop state, and stage artifacts go in `<tmpdir>/starting-dev/<session
 |---|---|
 | Nothing exists yet: runtime, package manager, framework, ORM, linter, UI library, or adopting a dependency | `stack-selection` |
 | A fact must be current: versions, changelogs, a claim to verify, a page to scrape | `web-research` |
+| Next high-leverage net-new user-facing feature to mine from merged PRs and ship autonomously in one clean PR | `feature-innovation` |
 
 ## 1. Start and plan
 

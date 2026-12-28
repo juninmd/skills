@@ -237,7 +237,7 @@ test("a stale per-context count is reported with the plugin id and fix", () => {
   const errors = validatePlugin(root).join("\n");
   assert.match(
     errors,
-    /README\.md context table: juninmd-core says 12 skills, \.agents\/plugins\.yaml has 17; run pnpm run plugins:generate/,
+    /README\.md context table: juninmd-core says 12 skills, \.agents\/plugins\.yaml has 18; run pnpm run plugins:generate/,
   );
 });
 
