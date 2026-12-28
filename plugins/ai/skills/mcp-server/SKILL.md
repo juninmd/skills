@@ -1,11 +1,7 @@
 ---
 name: mcp-server
-description: >-
-  Build, harden, and test Model Context Protocol (MCP) servers. Use for
-  task-shaped tool schemas, annotations, outputSchema, stdio and Streamable HTTP
-  transports, OAuth 2.1 and Origin hardening, pagination, and protocol-client
-  testing. Trigger on 'build an MCP server', 'harden MCP HTTP', 'test MCP
-  tools'. Not agent-engineering.
+description: |
+  Use when building, hardening, or testing MCP servers: tool schemas, stdio, HTTP transport, OAuth, serving Agent Skills via skills/list. Trigger on 'build an MCP server'. Not agent-engineering.
 license: MIT
 ---
 
