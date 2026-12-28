@@ -1,0 +1,49 @@
+{
+  "skill_name": "feature-innovation",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Run an innovation wave: mine recent merged PRs and codebase white-space, then ship the next high-leverage user-facing feature",
+        "top_k": 3
+      },
+      {
+        "prompt": "Start an autonomous feature wave for a net-new user-facing widget, prove it with failing-first tests and Before/After PNGs, and open a ready PR",
+        "top_k": 3
+      },
+      {
+        "prompt": "Mine merged PR history and codebase white-space to pick one net-new feature with zero open PR conflict, implement it with independent review, and open a clean PR without merging",
+        "top_k": 3
+      },
+      {
+        "prompt": "Ship the next feature autonomously from merged PR analysis: failing-first regression test, real before and after screenshots, ready-for-review PR, never merge",
+        "top_k": 3
+      },
+      {
+        "prompt": "Find and deliver one high-leverage knowledge workflow or ergonomics improvement in a single clean innovation wave PR with visual evidence",
+        "top_k": 3
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "What should we build next? Explore the repo, issues and past PRs and pitch the top improvements as a clickable prototype",
+        "owner": "opportunity-prototype"
+      },
+      {
+        "prompt": "Create PRD specification and break it into backlog task issues",
+        "owner": "requirements-planning"
+      },
+      {
+        "prompt": "Map entry points and trace execution flow in an unfamiliar legacy codebase",
+        "owner": "starting-dev"
+      },
+      {
+        "prompt": "QA this repo: run the app locally, use every feature like a real user, fix the bugs you find and open a PR with before/after screenshots",
+        "owner": "qa-tester"
+      },
+      {
+        "prompt": "Remove the any casts from our API client and type the boundary properly",
+        "owner": "typescript"
+      }
+    ]
+  }
+}

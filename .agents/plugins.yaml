@@ -22,10 +22,11 @@ contexts:
   core:
     name: juninmd-core
     displayName: JuninMD Core Workflow
-    description: "For prompt verification before specs, then planning and delivery: AGENTS.md, PRDs, worktrees, code review, systematic debugging, refactoring, Vitest/pytest, CI healing, docs, and stack picks."
+    description: "For prompt verification, planning, innovation waves, and delivery: AGENTS.md, PRDs, worktrees, code review, systematic debugging, refactoring, Vitest/pytest, CI healing, docs, and stack picks."
     keywords:
       - workflow
       - planning
+      - innovation
       - code-review
       - refactoring
       - git
@@ -49,6 +50,7 @@ contexts:
       - readme-standard
       - stack-selection
       - opportunity-prototype
+      - feature-innovation
       - qa-tester
   web:
     name: juninmd-web
