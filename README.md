@@ -356,7 +356,7 @@ pnpm run catalog:check
 | `release-autoupdate` | Tauri 2 desktop releases and in-app auto-updates: audit a repo against the baseline, draft-first signed matrix builds, a verified latest.json, and an updater that asks before installing |
 | `requirements-planning` | interviews, acceptance criteria, PRDs, specs, agent briefs, vertical slices, and triage |
 | `rust-engineering` | Build, review, fix Rust services and libraries: ownership and borrow errors, idiomatic APIs, unsafe blocks, Result and thiserror, Tokio fan-out, timeouts, shutdown, clippy, Axum or Tonic |
-| `security-ops` | CVE scans, lockfile advisories, provenance, vulnerability audits, pen tests, least privilege, LGPD/GDPR, vetting MCP servers/plugins (prompt injection, data exfiltration, unpinned npx) |
+| `security-ops` | vulnerability audits, CVE scans, lockfile advisories, secrets, least privilege, LGPD/GDPR, MCP prompt injection, npx, pentest scanner |
 | `skill-authoring` | SKILL.md authoring, gotchas sections, progressive-disclosure references, scripts/assets, splitting straddling skills, and deciding if a task deserves a skill |
 | `software-architecture` | module boundaries, ubiquitous language, CONTEXT.md glossaries, repo layout, ADRs, and import cycles |
 | `stack-selection` | TypeScript, Bun vs Node, pnpm, Python uv vs pip, NestJS, FastAPI, Drizzle ORM, Biome, test runner, Scalar vs Swagger, new desktop app: Tauri or Electron, LLM SDK, toasts, adopting/replacing libraries |

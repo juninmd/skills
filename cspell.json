@@ -1895,7 +1895,18 @@
     "subpaths",
     "keycap",
     "keycaps",
-    "unclipped"
+    "unclipped",
+    "SARIF",
+    "automount",
+    "clusterrolebindings",
+    "cpus",
+    "masscan",
+    "msfconsole",
+    "peirates",
+    "pentest",
+    "pids",
+    "serviceaccount",
+    "tmpfs"
   ],
   "ignorePaths": [
     "node_modules/**"
