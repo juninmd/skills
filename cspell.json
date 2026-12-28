@@ -1906,7 +1906,10 @@
     "pentest",
     "pids",
     "serviceaccount",
-    "tmpfs"
+    "tmpfs",
+    "metasploit",
+    "nmap",
+    "sqlmap"
   ],
   "ignorePaths": [
     "node_modules/**"
