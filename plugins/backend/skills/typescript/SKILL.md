@@ -1,7 +1,7 @@
 ---
 name: typescript
 description: |
-  Model TypeScript types and adopt strict mode: discriminated unions, branded ids, exhaustive switches, boundary parsing, and removing type assertions. Trigger on 'type this properly', 'fix strict errors', 'remove any and as', 'brand this id', 'make this switch exhaustive'. Not backend-systems, frontend-engineering, or stack-selection.
+  Use when modeling TypeScript types, unions, narrowing, and brand ids, removing any and type assertions, or changing strict mode or tsconfig. Trigger on 'type this properly'. Not stack-selection.
 ---
 
 # TypeScript
