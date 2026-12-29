@@ -50,15 +50,17 @@ BASE=$(gh api "$R_API/compare/<base>...$HEAD" --jq .merge_base_commit.sha)
 tree() { gh api "$R_API/git/trees/$1?recursive=1" --jq '"truncated=\(.truncated)", (.tree[] | select(.type != "tree") | "\(.path) \(.mode) \(.type) \(.sha)")' | LC_ALL=C sort; }
 diff <(tree "$BASE") <(tree "$HEAD")   # every changed path, mode, symlink (120000), submodule (commit)
 gh api "$R_API/pulls/<n>/files?per_page=100&page=1" --jq '.[] | select(.patch == null) | .filename'   # no patch shown: binary or too large, read the blob
-cat > "$TMPDIR/hidden.py" <<'PY'
+SCAN=$(mktemp -d)
+cat > "$SCAN/hidden.py" <<'PY'
 import sys, unicodedata as u
+extra = {0x115F, 0x3164, *range(0xFE00, 0xFE10), *range(0xE0100, 0xE01F0)}   # invisible, but not Cf/Cc/Zl/Zp
 text = sys.stdin.buffer.read().decode("utf-8")
-hits = [(n, hex(ord(c))) for n, line in enumerate(text.split("\n"), 1) for c in line if u.category(c) in ("Cf", "Cc") and c not in "\t\r"]
+hits = [(n, hex(ord(c))) for n, line in enumerate(text.split("\n"), 1) for c in line if c not in "\t\r" and (u.category(c) in ("Cf", "Cc", "Zl", "Zp") or ord(c) in extra)]
 print(len(text), "chars scanned; hidden:", hits)
 sys.exit(bool(hits))
 PY
-printf 'a\342\200\256b' | python3 -I "$TMPDIR/hidden.py"   # control: must report 0x202e
-gh api "$R_API/pulls/<n>/files?per_page=100&page=1" --jq '.[] | .filename, .patch' | python3 -I "$TMPDIR/hidden.py"
+printf 'a\342\200\256b' | python3 -I "$SCAN/hidden.py"   # control: must report 0x202e
+gh api "$R_API/pulls/<n>/files?per_page=100&page=1" --jq '.[] | .filename, .patch' | python3 -I "$SCAN/hidden.py"
 ```
 
 - The changed paths in the tree diff must equal the pull request's file list. An extra path, or
