@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { classify, lineSignals, parseNameStatus } from "../skills/finishing-dev/scripts/audit-plan.mjs";
+import { AUDITS, classify, lineSignals, parseNameStatus } from "../skills/finishing-dev/scripts/audit-plan.mjs";
 
 const script = fileURLToPath(new URL("../skills/finishing-dev/scripts/audit-plan.mjs", import.meta.url));
 const ids = (entries) => classify(entries).audits.map((a) => a.id);
@@ -31,8 +31,50 @@ test("each high-risk surface routes to the audit that owns it", () => {
     { status: "M", path: ".github/workflows/ci.yml" },
     { status: "M", path: "web/Button.tsx" },
     { status: "M", path: "src/orders/repository.ts" },
+    { status: "M", path: "src/webhooks/stripe.ts" },
+    { status: "M", path: "src/telemetry.ts" },
   ]);
-  for (const id of ["contracts", "migrations", "dependencies", "security", "ci-infra", "ui", "performance"]) assert.ok(audits.includes(id), id);
+  for (const id of ["contracts", "migrations", "dependencies", "security", "ci-infra", "ui", "performance", "resilience", "observability"]) assert.ok(audits.includes(id), id);
+});
+
+test("resilience paths route to backend-systems and unrelated paths stay clean", () => {
+  for (const path of [
+    "src/webhooks/stripe.ts", "src/lib/http-client.ts", "src/api/client.ts", "integrations/slack.ts",
+    "src/external/payments.ts", "src/jobs/email.ts", "src/worker/process.ts", "src/retry.ts",
+    "src/circuit-breaker.ts", "src/idempotency.ts",
+  ]) {
+    assert.ok(ids([{ status: "M", path }]).includes("resilience"), path);
+  }
+  for (const path of ["src/jobseeker.ts", "src/utils.ts"]) assert.ok(!ids([{ status: "M", path }]).includes("resilience"), path);
+});
+
+test("observability paths route to observability and unrelated paths stay clean", () => {
+  for (const path of [
+    "src/logger.ts", "src/logging/config.ts", "src/telemetry.ts", "src/metrics.ts", "ops/alerts.yml",
+    "src/tracing.ts", "src/llm/usage.ts", "src/ai/cost.ts", "src/token-usage.ts",
+  ]) {
+    assert.ok(ids([{ status: "M", path }]).includes("observability"), path);
+  }
+  for (const path of ["src/main.ts", "src/domain/order.ts", "src/email.ts", "src/detail.ts", "src/geometric.ts", "src/parametric.ts", "src/blogger.ts"]) {
+    assert.ok(!ids([{ status: "M", path }]).includes("observability"), path);
+  }
+});
+
+test("upload handling triggers the security audit", () => {
+  for (const path of ["src/uploads/avatar.ts", "src/files/multipart.ts", "src/middleware/multer.ts", "src/upload.ts"]) {
+    assert.ok(ids([{ status: "M", path }]).includes("security"), path);
+  }
+});
+
+test("catalogue evidence names concrete checks and consistent owners", () => {
+  const evidence = Object.fromEntries(AUDITS.map((audit) => [audit.id, audit.evidence]));
+  for (const phrase of ["authorization per resource and IDOR", "SSRF", "CORS", "security headers", "webhook signature and anti-replay", "rate limit", "SQLi and XSS", "upload validation", "secrets in frontend, logs or git"]) assert.ok(evidence.security.includes(phrase), phrase);
+  for (const phrase of ["before/after measurement", "N+1", "pagination or limit", "indexes", "memory leaks", "payload size", "CPU-bound vs I/O"]) assert.ok(evidence.performance.includes(phrase), phrase);
+  for (const phrase of ["known CVEs", "lockfile integrity", "advisory", "provenance", "changelog"]) assert.ok(evidence.dependencies.includes(phrase), phrase);
+  for (const phrase of ["timeouts", "backoff and jitter", "circuit breaker", "idempotency keys", "transaction and race"]) assert.ok(evidence.resilience.includes(phrase), phrase);
+  for (const phrase of ["logs without secrets or PII", "structured and async logs", "alerts that fire on real signals", "golden signals", "cost and token budgets"]) assert.ok(evidence.observability.includes(phrase), phrase);
+  assert.equal(AUDITS.find((audit) => audit.id === "resilience").owner, "backend-systems");
+  assert.equal(AUDITS.find((audit) => audit.id === "observability").owner, "observability");
 });
 
 test("a nested index file is not a public entry point, a package root one is", () => {
