@@ -42,6 +42,10 @@ Choose evidence from the actual diff and acceptance criteria. Static presentatio
 
 ### Scripted recordings
 
+A new or changed user-facing feature in a web app is recorded with [app-tour](../../app-tour/SKILL.md): `record.mjs --only <feature>` makes the GIF for this PR from the same scene that the full tour uses. If the repository publishes a tour (`scripts/tour/scenes.mjs`, or a tour GIF in its README), add or update the scene and record the full tour in the same PR.
+
+For a one-off recording outside a tour, use a storyboard.
+
 `shot-scraper video storyboard.yml`, Simon Willison's Playwright-based CLI, records a WebM from a YAML storyboard. `-o`/`--output` overrides the output file; `--mp4` also writes MP4 via ffmpeg. `shot-scraper video --help` prints the full format with an example, giving an agent enough information to write the storyboard.
 
 Top-level keys include `output`, `url`, `viewport` (`width`, `height`), `cursor`, `wait_for`, `server`, and `scenes`. Each scene has `name`, optional `open`, and `do`: a list of actions such as `click`, `type`, `press`, `wait_for`, `pause`, and `screenshot`.

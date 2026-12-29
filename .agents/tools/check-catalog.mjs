@@ -27,7 +27,9 @@ import { listSkills } from "./skill-metadata.mjs";
 // CSP, service-worker lifecycle, and message contracts; not a web page skill).
 // 65 -> 66 for codebase-audit (periodic whole-codebase and new-model-generation
 // audit ledger; per-PR audits stay in finishing-dev, owner request).
-export const MAX_SKILLS = 66;
+// 66 -> 67 for app-tour (scripted GIF of every feature in the running app, called
+// by finishing-dev; readme-standard owns the page around it, owner request).
+export const MAX_SKILLS = 67;
 
 export function checkCatalog(root = process.cwd(), maxSkills = MAX_SKILLS) {
   const readmePath = path.join(root, "README.md");

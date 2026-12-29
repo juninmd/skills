@@ -1,0 +1,37 @@
+{
+  "skill_name": "app-tour",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Crie um GIF com todas as features, simulando as ações reais da app",
+        "top_k": 3
+      },
+      {
+        "prompt": "Record a GIF tour of the app with one captioned scene per feature",
+        "top_k": 3
+      },
+      {
+        "prompt": "Simulate real usage of every feature in the running UI and save it as a GIF",
+        "top_k": 3
+      },
+      {
+        "prompt": "Record the product tour again, the new feature has no scene in it",
+        "top_k": 3
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Audit and standardize our README structure, badges, and hero image",
+        "owner": "readme-standard"
+      },
+      {
+        "prompt": "Render a kinetic typography reel frame by frame and add music to it",
+        "owner": "motion-video"
+      },
+      {
+        "prompt": "Finish this feature branch and open the PR",
+        "owner": "finishing-dev"
+      }
+    ]
+  }
+}

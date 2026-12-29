@@ -26,7 +26,7 @@ export const AUDITS = [
     match: /auth|login|session|secret|crypt|permission|polic(y|ies)|rbac|acl|oauth|jwt|passw|cors|csrf|sanitiz|middleware|upload|multipart|multer/i },
   { id: "ci-infra", owner: "security-ops + cloud-devops", evidence: "workflow lint, permissions diff, plan or dry-run output, rollback note",
     match: /(^|\/)\.github\/workflows\/|\.gitlab-ci|Jenkinsfile|(^|\/)Dockerfile|docker-compose|compose\.ya?ml$|(^|\/)(helm|charts|k8s|kustomize|deploy|infra|terraform)\/|\.tf$/i },
-  { id: "ui", owner: "frontend-ui-audit", evidence: "captures per pr-evidence; keyboard, screen reader and contrast check",
+  { id: "ui", owner: "frontend-ui-audit", evidence: "captures per pr-evidence; app-tour GIF for a new or changed user-facing feature; keyboard, screen reader and contrast check",
     match: /\.(tsx|jsx|vue|svelte|astro|css|scss|sass|less|html)$/i },
   { id: "performance", owner: "performance-engineering", evidence: "before/after measurement against a budget or why the path is not hot; N+1, queries without pagination or limit, indexes, memory leaks and streams, payload size, CPU-bound vs I/O",
     match: /(^|\/)[^/]*(repositor|dao|query|queries|cache|worker|queue|cron|schedul|batch|stream)[^/]*$/i },

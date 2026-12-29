@@ -1,7 +1,7 @@
 ---
 name: codebase-audit
 description: |
-  Recurring whole-codebase audit. Use for a periodic findings ledger with severity and owners. Trigger on 'whole-codebase audit', 'model generation audit'. Not code-review, finishing-dev, security-ops.
+  Recurring whole-repo audit. Use for a periodic findings ledger with severity and owners. Trigger on 'whole-codebase audit', 'model generation audit'. Not code-review, finishing-dev, security-ops.
 ---
 
 # Codebase Audit

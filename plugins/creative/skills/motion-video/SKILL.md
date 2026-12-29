@@ -1,7 +1,7 @@
 ---
 name: motion-video
 description: |
-  Make motion-graphics videos as code: HTML/CSS rendered frame by frame with Chrome and ffmpeg to beat-locked music. Use for reels, shorts, kinetic typography, adding music to renders. Trigger on 'vídeo animado em código', 'render quadro a quadro', 'adiciona uma música', 'motion graphics reel'. Not motion-design, frontend-engineering, threejs, 3d-models.
+  Motion-graphics video as code. Use for reels, kinetic typography, HTML/CSS render frame by frame, beat-locked music. Trigger on 'vídeo animado em código', 'adiciona uma música'. Not motion-design.
 ---
 
 # Motion Video

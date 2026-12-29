@@ -9,6 +9,7 @@ Open this file when the project has a UI and the README needs screenshots or a d
 | Hero | the main screen, used under the header | `home-light.png`, `home-dark.png` |
 | One per primary feature | proves each Highlights bullet | `feature-<name>.png` |
 | Demo | one end-to-end task, 5 to 15 seconds | `demo.gif` or an uploaded `.mp4` |
+| Tour | every feature in one GIF, recorded with the `app-tour` skill | `.github/assets/tour.gif` |
 
 Seed realistic, non-personal data first. Empty states and lorem ipsum make the project look unfinished; real customer data leaks.
 
