@@ -80,6 +80,12 @@ Subagents editing isolated files miss sibling files, callers, and prior intent:
 ## Reference Routing
 Use [TOPIC_MAP.md](references/TOPIC_MAP.md) to pick the procedure for the current subtask: regression signals, rendered UI review, review size limits, architectural smells, untrusted PR screening, severity scales, receiving review, and variant sweeps.
 
+## Scripts
+
+| Script | Use |
+|---|---|
+| `scripts/screen-pr.mjs <owner/repo> <n>` | Screen an outside PR through the API before running anything: unlisted paths, special modes, unseen content, hidden characters. Exit 2 is an incomplete read, never clean |
+
 ## Stop
 - Scope or base branch cannot be determined; report what is missing.
 - Diff is too large to review thoroughly in one pass; state the limit and propose chunking instead of skimming.
