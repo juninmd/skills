@@ -1,0 +1,45 @@
+{
+  "skill_name": "codebase-audit",
+  "trigger": {
+    "positive": [
+      {
+        "prompt": "Run the periodic whole-codebase audit and produce one prioritized findings ledger with owner skills",
+        "top_k": 3
+      },
+      {
+        "prompt": "It is time for the new model generation audit: review the entire codebase across architecture, security, resilience, observability, and cost",
+        "top_k": 3
+      },
+      {
+        "prompt": "Schedule a whole-codebase health audit covering data access, logs, memory, privacy, guardrails, and an optional gated stress pass",
+        "top_k": 3
+      },
+      {
+        "prompt": "Audit this entire repository on a recurring cadence, rank every finding by severity, and route each one to its owning skill",
+        "top_k": 3
+      }
+    ],
+    "negative": [
+      {
+        "prompt": "Review this pull request diff for correctness bugs and missed edge cases",
+        "owner": "code-review"
+      },
+      {
+        "prompt": "Run the audit ledger for this feature branch and fix every blocker before opening the PR",
+        "owner": "finishing-dev"
+      },
+      {
+        "prompt": "Scan the repository for leaked secrets, CVE advisories, and lockfile supply-chain risk",
+        "owner": "security-ops"
+      },
+      {
+        "prompt": "Find why p95 latency regressed on this endpoint and add an independent benchmark",
+        "owner": "performance-engineering"
+      },
+      {
+        "prompt": "Investigate this production incident with OpenTelemetry traces and fix the noisy alert",
+        "owner": "observability"
+      }
+    ]
+  }
+}

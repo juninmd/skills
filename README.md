@@ -9,7 +9,7 @@
 [![Agent Skills Spec](https://img.shields.io/badge/spec-Agent_Skills-black.svg)](https://agentskills.io)
 [![MCP Standard](https://img.shields.io/badge/MCP-standard-10b981.svg)](https://modelcontextprotocol.io)
 
-**65 skills · seven context plugins · one validation gate**
+**66 skills · seven context plugins · one validation gate**
 
 *Production engineering workflows for AI coding assistants: route by description, execute a surgical procedure, stop with reproducible evidence.*
 
@@ -29,9 +29,9 @@ git clone https://github.com/juninmd/skills && cd skills && node .agents/tools/i
 
 ## What it is
 
-A catalog of 65 engineering skills and shared operating instructions for AI coding assistants: Claude Code, Codex, Antigravity, OpenCode, Cursor, and Copilot CLI. It is for engineers who want an assistant to follow a domain workflow and stop with evidence instead of improvising.
+A catalog of 66 engineering skills and shared operating instructions for AI coding assistants: Claude Code, Codex, Antigravity, OpenCode, Cursor, and Copilot CLI. It is for engineers who want an assistant to follow a domain workflow and stop with evidence instead of improvising.
 
-- **65 domain skills** under `.agents/skills/`, routed by a one-line description.
+- **66 domain skills** under `.agents/skills/`, routed by a one-line description.
 - **Seven context plugins plus a global bundle** under `plugins/`, generated from [`.agents/plugins.yaml`](.agents/plugins.yaml).
 - **A symlink installer** (`.agents/tools/install.mjs`) that links one checkout into six clients.
 - **Validators** in `.agents/tools/`: frontmatter, catalog, token budgets, routing evals, approved domains, links, and the documentation site.
@@ -89,7 +89,7 @@ Pick **one** install method per client.
 
 ### Context plugins
 
-Version 2 splits the catalog into one global bundle and seven focused contexts. Every generated plugin contains only the skills in its context; the global bundle contains all 65. Install the global bundle **or** one or more contexts, never both in the same client.
+Version 2 splits the catalog into one global bundle and seven focused contexts. Every generated plugin contains only the skills in its context; the global bundle contains all 66. Install the global bundle **or** one or more contexts, never both in the same client.
 
 <!-- contexts:table:start -->
 | Context | Plugin id | Skills |
@@ -99,15 +99,15 @@ Version 2 splits the catalog into one global bundle and seven focused contexts. 
 | Mobile & desktop | `juninmd-mobile` | 5 |
 | Creative & 3D | `juninmd-creative` | 5 |
 | Backend & data | `juninmd-backend` | 12 |
-| Cloud & DevOps | `juninmd-devops` | 10 |
+| Cloud & DevOps | `juninmd-devops` | 11 |
 | AI & research | `juninmd-ai` | 10 |
-| **Global** | `juninmd` | **65** |
+| **Global** | `juninmd` | **66** |
 <!-- contexts:table:end -->
 
 ```mermaid
 flowchart TD
     A["Pick one method per client"] --> B{"Global or contexts?"}
-    B -->|juninmd| C["All 65 skills"]
+    B -->|juninmd| C["All 66 skills"]
     B -->|one or more of the seven| D["Only the selected contexts"]
     C -. "never both" .-> D
 ```
@@ -117,13 +117,13 @@ The table below is generated from `.agents/plugins.yaml`; do not edit it by hand
 <!-- plugins:table:start -->
 | Plugin | Name | Skills | What's inside |
 |---|---|---|---|
-| `juninmd@skills` | JuninMD All Skills | All 65 skills | For one install that covers everything: all 65 skills from the seven context plugins (workflow, web, mobile, creative, backend, DevOps, AI). Install it instead of them, never with them. |
+| `juninmd@skills` | JuninMD All Skills | All 66 skills | For one install that covers everything: all 66 skills from the seven context plugins (workflow, web, mobile, creative, backend, DevOps, AI). Install it instead of them, never with them. |
 | `juninmd-core@skills` | JuninMD Core Workflow | 18 | For prompt verification, planning, innovation waves, and delivery: AGENTS.md, PRDs, worktrees, code review, systematic debugging, refactoring, Vitest/pytest, CI healing, docs, and stack picks.<br>Skills: `starting-dev`, `prompt-verification`, `finishing-dev`, `pr-footer-badges-evidence`, `ci-healing`, `homologate`, `git-workflow`, `requirements-planning`, `code-review`, `refactoring`, `test-engineering`, `systematic-debugging`, `documentation`, `readme-standard`, `stack-selection`, `opportunity-prototype`, `feature-innovation`, `qa-tester` |
 | `juninmd-web@skills` | JuninMD Web UI | 5 | For web interfaces: React, Next.js, Vite, Tailwind, WCAG 2.2, visual craft, OKLCH, forms, UI audit and declutter passes, motion, Core Web Vitals, bundle budgets, and Manifest V3 extensions.<br>Skills: `frontend-engineering`, `web-vitals`, `frontend-ui-audit`, `motion-design`, `browser-extension` |
 | `juninmd-mobile@skills` | JuninMD Mobile & Desktop | 5 | For mobile and desktop apps: React Native/Expo, Flutter, Kotlin Compose, Electron IPC, and Tauri 2 commands and capabilities.<br>Skills: `react-native-expo`, `flutter`, `android-native`, `electron-desktop`, `tauri-desktop` |
 | `juninmd-creative@skills` | JuninMD Creative & 3D | 5 | For 3D and media work: Three.js/R3F scenes, Blender/VRM/GLB assets, GoldSrc maps and AMX Mod X, frame-by-frame video, and Qwen3-TTS dubbing.<br>Skills: `threejs`, `3d-models`, `goldsrc-modding`, `motion-video`, `local-dubbing` |
 | `juninmd-backend@skills` | JuninMD Backend & Data | 12 | For services and data: NestJS/FastAPI, TypeScript, Python, Rust, Go, .NET, OAuth/OIDC, PostgreSQL, architecture, pnpm/uv, CLIs, and scheduled bots.<br>Skills: `backend-systems`, `typescript`, `python-engineering`, `rust-engineering`, `go-engineering`, `dotnet-engineering`, `auth-and-identity`, `data-engineering`, `software-architecture`, `package-management`, `tooling-dev`, `bot-engineering` |
-| `juninmd-devops@skills` | JuninMD Cloud & DevOps | 10 | For shipping and operations: GitHub Actions, Docker, Kubernetes, Terraform, OpenTelemetry, analytics, profiling, CI speed, CI autopilot, FinOps, security audits, and Tauri releases.<br>Skills: `cloud-devops`, `observability`, `product-analytics`, `performance-engineering`, `ci-speed`, `ci-autopilot`, `finops-cost`, `security-ops`, `release-autoupdate`, `k3s-environment` |
+| `juninmd-devops@skills` | JuninMD Cloud & DevOps | 11 | For shipping and operations: GitHub Actions, Docker, Kubernetes, Terraform, OpenTelemetry, analytics, profiling, CI speed, CI autopilot, FinOps, security and whole-codebase audits, and Tauri releases.<br>Skills: `cloud-devops`, `observability`, `product-analytics`, `performance-engineering`, `ci-speed`, `ci-autopilot`, `finops-cost`, `security-ops`, `codebase-audit`, `release-autoupdate`, `k3s-environment` |
 | `juninmd-ai@skills` | JuninMD AI & Research | 10 | For agents and research: MCP servers, evals, subagent orchestration, SKILL.md authoring, live web research, REA reverse engineering, AI radar, peer benchmarks, and X posts.<br>Skills: `agent-engineering`, `mcp-server`, `ai-evals`, `agent-orchestration`, `skill-authoring`, `web-research`, `rea`, `radar-ia`, `peer-benchmark`, `x-post-reading` |
 <!-- plugins:table:end -->
 
@@ -289,11 +289,11 @@ Real output from this checkout:
 # Preview the links for one client; nothing is written
 node .agents/tools/install.mjs --dry-run opencode
 # ... one "link" line per skill, then the instruction links, then the config merge
-# Planned 65 skills into opencode.
+# Planned 66 skills into opencode.
 
 # Validate every skill's frontmatter and required sections
 pnpm run skills:validate
-# 65 skills valid.
+# 66 skills valid.
 
 # Confirm the README and docs catalog match the skill descriptions
 pnpm run catalog:check
@@ -319,6 +319,7 @@ pnpm run catalog:check
 | `ci-speed` | slow CI, cold caches, parallel shards, flaky reruns in CI history, wasted push rounds |
 | `cloud-devops` | GitHub Actions OIDC, Helm, canary/feature-flag rollouts, sync drift |
 | `code-review` | adversarial review, sibling bug variants, and verifying PR review comments |
+| `codebase-audit` | a periodic findings ledger with severity and owners |
 | `data-engineering` | PostgreSQL, MySQL, zero-downtime DDL, query plans, indexes, PITR backups, and pandas profiling |
 | `documentation` | docs verification, runbooks, ADRs, guides, Mermaid, ASCII figures for PRs, code snippet images, PDF/DOCX, OpenAPI |
 | `dotnet-engineering` | Build and fix .NET services: ASP.NET dependency injection, async and CancellationToken, EF Core N+1 and migrations, HttpClient lifetime, xUnit tests, dotnet format |

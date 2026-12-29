@@ -25,7 +25,9 @@ import { listSkills } from "./skill-metadata.mjs";
 // show it; homologate proves one known change on a live target, owner request).
 // 64 -> 65 for browser-extension (Manifest V3 extension surfaces, permissions,
 // CSP, service-worker lifecycle, and message contracts; not a web page skill).
-export const MAX_SKILLS = 65;
+// 65 -> 66 for codebase-audit (periodic whole-codebase and new-model-generation
+// audit ledger; per-PR audits stay in finishing-dev, owner request).
+export const MAX_SKILLS = 66;
 
 export function checkCatalog(root = process.cwd(), maxSkills = MAX_SKILLS) {
   const readmePath = path.join(root, "README.md");
