@@ -3,11 +3,9 @@
 // Usage: node screen-pr.mjs <owner/repo> <number>
 // Exit: 0 nothing flagged, 1 items to inspect, 2 usage error or incomplete read (never treat as clean).
 import { pathToFileURL } from "node:url";
-import { getJson } from "./gh-api.mjs";
+import { readPullRequest } from "./read-pull.mjs";
 
 const USAGE = "usage: screen-pr.mjs <owner/repo> <number>";
-const PAGE_SIZE = 100;
-const MAX_PAGES = 30; // the API lists at most 3000 files
 // Bidi, zero-width, control, filler and variation characters; U+2800 renders blank too.
 const HIDDEN = /[\p{Cf}\p{Cc}\p{Zl}\p{Zp}\p{Default_Ignorable_Code_Point}\u2800]/gu;
 const SPECIAL_MODES = { 100755: "executable", 120000: "symlink", 160000: "submodule" };
@@ -54,22 +52,6 @@ export function screen({ changedFiles, files, baseTree, headTree }) {
     if (hidden.length) findings.push(`hidden characters ${hidden.join(" ")}: ${path}`);
   }
   return { changed: changed.length, findings };
-}
-
-export function readPullRequest(repo, number, get = getJson) {
-  const pull = get(`repos/${repo}/pulls/${number}`);
-  const head = pull.head.sha;
-  const base = get(`repos/${repo}/compare/${pull.base.sha}...${head}?per_page=1`).merge_base_commit.sha;
-  const files = [];
-  for (let page = 1; page <= MAX_PAGES && files.length < pull.changed_files; page++) {
-    const batch = get(`repos/${repo}/pulls/${number}/files?per_page=${PAGE_SIZE}&page=${page}`);
-    if (!batch.length) break;
-    files.push(...batch);
-  }
-  const tree = (sha) => get(`repos/${repo}/git/trees/${sha}?recursive=1`);
-  const input = { changedFiles: pull.changed_files, files, baseTree: tree(base), headTree: tree(head) };
-  if (get(`repos/${repo}/pulls/${number}`).head.sha !== head) throw new Error("incomplete: head moved during the screen");
-  return { base, head, input };
 }
 
 function main([repo, number, ...rest]) {

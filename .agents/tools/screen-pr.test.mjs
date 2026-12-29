@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { findHidden, readPullRequest, screen } from "../skills/code-review/scripts/screen-pr.mjs";
+import { readPullRequest } from "../skills/code-review/scripts/read-pull.mjs";
+import { findHidden, screen } from "../skills/code-review/scripts/screen-pr.mjs";
 
 const SCRIPT = fileURLToPath(new URL("../skills/code-review/scripts/screen-pr.mjs", import.meta.url));
 const blob = (path, sha, mode = "100644") => ({ path, sha, mode, type: mode === "160000" ? "commit" : "blob" });
@@ -59,13 +60,10 @@ test("an incomplete read throws instead of looking clean", () => {
 });
 
 function fakeApi({ files, heads = ["h", "h"] }) {
-  return (path) => {
-    if (path.includes("/files?")) {
-      const page = Number(/&page=(\d+)/.exec(path)[1]);
-      return files.slice((page - 1) * 100, page * 100);
-    }
-    if (path.includes("/compare/")) return { merge_base_commit: { sha: "m" } };
-    if (path.includes("/git/trees/")) return tree();
+  return (path, query) => {
+    if (path.includes("files")) return files.slice((query.page - 1) * query.per_page, query.page * query.per_page);
+    if (path.includes("compare")) return { merge_base_commit: { sha: "m" } };
+    if (path.includes("trees")) return tree();
     return { changed_files: 150, base: { sha: "b" }, head: { sha: heads.shift() } };
   };
 }

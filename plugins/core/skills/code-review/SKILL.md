@@ -2,6 +2,7 @@
 name: code-review
 description: |
   Read-only review of diffs and pull requests for defects, regressions, spec drift, and contract breaks. Use for adversarial review, sibling bug variants, and verifying PR review comments. Trigger on 'review this diff', 'before it merges', 'check for regressions'. Not refactoring, finishing-dev, security-ops, or software-architecture.
+compatibility: scripts/screen-pr.mjs needs Node 20+ and the GitHub CLI (gh), authenticated; it only makes GET calls
 ---
 
 # Code Review
