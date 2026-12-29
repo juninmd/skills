@@ -62,6 +62,7 @@ Order inside this phase: `requirements-planning` turns the ask into criteria, `s
 | A diff or PR needs adversarial review, safe simplification, or dead-code deletion | `code-review` |
 | Secrets, CVEs, supply chain, least privilege, privacy questions, plugin vetting | `security-ops` |
 | Profiling, load tests, memory leaks, Core Web Vitals, cost | `performance-engineering` |
+| Recurring whole-codebase audit on a schedule or new model generation, prioritized findings ledger with owners | `codebase-audit` |
 
 ## 4. Ship and operate
 

@@ -1,6 +1,6 @@
 # Skills
 
-The catalog contains 65 domain skills. They are intentionally broader than single-tool skills so the model has fewer overlapping routes, while reference files preserve depth. Retired skill names are mapped to their owner in `.agents/retired-skills.json`. The catalog is capped at 65 skills (`pnpm run catalog:check` enforces it); a skill that straddles two domains is split along the domain line rather than stretched.
+The catalog contains 66 domain skills. They are intentionally broader than single-tool skills so the model has fewer overlapping routes, while reference files preserve depth. Retired skill names are mapped to their owner in `.agents/retired-skills.json`. The catalog is capped at 66 skills (`pnpm run catalog:check` enforces it); a skill that straddles two domains is split along the domain line rather than stretched.
 
 <!-- skill-catalog:start -->
 | Skill | Use it for |
@@ -19,6 +19,7 @@ The catalog contains 65 domain skills. They are intentionally broader than singl
 | `ci-speed` | slow CI, cold caches, parallel shards, flaky reruns in CI history, wasted push rounds |
 | `cloud-devops` | GitHub Actions OIDC, Helm, canary/feature-flag rollouts, sync drift |
 | `code-review` | adversarial review, sibling bug variants, and verifying PR review comments |
+| `codebase-audit` | a periodic findings ledger with severity and owners |
 | `data-engineering` | PostgreSQL, MySQL, zero-downtime DDL, query plans, indexes, PITR backups, and pandas profiling |
 | `documentation` | docs verification, runbooks, ADRs, guides, Mermaid, ASCII figures for PRs, code snippet images, PDF/DOCX, OpenAPI |
 | `dotnet-engineering` | Build and fix .NET services: ASP.NET dependency injection, async and CancellationToken, EF Core N+1 and migrations, HttpClient lifetime, xUnit tests, dotnet format |

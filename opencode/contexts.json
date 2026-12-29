@@ -65,6 +65,7 @@
       "ci-autopilot",
       "finops-cost",
       "security-ops",
+      "codebase-audit",
       "release-autoupdate",
       "k3s-environment"
     ],
