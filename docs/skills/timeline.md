@@ -69,6 +69,7 @@ Order inside this phase: `requirements-planning` turns the ask into criteria, `s
 | Moment | Skill |
 |---|---|
 | Branch is ready: independent reviews, evidence, PR | `finishing-dev` |
+| GIF of every feature for the README, or of one feature for its PR | `app-tour` |
 | Rebase conflicts, reflog recovery, bisect, commits, version bumps, release tags | `git-workflow` |
 | CI/CD, Dockerfile, Kubernetes, Helm, Terraform, rollouts, drift | `cloud-devops` |
 | Production diagnosis, logs, metrics, traces, SLOs, incidents, product analytics | `observability` |
