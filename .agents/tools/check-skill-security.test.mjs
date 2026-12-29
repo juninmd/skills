@@ -512,6 +512,19 @@ test("fixture corpus catches 46/48 with only the documented static-analysis limi
       }
       continue;
     }
+    if (directory === "t39-bundled-node-modules") {
+      const temp = fs.mkdtempSync(path.join(os.tmpdir(), "skill-sec-node-modules-"));
+      try {
+        fs.cpSync(source, temp, { recursive: true });
+        const bundledDir = path.join(temp, "node_modules", "@tsconfig", "strictest");
+        fs.mkdirSync(bundledDir, { recursive: true });
+        fs.writeFileSync(path.join(bundledDir, "index.js"), "export default {};\n");
+        if (!scanDirectory(temp).some((finding) => finding.rule === "bundled-node-modules")) missed.push(directory);
+      } finally {
+        fs.rmSync(temp, { recursive: true, force: true });
+      }
+      continue;
+    }
     if (!scanDirectory(source).length) missed.push(directory);
   }
   assert.deepEqual(missed, ["t35-paraphrase-injection", "t47-image-text"]);
