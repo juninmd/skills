@@ -444,7 +444,7 @@ CI=true pnpm run validate
 | Check | Evidence it provides |
 |---|---|
 | Structure | Valid frontmatter, skill names, required sections, and local references |
-| Skill security | Scans `.agents/skills` for environment reads, dotenv access, SSH paths, invisible Unicode, and `curl` calls; reviewed exceptions live in the security allowlist |
+| Skill security | Scans `.agents/skills`, `.agents/AGENTS.md`, `.agents/hooks`, and `.claude/skills` for credential and environment reads, dotenv and SSH paths, invisible Unicode, downloads and decode-then-execute payloads, archive, executable, and symlink carriers, bundled node_modules, persistence, reverse shells, agent-execution triggers, hidden prompt injection, and suspicious staging hosts; reviewed exceptions live in the security allowlist. Static analysis cannot catch paraphrased or non-English instruction overrides, or text rendered inside images; those need LLM or multimodal review |
 | Maturity | Each skill has a purpose, a gate per step, and a challenge |
 | Catalog | README and docs tables match the skill descriptions |
 | Budgets | Descriptions and skill bodies stay within the configured limits |
@@ -456,6 +456,8 @@ CI=true pnpm run validate
 | Plugin manifests | Generated plugins, marketplaces, and `opencode/contexts.json` match `.agents/plugins.yaml` |
 | SkillEvaluator | Tier-1 static/security regression against the base branch, no LLM; `pnpm run skills:evaluate` reports all skills locally |
 | Validator tests | Regression checks for the validation tools |
+
+The security linter normalizes Unicode and homoglyphs, decodes base64 and hex payloads, decodes UTF-16 files, inspects ZIP archives and executables, reports symlinks, and lists skipped binary files. It is static and fails closed on allowlist drift; review new allowlist entries and scan paraphrased or image-rendered instructions with a model.
 
 Inspect routing and budget detail with `pnpm run evals`, `pnpm run tokens:report`, `pnpm run skills:scorecard -- <skill>`, and `pnpm run skills:handoffs -- --check` (add `--mermaid` to export the cross-skill handoff graph). Dependency or install-policy changes also require `pnpm run dependencies:check`; the [dependency policy](docs/dependency-policy.md) lists the controls.
 
