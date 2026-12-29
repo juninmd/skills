@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { readPullRequest } from "../skills/code-review/scripts/read-pull.mjs";
@@ -49,7 +52,37 @@ test("hidden characters are caught in added lines and file names, not in removed
     { filename: "a", status: "modified", patch: "-\u202e\n+ok" },
     { filename: "b\u200b", status: "modified", patch: "+\u202e" },
   ];
-  assert.deepEqual(run(files, base, head), ['hidden characters U+200B U+202E: "b\u200b"']);
+  assert.deepEqual(run(files, base, head), ['hidden characters U+200B U+202E: "b\\u{200B}"']);
+});
+
+test("a carriage return inside a line is flagged, a CRLF ending is not", () => {
+  const scan = (patch) => run([{ filename: "a", status: "modified", patch }], tree(blob("a", "1")), tree(blob("a", "2")));
+  assert.deepEqual(scan("+// ok\r\n+\tb\r"), []);
+  assert.deepEqual(scan("+// ok\rrun()"), ['hidden characters U+000D: "a"']);
+});
+
+test("a deceptive file name is flagged and printed escaped", () => {
+  const name = "a\r\n\u009b\u202eb";
+  const found = run([{ filename: name, status: "added", patch: "+x" }], tree(), tree(blob(name, "1")));
+  assert.deepEqual(found, ['hidden characters U+000D U+000A U+009B U+202E: "a\\r\\n\\u{9B}\\u{202E}b"']);
+});
+
+test("a listed file the trees do not show as changed, or a cut patch, is flagged", () => {
+  const same = tree(blob("a", "1"));
+  assert.deepEqual(run([{ filename: "a", status: "modified", patch: "+x" }], same, same), ['listed in the PR but unchanged in the trees: "a"']);
+  const cut = [{ filename: "a", status: "modified", patch: "+x", additions: 500 }];
+  assert.deepEqual(run(cut, same, tree(blob("a", "2"))), ['patch shows 1 of 500 added lines, read the blob: "a"']);
+});
+
+test("the command also runs through a linked skill directory", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "screen-pr-"));
+  try {
+    const link = path.join(dir, "code-review");
+    fs.symlinkSync(path.resolve(path.dirname(SCRIPT), ".."), link, process.platform === "win32" ? "junction" : "dir");
+    assert.equal(spawnSync(process.execPath, [path.join(link, "scripts/screen-pr.mjs")]).status, 2);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test("an incomplete read throws instead of looking clean", () => {
