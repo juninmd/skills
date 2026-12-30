@@ -3,7 +3,7 @@
 | Reference | Open when |
 |---|---|
 | [api-authorization.md](api-authorization.md) | Testing object ownership, route permissions and role matrices |
-| [authorized-audit.md](authorized-audit.md) | Unified defensive audit of the user's own app/repo: authorization and scope, SAST, SCA, containers/Dockerfiles, IaC/Kubernetes/Helm, secret history, passive web/TLS/CORS, defensive regression tests, owned-host ports, triage, report, retest, skill hooks |
+| [authorized-audit.md](authorized-audit.md) | Unified defensive audit of the user's own app/repo: authorization and scope, SAST, SCA, containers/Dockerfiles, IaC/Kubernetes/Helm, secret history, passive web/TLS/CORS, defensive regression tests, owned-host ports and optional separately approved service-version/safe-script inventory, optional separately approved bounded local/staging load test, triage, report, retest, skill hooks |
 | [ecosystem-checks.md](ecosystem-checks.md) | Per-ecosystem audit layer: install and build hooks (build scripts, lifecycle hooks, MSBuild imports) and risky call sites, for Rust, JS/TS, Python, Go, Ruby, JVM, .NET, PHP, Elixir |
 | [gitleaks.md](gitleaks.md) | Investigating exposed credentials and preparing authorized cleanup |
 | [iam-least-privilege.md](iam-least-privilege.md) | Reviewing or designing service-account and CI credential scope, time-boxed elevated access |

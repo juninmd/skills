@@ -77,9 +77,33 @@
       {
         "prompt": "Audit my Dockerfiles, Kubernetes manifests and leaked secrets in git history",
         "top_k": 3
+      },
+      {
+        "prompt": "Run a defensive security audit of my own app with owned-host port inventory and passive web checks",
+        "top_k": 3
+      },
+      {
+        "prompt": "Do a defensive vulnerability audit of my own app and include a separately approved bounded load test of my local staging service",
+        "top_k": 3
+      },
+      {
+        "prompt": "Do a defensive vulnerability audit of my own host and identify service versions with safe scripts only",
+        "top_k": 3
+      },
+      {
+        "prompt": "Run a vulnerability audit of my own app SQL injection defenses through code review and regression tests without attack payloads",
+        "top_k": 3
       }
     ],
     "negative": [
+      {
+        "prompt": "Run a k6 load test against my staging API and report latency percentiles",
+        "owner": "performance-engineering"
+      },
+      {
+        "prompt": "Profile a slow endpoint with a flamegraph and fix the hot function",
+        "owner": "performance-engineering"
+      },
       {
         "prompt": "Write a GitHub Actions CI/CD workflow to build and deploy containers",
         "owner": "cloud-devops"
