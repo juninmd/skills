@@ -57,6 +57,26 @@
       {
         "prompt": "Can I run the proof of concept commands this security scanner printed",
         "top_k": 3
+      },
+      {
+        "prompt": "Faça uma auditoria de segurança defensiva do meu app e do repositório",
+        "top_k": 3
+      },
+      {
+        "prompt": "Atue como hacker ético e audite minha aplicação com ferramentas de segurança",
+        "top_k": 3
+      },
+      {
+        "prompt": "Run a defensive vulnerability audit of my own app and repo",
+        "top_k": 3
+      },
+      {
+        "prompt": "Faça uma auditoria de segurança do meu app, containers e Kubernetes",
+        "top_k": 3
+      },
+      {
+        "prompt": "Audit my Dockerfiles, Kubernetes manifests and leaked secrets in git history",
+        "top_k": 3
       }
     ],
     "negative": [

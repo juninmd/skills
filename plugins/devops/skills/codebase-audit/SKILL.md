@@ -58,6 +58,7 @@ Confirm the trigger (periodic or new model generation), the commit SHA, the audi
 ## Reference Routing
 
 - Full reference map: [TOPIC_MAP.md](references/TOPIC_MAP.md).
+- Security area workflow and retest matrix: [authorized-audit.md](../security-ops/references/authorized-audit.md).
 - Static checks and evidence patterns for every audit area: [static-checks.md](references/static-checks.md).
 - Dynamic verification and the optional gated chaos/stress pass: [dynamic-and-chaos.md](references/dynamic-and-chaos.md).
 - Ledger JSON schema, severity rubric, and report template: [ledger-and-report.md](references/ledger-and-report.md).
