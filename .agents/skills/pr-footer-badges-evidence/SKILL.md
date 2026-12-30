@@ -56,11 +56,11 @@ Record four facts: the exact model identifier (include the provider when the run
 
 Summary of [PR evidence](../finishing-dev/references/pr-evidence.md), which wins when the two differ.
 
-| Surface | Before / after proof |
+| Surface | Before / after and experience proof |
 |---|---|
-| Web, desktop, or mobile | Real screenshots under the same conditions; add a GIF or video when motion or sequence matters |
+| Web, desktop, or mobile | Real before/after screenshots under the same conditions, plus a GIF or video proving the feature experience and motion |
 | Docs, README, report, diagram, chart | Rendered capture or rendered excerpt, not only the source diff |
-| CLI, TUI, scripts, skills, config, CI, measured numbers | Print (PNG) of the real terminal run, plus its text in a fenced block |
+| CLI, TUI, scripts, skills, config, CI, measured numbers | Print (PNG) of the real terminal run (before/after when output changes), plus its text in a fenced block |
 | API, event, or schema contract | Request and response payloads before and after |
 | Internal refactor | State that nothing observable changed, with a print of the gates that prove it |
 

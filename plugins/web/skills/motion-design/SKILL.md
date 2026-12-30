@@ -1,7 +1,7 @@
 ---
 name: motion-design
 description: |
-  Design, audit, and tune web UI motion. Use for easing/duration budgets, springs, enter/exit, gestures, reduced motion, compositor properties, audits. Trigger on 'add an ease-out animation', 'this feels janky', 'audit our motion', 'make the sheet draggable'. Not motion-video, frontend-engineering, threejs, react-native-expo, or web-vitals.
+  Design, audit, and tune web UI motion. Use for CSS micro-interactions, easing budgets, springs, enter/exit, gestures, reduced motion, compositor layers. Trigger on 'add an ease-out animation', 'this feels janky', 'audit our motion', 'make the sheet draggable'. Not motion-video, frontend-engineering, threejs, react-native-expo, web-vitals.
 ---
 
 # Motion Design
@@ -27,7 +27,7 @@ Find the animation library already in use and any reduced-motion handling before
 ## Workflow
 
 1. **Name the job:** feedback, orientation, continuity, or attention. No job, no animation.
-2. **Pick the mechanism:** CSS for state changes, a spring or Web Animations API for interruptible or gesture-driven motion, a library only if the repo already has one.
+2. **Pick the mechanism:** CSS transitions and CSS micro-animations for state changes and tactile feedback (hover/press, toggles, focus rings, skeleton shimmer, toasts), a spring or Web Animations API for interruptible or gesture-driven motion, a library only if the repo already has one.
 3. **Set the budget** from [motion-design-principles.md](references/motion-design-principles.md): usually 100–350ms, exponential ease-out curves (`cubic-bezier(0.16, 1, 0.3, 1)` or ease-out-quart/quint) for entering, faster ease-in or snappy spring for leaving; avoid dated bounce/elastic easing for utilitarian UI.
 4. **Animate compositor-only properties:** `transform` and `opacity` only (plus `clip-path` where GPU-accelerated). Never animate layout-triggering properties (`width`, `height`, `top`, `left`, `padding`, `margin`) and NEVER write `transition: all` — list exact properties ([animation-performance.md](references/animation-performance.md)).
 5. **Write the reduced-motion path** in the same change: `@media (prefers-reduced-motion: reduce)` disables non-essential motion or replaces movement with a brief opacity fade or instant change. Autoplaying motion lasting more than 5 seconds alongside content needs pause/stop/hide controls. Ensure animations are interruptible mid-flight ([web-animation-recipes.md](references/web-animation-recipes.md)).
@@ -44,7 +44,7 @@ await page.emulateMedia({ reducedMotion: "reduce" });
 | Task | Open |
 |---|---|
 | Choose duration, easing, spring vs curve, exponential ease-out | [motion-design-principles.md](references/motion-design-principles.md) |
-| Accordion, dialog, stagger, shared indicator, View Transitions | [web-animation-recipes.md](references/web-animation-recipes.md) |
+| CSS micro-animations, accordion, dialog, stagger, shared indicator, View Transitions | [web-animation-recipes.md](references/web-animation-recipes.md) |
 | Drag, swipe, sheet, rubber-band, pointer capture | [fluid-gestures.md](references/fluid-gestures.md) |
 | Jank, drops frames, layout thrashing, `will-change` | [animation-performance.md](references/animation-performance.md) |
 | Review a diff's motion or write the remediation matrix | [motion-code-review.md](references/motion-code-review.md), [motion-audit.md](references/motion-audit.md) |
@@ -80,7 +80,7 @@ Pass: Compositor-only transforms, interrupted mid-flight, CPU throttled 4x, redu
 
 ## Checklist
 
-- [ ] Each animation has a named job and a duration inside its budget.
+- [ ] Each animation and CSS micro-animation has a named job and a duration inside its budget.
 - [ ] Easing uses exponential ease-out for arrivals; exits are faster; no dated bounce for utilitarian UI.
 - [ ] Only compositor-friendly properties animate; no `transition: all`; no layout properties.
 - [ ] Interruptible mid-flight without a jump; velocity preserved on gestures.

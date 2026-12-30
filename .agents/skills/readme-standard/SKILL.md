@@ -30,8 +30,8 @@ Record: stack, real run and test commands from scripts, license, whether the pro
 
 1. **Establish facts.** Read manifest scripts, entry points, CI workflows, and license. Every command must come from a real script that was run, or carry its prerequisite.
 2. **Choose the variant** from the table below. Audit an existing README first against [readme-template.md](references/readme-template.md) and preserve hand-written content.
-3. **Build the centered header** per the Header Contract below and [hero-image.md](references/hero-image.md): icon or hero banner, title, tagline, one value line, at most six consistent badges, optional `<sub>` language switcher, and the repo-specific hero image (real main screen or signature GIF for UI projects; a functional banner otherwise, never a stock logo).
-4. **Capture the UI.** For UI projects, screenshots are mandatory ([screenshots.md](references/screenshots.md)), ideally via a committed `screenshots` script rendering the real frontend against mocked data. Place primary features in a two-column **Tour** table (image, bold name, `<kbd>` shortcut, one-line caption) or zigzag Features table; put secondary screens in `<details>`.
+3. **Build the centered header** per the Header Contract below and [hero-image.md](references/hero-image.md): the app's own brand icon (never a starter framework logo) or hero banner, title, tagline, one value line, at most six consistent badges, optional `<sub>` language switcher, and the repo-specific hero image (real main screen or signature GIF for UI projects; a functional banner otherwise, never a stock logo).
+4. **Capture and refresh the UI.** For UI projects, screenshots and demo/tour GIFs are mandatory ([screenshots.md](references/screenshots.md)), ideally via a committed `screenshots` script rendering the real frontend against mocked data. Whenever any change alters the UI, re-capture and update the README screenshots and GIFs in the same PR — stale UI media is a defect. Place primary features in a two-column **Tour** table (image, bold name, `<kbd>` shortcut, one-line caption) or zigzag Features table; put secondary screens in `<details>`.
 5. **Draw how it works.** Include at least one fenced `mermaid` diagram of the main flow, naming real modules or files.
 6. **Write runnable commands.** Add one annotated Develop block (install, test, run, build, regenerate screenshots) where every line ends with a `# comment`; put user-facing commands in Install or Usage with real output.
 7. **Fill remaining sections** in template order; delete empty sections instead of leaving placeholders.
@@ -76,6 +76,7 @@ Replace `OWNER/REPO` and workflow paths with real values, or omit/swap GitHub-sp
 ## Stop
 
 - The project has a UI and cannot be started here to capture it. Do not substitute mockups, generated images, or another project's screenshots. Report the blocker and leave a tracked `TODO(screenshot)` naming the screen.
+- A UI change shipped without refreshing stale README screenshots or demo/tour GIFs. Re-capture from the current build in the same PR.
 - A command cannot be traced to a script, Makefile target, or documented tool. Ask or mark it unverified.
 - The README would claim a feature, platform, or benchmark the code does not support.
 - The hero image would need a brand asset, logo, or likeness the project does not own.
@@ -83,7 +84,7 @@ Replace `OWNER/REPO` and workflow paths with real values, or omit/swap GitHub-sp
 ## Rules
 
 - One README, one job: what it is, why it matters, how to run it in under five minutes. Material longer than a screen moves to `docs/` behind one link; list `docs/` guides in a Documentation hub table.
-- Store images in `.github/assets/` with relative paths, descriptive `alt` text, and size limits (`<= 1 MB` static, `<= 5 MB` GIF). Capture real apps with realistic, non-personal data (never real emails, tokens, or internal URLs).
+- Store images in `.github/assets/` with relative paths, descriptive `alt` text, and size limits (`<= 1 MB` static, `<= 5 MB` GIF). Capture real apps with realistic, non-personal data (never real emails, tokens, or internal URLs). Re-capture README screenshots and GIFs in the same PR whenever UI changes.
 - Use `<picture>` with `prefers-color-scheme` sources when the header or app has light and dark variants.
 - Badges: at most six in one shields style (`for-the-badge` or `flat-square`), each linked to a real source.
 - Fixed section order from [readme-template.md](references/readme-template.md). Headings are short nouns; if one H2 has an emoji, every H2 has exactly one.
@@ -123,12 +124,12 @@ Pass: Quick Start run on a clean checkout; images present and referenced.
 
 ## Checklist
 
-- [ ] Centered header (`<div align="center">`) with repo-specific hero image, title, tagline, badges, and navigation.
-- [ ] UI project: hero screenshot + Tour table with captioned screenshots from the real app.
+- [ ] Centered header (`<div align="center">`) with repo-specific hero image, custom app icon, title, tagline, badges, and navigation.
+- [ ] UI project: hero screenshot + Tour table with captioned screenshots/GIFs refreshed from the current UI build.
 - [ ] At least one Mermaid diagram of the main flow with nodes named after real modules or files.
 - [ ] Known limitations stated; install caveats in GitHub alerts.
 - [ ] Develop block lists contributor commands, each traced to a real script and commented.
 - [ ] Template section order followed; empty sections deleted, not stubbed.
 - [ ] Cross-platform Checks pass (hero asset, alt text, relative paths, size limits, links).
 - [ ] No secrets, personal data, invented metrics, AI writing tells, or unsupported claims.
-- [ ] Every image in the README was captured from the running project.
+- [ ] Every image and GIF in the README was captured from the running project and matches the latest UI.

@@ -1,7 +1,7 @@
 ---
 name: frontend-engineering
 description: |
-  Build, design, and review web UIs, component systems, and responsive CSS layouts. Use for React, Next.js, Vite, Tailwind, WCAG, i18n/RTL, anti-slop styling, UI states, frontend builds, masonry. Trigger on 'build this page', 'fix the hydration error', 'make it accessible', 'this UI looks generic'. Not motion-design, web-vitals, threejs, react-native-expo, stack-selection.
+  Build, design, and review web UIs. Use for React, Next.js, Vite, Tailwind, component systems, responsive CSS, PWAs, app icons, WCAG, i18n/RTL, anti-slop UI, UI states, frontend builds, masonry. Trigger on 'build this page', 'fix the hydration error', 'make it accessible', 'this UI looks generic'. Not motion-design, web-vitals, threejs, react-native-expo, stack-selection.
 ---
 
 # Frontend Engineering
@@ -28,14 +28,14 @@ Framework and router decide where data may be fetched, where state may live, and
 
 ## Workflow
 
-1. **Set the design context and visual direction.** Name the audience, device, ambient light, density, and theme rationale before writing markup. Choose one deliberate color strategy, define OKLCH tokens with tinted neutrals, and apply the anti-slop ban list and deletion pass in [visual-craft.md](references/visual-craft.md).
-2. **Build rhythm and responsive layout.** Design narrow viewports first with CSS Grid, Flexbox, and fluid `clamp()`/`minmax()`. Vary spacing by grouping, respect `env(safe-area-inset-*)`, fix overflowing children instead of hiding them, hide coarse-pointer shortcut chrome, keep strips unclipped, and add `scroll-margin-top` under sticky headers ([layout-and-responsive.md](references/layout-and-responsive.md)).
-3. **Set typography, copy, and resilient content.** Keep a type scale ratio above 1.25, cap prose near 65–75ch, use `tabular-nums` for data, `text-wrap: balance`/`pretty`, real typographic characters, specific action labels, and a designed state for empty, loading, error, partial, and extreme-length content with `min-w-0` where text truncates ([visual-craft.md](references/visual-craft.md), [ui-states.md](references/ui-states.md)).
-4. **Meet WCAG 2.2 AA/AAA in practice.** Prefer semantic HTML before ARIA, verify 4.5:1 text and 3:1 non-text UI contrast in both themes, visible `:focus-visible` rings that are never obscured or doubled, 24×24 px pointer targets (44×44 px on touch), gesture alternatives, accessible authentication without blocked paste, and live-region announcements ([accessibility.md](references/accessibility.md)).
-5. **Make forms, touch, and state deliberate.** Use accurate input types, `inputmode`, and `spellcheck`; keep mobile inputs at 16 px or more and never disable pinch zoom; surface inline validation and focus the first invalid field; keep placeholders unclipped, settings switches inline, square multi-select checkboxes, unambiguous pill toggles, and pagination hidden on empty or single-page results; reflect shareable state in the URL; confirm or allow undo for destructive actions; use `touch-action: manipulation` and `overscroll-behavior: contain`; sync `color-scheme`, `theme-color`, and native controls; guard hydration and format with `Intl.*` ([forms-and-interaction.md](references/forms-and-interaction.md), [ui-states.md](references/ui-states.md), [web-i18n.md](references/web-i18n.md)).
-6. **Use modern web platform primitives and enforce frontend security.** Reach for container queries, `:has()`, subgrid, `@layer`, the Popover API, CSS anchor positioning, View Transitions, and `content-visibility: auto` before adding libraries. Never inject untrusted strings into `innerHTML`, `dangerouslySetInnerHTML`, or `v-html`; sanitize rich HTML, validate link protocols, add `rel="noopener noreferrer"` on external `_blank` links, and keep secrets out of client bundles ([modern-web-platform.md](references/modern-web-platform.md), [security.md](references/security.md)).
-7. **Keep framework boundaries explicit.** `'use client'` is a leaf decision on the smallest interactive component. Keep calculations and business policy in domain modules, hooks, or services, not in JSX. Read the framework guide before changing routing, data, or styling configuration.
-8. **Verify behavior and the production build.** Test user-observable behavior with role, label, and text queries; exercise loading, empty, error, cancel, and retry states; run the production build with a clean console and network log; check keyboard-only flow, zoom, desktop and narrow mobile viewports, and before/after screenshots ([frontend-review.md](references/frontend-review.md)).
+1. **Set design context and visual direction.** Name audience, device, ambient light, density, and theme rationale before markup. Pick one color strategy, define OKLCH tokens with tinted neutrals, and run the anti-slop ban list and deletion pass ([visual-craft.md](references/visual-craft.md)).
+2. **Build rhythm and responsive layout.** Design mobile-first with Grid, Flexbox, and `clamp()`/`minmax()`. Vary spacing by grouping, respect `env(safe-area-inset-*)`, fix overflowing children instead of hiding them, hide coarse-pointer keycaps, keep strips unclipped, and add `scroll-margin-top` under sticky headers ([layout-and-responsive.md](references/layout-and-responsive.md)).
+3. **Set typography, copy, and resilient content.** Keep type scale >1.25, prose 65–75ch, `tabular-nums` for data, `text-wrap: balance`/`pretty`, real typographic chars, specific action labels, and designed empty/loading/error/partial/extreme-length states with `min-w-0` on truncating text ([visual-craft.md](references/visual-craft.md), [ui-states.md](references/ui-states.md)).
+4. **Meet WCAG 2.2 AA/AAA.** Prefer semantic HTML before ARIA; verify 4.5:1 text and 3:1 non-text contrast in both themes, unobscured single `:focus-visible` rings, 24×24 px targets (44×44 px touch), gesture alternatives, accessible auth without blocked paste, and live regions ([accessibility.md](references/accessibility.md)).
+5. **Make forms, touch, and state deliberate.** Use accurate input types/`inputmode`/`spellcheck`, >=16 px mobile inputs, pinch zoom enabled, inline validation focusing the first invalid field, unclipped placeholders, inline settings switches, square checkboxes, clear toggles, hidden single-page pagination, URL state for shareable filters, destructive confirm/undo, `touch-action: manipulation`, `overscroll-behavior: contain`, synced `color-scheme`/`theme-color`, hydration guards, and `Intl.*` ([forms-and-interaction.md](references/forms-and-interaction.md), [ui-states.md](references/ui-states.md), [web-i18n.md](references/web-i18n.md)).
+6. **Ship PWA readiness, custom app icons, modern primitives, and security.** Ship a custom brand icon set (no starter favicons) and, for installable apps, `manifest.webmanifest`, safe Service Worker, offline fallback, and standalone safe areas ([pwa-and-app-icons.md](references/pwa-and-app-icons.md)). Use purposeful CSS micro-animations (`transform`/`opacity`, `prefers-reduced-motion: reduce`) via `motion-design`. Prefer container queries, `:has()`, subgrid, `@layer`, Popover API, anchor positioning, View Transitions, and `content-visibility: auto`. Sanitize rich HTML, validate protocols, add `rel="noopener noreferrer"` on `_blank`, and keep secrets off the client ([modern-web-platform.md](references/modern-web-platform.md), [security.md](references/security.md)).
+7. **Keep framework boundaries explicit.** `'use client'` is a leaf decision on the smallest interactive component. Keep calculations and business policy in domain modules, hooks, or services, not in JSX. Read the framework guide before changing routing, data, or styling config.
+8. **Verify behavior and production build.** Test user-observable behavior via role/label/text queries; exercise loading, empty, error, cancel, and retry states; run the production build with clean console/network, keyboard-only flow, zoom, desktop/mobile viewports, and before/after screenshots ([frontend-review.md](references/frontend-review.md)).
 
 ## Reference Routing
 
@@ -48,6 +48,7 @@ Open a file only when its trigger matches.
 | Forms, input modes, errors, touch, overscroll, URL state, dark mode, hydration | [forms-and-interaction.md](references/forms-and-interaction.md) |
 | States, races, optimistic rollback, copy, duration bands, evidence | [ui-states.md](references/ui-states.md) |
 | Spacing rhythm, mobile-first layout, safe areas, overflow, anchor offsets | [layout-and-responsive.md](references/layout-and-responsive.md) |
+| PWA manifest, Service Worker, offline fallback, custom app icon and favicon set | [pwa-and-app-icons.md](references/pwa-and-app-icons.md) |
 | Container queries, `:has()`, subgrid, `@layer`, popover, anchor positioning | [modern-web-platform.md](references/modern-web-platform.md) |
 | XSS, sanitization, CSP, safe links, client secrets | [security.md](references/security.md) |
 | i18n, plurals, `Intl`, RTL layouts | [web-i18n.md](references/web-i18n.md) |
@@ -90,14 +91,13 @@ Pass: Clean console in production; dates formatted with explicit locale and time
 ## Checklist
 
 - [ ] Design context, color strategy, OKLCH tokens, and anti-slop review recorded before markup.
-- [ ] Layout is mobile-first with safe areas, clean overflow, and anchor scroll margins.
-- [ ] Mobile chrome holds: coarse-pointer keycaps hidden and >=44px dismiss, <=5 bottom-nav items with in-bounds badges, full-width drawers, inline settings switches.
-- [ ] Scroll and truncation hold: strips fade/pad without clipping, pagination/breadcrumbs/identifiers never break mid-word, placeholders truncate at 375–390px, pagination hides on empty/single-page results.
-- [ ] Typography scale, measure, numeric alignment, real characters, and copy rules applied.
-- [ ] Empty, loading, error, partial, and extreme-length states designed and exercised.
-- [ ] WCAG 2.2 AA contrast, visible focus, target sizes, gesture alternatives, and semantic HTML verified.
-- [ ] Surfaces and controls hold: opaque sticky/popovers with no overlap, 3:1 non-text contrast in both themes, semantic checkbox/toggle shapes, no double outlines, consistent label casing, overlays behind content under reduced motion.
+- [ ] Mobile-first layout with safe areas, zero horizontal overflow, and anchor scroll margins.
+- [ ] Mobile chrome: coarse-pointer keycaps hidden, >=44px dismiss, <=5 bottom-nav items with in-bounds badges, full-width drawers, inline switches.
+- [ ] Scroll/truncation: unclipped strips, no mid-word pagination/identifier breaks, clean placeholders at 375–390px, pagination hidden on <=1 page.
+- [ ] Type scale, measure, `tabular-nums`, real characters, copy, and empty/loading/error/partial/extreme states verified.
+- [ ] WCAG 2.2 AA contrast (4.5:1 text, 3:1 UI), single visible focus, target sizes, gesture alternatives, semantic HTML, opaque sticky/popovers verified.
 - [ ] Forms, touch, URL state, destructive actions, dark mode, hydration, and i18n checked.
+- [ ] Custom brand icon set present (no starter favicon); PWA manifest, SW, and offline fallback verified when installable; CSS micro-animations follow `motion-design`.
 - [ ] Modern CSS primitives preferred; XSS, CSP, link protocol, and client-secret guards hold.
-- [ ] Framework, router, and component system read before writing; `'use client'` sits at leaves.
+- [ ] Framework, router, and component system read before writing; `'use client'` at leaves.
 - [ ] Behavior tests, production build, keyboard flow, responsive screenshots, and clean console pass.

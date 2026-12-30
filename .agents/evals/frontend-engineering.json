@@ -85,6 +85,14 @@
       {
         "prompt": "Set up Tailwind v4 CSS-first tokens in @theme with OKLCH colors and a dark variant for this web UI",
         "top_k": 3
+      },
+      {
+        "prompt": "Turn this web app into a PWA with manifest.webmanifest, a safe Service Worker, offline fallback, and custom app icons",
+        "top_k": 3
+      },
+      {
+        "prompt": "Replace the default Vite favicon with a custom brand app icon set and maskable PWA icons for this web UI",
+        "top_k": 3
       }
     ],
     "negative": [
