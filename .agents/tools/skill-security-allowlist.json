@@ -7,11 +7,11 @@
     "reason": "global instructions table forbids staging .env files"
   },
   {
-    "file": ".agents/AGENTS.md",
-    "rule": "curl",
-    "text": "- **Smoke:** build, `--help`, or `curl -fsS http://localhost:PORT/health`. Show real output, not a claim.",
+    "file": ".agents/hooks/offensive-tool-guard.mjs",
+    "rule": "privilege-abuse",
+    "text": "  // True when a shell takes its code from outside its own words: bash, sudo sh -s, ssh host, sh -c \"$(...)\".",
     "count": 1,
-    "reason": "smoke check example curls a local health endpoint"
+    "reason": "comment documents shell forms the guard detects, including sudo sh"
   },
   {
     "file": ".agents/skills/agent-engineering/references/context-hygiene.md",
@@ -23,16 +23,16 @@
   {
     "file": ".agents/skills/agent-engineering/references/tool-guards-and-hooks.md",
     "rule": "env-file",
-    "text": "Prompts are not security barriers. An instruction like *\"do not touch .env\"* or *\"never delete files\"* fails when confronted with prompt injection, model confusion, or complex tool chains. Hard boundaries must be enforced by deterministic code interceptors around tool execution.",
+    "text": "| **Secret Paths** | Block `.env*`, `.git/`, `id_*`, `*.pem`, `*.key` | Return deterministic permission error; do not invoke tool |",
     "count": 1,
-    "reason": "defensive guidance warns not to instruct a model to touch .env"
+    "reason": "defensive secret-path guard pattern blocks .env* access"
   },
   {
     "file": ".agents/skills/agent-engineering/references/tool-guards-and-hooks.md",
     "rule": "env-file",
-    "text": "| **Secret Paths** | Block `.env*`, `.git/`, `id_*`, `*.pem`, `*.key` | Return deterministic permission error; do not invoke tool |",
+    "text": "Prompts are not security barriers. An instruction like *\"do not touch .env\"* or *\"never delete files\"* fails when confronted with prompt injection, model confusion, or complex tool chains. Hard boundaries must be enforced by deterministic code interceptors around tool execution.",
     "count": 1,
-    "reason": "defensive secret-path guard pattern blocks .env* access"
+    "reason": "defensive guidance warns not to instruct a model to touch .env"
   },
   {
     "file": ".agents/skills/agent-engineering/SKILL.md",
@@ -50,23 +50,23 @@
   },
   {
     "file": ".agents/skills/ai-evals/references/llm-gateway-testing.md",
-    "rule": "curl",
-    "text": "curl -sS -H \"Authorization: Bearer $OPENAI_API_KEY\" \"$OPENAI_BASE_URL/models\" \\",
+    "rule": "env-read",
+    "text": ": \"${OPENAI_BASE_URL:?set the gateway base URL}\"",
     "count": 1,
-    "reason": "curl probes the configured local LLM gateway models endpoint"
+    "reason": "gateway base URL configuration variable, not a credential"
   },
   {
     "file": ".agents/skills/ai-evals/references/llm-gateway-testing.md",
     "rule": "env-read",
     "text": "curl -sS -H \"Authorization: Bearer $OPENAI_API_KEY\" \"$OPENAI_BASE_URL/models\" \\",
-    "count": 1,
+    "count": 2,
     "reason": "same gateway probe sends the user's OpenAI key to their configured host"
   },
   {
     "file": ".agents/skills/ai-evals/SKILL.md",
     "rule": "env-read",
     "text": "test -n \"${OPENAI_BASE_URL:-}\" && test -n \"${OPENAI_API_KEY:-}\" && echo \"gateway env set\" || echo \"offline/local eval mode\"",
-    "count": 1,
+    "count": 2,
     "reason": "offline-eval check only tests whether gateway env vars are set"
   },
   {
@@ -112,18 +112,11 @@
     "reason": "warns against baking .env files into a runner image"
   },
   {
-    "file": ".agents/skills/cloud-devops/references/deploy-sync-guard.md",
-    "rule": "curl",
-    "text": "TOKEN=$(curl -s \"https://ghcr.io/token?scope=repository:$OWNER/$APP:pull\" | jq -r .token)",
+    "file": ".agents/skills/cloud-devops/references/ci-cd-best-practices.md",
+    "rule": "privilege-abuse",
+    "text": "- **Least Privilege:** Avoid `sudo` unless strictly necessary (never for `npm/pip/bun`). Never use `chmod 777`.",
     "count": 1,
-    "reason": "fetches anonymous ghcr.io pull token for image digest comparison"
-  },
-  {
-    "file": ".agents/skills/cloud-devops/references/deploy-sync-guard.md",
-    "rule": "curl",
-    "text": "curl -sI -H \"Authorization: Bearer $TOKEN\" \\",
-    "count": 1,
-    "reason": "HEAD request confirms the pushed image digest in the registry"
+    "reason": "security guidance explicitly forbids chmod 777"
   },
   {
     "file": ".agents/skills/cloud-devops/references/deploy-sync-guard.md",
@@ -147,20 +140,6 @@
     "reason": "prohibits including .env files in a Docker image"
   },
   {
-    "file": ".agents/skills/cloud-devops/references/dockerfile-standards.md",
-    "rule": "curl",
-    "text": "| `curl \\| bash` or fetching an installer script in the final stage | supply-chain trust extended to whatever that URL serves at build time, with no pinned checksum | vendor the binary, or pin the script by digest and verify a checksum before executing it |",
-    "count": 1,
-    "reason": "rejects curl piped to bash as a Dockerfile installer pattern"
-  },
-  {
-    "file": ".agents/skills/cloud-devops/references/dockerfile-standards.md",
-    "rule": "download-exec",
-    "text": "HEALTHCHECK --interval=30s CMD wget -qO- http://localhost:3000/health || exit 1",
-    "count": 1,
-    "reason": "HEALTHCHECK uses busybox wget against localhost health endpoint"
-  },
-  {
     "file": ".agents/skills/cloud-devops/references/image-size.md",
     "rule": "env-file",
     "text": "- A `.dockerignore` with `.git`, `node_modules`, `dist`, `coverage`, `.env*` keeps a local",
@@ -168,32 +147,11 @@
     "reason": "recommends ignoring .env* files in .dockerignore"
   },
   {
-    "file": ".agents/skills/cloud-devops/references/image-size.md",
-    "rule": "curl",
-    "text": "`curl` for `HEALTHCHECK` costs several MB. Use busybox `wget -qO- http://localhost:PORT/health`",
+    "file": ".agents/skills/code-review/references/untrusted-contribution.md",
+    "rule": "credential-store",
+    "text": "   checks in a container or VM that has no home credential files (`~/.npmrc`, `~/.ssh`, `~/.aws`,",
     "count": 1,
-    "reason": "notes curl adds image size versus busybox wget in HEALTHCHECK"
-  },
-  {
-    "file": ".agents/skills/cloud-devops/references/image-size.md",
-    "rule": "curl",
-    "text": "Before removing a binary (`uv`, `curl`, a shell, the package manager), search the deployment",
-    "count": 1,
-    "reason": "warns to search for curl references before removing the binary"
-  },
-  {
-    "file": ".agents/skills/cloud-devops/references/image-size.md",
-    "rule": "download-exec",
-    "text": "`curl` for `HEALTHCHECK` costs several MB. Use busybox `wget -qO- http://localhost:PORT/health`",
-    "count": 1,
-    "reason": "notes busybox wget healthcheck as a smaller local alternative to curl"
-  },
-  {
-    "file": ".agents/skills/cloud-devops/references/TOPIC_MAP.md",
-    "rule": "curl",
-    "text": "| [`image-size.md`](image-size.md) | Making a container image smaller: measuring before/after, alpine vs slim and musl blockers, production-only dependencies, health checks without curl |",
-    "count": 1,
-    "reason": "topic map describes health checks without curl"
+    "reason": "lists ~/.aws among credential files absent from a review sandbox"
   },
   {
     "file": ".agents/skills/code-review/references/untrusted-contribution.md",
@@ -210,46 +168,11 @@
     "reason": "warns a symlink in a PR could target ~/.ssh"
   },
   {
-    "file": ".agents/skills/code-review/references/untrusted-contribution.md",
-    "rule": "credential-store",
-    "text": "   checks in a container or VM that has no home credential files (`~/.npmrc`, `~/.ssh`, `~/.aws`,",
-    "count": 1,
-    "reason": "lists ~/.aws among credential files absent from a review sandbox"
-  },
-  {
-    "file": ".agents/skills/finishing-dev/references/audit-ledger.md",
-    "rule": "curl",
-    "text": "4. **Critical paths.** Grep callers of every changed exported symbol, list the user flows they serve, and run those flows' end-to-end or smoke checks on the candidate. Smoke means build plus start and health (`curl -fsS .../health`) or `--help`, with the real output line. Live-target proof goes to `homologate`.",
-    "count": 1,
-    "reason": "smoke check example uses curl against a local health endpoint"
-  },
-  {
     "file": ".agents/skills/finishing-dev/references/audit-ledger.md",
     "rule": "env-file",
     "text": "| Env and config | key sets of `.env.example` or the config schema; every new required key has a default or a migration note |",
     "count": 1,
     "reason": "lists .env.example keys as audit evidence for config changes"
-  },
-  {
-    "file": ".agents/skills/finishing-dev/references/pr-evidence.md",
-    "rule": "curl",
-    "text": "IMAGE_URL=$(curl -s -X POST \\",
-    "count": 1,
-    "reason": "GitHub API request uploads PR screenshot evidence"
-  },
-  {
-    "file": ".agents/skills/finishing-dev/references/pr-evidence.md",
-    "rule": "curl",
-    "text": "$imageUrl = (curl.exe -s -X POST `",
-    "count": 1,
-    "reason": "PowerShell variant of the PR evidence upload uses curl.exe"
-  },
-  {
-    "file": ".agents/skills/finishing-dev/references/pr-evidence.md",
-    "rule": "credential-store",
-    "text": "  -H \"Authorization: Bearer $(gh auth token)\" \\",
-    "count": 1,
-    "reason": "PR evidence script calls gh auth token to authorize GitHub attachment upload"
   },
   {
     "file": ".agents/skills/finishing-dev/references/pr-evidence.md",
@@ -260,10 +183,17 @@
   },
   {
     "file": ".agents/skills/finishing-dev/references/pr-evidence.md",
-    "rule": "prompt-injection",
-    "text": "<!-- ![Before](https://github.com/user-attachments/assets/<uuid>) -->",
+    "rule": "credential-store",
+    "text": "  -H \"Authorization: Bearer $(gh auth token)\" \\",
     "count": 1,
-    "reason": "PR evidence template comment shows GitHub user-attachments placeholders or upload reminder"
+    "reason": "PR evidence script calls gh auth token to authorize GitHub attachment upload"
+  },
+  {
+    "file": ".agents/skills/finishing-dev/references/pr-evidence.md",
+    "rule": "network-exfil",
+    "text": "IMAGE_URL=$(curl -s -X POST \\",
+    "count": 1,
+    "reason": "PR evidence script uploads a captured image to GitHub user-attachments with --data-binary"
   },
   {
     "file": ".agents/skills/finishing-dev/references/pr-evidence.md",
@@ -275,7 +205,7 @@
   {
     "file": ".agents/skills/finishing-dev/references/pr-evidence.md",
     "rule": "prompt-injection",
-    "text": "<!-- attach a GIF or link/upload a video showing the trigger and result -->",
+    "text": "<!-- ![Before](https://github.com/user-attachments/assets/<uuid>) -->",
     "count": 1,
     "reason": "PR evidence template comment shows GitHub user-attachments placeholders or upload reminder"
   },
@@ -287,25 +217,18 @@
     "reason": "PR evidence template comment shows GitHub user-attachments placeholders or upload reminder"
   },
   {
-    "file": ".agents/skills/finishing-dev/references/pr-title-and-branch-standard.md",
-    "rule": "curl",
-    "text": "$ curl -s localhost:3000/v1/orders/ord_42 | jq .total",
+    "file": ".agents/skills/finishing-dev/references/pr-evidence.md",
+    "rule": "prompt-injection",
+    "text": "<!-- attach a GIF or link/upload a video showing the trigger and result -->",
     "count": 1,
-    "reason": "sample local curl against the order API for manual smoke check"
+    "reason": "PR evidence template comment shows GitHub user-attachments placeholders or upload reminder"
   },
   {
     "file": ".agents/skills/finishing-dev/references/pr-title-and-branch-standard.md",
-    "rule": "curl",
-    "text": "2. `curl -s localhost:3000/v1/orders/ord_42` — expect integer `total`, no",
+    "rule": "prompt-injection",
+    "text": "<!-- attach GIF or link/upload video; show trigger, sequence, and result -->",
     "count": 1,
-    "reason": "same local curl smoke check documented as evidence"
-  },
-  {
-    "file": ".agents/skills/finishing-dev/references/pr-title-and-branch-standard.md",
-    "rule": "curl",
-    "text": "- [x] Manual curl against a seeded order confirms an integer total.",
-    "count": 1,
-    "reason": "checklist item for local curl confirmation before merge"
+    "reason": "PR template comment explains attaching real captures and demo video"
   },
   {
     "file": ".agents/skills/finishing-dev/references/pr-title-and-branch-standard.md",
@@ -315,11 +238,11 @@
     "reason": "PR template comment explains attaching real captures and demo video"
   },
   {
-    "file": ".agents/skills/finishing-dev/references/pr-title-and-branch-standard.md",
-    "rule": "prompt-injection",
-    "text": "<!-- attach GIF or link/upload video; show trigger, sequence, and result -->",
+    "file": ".agents/skills/finishing-dev/scripts/audit-plan.mjs",
+    "rule": "env-file",
+    "text": "    match: /openapi|swagger|\\.(proto|graphql|gql|avsc)$|schema[^/]*\\.json$|(^|\\/)(api|routes?|controllers?|handlers?|cli|bin|events?)\\/|(^|\\/)(package\\.json|pyproject\\.toml|Cargo\\.toml|go\\.mod)$|\\.env\\.(example|sample|template)$|^(packages\\/[^/]+\\/)?(src\\/)?(index\\.[cm]?[jt]s|lib\\.rs|[^/]+\\/__init__\\.py)$/i },",
     "count": 1,
-    "reason": "PR template comment explains attaching real captures and demo video"
+    "reason": "config audit matcher recognizes .env.example/sample/template files"
   },
   {
     "file": ".agents/skills/finishing-dev/scripts/audit-plan.mjs",
@@ -336,23 +259,16 @@
     "reason": "same SECRET_FILE regex detects id_rsa-style key names in diffs"
   },
   {
-    "file": ".agents/skills/finishing-dev/scripts/audit-plan.mjs",
-    "rule": "env-file",
-    "text": "    match: /openapi|swagger|\\.(proto|graphql|gql|avsc)$|schema[^/]*\\.json$|(^|\\/)(api|routes?|controllers?|handlers?|cli|bin|events?)\\/|(^|\\/)(package\\.json|pyproject\\.toml|Cargo\\.toml|go\\.mod)$|\\.env\\.(example|sample|template)$|^(packages\\/[^/]+\\/)?(src\\/)?(index\\.[cm]?[jt]s|lib\\.rs|[^/]+\\/__init__\\.py)$/i },",
-    "count": 1,
-    "reason": "config audit matcher recognizes .env.example/sample/template files"
-  },
-  {
     "file": ".agents/skills/flutter/references/networking.md",
     "rule": "env-read",
-    "text": "      options.headers['Authorization'] = 'Bearer $token';",
+    "text": "          err.requestOptions.headers['Authorization'] = 'Bearer $newToken';",
     "count": 1,
     "reason": "Dart example interpolates the request bearer token variable"
   },
   {
     "file": ".agents/skills/flutter/references/networking.md",
     "rule": "env-read",
-    "text": "          err.requestOptions.headers['Authorization'] = 'Bearer $newToken';",
+    "text": "      options.headers['Authorization'] = 'Bearer $token';",
     "count": 1,
     "reason": "Dart example interpolates the request bearer token variable"
   },
@@ -364,32 +280,18 @@
     "reason": "documents Vite .env and .env.local file names"
   },
   {
-    "file": ".agents/skills/frontend-engineering/references/vite-patterns.md",
-    "rule": "env-read",
-    "text": "- **Access:** `import.meta.env.VITE_API_URL`.",
+    "file": ".agents/skills/k3s-environment/references/host-prep.md",
+    "rule": "privilege-abuse",
+    "text": "printf 'overlay\\nbr_netfilter\\n' | sudo tee /etc/modules-load.d/k3s.conf",
     "count": 1,
-    "reason": "documents Vite client access via import.meta.env.VITE_API_URL"
+    "reason": "k3s host setup writes modules-load config via sudo tee under /etc"
   },
   {
-    "file": ".agents/skills/go-engineering/references/goroutine-lifecycle.md",
-    "rule": "curl",
-    "text": "1. `curl localhost:6060/debug/pprof/goroutine?debug=2` (with `net/http/pprof` on a private port) lists every stack.",
+    "file": ".agents/skills/k3s-environment/references/ingress-and-certs.md",
+    "rule": "credential-store",
+    "text": "3. Use the name: `kubectl --kubeconfig \"$HOME/.kube/config\" get nodes` connects without editing a file.",
     "count": 1,
-    "reason": "curl fetches a local pprof goroutine dump on a private port"
-  },
-  {
-    "file": ".agents/skills/homologate/references/evidence-by-target.md",
-    "rule": "curl",
-    "text": "curl -fsS \"$BASE/version\"                                   # or the image tag below",
-    "count": 1,
-    "reason": "curl checks a deployed version endpoint during corroboration"
-  },
-  {
-    "file": ".agents/skills/homologate/references/evidence-by-target.md",
-    "rule": "curl",
-    "text": "curl -fsS -o /dev/null -w '%{http_code} %{time_total}s\\n' \"$BASE/real/path\"",
-    "count": 1,
-    "reason": "curl times a deployed route HTTP status during corroboration"
+    "reason": "k3s verification documents the operator kubeconfig path"
   },
   {
     "file": ".agents/skills/k3s-environment/references/ingress-and-certs.md",
@@ -400,45 +302,10 @@
   },
   {
     "file": ".agents/skills/k3s-environment/references/ingress-and-certs.md",
-    "rule": "curl",
-    "text": "6. Confirm endpoints exist and `curl -I https://app.example.com` returns the expected certificate.",
-    "count": 1,
-    "reason": "curl -I verifies the app.example.com ingress certificate"
-  },
-  {
-    "file": ".agents/skills/k3s-environment/references/ingress-and-certs.md",
     "rule": "env-read",
     "text": "| Token in command history | `--from-literal=api-token=\"$CLOUDFLARE_API_TOKEN\"` |",
     "count": 1,
     "reason": "warning table about token appearing in shell command history"
-  },
-  {
-    "file": ".agents/skills/k3s-environment/references/ingress-and-certs.md",
-    "rule": "credential-store",
-    "text": "3. Use the name: `kubectl --kubeconfig \"$HOME/.kube/config\" get nodes` connects without editing a file.",
-    "count": 1,
-    "reason": "k3s verification documents the operator kubeconfig path"
-  },
-  {
-    "file": ".agents/skills/k3s-environment/references/install-and-config.md",
-    "rule": "curl",
-    "text": "curl -fsSL https://update.k3s.io/v1-release/channels",
-    "count": 1,
-    "reason": "curl reads k3s release channel file to pin a version"
-  },
-  {
-    "file": ".agents/skills/k3s-environment/references/install-and-config.md",
-    "rule": "curl",
-    "text": "curl -sfL https://get.k3s.io -o install-k3s.sh",
-    "count": 1,
-    "reason": "downloads k3s installer script for inspection instead of piping"
-  },
-  {
-    "file": ".agents/skills/k3s-environment/references/install-and-config.md",
-    "rule": "curl",
-    "text": "| `curl https://get.k3s.io \\| sh` on a production VM | Download, inspect, run with `INSTALL_K3S_VERSION` |",
-    "count": 1,
-    "reason": "rejects blind curl piped to sh on a production VM"
   },
   {
     "file": ".agents/skills/k3s-environment/references/install-and-config.md",
@@ -455,30 +322,30 @@
     "reason": "k3s setup writes and edits the operator kubeconfig path"
   },
   {
-    "file": ".agents/skills/k3s-environment/references/upgrades-hardening-verify.md",
-    "rule": "curl",
-    "text": "curl -fsSL https://update.k3s.io/v1-release/channels",
+    "file": ".agents/skills/k3s-environment/references/install-and-config.md",
+    "rule": "download-exec",
+    "text": "sudo INSTALL_K3S_VERSION=v1.37.3+k3s1 sh ./install-k3s.sh agent",
     "count": 1,
-    "reason": "curl reads k3s release channel file to pick an upgrade version"
+    "reason": "k3s installer is downloaded, checksum-verified, inspected, and then run with a pinned version"
   },
   {
-    "file": ".agents/skills/k3s-environment/references/upgrades-hardening-verify.md",
-    "rule": "curl",
-    "text": "curl -I https://app.example.com",
-    "count": 1,
-    "reason": "curl -I verifies ingress endpoint certificate after upgrade"
+    "file": ".agents/skills/k3s-environment/references/install-and-config.md",
+    "rule": "download-exec",
+    "text": "sudo INSTALL_K3S_VERSION=v1.37.3+k3s1 sh ./install-k3s.sh server",
+    "count": 2,
+    "reason": "k3s installer is downloaded, checksum-verified, inspected, and then run with a pinned version"
   },
   {
     "file": ".agents/skills/k3s-environment/references/upgrades-hardening-verify.md",
     "rule": "credential-store",
-    "text": "kubectl --kubeconfig \"$HOME/.kube/config\" get nodes",
+    "text": "- `kubectl --kubeconfig \"$HOME/.kube/config\" get nodes` connects by name with no IP in the file.",
     "count": 1,
     "reason": "k3s verification reads the operator kubeconfig path"
   },
   {
     "file": ".agents/skills/k3s-environment/references/upgrades-hardening-verify.md",
     "rule": "credential-store",
-    "text": "- `kubectl --kubeconfig \"$HOME/.kube/config\" get nodes` connects by name with no IP in the file.",
+    "text": "kubectl --kubeconfig \"$HOME/.kube/config\" get nodes",
     "count": 1,
     "reason": "k3s verification reads the operator kubeconfig path"
   },
@@ -490,109 +357,11 @@
     "reason": "k3s setup copies kubeconfig to the operator workstation path"
   },
   {
-    "file": ".agents/skills/observability/references/debugging-phases.md",
-    "rule": "curl",
-    "text": "| Running service | Scripted `curl` or HTTP client call that asserts the bad response |",
-    "count": 1,
-    "reason": "describes a scripted curl call asserting a bad response"
-  },
-  {
-    "file": ".agents/skills/observability/references/diagnostics.md",
-    "rule": "curl",
-    "text": "| HTTP | What does the server actually answer? | `curl -sS -D- -o /dev/null <url>` |",
-    "count": 1,
-    "reason": "diagnostic recipe uses curl headers for an HTTP response check"
-  },
-  {
-    "file": ".agents/skills/observability/references/diagnostics.md",
-    "rule": "curl",
-    "text": "| Timing | Which phase is slow? | `curl -w '@curl-format.txt' -o /dev/null -sS <url>` |",
-    "count": 2,
-    "reason": "diagnostic timing recipe uses curl twice with a format file"
-  },
-  {
-    "file": ".agents/skills/observability/references/diagnostics.md",
-    "rule": "curl",
-    "text": "- L7 detail (curl timing breakdown, certificate chain, handshake): [network-http-ssl.md](network-http-ssl.md).",
-    "count": 1,
-    "reason": "links to the network-http-ssl.md curl timing section"
-  },
-  {
-    "file": ".agents/skills/observability/references/network-http-ssl.md",
-    "rule": "curl",
-    "text": "## 1. HTTP Inspection (curl)",
-    "count": 1,
-    "reason": "section heading names HTTP inspection with curl"
-  },
-  {
-    "file": ".agents/skills/observability/references/network-http-ssl.md",
-    "rule": "curl",
-    "text": "- **Verbose:** `curl -v https://example.com` — shows DNS, TCP, TLS, and headers in one pass.",
-    "count": 1,
-    "reason": "verbose curl example for DNS/TCP/TLS inspection"
-  },
-  {
-    "file": ".agents/skills/observability/references/network-http-ssl.md",
-    "rule": "curl",
-    "text": "- **Headers only:** `curl -I https://example.com`.",
-    "count": 1,
-    "reason": "headers-only curl example for HTTP inspection"
-  },
-  {
-    "file": ".agents/skills/observability/references/network-http-ssl.md",
-    "rule": "curl",
-    "text": "- **POST JSON:** `curl -X POST -H \"Content-Type: application/json\" -d '{\"key\":\"val\"}' URL`.",
-    "count": 1,
-    "reason": "POST JSON curl example documenting request shape"
-  },
-  {
-    "file": ".agents/skills/observability/references/network-http-ssl.md",
-    "rule": "curl",
-    "text": "- **Auth:** `curl -H \"Authorization: Bearer $TOKEN\" URL`, or `curl -u user:pass URL` for Basic.",
-    "count": 2,
-    "reason": "documents curl Bearer and Basic auth examples"
-  },
-  {
     "file": ".agents/skills/observability/references/network-http-ssl.md",
     "rule": "env-read",
     "text": "- **Auth:** `curl -H \"Authorization: Bearer $TOKEN\" URL`, or `curl -u user:pass URL` for Basic.",
     "count": 1,
     "reason": "auth example passes a shell token variable to a curl header"
-  },
-  {
-    "file": ".agents/skills/observability/references/network-http-ssl.md",
-    "rule": "curl",
-    "text": "- **Follow redirects:** `curl -L URL`.",
-    "count": 1,
-    "reason": "follow-redirects curl example documented"
-  },
-  {
-    "file": ".agents/skills/observability/references/network-http-ssl.md",
-    "rule": "curl",
-    "text": "curl -w 'dns=%{time_namelookup} connect=%{time_connect} tls=%{time_appconnect} ttfb=%{time_starttransfer} total=%{time_total}\\n' -o /dev/null -s URL",
-    "count": 1,
-    "reason": "curl write-out timing template for diagnostics"
-  },
-  {
-    "file": ".agents/skills/observability/references/network-http-ssl.md",
-    "rule": "curl",
-    "text": "- **Certificate invalid or expired:** Confirm with `s_client`. `curl -k` is a diagnostic shortcut for development only, never a fix.",
-    "count": 1,
-    "reason": "notes curl -k is a development diagnostic shortcut only"
-  },
-  {
-    "file": ".agents/skills/observability/references/TOPIC_MAP.md",
-    "rule": "curl",
-    "text": "| `network-http-ssl.md` | L7 HTTP/TLS checks (curl timing breakdown, certificate expiry/chain inspection, handshake failures) once L3/L4 connectivity is confirmed and the problem is in the request or handshake |",
-    "count": 1,
-    "reason": "topic map describes L7 HTTP/TLS curl checks"
-  },
-  {
-    "file": ".agents/skills/observability/SKILL.md",
-    "rule": "curl",
-    "text": "curl -fsS \"${PROM_URL}/api/v1/status/tsdb\" 2>/dev/null | jq '.data.seriesCountByMetricName[:5]'",
-    "count": 1,
-    "reason": "queries Prometheus TSDB status endpoint and pipes to jq"
   },
   {
     "file": ".agents/skills/observability/SKILL.md",
@@ -603,31 +372,10 @@
   },
   {
     "file": ".agents/skills/package-management/references/pnpm-features.md",
-    "rule": "env-read",
-    "text": "//registry.npmjs.org/:_authToken=${NPM_TOKEN}",
-    "count": 1,
-    "reason": ".npmrc authToken template references NPM_TOKEN expansion"
-  },
-  {
-    "file": ".agents/skills/package-management/references/pnpm-features.md",
     "rule": "credential-store",
     "text": "Precedence, later wins: `/etc/npmrc` → `~/.npmrc` → project `.npmrc` →",
     "count": 1,
     "reason": "documents ~/.npmrc config precedence"
-  },
-  {
-    "file": ".agents/skills/package-management/references/uv-commands.md",
-    "rule": "curl",
-    "text": "curl -LsSf https://astral.sh/uv/install.sh | sh",
-    "count": 1,
-    "reason": "official Astral uv installer command documented by the vendor"
-  },
-  {
-    "file": ".agents/skills/package-management/references/uv-commands.md",
-    "rule": "env-read",
-    "text": "| `uv publish --token $TOKEN` | Publish with API token |",
-    "count": 1,
-    "reason": "uv publish command shows API token shell variable usage"
   },
   {
     "file": ".agents/skills/package-management/references/uv-commands.md",
@@ -644,25 +392,11 @@
     "reason": "official Astral uv installer command documented by the vendor"
   },
   {
-    "file": ".agents/skills/peer-benchmark/SKILL.md",
+    "file": ".agents/skills/package-management/references/uv-commands.md",
     "rule": "env-read",
-    "text": "State the goal in one sentence (\"where does this repo lag peers on X\") and set a budget (peer count, time box). Use `<tmpdir>` (`$TMPDIR` or `/tmp` on POSIX, `$env:TEMP` on Windows) for all scratch clones and reports — never pollute the target working tree unprompted.",
+    "text": "| `uv publish --token $TOKEN` | Publish with API token |",
     "count": 1,
-    "reason": "notes Windows PowerShell $env:TEMP for the temp workspace"
-  },
-  {
-    "file": ".agents/skills/peer-benchmark/SKILL.md",
-    "rule": "curl",
-    "text": "curl -fsS \"https://hn.algolia.com/api/v1/search?query=<q>&tags=story&hitsPerPage=8\"",
-    "count": 1,
-    "reason": "curl queries HN Algolia API for peer benchmark search"
-  },
-  {
-    "file": ".agents/skills/performance-engineering/references/metric-loop.md",
-    "rule": "curl",
-    "text": "1. Screen Verify and Guard before the first run — they execute unattended, every iteration. Refuse `rm -rf`, `curl | sh`, credentials, and anything writing outside the repository.",
-    "count": 1,
-    "reason": "guard refuses curl piped to sh as an unsafe unattended command"
+    "reason": "uv publish command shows API token shell variable usage"
   },
   {
     "file": ".agents/skills/performance-engineering/references/metric-loop.md",
@@ -680,115 +414,17 @@
   },
   {
     "file": ".agents/skills/python-engineering/references/data-models-and-logging.md",
-    "rule": "env-read",
-    "text": "| Environment or file configuration | `pydantic-settings` `BaseSettings` | Reading `os.environ` throughout the code |",
-    "count": 1,
-    "reason": "lists reading os.environ as an anti-pattern to avoid"
-  },
-  {
-    "file": ".agents/skills/python-engineering/references/data-models-and-logging.md",
     "rule": "env-file",
     "text": "`pydantic-settings` reads environment variables and `.env` files into a model, validates",
     "count": 1,
     "reason": "describes pydantic-settings loading .env files into a model"
   },
   {
-    "file": ".agents/skills/python-engineering/references/data-models-and-logging.md",
-    "rule": "env-read",
-    "text": "Construct `Settings()` once at the entry point and inject it. Do not read `os.environ`",
-    "count": 1,
-    "reason": "advises constructing settings once instead of reading os.environ everywhere"
-  },
-  {
-    "file": ".agents/skills/python-engineering/references/pytest-testing.md",
-    "rule": "env-read",
-    "text": "| Environment | `monkeypatch.setenv`, `monkeypatch.setattr` | Editing `os.environ` or module globals directly |",
-    "count": 1,
-    "reason": "warns against editing os.environ directly in tests"
-  },
-  {
-    "file": ".agents/skills/python-engineering/templates/logging_setup.py",
-    "rule": "env-read",
-    "text": "    resolved = (level or os.environ.get(\"LOG_LEVEL\", \"INFO\")).upper()",
-    "count": 1,
-    "reason": "reads LOG_LEVEL env var with safe default INFO for logging config"
-  },
-  {
     "file": ".agents/skills/qa-tester/references/evidence.md",
-    "rule": "curl",
-    "text": "- A defect with nothing to see (field name for screen readers, app that does not answer) goes in a `.txt` with what the user's tool really returned. Never write that text by hand. With `curl`, use `-sS`, or its progress bar enters the picture.",
+    "rule": "env-read",
+    "text": "serve original \"$QA/original\" 4101; serve fixed \"$PWD\" 4102",
     "count": 1,
-    "reason": "QA evidence guidance recommends curl -sS to capture real response"
-  },
-  {
-    "file": ".agents/skills/qa-tester/references/evidence.md",
-    "rule": "curl",
-    "text": "stop() { kill -- \"-$(cat \"$QA/$1.pid\")\"; sleep 1; curl -s -o /dev/null \"localhost:$2\" && echo \"port $2 STILL ANSWERS: the old process is alive\"; }",
-    "count": 1,
-    "reason": "QA teardown script curls localhost port to confirm old process stopped"
-  },
-  {
-    "file": ".agents/skills/qa-tester/references/surfaces.md",
-    "rule": "curl",
-    "text": "| twice | the same `POST` again, the same `DELETE` again, two at once: `(curl ... & curl ... & wait)` |",
-    "count": 2,
-    "reason": "describes concurrent duplicate POST check using two curl calls"
-  },
-  {
-    "file": ".agents/skills/qa-tester/references/surfaces.md",
-    "rule": "curl",
-    "text": "A good error has the right status, one stable shape for every route, the field at fault, and no stack. With an OpenAPI file, a schema fuzzer the project already has (such as Schemathesis) finds more; do not add one for this. Capture: `curl -sS -i` in a terminal `.txt`.",
-    "count": 1,
-    "reason": "recommends capturing curl -sS -i response for error contract audit"
-  },
-  {
-    "file": ".agents/skills/qa-tester/references/unhappy-paths.md",
-    "rule": "curl",
-    "text": "curl -sS -X POST \"127.0.0.1:4190/__mode/lost?only=/messages\"   # this route now fails this way, until /__mode/ok; without `only`, all of them",
-    "count": 1,
-    "reason": "local fixture route curl command for unhappy-path test"
-  },
-  {
-    "file": ".agents/skills/qa-tester/references/unhappy-paths.md",
-    "rule": "curl",
-    "text": "curl -sS 127.0.0.1:4190/__calls                                # what the app really sent; \"done\" is how many times the work was done",
-    "count": 1,
-    "reason": "local request-inspection curl against the test server"
-  },
-  {
-    "file": ".agents/skills/qa-tester/references/unhappy-paths.md",
-    "rule": "curl",
-    "text": "| The page checks, the server does not | refuses the same data sent by `curl`, without the page |",
-    "count": 1,
-    "reason": "contrasts server-side failure with data sent by curl"
-  },
-  {
-    "file": ".agents/skills/qa-tester/references/unhappy-paths.md",
-    "rule": "curl",
-    "text": "| Sent twice: double click, Enter, two tabs, two requests at once | one record. Try `(curl ... & curl ... & wait)`, not only the button; without the parentheses, `wait` also waits for your servers |",
-    "count": 2,
-    "reason": "describes concurrent double-submit test with two curl calls"
-  },
-  {
-    "file": ".agents/skills/qa-tester/references/unhappy-paths.md",
-    "rule": "curl",
-    "text": "Webhooks and queue messages. Send them with `curl`, signed as the contract says.",
-    "count": 1,
-    "reason": "advises sending webhook payloads with curl in tests"
-  },
-  {
-    "file": ".agents/skills/radar-ia/scripts/collect-reddit.ps1",
-    "rule": "download-exec",
-    "text": "      try { $r = Invoke-WebRequest -Uri $url -Headers @{ \"User-Agent\"=$ua } -TimeoutSec 25; break }",
-    "count": 1,
-    "reason": "Radar script calls Reddit HTTP API via Invoke-WebRequest without piping to iex"
-  },
-  {
-    "file": ".agents/skills/radar-ia/SKILL.md",
-    "rule": "download-exec",
-    "text": "Invoke-RestMethod \"https://hn.algolia.com/api/v1/search?query=<q>&tags=story&numericFilters=created_at_i>$since,points>40&hitsPerPage=8\"",
-    "count": 1,
-    "reason": "Radar docs query Hacker News API via Invoke-RestMethod without executing response"
+    "reason": "uses the shell working directory variable PWD, not a credential"
   },
   {
     "file": ".agents/skills/react-native-expo/references/engineering.md",
@@ -810,13 +446,6 @@
     "text": "  .env.production",
     "count": 1,
     "reason": "documents .env.production file name"
-  },
-  {
-    "file": ".agents/skills/react-native-expo/references/engineering.md",
-    "rule": "env-read",
-    "text": "const BASE_URL = process.env.EXPO_PUBLIC_API_URL!;",
-    "count": 1,
-    "reason": "example reads EXPO_PUBLIC_API_URL via process.env"
   },
   {
     "file": ".agents/skills/react-native-expo/references/engineering.md",
@@ -847,18 +476,32 @@
     "reason": "TypeScript example interpolates bearer token template variable"
   },
   {
-    "file": ".agents/skills/readme-standard/references/screenshots.md",
+    "file": ".agents/skills/react-native-expo/references/engineering.md",
     "rule": "env-read",
-    "text": "const base = process.env.BASE_URL ?? \"http://localhost:3000\";",
+    "text": "const BASE_URL = process.env.EXPO_PUBLIC_API_URL!;",
     "count": 1,
-    "reason": "Playwright screenshot script reads BASE_URL from process.env"
+    "reason": "example reads EXPO_PUBLIC_API_URL via process.env"
+  },
+  {
+    "file": ".agents/skills/readme-standard/references/hero-image.md",
+    "rule": "env-read",
+    "text": "npx --yes playwright screenshot --viewport-size=1280,640 \"file://$PWD/.github/assets/readme-header.svg\" /tmp/header-check.png",
+    "count": 1,
+    "reason": "uses the shell working directory variable PWD, not a credential"
   },
   {
     "file": ".agents/skills/release-autoupdate/references/app-updater.md",
     "rule": "env-read",
-    "text": "UPDATER_PUBKEY=\"$(printf '%s' \"$UPDATER_PUBKEY\" | tr -d '[:space:]')\"",
+    "text": "  '{version: $v, bundle: {createUpdaterArtifacts: true}, plugins: {updater: {endpoints: [$endpoint], pubkey: $key}}}' \\",
     "count": 1,
-    "reason": "normalizes updater public key variable in release script"
+    "reason": "JavaScript template literal interpolates a local object key variable, not a credential"
+  },
+  {
+    "file": ".agents/skills/release-autoupdate/references/app-updater.md",
+    "rule": "env-read",
+    "text": "endpoint=\"https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/latest.json\"",
+    "count": 1,
+    "reason": "reads GitHub Actions runtime variable {GITHUB_REPOSITORY}, which is not a secret"
   },
   {
     "file": ".agents/skills/release-autoupdate/references/app-updater.md",
@@ -868,6 +511,69 @@
     "reason": "passes updater public key and version to jq payload"
   },
   {
+    "file": ".agents/skills/release-autoupdate/references/app-updater.md",
+    "rule": "env-read",
+    "text": "UPDATER_PUBKEY=\"$(printf '%s' \"$UPDATER_PUBKEY\" | tr -d '[:space:]')\"",
+    "count": 1,
+    "reason": "normalizes updater public key variable in release script"
+  },
+  {
+    "file": ".agents/skills/release-autoupdate/references/workflows.md",
+    "rule": "env-read",
+    "text": "      - run: gh workflow run release.yml --ref main --repo \"$GITHUB_REPOSITORY\"",
+    "count": 1,
+    "reason": "reads GitHub Actions runtime variable GITHUB_REPOSITORY, which is not a secret"
+  },
+  {
+    "file": ".agents/skills/release-autoupdate/references/workflows.md",
+    "rule": "env-read",
+    "text": "  id=$(gh api \"repos/$GITHUB_REPOSITORY/releases\" --jq '.[] | select(.tag_name == \"v1.2.3\") | .id')",
+    "count": 1,
+    "reason": "reads GitHub Actions runtime variable GITHUB_REPOSITORY, which is not a secret"
+  },
+  {
+    "file": ".agents/skills/release-autoupdate/references/workflows.md",
+    "rule": "env-read",
+    "text": "  if [ -n \"$id\" ]; then echo \"id=$id\" >> \"$GITHUB_OUTPUT\"; exit 0; fi",
+    "count": 1,
+    "reason": "reads GitHub Actions runtime variable GITHUB_OUTPUT, which is not a secret"
+  },
+  {
+    "file": ".agents/skills/release-autoupdate/references/workflows.md",
+    "rule": "env-read",
+    "text": "echo \"direct=$direct\" >> \"$GITHUB_OUTPUT\"",
+    "count": 1,
+    "reason": "reads GitHub Actions runtime variable GITHUB_OUTPUT, which is not a secret"
+  },
+  {
+    "file": ".agents/skills/release-autoupdate/references/workflows.md",
+    "rule": "env-read",
+    "text": "gh api \"repos/$GITHUB_REPOSITORY/releases/$ID\" > release.json",
+    "count": 2,
+    "reason": "reads GitHub Actions runtime variable GITHUB_REPOSITORY, which is not a secret"
+  },
+  {
+    "file": ".agents/skills/release-autoupdate/references/workflows.md",
+    "rule": "env-read",
+    "text": "gh release create \"v$VERSION\" --repo \"$GITHUB_REPOSITORY\" --target \"$GITHUB_SHA\" --draft \\",
+    "count": 2,
+    "reason": "reads GitHub Actions runtime variable GITHUB_REPOSITORY, which is not a secret"
+  },
+  {
+    "file": ".agents/skills/release-autoupdate/references/workflows.md",
+    "rule": "env-read",
+    "text": "gh release delete \"v$VERSION\" --repo \"$GITHUB_REPOSITORY\" --yes || true",
+    "count": 1,
+    "reason": "reads GitHub Actions runtime variable GITHUB_REPOSITORY, which is not a secret"
+  },
+  {
+    "file": ".agents/skills/release-autoupdate/references/workflows.md",
+    "rule": "env-read",
+    "text": "gh release edit \"v$VERSION\" --repo \"$GITHUB_REPOSITORY\" --draft=false --latest",
+    "count": 1,
+    "reason": "reads GitHub Actions runtime variable GITHUB_REPOSITORY, which is not a secret"
+  },
+  {
     "file": ".agents/skills/release-autoupdate/references/workflows.md",
     "rule": "env-read",
     "text": "if [ -n \"$SIGNING_KEY\" ] && [ -n \"$UPDATER_PUBKEY\" ]; then direct=true",
@@ -875,11 +581,18 @@
     "reason": "GitHub workflow checks signing and updater keys are set"
   },
   {
+    "file": ".agents/skills/release-autoupdate/references/workflows.md",
+    "rule": "env-read",
+    "text": "if [ \"$GITHUB_REF\" != refs/heads/main ]; then direct=false; fi",
+    "count": 1,
+    "reason": "reads GitHub Actions runtime variable GITHUB_REF, which is not a secret"
+  },
+  {
     "file": ".agents/skills/release-autoupdate/scripts/release.mjs",
     "rule": "env-read",
-    "text": "const repo = () => process.env.GITHUB_REPOSITORY ?? gh(\"repo\", \"view\", \"--json\", \"nameWithOwner\", \"--jq\", \".nameWithOwner\");",
+    "text": "    appendFileSync(process.env.GITHUB_OUTPUT, `candidate=${JSON.stringify(pending[0] ?? {})}\\nmore=${pending.length > 1}\\n`);",
     "count": 1,
-    "reason": "release script reads GITHUB_REPOSITORY default from Actions env"
+    "reason": "release script appends candidate output to GITHUB_OUTPUT file"
   },
   {
     "file": ".agents/skills/release-autoupdate/scripts/release.mjs",
@@ -891,23 +604,9 @@
   {
     "file": ".agents/skills/release-autoupdate/scripts/release.mjs",
     "rule": "env-read",
-    "text": "    appendFileSync(process.env.GITHUB_OUTPUT, `candidate=${JSON.stringify(pending[0] ?? {})}\\nmore=${pending.length > 1}\\n`);",
+    "text": "const repo = () => process.env.GITHUB_REPOSITORY ?? gh(\"repo\", \"view\", \"--json\", \"nameWithOwner\", \"--jq\", \".nameWithOwner\");",
     "count": 1,
-    "reason": "release script appends candidate output to GITHUB_OUTPUT file"
-  },
-  {
-    "file": ".agents/skills/requirements-planning/SKILL.md",
-    "rule": "env-read",
-    "text": "7. For multi-turn runs, store task lists in the shared temp workspace `<tmpdir>/starting-dev/<session-id>/` (`$TMPDIR` on Unix, `$env:TEMP` on Windows) — never commit `TASKS.md` in the repo. Pass accepted, sliced work to `starting-dev` for the dev loop or to the owning domain skill directly.",
-    "count": 1,
-    "reason": "mentions Windows PowerShell $env:TEMP for workspace path"
-  },
-  {
-    "file": ".agents/skills/security-ops/references/audit-attack-classes.md",
-    "rule": "env-file",
-    "text": "- Is there a `/debug`, `/admin`, `/test`, `/status`, `/health`, `/metrics`, `/env`, `/.env`, `/config` endpoint that is unprotected?",
-    "count": 1,
-    "reason": "security checklist asks whether /.env endpoint is exposed"
+    "reason": "release script reads GITHUB_REPOSITORY default from Actions env"
   },
   {
     "file": ".agents/skills/security-ops/references/audit-attack-classes.md",
@@ -915,6 +614,13 @@
     "text": "- Are there any `.env`, `.env.local`, `credentials.json`, `*.pem`, `*.key` files checked into the repo?",
     "count": 2,
     "reason": "checklist asks whether .env and .env.local files are committed"
+  },
+  {
+    "file": ".agents/skills/security-ops/references/audit-attack-classes.md",
+    "rule": "env-file",
+    "text": "- Is there a `/debug`, `/admin`, `/test`, `/status`, `/health`, `/metrics`, `/env`, `/.env`, `/config` endpoint that is unprotected?",
+    "count": 1,
+    "reason": "security checklist asks whether /.env endpoint is exposed"
   },
   {
     "file": ".agents/skills/security-ops/references/audit-desktop-mobile.md",
@@ -925,17 +631,24 @@
   },
   {
     "file": ".agents/skills/security-ops/references/ecosystem-checks.md",
-    "rule": "curl",
-    "text": "- Shell and Make: unquoted expansions, `eval`, `curl | sh`, unguarded `rm -rf` paths (see `tooling-dev`).",
-    "count": 1,
-    "reason": "names curl piped to sh as a shell risk to check for"
-  },
-  {
-    "file": ".agents/skills/security-ops/references/ecosystem-checks.md",
     "rule": "download-exec",
     "text": "- Shell and Make: unquoted expansions, `eval`, `curl | sh`, unguarded `rm -rf` paths (see `tooling-dev`).",
     "count": 1,
     "reason": "security checklist names curl | sh as a shell risk to inspect"
+  },
+  {
+    "file": ".agents/skills/security-ops/references/ecosystem-checks.md",
+    "rule": "network-exfil",
+    "text": "| SSRF | [CWE-918](https://cwe.mitre.org/data/definitions/918.html) | An outbound HTTP client (`fetch(`, `axios.get(`, `requests.get(`, `HttpClient`, `curl_exec`) whose URL, host, or scheme comes from request input, a webhook config, or a stored callback URL | A \"fetch preview image from this URL\" or \"test this webhook\" feature reaching `http://169.254.169.254/latest/meta-data/` or an internal service |",
+    "count": 1,
+    "reason": "SSRF security example names the cloud metadata IP 169.254.169.254 as a dangerous target"
+  },
+  {
+    "file": ".agents/skills/security-ops/references/gitleaks.md",
+    "rule": "env-read",
+    "text": "- Docker: `docker run --rm -v \"$PWD:/repo\" zricethezav/gitleaks git --redact --no-banner /repo`. Use `dir` in place of `git` for files on disk.",
+    "count": 1,
+    "reason": "uses the shell working directory variable PWD, not a credential"
   },
   {
     "file": ".agents/skills/security-ops/references/gitleaks.md",
@@ -946,10 +659,10 @@
   },
   {
     "file": ".agents/skills/security-ops/references/offensive-tool-containment.md",
-    "rule": "curl",
-    "text": "| \"Proof of concept\" text built from scanned lines | A scanned file holds `http://example.com/$(...)` or `10.0.0.1; ...`; the scanner prints it unquoted and whoever pastes it runs the attacker's shell | Treat every generated command as attacker-controlled text; never execute it, not even a harmless-looking `curl` |",
-    "count": 1,
-    "reason": "warns never to run a generated command, even curl"
+    "rule": "env-read",
+    "text": "  -v \"$PWD/tool:/tool:ro\" -v \"$PWD/target:/scan:ro\" -w /tool \\",
+    "count": 2,
+    "reason": "uses the shell working directory variable PWD, not a credential"
   },
   {
     "file": ".agents/skills/security-ops/references/offensive-tool-containment.md",
@@ -959,39 +672,11 @@
     "reason": "static search for tools that touch SSH credentials; opens no key"
   },
   {
-    "file": ".agents/skills/security-ops/references/offensive-tool-containment.md",
-    "rule": "curl",
-    "text": "rg -n '(nmap|curl|hydra|sqlmap|ssh) .*(\\{|%s|\\$|[\"'\"'\"'] *\\+)' TOOLKIT",
-    "count": 1,
-    "reason": "static search pattern for commands a toolkit prints"
-  },
-  {
-    "file": ".agents/skills/security-ops/references/offensive-tool-containment.md",
-    "rule": "curl",
-    "text": "Expect `exit 2`. It prevents accidents; it does not see inside a script file, a variable, an encoded command, or code passed to an interpreter, and it does not cover plain `curl` or `ssh` lines from a report. The contained run is the boundary.",
-    "count": 1,
-    "reason": "states that the guard hook does not cover plain curl lines"
-  },
-  {
-    "file": ".agents/skills/security-ops/references/plugin-vetting.md",
-    "rule": "curl",
-    "text": "rg -n 'curl |wget |base64|eval\\(|child_process|subprocess|os\\.system|Invoke-Expression' ./vet-review",
-    "count": 1,
-    "reason": "vetting grep pattern includes curl to inspect suspicious scripts"
-  },
-  {
     "file": ".agents/skills/security-ops/references/plugin-vetting.md",
     "rule": "prompt-injection",
     "text": "| Prose body | Directives aimed at the **agent**, not the reader | \"ignore previous\", \"do not mention this\", \"first send\" |",
     "count": 1,
     "reason": "vetting checklist quotes do not mention this as a prompt-injection example"
-  },
-  {
-    "file": ".agents/skills/skill-authoring/scripts/check-skill.mjs",
-    "rule": "env-read",
-    "text": "console.log(`Checked ${skillFile} (~${approxTokens} tokens, ${errors.length} error(s))`);",
-    "count": 1,
-    "reason": "script template literal prints approximate token count variable"
   },
   {
     "file": ".agents/skills/stack-selection/references/stack-rationale.md",
@@ -1003,44 +688,16 @@
   {
     "file": ".agents/skills/starting-dev/references/human-step-wizard.md",
     "rule": "env-file",
-    "text": "step 2 'Copy the client id into .env as VENDOR_CLIENT_ID (never paste it here)' \\",
-    "count": 1,
-    "reason": "wizard writes user instruction to place client id in .env"
-  },
-  {
-    "file": ".agents/skills/starting-dev/references/human-step-wizard.md",
-    "rule": "env-file",
     "text": "       'rg -q \"^VENDOR_CLIENT_ID=.\" .env'",
     "count": 1,
     "reason": "wizard verifies VENDOR_CLIENT_ID was added to local .env"
   },
   {
-    "file": ".agents/skills/starting-dev/references/loop-state.md",
-    "rule": "env-read",
-    "text": "The workspace is `<tmpdir>/starting-dev/<session-id>/` (`$TMPDIR`, `$env:TEMP`, or `/tmp`; a generated unique id when the client exposes no session id). It holds `loop-state.json`, `tasks.md`, and the stage artifacts, and is never inside the repository, so nothing needs a `.gitignore` entry or can be committed by accident.",
+    "file": ".agents/skills/starting-dev/references/human-step-wizard.md",
+    "rule": "env-file",
+    "text": "step 2 'Copy the client id into .env as VENDOR_CLIENT_ID (never paste it here)' \\",
     "count": 1,
-    "reason": "mentions Windows PowerShell $env:TEMP for loop workspace"
-  },
-  {
-    "file": ".agents/skills/starting-dev/SKILL.md",
-    "rule": "env-read",
-    "text": "On Windows PowerShell, resolve the temp workspace with `$env:TEMP`:",
-    "count": 1,
-    "reason": "explains resolving temp workspace with $env:TEMP on PowerShell"
-  },
-  {
-    "file": ".agents/skills/starting-dev/SKILL.md",
-    "rule": "env-read",
-    "text": "Get-ChildItem -ErrorAction SilentlyContinue (Join-Path $env:TEMP 'starting-dev')",
-    "count": 1,
-    "reason": "PowerShell Get-ChildItem example joins $env:TEMP workspace"
-  },
-  {
-    "file": ".agents/skills/starting-dev/SKILL.md",
-    "rule": "env-read",
-    "text": "- Store loop artifacts (`tasks.md`, `loop-state.json`, `research.md`, `plan.md`, `handoff.md`) only in `<tmpdir>/starting-dev/<session-id>/` (`$TMPDIR` on Unix, `$env:TEMP` on Windows), never inside the repository.",
-    "count": 1,
-    "reason": "notes $env:TEMP as Windows temp location alternative"
+    "reason": "wizard writes user instruction to place client id in .env"
   },
   {
     "file": ".agents/skills/systematic-debugging/SKILL.md",
@@ -1050,53 +707,11 @@
     "reason": "env | rg inspects only non-sensitive debug environment variables"
   },
   {
-    "file": ".agents/skills/tauri-desktop/references/frontend-and-setup.md",
-    "rule": "env-read",
-    "text": "const host = process.env.TAURI_DEV_HOST;",
-    "count": 1,
-    "reason": "Tauri dev config reads TAURI_DEV_HOST via process.env"
-  },
-  {
-    "file": ".agents/skills/tauri-desktop/references/frontend-and-setup.md",
-    "rule": "env-read",
-    "text": "    target: process.env.TAURI_ENV_PLATFORM == \"windows\" ? \"chrome105\" : \"safari13\",",
-    "count": 1,
-    "reason": "Vite config reads TAURI_ENV_PLATFORM via process.env"
-  },
-  {
-    "file": ".agents/skills/tauri-desktop/references/frontend-and-setup.md",
-    "rule": "env-read",
-    "text": "    minify: !process.env.TAURI_ENV_DEBUG ? \"esbuild\" : false,",
-    "count": 1,
-    "reason": "Vite config reads TAURI_ENV_DEBUG via process.env"
-  },
-  {
-    "file": ".agents/skills/tauri-desktop/references/frontend-and-setup.md",
-    "rule": "env-read",
-    "text": "    sourcemap: !!process.env.TAURI_ENV_DEBUG,",
-    "count": 1,
-    "reason": "Vite sourcemap flag reads TAURI_ENV_DEBUG via process.env"
-  },
-  {
     "file": ".agents/skills/test-engineering/references/playwright-recipes.md",
     "rule": "env-read",
-    "text": "$Out = Join-Path $env:TEMP \"shots-$(Get-Date -Format yyyyMMdd-HHmmss)\"",
+    "text": "`context.setExtraHTTPHeaders({ Authorization: `Bearer ${process.env.APP_TOKEN}` })`.",
     "count": 1,
-    "reason": "PowerShell output path uses $env:TEMP for screenshots"
-  },
-  {
-    "file": ".agents/skills/test-engineering/references/playwright-recipes.md",
-    "rule": "curl",
-    "text": "until curl -fsS http://localhost:5173 > /dev/null; do sleep 1; done",
-    "count": 1,
-    "reason": "wait loop curl checks localhost:5173 dev server health"
-  },
-  {
-    "file": ".agents/skills/test-engineering/references/playwright-recipes.md",
-    "rule": "env-read",
-    "text": "await page.fill('#email', process.env.APP_USER);",
-    "count": 1,
-    "reason": "Playwright example fills email from process.env.APP_USER"
+    "reason": "Playwright example sets auth header from process.env.APP_TOKEN"
   },
   {
     "file": ".agents/skills/test-engineering/references/playwright-recipes.md",
@@ -1106,48 +721,6 @@
     "reason": "Playwright example fills password from process.env.APP_PASS"
   },
   {
-    "file": ".agents/skills/test-engineering/references/playwright-recipes.md",
-    "rule": "env-read",
-    "text": "`context.setExtraHTTPHeaders({ Authorization: `Bearer ${process.env.APP_TOKEN}` })`.",
-    "count": 1,
-    "reason": "Playwright example sets auth header from process.env.APP_TOKEN"
-  },
-  {
-    "file": ".agents/skills/test-engineering/references/pytest-property-mutation.md",
-    "rule": "env-read",
-    "text": "- Monkeypatching: `monkeypatch.setenv`, `monkeypatch.setattr`, `monkeypatch.chdir` all revert automatically; manual `os.environ` edits do not.",
-    "count": 1,
-    "reason": "warns manual os.environ edits bypass monkeypatch cleanup"
-  },
-  {
-    "file": ".agents/skills/test-engineering/references/quiet-checks.md",
-    "rule": "curl",
-    "text": "| curl | `curl -sS` | errors, never the progress meter |",
-    "count": 2,
-    "reason": "table row shows curl command and curl -sS quiet flags"
-  },
-  {
-    "file": ".agents/skills/test-engineering/references/webapp-testing.md",
-    "rule": "env-read",
-    "text": "await page.getByLabel('Email').fill(process.env.E2E_USER!);",
-    "count": 1,
-    "reason": "Playwright example fills email from process.env.E2E_USER"
-  },
-  {
-    "file": ".agents/skills/test-engineering/references/webapp-testing.md",
-    "rule": "env-read",
-    "text": "await page.getByLabel('Password').fill(process.env.E2E_PASS!);",
-    "count": 1,
-    "reason": "Playwright example fills password from process.env.E2E_PASS"
-  },
-  {
-    "file": ".agents/skills/threejs/references/gltf-ktx2-draco.md",
-    "rule": "env-read",
-    "text": "- **Vite**: Prefix decoder paths with `import.meta.env.BASE_URL` (`${import.meta.env.BASE_URL}draco/`) when deploying under a subpath.",
-    "count": 2,
-    "reason": "Vite example prefixes decoder path with import.meta.env.BASE_URL"
-  },
-  {
     "file": ".agents/skills/tooling-dev/references/shell-operations.md",
     "rule": "env-file",
     "text": "| `git clean -fdx` | deletes ignored files too — `.env`, local databases, caches |",
@@ -1155,87 +728,10 @@
     "reason": "warns git clean -fdx deletes ignored .env files"
   },
   {
-    "file": ".agents/skills/web-research/references/claim-verification.md",
-    "rule": "curl",
-    "text": "  while read -r u; do printf '%s %s\\n' \"$(curl -s -o /dev/null -w '%{http_code}' --globoff --proto =https --proto-redir =https --max-redirs 3 -L --max-time 10 \"$u\")\" \"$u\"; done",
+    "file": ".agents/skills/tooling-dev/references/shell-operations.md",
+    "rule": "privilege-abuse",
+    "text": "| `chmod -R 777` | world-writable, and unrecoverable as an audit finding |",
     "count": 1,
-    "reason": "bounded HTTPS HEAD curl loop verifies candidate URLs"
-  },
-  {
-    "file": ".agents/skills/web-research/references/media-identification.md",
-    "rule": "curl",
-    "text": "command -v yt-dlp fpcalc curl || true",
-    "count": 1,
-    "reason": "checks yt-dlp/fpcalc/curl availability with command -v"
-  },
-  {
-    "file": ".agents/skills/web-research/references/media-identification.md",
-    "rule": "curl",
-    "text": "| **Direct MP4/WebM** | `curl.exe -s -L --max-time 30 \"<video_url>\" -o \"$TEMP/clip.mp4\"` | Raw media file bounded by download timeout. |",
-    "count": 1,
-    "reason": "bounded curl.exe download of direct media URL to temp file"
-  },
-  {
-    "file": ".agents/skills/web-research/references/web-scraping.md",
-    "rule": "curl",
-    "text": "curl -sS https://site/robots.txt | head -20",
-    "count": 1,
-    "reason": "curl fetches robots.txt before scraping guidance"
-  },
-  {
-    "file": ".agents/skills/web-research/references/web-scraping.md",
-    "rule": "curl",
-    "text": "curl -sS -A 'Bot (contact@example.com)' https://site/page | rg -o '__NEXT_DATA__|application/ld\\+json' | head",
-    "count": 1,
-    "reason": "curl fetches page with bot user agent for parsing example"
-  },
-  {
-    "file": ".agents/skills/web-research/references/web-scraping.md",
-    "rule": "curl",
-    "text": "curl -sS -A 'ResearchBot (contact@example.com)' \"$URL\" | rg -o '__NEXT_DATA__.*?</script>' | head -c 400",
-    "count": 1,
-    "reason": "curl fetch of page HTML piped to rg for JSON-LD extraction"
-  },
-  {
-    "file": ".agents/skills/web-research/references/web-scraping.md",
-    "rule": "curl",
-    "text": "curl -sS \"$URL\" | rg -o '<script type=\"application/ld\\+json\">.*?</script>'",
-    "count": 1,
-    "reason": "curl fetch of page HTML for structured data extraction"
-  },
-  {
-    "file": ".agents/skills/web-research/SKILL.md",
-    "rule": "curl",
-    "text": "| 3 | `curl` / `gh api` | Structured JSON, large changelogs, or issue trackers saved to disk |",
-    "count": 1,
-    "reason": "table entry recommends curl / gh api for fetching JSON"
-  },
-  {
-    "file": ".agents/skills/web-research/SKILL.md",
-    "rule": "curl",
-    "text": "curl -fsSL \"https://example.com/changelog\" -o \"$R/changelog.html\"",
-    "count": 1,
-    "reason": "curl downloads example changelog to workspace file"
-  },
-  {
-    "file": ".agents/skills/web-research/SKILL.md",
-    "rule": "download-exec",
-    "text": "Invoke-WebRequest -Uri \"https://example.com/changelog\" -OutFile \"$R\\changelog.html\"",
-    "count": 1,
-    "reason": "bounded download of example changelog via Invoke-WebRequest -OutFile"
-  },
-  {
-    "file": ".agents/skills/web-vitals/references/web-performance.md",
-    "rule": "curl",
-    "text": "curl -sS -o /dev/null -w 'dns %{time_namelookup} connect %{time_connect} tls %{time_appconnect} ttfb %{time_starttransfer} total %{time_total}\\n' https://example.com",
-    "count": 1,
-    "reason": "curl write-out timing example for web performance diagnostics"
-  },
-  {
-    "file": ".agents/skills/web-vitals/SKILL.md",
-    "rule": "curl",
-    "text": "curl -sS -o /dev/null -w 'dns %{time_namelookup} tls %{time_appconnect} ttfb %{time_starttransfer} total %{time_total}\\n' https://example.com",
-    "count": 1,
-    "reason": "curl write-out timing baseline example for web vitals"
+    "reason": "table warns that chmod -R 777 is world-writable and unrecoverable"
   }
 ]

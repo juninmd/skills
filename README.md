@@ -459,6 +459,8 @@ CI=true pnpm run validate
 
 The security linter normalizes Unicode and homoglyphs, decodes base64 and hex payloads, decodes UTF-16 files, inspects ZIP archives and executables, reports symlinks, and lists skipped binary files. It is static and fails closed on allowlist drift; review new allowlist entries and scan paraphrased or image-rendered instructions with a model.
 
+For changed or external skills, the optional LLM semantic audit (`pnpm run skills:audit:llm -- <path>`, requires `OPENCODE_API_KEY`) runs with zero tools and treats the skill text as untrusted data; its verdict is advisory and is not part of `validate`.
+
 Inspect routing and budget detail with `pnpm run evals`, `pnpm run tokens:report`, `pnpm run skills:scorecard -- <skill>`, and `pnpm run skills:handoffs -- --check` (add `--mermaid` to export the cross-skill handoff graph). Dependency or install-policy changes also require `pnpm run dependencies:check`; the [dependency policy](docs/dependency-policy.md) lists the controls.
 
 > [!WARNING]

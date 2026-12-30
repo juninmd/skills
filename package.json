@@ -12,6 +12,7 @@
     "plugins:generate": "node .agents/tools/generate-plugins.mjs",
     "skills:validate": "node .agents/tools/validate-agents.mjs .agents",
     "skills:lint:security": "node .agents/tools/check-skill-security.mjs",
+    "skills:audit:llm": "node .agents/tools/audit-skill-llm.mjs",
     "skills:evaluate": "node .agents/tools/skill-evaluator.mjs",
     "skills:evaluate:changed": "node .agents/tools/skill-evaluator.mjs --changed --base origin/master",
     "skills:explain": "node .agents/tools/explain-routing.mjs",
