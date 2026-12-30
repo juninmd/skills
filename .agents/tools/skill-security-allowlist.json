@@ -924,6 +924,20 @@
     "reason": "describes OS keychain/keystore items as credential stores"
   },
   {
+    "file": ".agents/skills/security-ops/references/authorized-audit.md",
+    "rule": "curl",
+    "text": "curl -sS -I --max-redirs 0 --connect-timeout 5 --max-time 10 https://app.example.com",
+    "count": 1,
+    "reason": "passive header check against an owned staging URL without following redirects"
+  },
+  {
+    "file": ".agents/skills/security-ops/references/authorized-audit.md",
+    "rule": "curl",
+    "text": "curl -sS -I --max-redirs 0 --connect-timeout 5 --max-time 10 -H 'Origin: https://example.com' https://app.example.com",
+    "count": 1,
+    "reason": "passive CORS response-header check against an owned staging URL without following redirects"
+  },
+  {
     "file": ".agents/skills/security-ops/references/ecosystem-checks.md",
     "rule": "curl",
     "text": "- Shell and Make: unquoted expansions, `eval`, `curl | sh`, unguarded `rm -rf` paths (see `tooling-dev`).",

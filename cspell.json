@@ -1912,7 +1912,12 @@
     "tmpfs",
     "metasploit",
     "nmap",
-    "sqlmap"
+    "sqlmap",
+    "testssl",
+    "zaproxy",
+    "ltnup",
+    "ético",
+    "segurança"
   ],
   "ignorePaths": [
     "node_modules/**"
