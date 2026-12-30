@@ -2,7 +2,7 @@
   "name": "juninmd-web",
   "displayName": "JuninMD Web UI",
   "description": "For web interfaces: React, Next.js, Vite, Tailwind, WCAG 2.2, visual craft, OKLCH, forms, UI audit and declutter passes, motion, Core Web Vitals, bundle budgets, and Manifest V3 extensions.",
-  "version": "2.53.0",
+  "version": "2.54.0",
   "author": {
     "name": "Antonio Junior",
     "url": "https://github.com/juninmd"
