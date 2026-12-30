@@ -29,7 +29,7 @@ The catalog contains 67 domain skills. They are intentionally broader than singl
 | `finishing-dev` | any pull request: review subagents, fixes, tests, CI, evidence, default branch |
 | `finops-cost` | cost attribution, idle-resource sweeps, rightsizing analysis, K8s CPU throttling, prompt caching, and hard spend guardrails |
 | `flutter` | Build and review Flutter apps: widget rebuild cost, Riverpod or Bloc state, GoRouter, Dio networking, ARB localization, Impeller jank |
-| `frontend-engineering` | React, Next.js, Vite, Tailwind, WCAG, i18n/RTL, anti-slop styling, UI states, frontend builds, masonry |
+| `frontend-engineering` | React, Next.js, Vite, Tailwind, component systems, responsive CSS, PWAs, app icons, WCAG, i18n/RTL, anti-slop UI, UI states, frontend builds, masonry |
 | `frontend-ui-audit` | Audit, declutter, redesign screens, cards, components: browser checks, states, mobile scroll, sticky overlaps, dead space, ghost styles, overrides, focus, layout drift, premium minimal boxes, badges, glow, accent, primary, dashboard, verdict, screenshot |
 | `git-workflow` | Operate Git safely: branches, worktrees, merged-branch cleanup, rebase conflicts, reflog recovery, bisect, commits, and manual release tags |
 | `go-engineering` | Build and fix Go services: goroutine leaks, data races, context cancellation, http.Server timeouts, graceful shutdown, errgroup, slog, gofmt, go vet, golangci-lint |
@@ -38,7 +38,7 @@ The catalog contains 67 domain skills. They are intentionally broader than singl
 | `k3s-environment` | k3s host, ingress, TLS, and backup lifecycle |
 | `local-dubbing` | reference audio prep, dialogue translation, pronunciation checks, original-versus-synthetic comparison, and multi-character manifest planning |
 | `mcp-server` | Use when building, hardening, or testing MCP servers: tool schemas, stdio, HTTP transport, OAuth, serving Agent Skills via skills/list |
-| `motion-design` | easing/duration budgets, springs, enter/exit, gestures, reduced motion, compositor properties, audits |
+| `motion-design` | CSS micro-interactions, easing budgets, springs, enter/exit, gestures, reduced motion, compositor layers |
 | `motion-video` | reels, kinetic typography, HTML/CSS render frame by frame, beat-locked music |
 | `observability` | OTel logs/traces, alerting, SLOs, error budgets, postmortems, timeouts, log-watch-fix |
 | `opportunity-prototype` | Explore a repo or path (code, docs, issues, PRs); pitch 3-5 ideas to improve it by impact/effort in a clickable HTML prototype |

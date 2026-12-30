@@ -17,6 +17,10 @@
       {
         "prompt": "Padronizar o README do projeto com banner e screenshots",
         "top_k": 3
+      },
+      {
+        "prompt": "We changed the app UI — regenerate and update the README screenshots and demo GIF so they match the new interface",
+        "top_k": 3
       }
     ],
     "negative": [

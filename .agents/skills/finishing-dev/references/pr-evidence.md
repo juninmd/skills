@@ -9,17 +9,17 @@
 - Delegation
 - Stop
 
-Every pull request body carries proof of the change. Which proof depends on what the diff touches; a PR that changes visible behaviour or a contract and shows neither is incomplete.
+Every pull request body carries proof of the change: visual evidence (screenshots/prints, GIF, or video) proving **before/after** and the **end-to-end feature experience**, plus payloads when contracts change. A PR that changes visible behaviour or a contract and shows neither is incomplete.
 
 ## Decide what the diff requires
 
 | Changed surface | Required evidence |
 |---|---|
-| Web UI, component, style, layout, page | Screenshot of each affected state; before/after pair when modifying existing UI |
+| Web UI, component, style, layout, page | Before/after screenshots of each affected state (desktop + mobile) and a GIF or video proving the user-facing feature experience |
 | CLI, TUI, script, log format, help text | Print (PNG) of the real terminal run, before/after when modifying existing output, plus the same output in a fenced block |
-| Interaction, navigation, keyboard/focus flow, animation, transition, progress/loading behavior in web, desktop, mobile, TUI, or CLI | GIF or video when the sequence, timing, or motion is needed to demonstrate the change; screenshots for changed static states as applicable |
+| Interaction, navigation, keyboard/focus flow, animation, transition, progress/loading behavior in web, desktop, mobile, TUI, or CLI | GIF or video demonstrating the trigger, timing, motion, and end-to-end experience; screenshots for changed static states |
 | Markdown, docs, README, generated report, diagram | Rendered screenshot or the rendered excerpt, not only the source diff |
-| Mobile or desktop app screen | Screenshot per affected screen and state; before/after when modifying existing UI |
+| Mobile or desktop app screen | Before/after screenshot per affected screen and state, plus GIF or video for interactive flows |
 | Email template, PDF, chart, image pipeline | Rendered artifact screenshot |
 | HTTP/RPC endpoint, event, webhook, queue message, schema, DTO | Request and response payload of every new or modified contract |
 | Database or config schema | Resulting schema excerpt plus a sample record |
@@ -29,20 +29,20 @@ Skill, docs, config, CI, and tooling changes show a print of the real run of `pn
 
 A change can require both: an endpoint that also renders a screen gets the payload and the screenshot.
 
-Choose evidence from the actual diff and acceptance criteria. Static presentation needs screenshots; behavior across time needs a recording when still images cannot prove it; terminal output needs a print and its text. Do not demand all formats for every PR. In `## Evidence`, state which formats apply and explain any relevant format marked not applicable. A required capture that is unavailable is a blocker, not an exemption.
+Choose evidence from the actual diff and acceptance criteria. Static presentation needs before/after screenshots; interactive features, flows, and motion need a GIF or video proving the real experience; terminal output needs a print and its text. Do not demand inapplicable formats for every PR. In `## Evidence`, state which formats apply and explain any relevant format marked not applicable. A required capture that is unavailable is a blocker, not an exemption.
 
 ## Visual evidence
 
 1. Capture from the change actually running, never from a mockup or a description. Capture mechanics live in `test-engineering`'s [screenshot-capture](../../test-engineering/references/screenshot-capture.md).
-2. One screenshot per affected static state that differs: empty, loaded, error, and the responsive or dark variant when the diff touches it. Record the relevant interaction as a short GIF or video when changed motion, timing, or sequence cannot be demonstrated by still images.
+2. One screenshot per affected static state that differs: empty, loaded, error, and the responsive or dark variant when the diff touches it. Record the relevant interaction as a short GIF or video to prove the end-to-end feature experience, motion, or sequence.
 3. Before/after uses the same route or terminal command, viewport or terminal dimensions, seeded data, and theme. State the affected surface, environment, and steps; a recording must show the trigger and resulting behavior.
 4. Attach screenshots and GIFs, or link/attach videos in the PR body using reviewer-accessible URLs. A path inside a temp directory or local filesystem (`/tmp/...`, `file:///...`) cannot render in a reviewer's browser. When the repository tracks visual evidence under `docs/evidence/`, commit the capture there and pin its URL to the exact commit SHA with `?raw=true`; loose binaries elsewhere and raw branch URLs are not evidence. Follow [pr-footer-badges-evidence](../../pr-footer-badges-evidence/SKILL.md) for the footer badges and before/after block.
 5. Keep real credentials, tokens, customer names, and personal data out of screenshots and every frame/audio track of a recording before attaching.
 6. Print every terminal proof and keep the same output searchable in a fenced text block below it. `node <skills-dir>/test-engineering/scripts/capture-terminal.mjs --out after.png -- <command>` runs the command and saves the PNG with its exit code. Add a GIF or video for interactive or dynamic terminal behavior; a still cannot prove focus or timing.
 
-### Scripted recordings
+### Scripted recordings and README sync
 
-A new or changed user-facing feature in a web app is recorded with [app-tour](../../app-tour/SKILL.md): `record.mjs --only <feature>` makes the GIF for this PR from the same scene that the full tour uses. If the repository publishes a tour (`scripts/tour/scenes.mjs`, or a tour GIF in its README), add or update the scene and record the full tour in the same PR.
+A new or changed user-facing feature in a web app is recorded with [app-tour](../../app-tour/SKILL.md): `record.mjs --only <feature>` makes the GIF for this PR from the same scene that the full tour uses. Whenever a PR alters the UI, regenerate and update the repository's README screenshots and demo/tour GIFs in the same PR ([readme-standard](../../readme-standard/SKILL.md)) so docs never drift from the live interface.
 
 For a one-off recording outside a tour, use a storyboard.
 

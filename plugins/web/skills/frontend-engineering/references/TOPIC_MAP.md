@@ -14,6 +14,7 @@ Read only the files needed for the current task.
 | `masonry-layouts.md` | Choosing CSS multi-column, JS masonry, or progressive native grid masonry by reading order and measured cost |
 | `modern-web-platform.md` | Baseline adoption, `@layer`, container queries, `:has()`, subgrid, Popover API, CSS anchor positioning, View Transitions, `content-visibility: auto`, design tokens |
 | `nextjs-app-router.md` | App Router Server/Client boundaries, async request APIs, caching/revalidation, streaming, route conventions |
+| `pwa-and-app-icons.md` | Progressive Web App manifest, Service Worker caching and update UX, offline fallback, standalone viewport, custom brand icon and favicon set |
 | `react-19.md` | React 19 version-gated APIs, Actions and form state, `use()`, effect discipline, `useEffectEvent`, React Compiler policy |
 | `react-composition.md` | Component API design: variant unions, compound components, provider interfaces, slots versus render props, context scope |
 | `real-world-cases.md` | Practical UI builds, bug fixes, and reviews: React state, Next.js data boundaries, forms, performance, hydration table |

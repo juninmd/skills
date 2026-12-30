@@ -21,6 +21,10 @@
       {
         "prompt": "Choose a spring versus an easing curve and a duration budget for these UI transitions",
         "top_k": 3
+      },
+      {
+        "prompt": "Add subtle CSS micro-animations for button press, toggle switches, and skeleton loading with prefers-reduced-motion",
+        "top_k": 3
       }
     ],
     "negative": [

@@ -94,7 +94,7 @@ Name shared elements with `view-transition-name` and keep transitions interrupti
 
 ## Tactile micro-interactions
 
-Buttons and interactive triggers give immediate feedback on press:
+Buttons, switches, and loading placeholders give immediate, dimension-neutral CSS feedback on compositor properties:
 
 ```css
 .interactive-tap {
@@ -104,9 +104,31 @@ Buttons and interactive triggers give immediate feedback on press:
 @media (hover: hover) and (pointer: fine) {
   .interactive-tap:hover { transform: translateY(-1px); }
 }
+
+.switch-thumb {
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+[aria-checked="true"] .switch-thumb { transform: translateX(1.25rem); }
+
+.skeleton {
+  position: relative;
+  overflow: hidden;
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.16), transparent);
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+@keyframes shimmer { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after { animation: none; opacity: 0; }
+}
 ```
 
-Keep pressed state dimension-neutral; do not change border width, padding, or font weight on interaction.
+Keep pressed and toggled states dimension-neutral; do not change border width, padding, or font weight on interaction.
 
 ## Reduced-motion fallbacks
 

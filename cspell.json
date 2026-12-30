@@ -1917,7 +1917,10 @@
     "zaproxy",
     "ltnup",
     "ético",
-    "segurança"
+    "segurança",
+    "beforeinstallprompt",
+    "controllerchange",
+    "Serwist"
   ],
   "ignorePaths": [
     "node_modules/**"
