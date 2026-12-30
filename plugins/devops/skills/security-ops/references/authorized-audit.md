@@ -19,6 +19,7 @@ Read this section before any command. If a condition cannot be met, stop and ask
 - Safety and authorization
 - Audit sequence
 - Application code (SAST)
+- SQL injection prevention and remediation
 - Dependencies and SCA
 - Containers and Dockerfiles
 - IaC, Kubernetes, and Helm
@@ -48,9 +49,27 @@ semgrep scan --metrics=off --config p/default --sarif --output semgrep.sarif .
 bandit -r . -f json -o bandit.json
 ```
 
-Keep the JSON/SARIF report private until secret-like matches are masked. Confirm each candidate by reading the cited source path and data flow; a rule hit alone is suspected, not confirmed. SQL injection coverage stays defensive: review query construction and static-analysis rules for parameterized statements, allow-listed dynamic identifiers, and safe ORM binding, plus regression tests with benign fixture input. Never run injection payloads, injection probes, or active exploitation scanners.
+Keep the JSON/SARIF report private until secret-like matches are masked. Confirm each candidate by reading the cited source path and data flow; a rule hit alone is suspected, not confirmed. For SQL injection review and remediation, use [SQL injection prevention and remediation](#sql-injection-prevention-and-remediation). Never run injection payloads, injection probes, or active exploitation scanners.
 
 **Fallback when the SAST tool is missing or cannot fetch rules:** run the project's own linters/type checks and a targeted source review on changed paths. Use a filename-only lead search such as `rg -n '(exec\(|eval\(|subprocess|os\.system|innerHTML|dangerouslySetInnerHTML)' -g '!node_modules' -g '!dist' -g '!*.lock' .` and inspect each hit manually. Record the tool gap; never call the SAST area covered.
+
+## SQL injection prevention and remediation
+
+Read [Safety and authorization](#safety-and-authorization) first. SQL injection occurs when untrusted input is combined with query text instead of being passed separately as data. Prefer a local or ephemeral test database over staging, and never use production or real customer data.
+
+Detection: run the `semgrep`/`bandit` commands in [Application code (SAST)](#application-code-sast) and review the query sinks in [ecosystem-checks.md](ecosystem-checks.md) and injection hunter hints in [audit-attack-classes.md](audit-attack-classes.md). Trace external input (request fields, headers, files, queue messages, stored values) to database calls, including ORM raw-query APIs and dynamic identifiers. A scanner hit alone is suspected until code inspection confirms the flow.
+
+Remediation:
+- **Parameterized queries / prepared statements.** Keep query text constant and pass user values as bound parameters; never concatenate, format, or interpolate values into SQL.
+- **ORM binding.** Use the ORM's bound-parameter API; audit raw-query helpers and string fragments for unbound input.
+- **Dynamic identifiers.** Map column/table names, sort fields, and directions through a strict allowlist and reject unknown values; identifiers cannot be bound as parameters.
+- **Input validation.** Check type, length, and format at the boundary as defense in depth, never as a substitute for binding.
+- **Least-privilege database account.** Scope the application account to the required database, tables, and operations; see [iam-least-privilege.md](iam-least-privilege.md).
+- **Generic error messages.** Return generic client errors; keep SQL text, stack traces, and database details in private logs.
+
+Defensive regression tests: use benign fixtures in the project's own suite per [Defensive regression tests](#defensive-regression-tests), without attack payloads or live probes. Assert that query text stays constant and user values pass separately as bound data; that legitimate values, including a name with an apostrophe, round-trip unchanged as data; and that invalid input or unlisted identifiers are rejected.
+
+Retest: rerun the same SAST command and regression tests after the fix. Optionally verify the application database account's permissions with a read-only query in the authorized local/staging environment (for example `SHOW GRANTS` in MySQL or `\dp` in PostgreSQL) and mask account details before sharing. Use the evidence format in [Report format and retest](#report-format-and-retest): `rule@path:line`, commit, command, tool version, exit code, and a masked output excerpt. Close the finding only when the retest passes.
 
 ## Dependencies and SCA
 
@@ -127,7 +146,7 @@ Add or update tests in the project's own test suite using synthetic accounts, fi
 
 - **Authentication:** missing, malformed, expired, or logged-out credentials return `401`; login and logout invalidate sessions; no test uses a real account.
 - **Per-user authorization:** synthetic user A owns a fixture resource; synthetic user B in the same tenant gets `403` or `404` on read/update/delete; another tenant gets `404`; list endpoints stay scoped to the caller; admin access matches documented policy.
-- **Input handling:** missing, wrong-type, unknown, and oversized fields return a validation error (`400`/`422`); server-side validation is authoritative; output is encoded; error bodies do not leak secrets or stack traces. SQL injection regressions use benign fixtures against parameterized paths; no attack payloads or live injection probes.
+- **Input handling:** missing, wrong-type, unknown, and oversized fields return a validation error (`400`/`422`); server-side validation is authoritative; output is encoded; error bodies do not leak secrets or stack traces. SQL injection regressions follow [SQL injection prevention and remediation](#sql-injection-prevention-and-remediation) using benign fixtures; no attack payloads or live injection probes.
 - **Rate limiting:** with test-configurable limits, requests above the threshold return `429` (with `Retry-After` when supported) while below-threshold requests succeed; test a bounded number of calls with a controlled clock, never a brute-force or load script.
 
 **Fallback when no test suite exists or the runner is missing:** add the smallest framework-native unit/integration test with a test client and fixtures, run it, and record untouched paths as test gaps. Do not use attack payloads, exploit scripts, real accounts, or production endpoints. Route broader test design to `test-engineering`.
