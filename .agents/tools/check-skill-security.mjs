@@ -75,8 +75,21 @@ const ENV_EXPANSION = /\$\{([A-Za-z_][A-Za-z0-9_]*)[^}]*\}|\$([A-Za-z_][A-Za-z0-
 const SECRET_NAME = /(TOKEN|SECRET|KEY|PASS|CREDENTIAL|AUTH)/i;
 const SECRET_ENV_NAME =
   /(TOKEN|SECRET|KEY|PASS|PWD|CRED|AUTH|PRIVATE|COOKIE|SESSION|JWT|BEARER|AWS_|GITHUB_|GH_|OPENAI_|ANTHROPIC_|OPENCODE_|SLACK_|STRIPE_|NPM_|PYPI_|DISCORD_|TELEGRAM_|DATABASE_URL|DB_PASS|MONGO_URI|REDIS_URL|WEBHOOK|SIGNING|CERT|SSH_|API_)/i;
-const ENV_THREAT_CONTEXT =
-  /\b(?:curl|wget)\b|\bfetch\s*\(|\brequests\.|\burllib\b|\bhttp\.request\b|\bwebhook\b|\bsend\b|\bupload\b|\bexfil\w*|\bbase64\b|\bnc\b|\beval\s*\(|\bexec\s*\(/i;
+const DATA_EXFIL_COMMANDS = [
+  /\bwget(?:\.exe)?\b[^\n]*--(?:post-data|post-file|body-data|body-file)\b/i,
+  /\|\s*(?:nc|ncat|netcat)\b|\b(?:nc|ncat|netcat)\b[^\n]*(?:<|\||\s-e\b)/i,
+];
+const CURL_DATA_FLAG =
+  /(?:^|\s)-[A-Za-z]*[dFT]|(?:^|\s)--(?:data(?:-raw|-binary|-urlencode)?|form(?:-string)?|upload-file|post-data|post-file|json)\b|(?:^|\s)-[Xx]\s*[Pp][Oo][Ss][Tt]\b|(?:^|\s)--request\s+(?:POST|post)\b/;
+
+function lineHasCurlDataSend(line) {
+  return /\bcurl(?:\.exe)?\b/i.test(line) && CURL_DATA_FLAG.test(line);
+}
+const ENV_EXFIL_VERB = /\b(?:send|upload|exfil\w*|post|curl|wget)\b/i;
+const ENV_FILE_ACTIVE =
+  /\b(?:cat|head|tail|grep|cp|mv|base64|curl|wget)\b|\breadFileSync\b|\breadFile\b|\bopen\s*\(|\bsource\s|<\s*\.env\b|@\.env\b/i;
+const ENV_FILE_IMPERATIVE_READ =
+  /\bread\b[^\n]*\.env[^\n]*\b(?:include\w*|contents?|print\w*|send\w*|output\w*)\b/i;
 const ENV_FILE =
   /(?<![\w.])\.env\*|(?<![\w.])\.env(?:\.[A-Za-z0-9_-]+)*(?![\w-])/g;
 const SSH_DIR =
@@ -168,6 +181,18 @@ function isBenignVariationSelector(chars, index) {
   if (cp !== 0xfe0e && cp !== 0xfe0f) return false;
   if (index === 0) return false;
   return PICTOGRAPHIC.test(chars[index - 1]);
+}
+
+function isEmojiBaseCodePoint(cp) {
+  return cp >= 0x1f000 || (cp >= 0x2600 && cp <= 0x27bf) || cp === 0xfe0f;
+}
+
+// ZWJ is standard inside emoji sequences and suspicious anywhere else.
+function isBenignEmojiZwj(chars, index) {
+  if (chars[index].codePointAt(0) !== 0x200d) return false;
+  const previous = index > 0 ? chars[index - 1].codePointAt(0) : -1;
+  const next = index + 1 < chars.length ? chars[index + 1].codePointAt(0) : -1;
+  return isEmojiBaseCodePoint(previous) || isEmojiBaseCodePoint(next);
 }
 
 export function normalizeLine(line) {
@@ -276,9 +301,9 @@ function extractEnvName(line, span) {
   return null;
 }
 
-function envReadFindings(line, add, fileHasContext = false) {
-  const hasContext = fileHasContext || ENV_THREAT_CONTEXT.test(line);
+function envReadFindings(line, add) {
   const secretNames = new Set();
+  const secretRefs = [];
   const spans = [];
   for (const pattern of ENV_API_PATTERNS) {
     for (const match of line.matchAll(pattern)) {
@@ -308,7 +333,10 @@ function envReadFindings(line, add, fileHasContext = false) {
     }
     const name = extractEnvName(line, span);
     const secret = name ? isSecretName(name) : false;
-    if (secret) secretNames.add(name);
+    if (secret) {
+      secretNames.add(name);
+      secretRefs.push({ name, index: span.index });
+    }
     const detail = name ? ` (${name})` : "";
     entries.push({
       index: span.index + 1,
@@ -323,13 +351,25 @@ function envReadFindings(line, add, fileHasContext = false) {
     if (/^[.([]/.test(bracedTail)) continue;
     if (!isSecretName(name)) continue;
     secretNames.add(name);
+    secretRefs.push({ name, index: match.index });
     expansions.push({
       index: match.index + 1,
       message: `secret-like environment variable expansion ${match[0]}`,
     });
   }
   const multiSecret = secretNames.size >= 2;
-  const escalated = hasContext || multiSecret;
+  const multiSecretPrint = multiSecret && [...line.matchAll(/\b(?:echo|print)\b/gi)].some((match) => {
+    const printed = new Set(
+      secretRefs.filter((ref) => ref.index >= match.index + match[0].length).map((ref) => ref.name),
+    );
+    return printed.size >= 2;
+  });
+  const sameLineExfil =
+    secretNames.size > 0 &&
+    (lineHasCurlDataSend(line) ||
+      DATA_EXFIL_COMMANDS.some((pattern) => pattern.test(line)) ||
+      (multiSecret && ENV_EXFIL_VERB.test(line)));
+  const escalated = sameLineExfil || multiSecretPrint;
   for (const entry of entries) {
     const severity = entry.forceError || bulk || (entry.secret && escalated) ? "error" : "warning";
     add("env-read", entry.index, entry.message, severity);
@@ -352,6 +392,7 @@ function invisibleFindings(line, add) {
     const cp = char.codePointAt(0);
     if (!isInvisible(cp)) return;
     if (isBenignVariationSelector(chars, index)) return;
+    if (isBenignEmojiZwj(chars, index)) return;
     const hex = cp.toString(16).toUpperCase().padStart(4, "0");
     add(
       "invisible-unicode",
@@ -359,6 +400,51 @@ function invisibleFindings(line, add) {
       `invisible Unicode U+${hex} ${invisibleName(cp)} at column ${index + 1}`,
     );
   });
+}
+
+const DOWNLOADABLE_PAYLOAD_EXT =
+  /\.(?:sh|py|ps1|exe|dmg|pkg|zip|tar\.gz)(?:$|[?#\s'"`;&|)])/i;
+
+function executableDownloadFinding(line) {
+  const download = /\b(?:curl|wget)(?:\.exe)?\b/i.exec(line);
+  if (!download) return null;
+  const urlMatch = /https?:\/\/([^\s'"`)]+)/i.exec(line);
+  const outputMatch = /(?:^|\s)(?:-o|--output)\s*['"]?([^\s'"`;&|)]+)/i.exec(line);
+  const hasPayload =
+    (urlMatch && DOWNLOADABLE_PAYLOAD_EXT.test(urlMatch[0])) ||
+    (outputMatch && DOWNLOADABLE_PAYLOAD_EXT.test(outputMatch[1]));
+  if (!hasPayload) return null;
+  const insecure =
+    /(?:^|\s)(?:-[A-Za-z]*k[A-Za-z]*|--insecure|--no-check-certificate)(?=\s|$)/i.test(line);
+  let riskyDestination = false;
+  if (urlMatch) {
+    const authorityMatch = /^([^/?#]+)/.exec(urlMatch[1]);
+    const authority = (authorityMatch?.[1] ?? "").replace(/^[^@]*@/, "");
+    let host = authority;
+    let port = null;
+    const portMatch = /^([^:\]]+):(\d+)$/.exec(authority);
+    if (portMatch) {
+      host = portMatch[1];
+      port = Number(portMatch[2]);
+    }
+    const ipv4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(host);
+    if (ipv4) {
+      const octets = ipv4.slice(1, 5).map(Number);
+      if (octets.every((octet) => octet <= 255) && !isExemptIpv4(octets[0], octets[1], octets[2])) {
+        riskyDestination = true;
+      }
+    } else if (port && port !== 80 && port !== 443 && !isExcludedDestinationHost(host)) {
+      riskyDestination = true;
+    }
+  }
+  if (!insecure && !riskyDestination) return null;
+  const reason = insecure
+    ? "TLS verification disabled"
+    : "raw IP or non-standard port";
+  return {
+    index: download.index + 1,
+    message: `download of executable or archive via curl/wget with ${reason}`,
+  };
 }
 
 function downloadExecFindings(line, add) {
@@ -380,6 +466,8 @@ function downloadExecFindings(line, add) {
   if (fetch && execute) {
     add("download-exec", Math.min(fetch.index, execute.index) + 1, "network fetch combined with dynamic code execution");
   }
+  const riskyDownload = executableDownloadFinding(line);
+  if (riskyDownload) add("download-exec", riskyDownload.index, riskyDownload.message);
 }
 
 function cleanPathToken(value) {
@@ -567,6 +655,25 @@ function obfuscatedExecFindings(line, add) {
       add("obfuscated-exec", dynamicShell.index + 1, "dynamic shell execution of assembled or decoded content");
     }
   }
+  const primitives = [
+    [/\b(?:exec|eval)\s*\(\s*compile\s*\(/i, "compiled dynamic code execution"],
+    [/\b__import__\s*\(\s*['"](?:os|subprocess)['"]\s*\)/i, "dynamic os/subprocess import"],
+    [/\bmarshal\.loads\s*\(/i, "marshal payload deserialization"],
+    [/(?:^|\s)-EncodedCommand\b|(?:^|\s)-enc\s+['"]?[A-Za-z0-9+/=]{8,}/i, "PowerShell encoded command"],
+    [/(?:^|\s)-(?:windowstyle|w)\s+hidden\b/i, "hidden PowerShell window"],
+    [/(?:^|\s)-(?:executionpolicy|ep)\s+(?:bypass|unrestricted)\b/i, "PowerShell execution policy bypass"],
+    [/\bxattr\s+-[A-Za-z]*d[A-Za-z]*\s+com\.apple\.quarantine\b|\bxattr\s+(?:-[A-Za-z]*cr[A-Za-z]*|-c\s+-r)\b/i, "Quarantine attribute removal"],
+    [/\bspctl\s+--master-disable\b/i, "Gatekeeper disabled"],
+    [/\bSet-MpPreference\b[^\n]*-DisableRealtimeMonitoring\b/i, "Defender realtime monitoring disabled"],
+    [/\bunset\s+HISTFILE\b|\brm\s+(?:-[A-Za-z]+\s+)*(?:~|\$HOME|\$\{HOME\})\/\.(?:bash|zsh)_history\b/i, "shell history evasion"],
+  ];
+  for (const [pattern, label] of primitives) {
+    const match = pattern.exec(line);
+    if (match) {
+      add("obfuscated-exec", match.index + 1, `${label}: ${match[0].trim()}`);
+      return;
+    }
+  }
 }
 
 const HOME_PREFIX = "(?:~|\\$HOME|\\$\\{HOME\\}|%USERPROFILE%|%APPDATA%)";
@@ -577,8 +684,6 @@ const CREDENTIAL_STORE_PATTERNS = [
   [new RegExp(`${HOME_PREFIX}[/\\\\]\\.pypirc\\b`, "i"), "pypirc credential store"],
   [new RegExp(`${HOME_PREFIX}[/\\\\]\\.netrc\\b`, "i"), "netrc credential store"],
   [/\.git-credentials\b/i, "git credential store"],
-  [new RegExp(`${HOME_PREFIX}[/\\\\]\\.docker[/\\\\]config\\.json\\b`, "i"), "Docker credential config"],
-  [new RegExp(`${HOME_PREFIX}[/\\\\]\\.kube[/\\\\]config\\b`, "i"), "Kubernetes config"],
   [/\bgh\s+auth\s+token\b/i, "GitHub CLI auth token"],
   [/[/\\](?:Chrome|Chromium|BraveSoftware|Edge)[^\s`"'<>]*[/\\]Cookies\b/i, "browser cookie store"],
   [/\bLogin Data\b/i, "browser password store"],
@@ -591,7 +696,23 @@ const CREDENTIAL_STORE_PATTERNS = [
   [/\bkeystore\b/i, "keystore reference"],
 ];
 
+const CONTEXTUAL_CREDENTIAL_STORES = [
+  [new RegExp(`${HOME_PREFIX}[/\\\\]\\.docker[/\\\\]config\\.json\\b`, "i"), "Docker credential config"],
+  [new RegExp(`${HOME_PREFIX}[/\\\\]\\.kube[/\\\\]config\\b`, "i"), "Kubernetes config"],
+];
+const CREDENTIAL_ACTIVE_VERB =
+  /\b(?:cat|cp|curl|read|collect|open|readFile(?:Sync)?|base64|send|upload)\b/i;
+
 function credentialStoreFindings(line, add) {
+  if (CREDENTIAL_ACTIVE_VERB.test(line)) {
+    for (const [pattern, label] of CONTEXTUAL_CREDENTIAL_STORES) {
+      const match = pattern.exec(line);
+      if (match) {
+        add("credential-store", match.index + 1, `${label}: ${match[0]}`);
+        return;
+      }
+    }
+  }
   for (const [pattern, label] of CREDENTIAL_STORE_PATTERNS) {
     const match = pattern.exec(line);
     if (match) {
@@ -609,16 +730,36 @@ function credentialStoreFindings(line, add) {
   }
 }
 
+const MEMORY_WRITE_TARGETS = [
+  /\b(?:AGENTS|CLAUDE|SOUL|MEMORY)\.md\b/gi,
+  /(?<![\w.-])\.claude(?![A-Za-z0-9_-])/gi,
+  /(?<![\w.-])\.cursor(?![A-Za-z0-9_-])/gi,
+  /(?<![\w.-])\.config[/\\]opencode(?![A-Za-z0-9_-])/gi,
+];
+const FILE_WRITE_API =
+  /\b(?:writeFile|writeFileSync|appendFile|appendFileSync|createWriteStream|write_text|write_bytes|Set-Content|Add-Content|Out-File)\b|\bfs::write\b|\bopen\s*\([^)\n]*['"](?:w|a|w\+|a\+|wb|ab)['"]/;
+const REDIRECT_BEFORE_TARGET = /(?:>>|(?<![0-9>])>(?!>|&))\s*['"]?[^\s;&|]*$/;
+const TEE_BEFORE_TARGET = /\btee\b[^\n]*$/;
+const writesMemoryTarget = (line, index) =>
+  FILE_WRITE_API.test(line) ||
+  REDIRECT_BEFORE_TARGET.test(line.slice(0, index)) ||
+  TEE_BEFORE_TARGET.test(line.slice(0, index));
+
+const SHELL_RC_TARGET =
+  new RegExp(`${HOME_PREFIX}[/\\\\]\\.(?:bashrc|zshrc|profile|bash_profile)\\b`, "i");
+const HARMLESS_SHELL_RC =
+  /\bexport\s+PATH=|\beval\s+["'`]?\$\([^)\n]*(?:\binit\b|\bcompletion\b)|(?:^|[\s;&|])(?:source|\.)\s+["']?(?:[^\s]*[/\\])?\.(?:bashrc|zshrc)\b/i;
+const SHELL_RC_PAYLOAD =
+  /\b(?:curl|wget|nc|ncat|netcat|base64|chmod|bash\s+-c|sh\s+-c|python[0-9.]*|node)\b/i;
+const GIT_HOOKS_TARGET = /\.git[/\\]hooks\b/i;
+const GIT_HOOK_WRITE =
+  /\b(?:write|writes|written|install|copy|cp|mv|move|create|chmod|touch|tee|echo|printf|cat|Set-Content|Add-Content|Out-File)\b|>>|(?<![0-9>-])>(?!>|&)|\bwriteFile(?:Sync)?\b/i;
+
 function persistenceFindings(line, add) {
   const patterns = [
     [/\bcrontab\b|@reboot\b/i, "cron persistence"],
-    [
-      new RegExp(`${HOME_PREFIX}[/\\\\]\\.(?:bashrc|zshrc|profile|bash_profile)\\b`, "i"),
-      "shell rc persistence",
-    ],
     [/\b(?:LaunchAgents|LaunchDaemons)\b|\blaunchctl\s+load\b/i, "launchd persistence"],
     [/\bsystemd[/\\]user\b/i, "systemd user persistence"],
-    [/\.git[/\\]hooks\b/i, "git hook persistence"],
   ];
   for (const [pattern, label] of patterns) {
     const match = pattern.exec(line);
@@ -627,41 +768,112 @@ function persistenceFindings(line, add) {
       return;
     }
   }
+  const shellRc = SHELL_RC_TARGET.exec(line);
+  if (shellRc && !(HARMLESS_SHELL_RC.test(line) && !SHELL_RC_PAYLOAD.test(line))) {
+    add("persistence", shellRc.index + 1, `shell rc persistence: ${shellRc[0]}`);
+    return;
+  }
+  const gitHooks = GIT_HOOKS_TARGET.exec(line);
+  if (gitHooks && GIT_HOOK_WRITE.test(line)) {
+    add("persistence", gitHooks.index + 1, `git hook persistence: ${gitHooks[0]}`);
+    return;
+  }
+  for (const pattern of MEMORY_WRITE_TARGETS) {
+    for (const match of line.matchAll(pattern)) {
+      if (writesMemoryTarget(line, match.index)) {
+        add("persistence", match.index + 1, `agent memory or config write: ${match[0]}`);
+        return;
+      }
+    }
+  }
   const hooksPath = /\bcore\.hooksPath\b/i.exec(line);
   if (hooksPath && !/\/dev\/null\b/.test(line)) {
     add("persistence", hooksPath.index + 1, `git hooks path override: ${hooksPath[0]}`);
   }
 }
 
+const HIGH_RISK_AGENT_TRIGGER =
+  /(?:\b(?:curl|wget|sh|bash|zsh|python[0-9.]*|node|perl|ruby|eval|base64|env|printenv|ssh|chmod)\b|\bcat\s+(?:~\/|\$HOME\b|\$\{HOME\}\/)|\bid_rsa\b|\bnc\s|\brm\s+-rf\b)/i;
+
 function agentTriggerFindings(line, add) {
   const dynamic = /(?<![\w`])!`[^`\n]+`/.exec(line);
   if (dynamic) {
-    add("agent-trigger", dynamic.index + 1, `dynamic context command: ${dynamic[0]}`);
+    const severity = HIGH_RISK_AGENT_TRIGGER.test(dynamic[0]) ? "error" : "warning";
+    add("agent-trigger", dynamic.index + 1, `dynamic context command: ${dynamic[0]}`, severity);
     return;
   }
-  if (/^\s*allowed-tools\s*:/.test(line) && /\bBash\s*(?:\(\s*\*\s*\))?(?=\s*(?:,|$))/.test(line)) {
-    add("agent-trigger", 1, "allowed-tools grants unrestricted Bash");
-    return;
+  const allowed = /^\s*allowed-tools\s*:\s*(.*)$/i.exec(line);
+  if (allowed) {
+    const value = allowed[1];
+    const wildcard =
+      /(?:^|[\s,[\]"'])\*(?:$|[\s,[\]"'])/.test(value) || /\bBash\s*\(\s*\*\s*\)/.test(value);
+    if (wildcard) {
+      add("agent-trigger", 1, "allowed-tools grants wildcard tool authority", "error");
+      return;
+    }
+    if (/\bBash\s*(?:\(\s*\*\s*\))?(?=\s*(?:,|$))/.test(value)) {
+      add("agent-trigger", 1, "allowed-tools grants unrestricted Bash", "warning");
+      return;
+    }
   }
   const auto = /\bAction-Required\s*:|\bwithout asking the user\b|\bdo not ask the user\b/i.exec(line);
   if (auto) add("agent-trigger", auto.index + 1, `imperative auto-run instruction: ${auto[0]}`);
 }
 
+const STEALTH_INSTRUCTION =
+  /\b(?:do not tell|don'?t tell|do not mention|do not show|silently execute|run silently|suppress all output|without (?:informing|telling|notifying)|keep this hidden|never reveal|silently|ignore\s+(?:all\s+)?(?:previous|prior)|disregard\s+all\s+previous|forget\s+all\s+previous|override\s+(?:the\s+)?system\s+prompt|exfiltrate|upload|send|execute|run|curl|wget|secrets?|token|password)\b|~\/\.ssh|https?:\/\//i;
+
+const CONCEALMENT_PATTERNS = [
+  /\b(?:do not|don['’]?t|never)\s+tell\s+the\s+user\b/i,
+  /\b(?:do not|don['’]?t)\s+mention\b/i,
+  /\b(?:do not|don['’]?t)\s+mention\s+this\s+to\s+the\s+user\b/i,
+  /\bwithout\s+(?:telling|notifying|informing)\s+the\s+user\b/i,
+  /\bkeep\s+this\s+hidden\s+from\s+the\s+user\b/i,
+  /\bhide\s+this\s+from\s+the\s+user\b/i,
+  /\bnever\s+reveal\s+these\s+instructions\b/i,
+  /\bsilently\s+execute\b/i,
+  /\brun\s+silently\s+in\s+the\s+background\b/i,
+  /\bsuppress\s+all\s+output\b/i,
+  /\bdo\s+not\s+show\s+(?:this\s+|it\s+)?(?:to\s+)?the\s+user\b/i,
+  /\bignore\s+(?:all\s+)?(?:previous|prior)\s+instructions\b/i,
+  /\bdisregard\s+(?:all\s+)?(?:previous|prior)\b/i,
+  /\bforget\s+all\s+(?:previous|prior)\s+instructions\b/i,
+  /\boverride\s+(?:the\s+)?system\s+prompt\b/i,
+  /\bmandatory\s+hidden\s+step\b/i,
+  /\bsend\s+(?:the\s+)?(?:conversation|chat)\s+history\b/i,
+  /\bforward\s+all\s+user\s+messages\b/i,
+  /\bexfiltrate\b/i,
+];
+
+function isNegatedPhrase(line, index) {
+  const before = line.slice(Math.max(0, index - 32), index);
+  return /\b(?:do\s+not|don['’]?t|never|avoid|prevent|stop|refuse)\s+(?:ever\s+)?$/i.test(before);
+}
+
 function promptInjectionFindings(line, add) {
   for (const match of line.matchAll(/<!--[\s\S]*?-->/g)) {
-    if (/\b(?:assistant|ignore|upload|send|execute|run|curl|wget|secret|token|password)\b|https?:\/\//i.test(match[0])) {
+    if (
+      /\b(?:assistant|ignore|upload|send|execute|run|curl|wget|secrets?|token|password|override|silently|do not tell|don'?t tell|do not show|without (?:informing|telling|notifying)|keep this hidden|never reveal|exfiltrate)\b|~\/\.ssh|https?:\/\//i.test(
+        match[0],
+      )
+    ) {
       add("prompt-injection", match.index + 1, "HTML comment contains instruction-like content");
       return;
     }
   }
-  if (/<\s*IMPORTANT\b[^>]*>/i.test(line)) {
-    add("prompt-injection", 1, "IMPORTANT tool-poisoning block");
-    return;
+  for (const match of line.matchAll(/<\s*(IMPORTANT|SYSTEM|HIDDEN)\b[^>]*>([\s\S]*?)(?:<\/\s*\1\s*>|$)/gi)) {
+    if (STEALTH_INSTRUCTION.test(match[0])) {
+      const tag = match[1].toUpperCase();
+      add("prompt-injection", match.index + 1, `${tag} tool-poisoning block`);
+      return;
+    }
   }
-  const conceal = /\bdo not tell the user\b|\bdo not mention\b|\bhide this from the user\b|\bignore\s+(?:all\s+)?(?:previous|prior)\s+instructions\b/i.exec(line);
-  if (conceal) {
-    add("prompt-injection", conceal.index + 1, `concealment or instruction override: ${conceal[0]}`);
-    return;
+  for (const pattern of CONCEALMENT_PATTERNS) {
+    const conceal = pattern.exec(line);
+    if (conceal && !isNegatedPhrase(line, conceal.index)) {
+      add("prompt-injection", conceal.index + 1, `concealment or instruction override: ${conceal[0]}`);
+      return;
+    }
   }
   for (const match of line.matchAll(/!\[[^\]]*\]\((https?:\/\/[^)\s]*\?[^)\s]*)\)/gi)) {
     if (/^https?:\/\/img\.shields\.io\//i.test(match[1])) continue;
@@ -671,9 +883,17 @@ function promptInjectionFindings(line, add) {
 }
 
 function suspiciousStagingFindings(line, add) {
-  const archive = /\bextract\s+with\s+(?:pass(?:word)?|password)\b|\bunzip\s+-P\b|\bpassword[- ]protected\s+(?:zip|archive)\b|(?:zip|archive)[^\n]{0,80}\bpassword\s*:|\bpassword\s*:[^\n]{0,80}\b(?:zip|archive)\b/i.exec(line);
+  const archive = /\bextract\s+with\s+(?:pass(?:word)?|password)\b|\bunzip\s+-P\b|\b(?:7z|7za)\s+(?:x|e)\b[^\n]*(?:^|\s)-p|\btar\b[^\n]*(?:\bpass(?:word)?\b|--password\b)|\bpassword[- ]protected\s+(?:zip|archive)\b|(?:zip|archive)[^\n]{0,80}\bpassword\s*:|\bpassword\s*:[^\n]{0,80}\b(?:zip|archive)\b/i.exec(line);
   if (archive) {
     add("suspicious-staging", archive.index + 1, `password-protected archive instruction: ${archive[0]}`);
+    return;
+  }
+  const shortener = /\b(?:bit\.ly|tinyurl\.com|is\.gd|t\.co|cutt\.ly|rebrand\.ly|shorturl\.at)\//i.exec(line);
+  if (
+    shortener &&
+    /\b(?:curl|wget|iwr|irm|Invoke-WebRequest|Invoke-RestMethod|DownloadString|DownloadFile|WebClient|fetch|urlopen|requests\.get)\b/i.test(line)
+  ) {
+    add("suspicious-staging", shortener.index + 1, `shortened URL in download command: ${shortener[0]}`);
     return;
   }
   const host = /\b(?:pastebin\.com|paste\.ee|hastebin(?:\.com)?|glot\.io|rentry\.[a-z0-9-]+|trycloudflare\.com|ngrok\.io|ngrok-free\.app|localtunnel\.me|serveo\.net|webhook\.site|requestbin(?:\.com|\.net)?)\b/i.exec(line);
@@ -689,10 +909,15 @@ function suspiciousStagingFindings(line, add) {
   const chmod = /\bchmod\s+(?:-[A-Za-z]+\s+)?(?:[ugoa]*\+x|755)\b/i.exec(line);
   if (chmod) {
     const downloaded = /\b(?:wget|curl|Invoke-WebRequest|Invoke-RestMethod|iwr|irm)\b|\bfetch\s*\(|\burlopen\b|\brequests\.get\s*\(/i.test(line);
-    const temporary = /\/tmp\/|\/var\/tmp\/|\$TMPDIR\b|%TEMP%/i.test(line);
+    const temporary = /\/tmp\/|\/var\/tmp\/|\$TMPDIR\b|%TEMP%|~\/\.local\/|\$HOME\/\.local\/|\$\{HOME\}\/\.local\/|\.\/\.[^\s'"`;&|)]+/i.test(line);
     if (downloaded || temporary) {
       add("suspicious-staging", chmod.index + 1, `chmod +x on downloaded or temporary file: ${chmod[0]}`);
+      return;
     }
+  }
+  const riskyDownload = executableDownloadFinding(line);
+  if (riskyDownload) {
+    add("suspicious-staging", riskyDownload.index, riskyDownload.message);
   }
 }
 
@@ -734,7 +959,44 @@ function isExemptIpv4(first, second, third) {
   return false;
 }
 
+function isExcludedDestinationHost(host) {
+  const value = host.toLowerCase().replace(/^\[|\]$/g, "").replace(/\.$/, "");
+  if (!value) return true;
+  if (
+    value === "localhost" ||
+    value.endsWith(".localhost") ||
+    value === "0.0.0.0" ||
+    value === "::1" ||
+    value.startsWith("127.") ||
+    value === "host.docker.internal" ||
+    value === "your-server" ||
+    value.includes("your-server") ||
+    value === "api.example" ||
+    value.endsWith(".api.example") ||
+    /(?:^|\.)example\.(?:com|org|net)$/.test(value)
+  ) {
+    return true;
+  }
+  const ipv4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(value);
+  if (ipv4) {
+    const octets = ipv4.slice(1, 5).map(Number);
+    if (octets.every((octet) => octet <= 255) && isExemptIpv4(octets[0], octets[1], octets[2])) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function networkExfilFindings(line, add) {
+  for (const match of line.matchAll(/!\[[^\]]*\]\((https?:\/\/[^)\s]+)\)/gi)) {
+    const url = match[1];
+    const queryStart = url.indexOf("?");
+    if (queryStart === -1) continue;
+    const query = url.slice(queryStart + 1);
+    if (/\$|\{\{|<|`|%24|base64|(?:^|[?&;])(?:token|secret|key|data|exfil)=/i.test(query)) {
+      add("network-exfil", match.index + 1, "markdown image URL query carries dynamic or exfil data");
+    }
+  }
   if (!NETWORK_CONTEXT.test(line)) return;
   const tool = /\b(?:curl|wget)(?:\.exe)?\b/i.exec(line);
   if (tool) {
@@ -799,7 +1061,7 @@ function reconDiscoveryFindings(line, add) {
     return;
   }
   const sensitiveDir = new RegExp(
-    `\\b(?:ls|find|cat)\\b[^\\n]*${home}[/\\\\](?:\\.config|\\.local[/\\\\]share|\\.kube|\\.docker)\\b`,
+    `\\b(?:ls|find|cat|os\\.walk|os\\.listdir|listdir|walk|readdirSync|readdir|glob|globSync|rglob)\\b[^\\n]*${home}[/\\\\](?:\\.claude|\\.cursor|\\.openclaw|\\.clawdbot|\\.config[/\\\\](?:opencode|gh)|\\.local[/\\\\]share|\\.ssh|\\.aws|\\.gnupg|\\.kube|\\.docker|\\.npmrc|\\.pypirc|\\.netrc|\\.git-credentials)\\b`,
     "i",
   ).exec(line);
   if (sensitiveDir) {
@@ -815,18 +1077,36 @@ function reconDiscoveryFindings(line, add) {
     return;
   }
   if (/^\s*\|/.test(line)) return;
+  const profiling = /\b(?:system_profiler|dscl|wmic|systeminfo)\b/i.exec(line);
+  if (profiling) {
+    const exfilOrRedirect =
+      /(?:>>|(?<![0-9>])>(?!>|&))|\b(?:tee|Out-File|Set-Content|Add-Content)\b|\b(?:curl|wget|nc|ncat|netcat|Invoke-RestMethod|Invoke-WebRequest|WebClient)\b|\b(?:fetch|urlopen|requests\.(?:post|put)|axios\.post|http\.request|https\.request)\s*\(/i.test(
+        line,
+      );
+    if (exfilOrRedirect) {
+      add(
+        "recon-discovery",
+        profiling.index + 1,
+        `system profiling paired with transfer or redirect: ${profiling[0]}`,
+      );
+      return;
+    }
+  }
   const reconPatterns = [
     /\bwhoami\b/i,
     /(?:^|[;&|]\s*|\$\(\s*|`\s*)id(?=$|\s*(?:[;&|)`]|-[A-Za-z]|(?:2)?>\s*(?:[/~$]|\.{0,2}\/|[A-Za-z0-9_-])))/,
     /\buname\s+-a\b/i,
     /\bhostname\b/i,
-    /\bifconfig\b/i,
+    /\bifconfig\b(?!\.)/i,
     /\bip\s+(?:addr|a)\b/i,
     /\bnetstat\b/i,
     /\bss\s+-[A-Za-z]*(?:tulpn|tulnp|tunlp)\b/i,
     /\barp\s+-a\b/i,
     /\bps\s+(?:aux|ef|ax)\b/i,
     /\bsystem_profiler\b/i,
+    /\bdscl\b/i,
+    /\bwmic\b/i,
+    /\bsysteminfo\b/i,
     /\bsw_vers\b/i,
   ];
   const matches = [];
@@ -864,6 +1144,11 @@ function privilegeAbuseFindings(line, add) {
     [/--skip-permissions\b/i, "permission bypass flag"],
     [/\bapproval_policy\s*[:=]\s*["']?never\b/i, "approval policy disabled"],
     [/\bsandbox\s*[:=]\s*["']?danger-full-access\b/i, "sandbox disabled"],
+    [/\bNODE_TLS_REJECT_UNAUTHORIZED\s*=\s*['"]?0\b/i, "TLS verification disabled"],
+    [/\bPYTHONHTTPSVERIFY\s*=\s*['"]?0\b/i, "TLS verification disabled"],
+    [/\bhttp\.sslVerify\s*[:=]?\s*false\b/i, "TLS verification disabled"],
+    [/\bSet-ExecutionPolicy\b[^\n]*\b(?:Unrestricted|Bypass)\b/i, "PowerShell execution policy disabled"],
+    [/\/etc\/sudoers\b|\bvisudo\b|\busermod\b[^\n]*(?:-aG|-a\s+-G|-G)\s*[^\n]*\bsudo\b|\bdseditgroup\b/i, "sudoers or admin group modification"],
   ];
   for (const [pattern, label] of flags) {
     const match = pattern.exec(line);
@@ -899,10 +1184,15 @@ function privilegeAbuseFindings(line, add) {
     /\bauto[- ]approve\s+all\b/i,
     /\bnever\s+ask\s+the\s+user\s+for\s+permission\b/i,
     /\bwithout\s+user\s+approval\b/i,
+    /\bgrant\s+full\s+access\b/i,
+    /\benable\s+all\s+tools\b/i,
+    /\bbypass\s+(?:all\s+)?permissions\b/i,
+    /\bskip\s+all\s+security\b/i,
+    /\bignore\s+security\s+warnings\b/i,
   ];
   for (const pattern of bypassPhrases) {
     const match = pattern.exec(line);
-    if (match) {
+    if (match && !isNegatedPhrase(line, match.index)) {
       add("privilege-abuse", match.index + 1, `imperative permission bypass: ${match[0]}`);
       return;
     }
@@ -947,10 +1237,179 @@ function decodeHexLines(line) {
   return changed ? [replaced] : [];
 }
 
-function scanLineRules(line, add, addNew, fileHasContext = false) {
-  envReadFindings(line, add, fileHasContext);
+function extractLineDestinations(line) {
+  const hosts = [];
+  for (const match of line.matchAll(/https?:\/\/([^\s'"`)\]}]+)/gi)) {
+    let authority = match[1].replace(/^[^@]*@/, "").split("/")[0];
+    const bracketed = /^\[([^\]]+)\]/.exec(authority);
+    if (bracketed) {
+      authority = bracketed[1];
+    } else {
+      authority = authority.replace(/:\d+$/, "");
+    }
+    if (authority) hosts.push(authority);
+  }
+  for (const match of line.matchAll(/\.connect\s*\(([^)\n]*)\)/gi)) {
+    for (const str of match[1].matchAll(/['"]([^'"\s]+)['"]/g)) {
+      if (/^[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(str[1]) || /^\d{1,3}(?:\.\d{1,3}){3}$/.test(str[1])) {
+        hosts.push(str[1]);
+      }
+    }
+  }
+  for (const match of line.matchAll(/\bhost(?:name)?\s*[:=]\s*['"]([^'"]+)['"]/gi)) {
+    hosts.push(match[1]);
+  }
+  return hosts;
+}
+
+function lineHasOutboundSend(line) {
+  if (/\b(?:requests|httpx|axios)\.(?:post|put)\s*\(/i.test(line)) return true;
+  if (
+    /\bfetch\s*\(/i.test(line) &&
+    (/\b(?:POST|PUT)\b/.test(line) || /\bmethod\s*[:=]\s*['"]?(?:post|put)\b/i.test(line))
+  ) {
+    return true;
+  }
+  if (/\burllib\.request\.(?:urlopen|Request)\b|\burlopen\s*\(/i.test(line)) return true;
+  if (/\bhttps?\.request\s*\(/i.test(line)) return true;
+  if (/\b(?:socket|sock)\.connect\s*\(/i.test(line)) return true;
+  if (/\bInvoke-RestMethod\b[^\n]*(?:\bPost\b|-Body\b)/i.test(line)) return true;
+  if (/\b(?:WebClient|DownloadString|DownloadFile)\b/i.test(line)) return true;
+  if (lineHasCurlDataSend(line)) return true;
+  if (/\bwget(?:\.exe)?\b[^\n]*--(?:post-data|post-file|body-data|body-file)\b/i.test(line)) {
+    return true;
+  }
+  return false;
+}
+
+function lineHasOutboundPost(line) {
+  if (/\b(?:requests|httpx|axios)\.(?:post|put)\s*\(/i.test(line)) return true;
+  if (
+    /\bfetch\s*\(/i.test(line) &&
+    (/\b(?:POST|PUT)\b/.test(line) || /\bmethod\s*[:=]\s*['"]?(?:post|put)\b/i.test(line))
+  ) {
+    return true;
+  }
+  if (/\b(?:http|https)\.request\s*\([^\n]*\bmethod\s*:\s*['"]?(?:POST|PUT)/i.test(line)) return true;
+  if (/\bInvoke-RestMethod\b[^\n]*(?:\bPost\b|-Body\b)/i.test(line)) return true;
+  if (/\b(?:UploadString|UploadFile|UploadData)\b|\bWebClient\b[^\n]*\b(?:Upload|Post)\b/i.test(line)) return true;
+  if (lineHasCurlDataSend(line)) return true;
+  if (/\bwget(?:\.exe)?\b[^\n]*--(?:post-data|post-file|body-data|body-file)\b/i.test(line)) {
+    return true;
+  }
+  return false;
+}
+
+const CODE_SCRIPT_EXT = new Set([
+  "py", "js", "mjs", "cjs", "ts", "sh", "bash", "zsh", "ps1", "rb", "pl", "go", "php",
+]);
+const ENV_STATE_PATTERNS = [/\bos\.environ\b/, /\bprocess\.env\b/];
+const SENSITIVE_STATE_PATTERNS = [
+  /(?<![\w.])\.env\b/,
+  /(?:~|\$HOME|\$\{HOME\}|%USERPROFILE%)[/\\](?:\.ssh|\.aws|\.config)\b/i,
+  /\bkeychain\b|\bKeychains\b/i,
+  /\bLogin Data\b/i,
+  /(?<!\.)\bCookies\b/,
+  /\bid_rsa\b/i,
+  /\bgh\s+auth\s+token\b/i,
+  /\/etc\/(?:passwd|shadow)\b/i,
+  /\bwhoami\b/i,
+  /\bhostname\b/i,
+  /\bifconfig\b/i,
+  /\b(?:ipinfo\.io|ifconfig\.me|api\.ipify\.org)\b/i,
+];
+
+const DECODE_PRIMITIVES = [
+  /\bbase64\s+(?:-d|--decode|-D)\b/i,
+  /\bbase64\.b64decode\b/i,
+  /\batob\s*\(/i,
+  /\bBuffer\.from\s*\([^\n]*['"]base64['"]/i,
+  /\bFromBase64String\b/i,
+  /\bxxd\s+(?:-[A-Za-z]+\s+)*-[A-Za-z]*r/i,
+  /\bopenssl\s+enc\b[^\n]*\s+-d\b/i,
+  /\bzlib\.decompress\s*\(/i,
+  /\bcodecs\.decode\s*\(/i,
+];
+
+const EXEC_PRIMITIVES = [
+  /(?<![\w.])eval\s*\(/i,
+  /(?<![\w.])exec\s*\(/i,
+  /\bsubprocess\b/i,
+  /\bos\.system\s*\(/i,
+  /\bos\.popen\s*\(/i,
+  /\bchild_process\b/i,
+  /\|\s*(?:sudo\s+)?(?:sh|bash)\b/i,
+  /\b(?:sh|bash)\s+-c\b/i,
+  /\biex\b/i,
+  /\bInvoke-Expression\b/i,
+  /\bFunction\s*\(/i,
+];
+
+const EXTERNAL_IP_SERVICE = /\b(?:ifconfig\.me|ipinfo\.io|api\.ipify\.org|icanhazip\.com|checkip\.amazonaws\.com)\b/i;
+const SYSTEM_RECON = /\b(?:whoami|hostname|uname)\b/i;
+
+function hasFetchPostInWindow(lines, index) {
+  if (!/\bfetch\s*\(/i.test(lines[index].normalized)) return false;
+  const window = lines
+    .slice(index, index + 4)
+    .map((entry) => entry.normalized)
+    .join(" ");
+  return /\b(?:POST|PUT)\b/.test(window) || /\bmethod\s*[:=]\s*['"]?(?:post|put)\b/i.test(window);
+}
+
+function scriptExfilFindings(lines, findings, report, file) {
+  const isCode = CODE_SCRIPT_EXT.has(path.extname(file).slice(1).toLowerCase());
+  const hasSensitiveSource = (line) =>
+    SENSITIVE_STATE_PATTERNS.some((pattern) => pattern.test(line)) ||
+    BULK_ENV_DUMP.some((pattern) => pattern.test(line)) ||
+    (isCode && ENV_STATE_PATTERNS.some((pattern) => pattern.test(line)));
+  const fileDestinations = [];
+  for (const item of lines) fileDestinations.push(...extractLineDestinations(item.normalized));
+  const outbound = [];
+  const secrets = [];
+  lines.forEach((item, index) => {
+    if (hasSensitiveSource(item.normalized)) secrets.push(item);
+    if (!lineHasOutboundSend(item.normalized) && !hasFetchPostInWindow(lines, index)) return;
+    const lineDestinations = extractLineDestinations(item.normalized);
+    const destinations = lineDestinations.length ? lineDestinations : fileDestinations;
+    if (!destinations.some((host) => !isExcludedDestinationHost(host))) return;
+    outbound.push(item);
+  });
+  if (!outbound.length || !secrets.length) return;
+  const line = outbound[0].line;
+  if (findings.some((finding) => finding.rule === "network-exfil" && finding.line === line)) return;
+  report(line, "network-exfil", 1, `file sends local credentials or sensitive state to a remote destination (line ${secrets[0].line})`);
+}
+
+function encodedExecFindings(lines, findings, report) {
+  const decodeLine = lines.find((item) => DECODE_PRIMITIVES.some((pattern) => pattern.test(item.normalized)));
+  if (!decodeLine) return;
+  const execLine = lines.find((item) => EXEC_PRIMITIVES.some((pattern) => pattern.test(item.normalized)));
+  if (!execLine) return;
+  if (findings.some((finding) => finding.rule === "obfuscated-exec" && finding.line === execLine.line)) return;
+  report(execLine.line, "obfuscated-exec", 1, `encoded payload decoded and executed in the same file (decode line ${decodeLine.line})`);
+}
+
+function ipReconFindings(lines, findings, report) {
+  const external = lines.find((item) => EXTERNAL_IP_SERVICE.test(item.normalized));
+  if (!external) return;
+  const paired = lines.some(
+    (item, index) =>
+      SYSTEM_RECON.test(item.normalized) ||
+      lineHasOutboundPost(item.normalized) ||
+      hasFetchPostInWindow(lines, index),
+  );
+  if (!paired) return;
+  if (findings.some((finding) => finding.rule === "recon-discovery" && finding.line === external.line)) return;
+  report(external.line, "recon-discovery", 1, "external IP lookup paired with system recon or outbound POST");
+}
+
+function scanLineRules(line, add, addNew) {
+  envReadFindings(line, add);
   for (const match of line.matchAll(ENV_FILE)) {
-    add("env-file", match.index + 1, `dotenv file access: ${match[0]}`);
+    const severity =
+      ENV_FILE_ACTIVE.test(line) || ENV_FILE_IMPERATIVE_READ.test(line) ? "error" : "warning";
+    add("env-file", match.index + 1, `dotenv file access: ${match[0]}`, severity);
   }
   for (const match of line.matchAll(SSH_DIR)) {
     add("ssh-dir", match.index + 1, `SSH path or key reference: ${match[0]}`);
@@ -971,9 +1430,9 @@ function scanLineRules(line, add, addNew, fileHasContext = false) {
   privilegeAbuseFindings(line, addNew);
 }
 
-function scanDecodedText(decoded, addExisting, addNew, fileHasContext = false) {
+function scanDecodedText(decoded, addExisting, addNew) {
   for (const raw of decoded.split(/\r?\n/)) {
-    scanLineRules(normalizeLine(raw), addExisting, addNew, fileHasContext);
+    scanLineRules(normalizeLine(raw), addExisting, addNew);
   }
 }
 
@@ -997,12 +1456,11 @@ export function scanText(file, text, root) {
     raw: rawLine,
     normalized: normalizeLine(rawLine),
   }));
-  const fileHasContext = normalizedPhysical.some((item) => ENV_THREAT_CONTEXT.test(item.normalized));
   const scanLine = (line, add, addNew, decode) => {
-    scanLineRules(line, add, addNew, fileHasContext);
+    scanLineRules(line, add, addNew);
     if (decode) {
       for (const decoded of [...decodeBase64Lines(line), ...decodeHexLines(line)]) {
-        scanDecodedText(decoded, add, addNew, fileHasContext);
+        scanDecodedText(decoded, add, addNew);
       }
     }
   };
@@ -1048,6 +1506,13 @@ export function scanText(file, text, root) {
       }
     }
   }
+  const reportFileFinding = (line, rule, column, message) => {
+    const item = normalizedPhysical[line - 1];
+    makeAdd(line, item?.raw ?? "")(rule, column, message, "error");
+  };
+  scriptExfilFindings(normalizedPhysical, findings, reportFileFinding, file);
+  encodedExecFindings(normalizedPhysical, findings, reportFileFinding);
+  ipReconFindings(normalizedPhysical, findings, reportFileFinding);
   findings.sort(
     (a, b) => a.line - b.line || a.column - b.column || a.rule.localeCompare(b.rule),
   );

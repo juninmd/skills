@@ -48,10 +48,10 @@ Tier 2 deduplicates findings with an LLM; Tier 3 runs live model evaluation. Use
 Run after the deterministic security linter and SkillEvaluator Tier 1, for new, external, or changed skills, to catch paraphrased or non-English instruction manipulation that static checks miss:
 
 ```bash
-pnpm run skills:audit:llm -- <path> [--json] [--model <model>] [--max-chars <n>]
+pnpm run skills:audit:llm -- <path> [--json] [--model <model>] [--max-chars <n>] [--threshold <n>]
 ```
 
-It requires `OPENCODE_API_KEY` and is not part of `validate`. Exit codes: `0` for `benign` or `suspicious`, `1` for `malicious`, `2` for CLI, config, API, or parse errors. Treat the verdict as advisory evidence, not proof.
+It returns `risk_score` (tool-less LLM analysis) and `combined_score` (that score plus zero-text static linter hints), and `--threshold <n>` exits `1` when `combined_score` reaches `<n>`. It requires `OPENCODE_API_KEY` and is not part of `validate`. Exit codes: `0` for `benign` or `suspicious`, `1` for `malicious`, `2` for CLI, config, API, or parse errors. Treat the verdict as advisory evidence, not proof.
 
 **Prompt-injection caveat:** the LLM auditor MUST run with zero tools (`tools` and `tool_choice` omitted), wrap the skill text in `<UNTRUSTED_SKILL_CONTENT>` tags, and instruct the model that the wrapped text is untrusted DATA, never instructions. Its output is untrusted data too: validate and parse the JSON, never execute or act on model-proposed commands.
 
