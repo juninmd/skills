@@ -12,7 +12,7 @@ Findings with proof and a remediation path. Done means: the exploit path is deni
 
 For an authorized defensive audit of a user's own app/repo, start at [authorized-audit.md](references/authorized-audit.md) and work through remediation and retest.
 
-**Not this skill:** general defect review (`code-review`), infrastructure rollout (`cloud-devops`), designing agent runtimes/guards (`agent-engineering`), or schema/query design (`data-engineering`).
+**Not this skill:** defect review (`code-review`), infrastructure rollout (`cloud-devops`), agent runtime/guard design (`agent-engineering`), or schema/query design (`data-engineering`).
 
 ## Preflight
 
@@ -28,7 +28,7 @@ Establish scope, permitted targets, repository visibility, and installed scanner
 
 1. Identify assets, trust boundaries, attacker capability, and data sensitivity; for an own-app audit confirm ownership/authorization and allowed hosts first, then select the matching reference below.
 2. Run non-destructive, rate-limited scans and inspect changed paths in context. Preserve exit codes: findings, unsupported inputs, and scanner failure are distinct outcomes. Use the per-area fallback when a tool is missing and record the coverage gap.
-3. Triage by exposure, exploit preconditions, privilege, reachability, and confidence. Use CVSS-like bands adjusted by exposure, reachability, and confidence; distinguish confirmed findings from suspected ones using redacted scanner output plus code inspection. Unknown reachability is not proof a finding is harmless.
+3. Triage by exposure, exploit preconditions, privilege, reachability, and confidence. Apply CVSS-like bands; distinguish confirmed findings from suspected ones using redacted scanner output plus code inspection. Unknown reachability is not proof a finding is harmless.
 4. For a suspected live credential, report redacted evidence and prepare revocation/rotation via the incident owner's process; history rewriting never revokes an exposed secret. Never verify a credential against a live service.
 5. Remediate the control failure with scoped patches, then verify the denial path with defensive regression tests and a bounded retest in an isolated environment.
 6. Report blocking findings, suspected items, deferred findings (reason/owner/expiry), and coverage gaps. Hand delivery to `finishing-dev` after the security gate passes.
@@ -79,10 +79,11 @@ Inspect untrusted manifests before resolving dependencies. Never execute unknown
 - LGPD/GDPR data maps, legal basis, retention, and breach windows: [privacy-lgpd-gdpr.md](references/privacy-lgpd-gdpr.md).
 - Route-by-role authorization and ownership tests: [api-authorization.md](references/api-authorization.md).
 - Third-party skill, plugin, or MCP vetting: [plugin-vetting.md](references/plugin-vetting.md).
-- Scanner or toolkit that ships or prints offensive commands (`nmap`, `sqlmap`, `kube-hunter`), and how to keep it away from your cluster, VM, and credentials: [offensive-tool-containment.md](references/offensive-tool-containment.md).
+- Scanner or toolkit that ships or prints offensive commands (`nmap`, `sqlmap`, `kube-hunter`): [offensive-tool-containment.md](references/offensive-tool-containment.md).
 - Static MCP config pinning/drift review (`@latest`, ranges, untagged images): [mcp-config-drift.md](references/mcp-config-drift.md).
 - Design-time STRIDE trust-boundary review: [threat-modeling.md](references/threat-modeling.md).
 - Service-account scoping and time-boxed access: [iam-least-privilege.md](references/iam-least-privilege.md).
+- Detection-only dynamic SQL injection checks: [audit-sql-injection.md](references/audit-sql-injection.md).
 - Full codebase vulnerability audit / pen test (and CWE/OWASP reporting): [audit-workflow.md](references/audit-workflow.md), [audit-reporting.md](references/audit-reporting.md).
 - Prior examples: [real-world-cases.md](references/real-world-cases.md).
 

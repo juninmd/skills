@@ -18,6 +18,7 @@
 | [audit-reconnaissance.md](audit-reconnaissance.md) | Audit phase 1: mapping source and trust boundaries, selecting companions, building the coverage ledger |
 | [audit-hunting.md](audit-hunting.md) | Audit phase 2: hunter prompts, coverage-led waves, structured candidate results |
 | [audit-attack-classes.md](audit-attack-classes.md) | Audit phase 2: choosing and splitting attack classes for hunters |
+| [audit-sql-injection.md](audit-sql-injection.md) | Separately approved, detection-only live check of the user's own app: confirm one parameter is injection-prone with an operator-run sqlmap profile and read-nothing manual probes, masked evidence, remediation and retest |
 | [audit-reporting.md](audit-reporting.md) | Audit phases 3 to 6: candidate verification, findings json report schema, target-neutral report |
 | [audit-ai-llm.md](audit-ai-llm.md) | Audit companion: an LLM, RAG pipeline, agent memory, tool loop, or MCP server makes a trust-sensitive decision |
 | [audit-client-side.md](audit-client-side.md) | Audit companion: trust decisions or untrusted rendering in a browser, extension, webview, or service worker |
