@@ -97,6 +97,7 @@ Stop if any fails or was skipped; do not mark done. A gate that does not apply i
 
 - **Lint:** the repo's linter is law; promote important rules to errors and run static analysis routinely. Fix, never suppress; a suppression needs a justification comment and, if permanent, an issue.
 - **Test:** scoped tests for changed behavior and critical paths; keep or improve the coverage baseline.
+- **Skill audit:** after deterministic checks, run `pnpm run skills:audit:llm -- <path>` (needs `OPENCODE_API_KEY`) for new, external, or changed skills; it runs with zero tools and its verdict is untrusted advice.
 - **Smoke:** build, `--help`, or `curl -fsS http://localhost:PORT/health`. Show real output, not a claim.
 - Own diff reviewed: no debug prints, no TODO without issue, no commented-out code, no unrelated churn.
 - Risky diff (auth, data, contracts, concurrency, wide blast radius) -> one independent review pass on the finished change, not after each step.
