@@ -51,7 +51,8 @@ For dependency changes, the exact-lock supply-chain gate is mandatory: unknown s
 | IaC, Kubernetes, Helm | `checkov -d . --compact --quiet`; `kube-score score -o ci rendered.yaml`; render with `helm template` | Scan rendered manifests, not only templates |
 | Web/API passive | ZAP baseline passive scan, bounded `testssl.sh`, header and CORS check against an owned staging URL | Own targets only; never follow redirects off scope or run active scans |
 | Defensive regression tests | Project test runner with synthetic accounts; assert 401/403/404, validation errors, 429 | No real accounts, production data, exploit payloads, or brute force |
-| Owned-host ports | `ss -ltnup`; rate-limited `nmap --unprivileged -Pn -n -T2 --max-rate 20 --top-ports 100 <owned-host>` | Explicitly listed owned hosts only; no scripts or version probes |
+| Owned-host ports | `ss -ltnup`; rate-limited `nmap --unprivileged -Pn -n -T2 --max-rate 20 --top-ports 100 <owned-host>` | Explicitly listed owned hosts only; default no scripts or version probes; optional approved safe step in authorized-audit |
+| Bounded load (optional) | Separate approval; local/staging k6 baseline/stages in authorized-audit; generic load tests: performance-engineering | Never production/third parties; cap rate/duration |
 | SBOM | `syft <target> -o cyclonedx-json` | Generate from the built artifact and retain provenance |
 
 Inspect untrusted manifests before resolving dependencies. Never execute unknown package build hooks: use non-executing installs (`npm ci --ignore-scripts`, `pnpm install --ignore-scripts`, isolated `uv`/venv without ambient credentials).
