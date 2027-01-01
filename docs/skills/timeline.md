@@ -73,7 +73,7 @@ Order inside this phase: `requirements-planning` turns the ask into criteria, `s
 | Rebase conflicts, reflog recovery, bisect, commits, version bumps, release tags | `git-workflow` |
 | CI/CD, Dockerfile, Kubernetes, Helm, Terraform, rollouts, drift | `cloud-devops` |
 | Production diagnosis, logs, metrics, traces, SLOs, incidents, product analytics | `observability` |
-| An unattended agy image run needs relaunching after 401 or 429 | `agy-image-babysitter` |
+| An unattended agy image run needs relaunching after 401 or 429 | `agent-orchestration` |
 
 ## Cross-cutting
 

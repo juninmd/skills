@@ -68,5 +68,26 @@ export function checkRetiredHandoffs(agentsRoot) {
       errors.push(`${path.relative(agentsRoot, file)}:${line}: retired skill '${name}'; link its procedure or route to '${owner}'`);
     }
   }
+
+  // Reader-facing docs route by skill name too, and a retired name there sends readers nowhere.
+  // Dated review and proposal records name retired skills as history, so they are not scanned.
+  const repoRoot = path.dirname(agentsRoot);
+  const historical = new Set([
+    "docs/practice-review-2026-10.md",
+    "docs/skill-maximization-plan.md",
+    "docs/skill-tiers-and-stacks-proposal.md",
+  ]);
+  const docFiles = [
+    path.join(repoRoot, "README.md"),
+    ...collectMarkdown(["docs"], repoRoot),
+  ].filter((file) => fs.existsSync(file))
+    .filter((file) => !historical.has(path.relative(repoRoot, file).split(path.sep).join("/")))
+    .filter((file) => !path.relative(repoRoot, file).split(path.sep).join("/").startsWith("docs/evidence/"));
+  for (const file of docFiles) {
+    const label = path.relative(repoRoot, file).split(path.sep).join("/");
+    for (const { name, owner, line } of findRetiredHandoffs(fs.readFileSync(file, "utf8"), migrations)) {
+      errors.push(`${label}:${line}: retired skill '${name}'; link its procedure or route to '${owner}'`);
+    }
+  }
   return errors;
 }
