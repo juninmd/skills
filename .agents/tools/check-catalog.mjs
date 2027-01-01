@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { catalogFiles, loadCatalog, replaceCatalog, summarize } from "./catalog.mjs";
+import { CATALOG_END, CATALOG_START, catalogFiles, loadCatalog, replaceCatalog, summarize } from "./catalog.mjs";
 import { listSkills } from "./skill-metadata.mjs";
 
 // Ratchet on catalog breadth, moved 25 -> 35 so skills that straddle two
@@ -50,6 +50,25 @@ export function checkCatalog(root = process.cwd(), maxSkills = MAX_SKILLS) {
       errors.push(
         `catalog summary for ${name} is empty; write the skill scope before or after the "Trigger on" clause in .agents/skills/${name}/SKILL.md, then run pnpm run catalog:generate`,
       );
+    }
+  }
+
+  // Check the committed rows, so a hand edit or an older generator cannot leave a routing phrase in the catalog.
+  for (const file of catalogFiles(root)) {
+    const text = fs.readFileSync(file, "utf8");
+    const start = text.indexOf(CATALOG_START);
+    const end = text.indexOf(CATALOG_END);
+    if (start === -1 || end === -1 || end < start) continue;
+    const offset = text.slice(0, start).split("\n").length - 1;
+    for (const [index, line] of text.slice(start, end).split("\n").entries()) {
+      const row = line.match(/^\|\s*`([^`]+)`\s*\|\s*(.*?)\s*\|\s*$/);
+      const phrase = row?.[2].match(/^(Use when|Use for|Trigger on)\b/i)?.[1];
+      if (phrase) {
+        const label = path.relative(root, file).split(path.sep).join("/");
+        errors.push(
+          `${label}:${offset + index + 1}: catalog summary for ${row[1]} starts with the routing phrase '${phrase}'; summaries describe scope, run pnpm run catalog:generate`,
+        );
+      }
     }
   }
 

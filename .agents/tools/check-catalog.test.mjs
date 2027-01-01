@@ -132,3 +132,36 @@ description: "Trigger on 'x', 'y'."
     ),
   );
 });
+
+test("drops a leading routing phrase so the summary describes scope", () => {
+  assert.equal(
+    summarize("Use when building MCP servers: tool schemas, stdio. Trigger on 'build an MCP server'."),
+    "Building MCP servers: tool schemas, stdio",
+  );
+  assert.equal(summarize("Use for golden eval sets, rubrics. Trigger on 'LLM evals'."), "golden eval sets, rubrics");
+});
+
+test("rejects a committed catalog row that starts with a routing phrase", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "skill-routing-phrase-"));
+  const skillDirectory = path.join(root, ".agents", "skills", "sample-skill");
+  fs.mkdirSync(skillDirectory, { recursive: true });
+  fs.writeFileSync(
+    path.join(skillDirectory, "SKILL.md"),
+    `---
+name: sample-skill
+description: Use when building sample things. Trigger on 'x'.
+---
+`,
+  );
+  fs.writeFileSync(path.join(root, "README.md"), `1 skills\n${CATALOG_START}\n${CATALOG_END}\n`);
+  writeCatalog(root);
+  assert.deepEqual(checkCatalog(root), []);
+  const readme = path.join(root, "README.md");
+  fs.writeFileSync(readme, fs.readFileSync(readme, "utf8").replace("| Building sample things |", "| Use when building sample things |"));
+  assert.ok(checkCatalog(root).some((error) => error.includes("stale")));
+  assert.ok(
+    checkCatalog(root).some((error) =>
+      error.includes("catalog summary for sample-skill starts with the routing phrase 'Use when'"),
+    ),
+  );
+});

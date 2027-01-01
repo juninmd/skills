@@ -13,7 +13,10 @@ export function summarize(description) {
     .replace(/\s*Trigger on .*$/i, "")
     .trim();
   const useFor = normalized.match(/\bUse for (.+?)(?:\.$|$)/i)?.[1];
-  return useFor ?? normalized.split(/\.(?=\s|$)/)[0];
+  const summary = useFor ?? normalized.split(/\.(?=\s|$)/)[0];
+  // "Use when ..." opens a routing clause; the row itself should describe the scope.
+  const scope = summary.replace(/^Use (?:when|for)\s+/i, "").trim();
+  return scope === summary.trim() ? scope : scope.charAt(0).toUpperCase() + scope.slice(1);
 }
 
 export function renderCatalog(skills) {
