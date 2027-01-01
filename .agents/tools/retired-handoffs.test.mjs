@@ -52,3 +52,22 @@ test("rejects a migration whose procedure file lives under another skill", (t) =
   );
   assert.deepEqual(checkRetiredHandoffs(root), []);
 });
+
+test("reports retired skill names in docs and README with repo-relative paths", (t) => {
+  const repo = fs.mkdtempSync(path.join(os.tmpdir(), "retired-docs-"));
+  t.after(() => fs.rmSync(repo, { recursive: true, force: true }));
+  const root = path.join(repo, ".agents");
+  fs.mkdirSync(path.join(root, "skills/current-skill"), { recursive: true });
+  fs.mkdirSync(path.join(repo, "docs/skills"), { recursive: true });
+  fs.writeFileSync(path.join(root, "retired-skills.json"), JSON.stringify(migrations));
+  fs.writeFileSync(path.join(root, "skills/current-skill/SKILL.md"), "# Current");
+  fs.writeFileSync(path.join(repo, "docs/skills/timeline.md"), "| Moment | Skill |\n|---|---|\n| Relaunch | `old-skill` |\n");
+  fs.writeFileSync(path.join(repo, "README.md"), "# Readme\n\nUse old-skill.\n");
+  const errors = checkRetiredHandoffs(root).join("\n");
+  assert.match(errors, /docs\/skills\/timeline\.md:3: retired skill 'old-skill'; link its procedure or route to 'current-skill'/);
+  assert.match(errors, /README\.md:3: retired skill 'old-skill'/);
+
+  fs.writeFileSync(path.join(repo, "docs/skills/timeline.md"), "| Moment | Skill |\n|---|---|\n| Relaunch | `current-skill` |\n");
+  fs.writeFileSync(path.join(repo, "README.md"), "# Readme\n");
+  assert.deepEqual(checkRetiredHandoffs(root), []);
+});
