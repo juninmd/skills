@@ -337,7 +337,7 @@ pnpm run catalog:check
 | `homologate` | live or staging acceptance, deployed-version checks, real triggers, and Proven/Failed/Unproven verdicts |
 | `k3s-environment` | k3s host, ingress, TLS, and backup lifecycle |
 | `local-dubbing` | reference audio prep, dialogue translation, pronunciation checks, original-versus-synthetic comparison, and multi-character manifest planning |
-| `mcp-server` | Use when building, hardening, or testing MCP servers: tool schemas, stdio, HTTP transport, OAuth, serving Agent Skills via skills/list |
+| `mcp-server` | Building, hardening, or testing MCP servers: tool schemas, stdio, HTTP transport, OAuth, serving Agent Skills via skills/list |
 | `motion-design` | CSS micro-interactions, easing budgets, springs, enter/exit, gestures, reduced motion, compositor layers |
 | `motion-video` | reels, kinetic typography, HTML/CSS render frame by frame, beat-locked music |
 | `observability` | OTel logs/traces, alerting, SLOs, error budgets, postmortems, timeouts, log-watch-fix |
@@ -368,7 +368,7 @@ pnpm run catalog:check
 | `test-engineering` | TDD, unit/integration tests, Vitest, pytest, Playwright, flaky failures, ephemeral UI capture, coverage |
 | `threejs` | GLTFLoader viewers, lighting, raycasting, WebGPURenderer, TSL shaders, KTX2/Draco, and GPU disposal |
 | `tooling-dev` | Build and maintain CLIs, shell scripts, developer automation, and code generators: args, exit codes, TTY/piping, config discovery, signals, strict shell safety, and packaging |
-| `typescript` | Use when modeling TypeScript types, unions, narrowing, and brand ids, removing any and type assertions, or changing strict mode or tsconfig |
+| `typescript` | Modeling TypeScript types, unions, narrowing, and brand ids, removing any and type assertions, or changing strict mode or tsconfig |
 | `web-research` | multi-source search, HTML tables, library versions, breaking changes before upgrade, changelogs, and citations |
 | `web-vitals` | LCP, INP, CLS, Lighthouse audits, RUM, CrUX field data, render-blocking resources, and TTFB triage |
 | `x-post-reading` | post URLs/ids, recent profile posts, engagement counts, quoted posts, long-form notes, and replies |
